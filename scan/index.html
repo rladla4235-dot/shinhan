@@ -1082,8 +1082,8 @@
         }
       }
 
-      // Keep concrete wall cracks
-      const majorSegments = segments.filter(s => s.diag >= 55 && s.cnt >= 65);
+      // Keep only major large concrete wall cracks
+      const majorSegments = segments.filter(s => s.diag >= 140 && s.cnt >= 160);
       const cracks = majorSegments.map(s => {
         const lenM = +(s.diag * 0.0085).toFixed(2);
         const widthMm = +(Math.min(3.5, Math.max(0.5, (s.cnt / Math.max(1, s.diag)) * 0.28))).toFixed(1);
