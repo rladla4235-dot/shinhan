@@ -1068,10 +1068,10 @@
             sideCheckCnt++;
           }
           if (bgCnt > 0) {
-            if (bgSatSum / bgCnt > 20) continue; // not neutral gray concrete
-            if (bgSum / bgCnt < 95) continue;    // too dark (props/shadows/metal)
-            if (roughCnt > 0 && roughSum / roughCnt < 1.2) continue; // too smooth (glossy tile/panel/plastic)
-            if (sideCheckCnt > 0 && sameSideCnt / sideCheckCnt < 0.60) continue; // boundary between two materials
+            if (bgSatSum / bgCnt > 24) continue; // not neutral gray concrete
+            if (bgSum / bgCnt < 75) continue;    // too dark (props/shadows/metal)
+            if (roughCnt > 0 && roughSum / roughCnt < 0.8) continue; // too smooth (glossy tile/panel/plastic)
+            if (sideCheckCnt > 0 && sameSideCnt / sideCheckCnt < 0.45) continue; // boundary between two materials
           }
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag, pts });
