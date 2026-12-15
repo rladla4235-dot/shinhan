@@ -1398,8 +1398,29 @@
             syncBldgPanel();
           }
         } catch { if (!silent) showToast('주소 조회에 실패했습니다.'); }
-      }, () => {
-        if (!silent) showToast('브라우저 위치 권한을 [허용]으로 켜 주세요.');
+      }, async () => {
+        try {
+          const ir = await fetch('https://ipwho.is/?lang=ko');
+          if (ir.ok) {
+            const id = await ir.json();
+            if (id && id.success && id.latitude && id.longitude) {
+              const nr = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${id.latitude}&lon=${id.longitude}&accept-language=ko&addressdetails=1&zoom=14`);
+              let area = [id.region, id.city].filter(Boolean).join(' ');
+              if (nr.ok) {
+                const nd = await nr.json(); const a = nd.address || {};
+                area = [a.province || a.city, a.borough || a.city_district || a.county, a.suburb || a.quarter || a.town].filter(Boolean).join(' ').trim() || area;
+              }
+              if (area) {
+                document.getElementById('siteName').value = area;
+                try { localStorage.setItem('shinhan_last_site', area); savePrefs(); } catch {}
+                syncBldgPanel();
+                if (!silent) showToast(`현재 지역 자동 반영: ${area}`);
+                return;
+              }
+            }
+          }
+        } catch {}
+        if (!silent) showToast('위치 권한을 [허용]으로 켜 주세요.');
       }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
     }
 
