@@ -371,7 +371,7 @@
     .action-row {
       padding: 10px;
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
     }
     @media (max-width: 720px) {
@@ -532,6 +532,29 @@
 
   <div id="shotStrip" style="display:none;padding:6px 14px;background:#fff;border-bottom:1px solid #dbe4ef;gap:8px;align-items:center;overflow-x:auto;"></div>
 
+  <section style="padding:12px 14px 0;">
+    <div class="dock-card">
+      <div class="dock-head">점검 기능 · 촬영/업로드 시 자동 분석</div>
+      <div class="action-row">
+        <button type="button" class="act-btn primary" onclick="openPhotoSourceModal()">
+          <span class="ico">📷</span><span>사진 촬영·업로드</span>
+        </button>
+        <button type="button" class="act-btn" onclick="openCompareModal()">
+          <span class="ico">📑</span><span>비교 보기</span>
+        </button>
+        <button type="button" class="act-btn" onclick="exportReportPDF()">
+          <span class="ico">📊</span><span>보고서 생성 (PDF)</span>
+        </button>
+        <button type="button" class="act-btn" onclick="exportExcelCSV()">
+          <span class="ico">⬇️</span><span>결과 저장</span>
+        </button>
+        <button type="button" class="act-btn success" onclick="completeInspection()">
+          <span class="ico">✅</span><span>점검 완료</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
   <main class="dash-grid">
     <!-- Col 1: Original -->
     <section class="panel">
@@ -594,31 +617,7 @@
     </section>
   </main>
 
-  <section class="bottom-dock">
-    <div class="dock-card">
-      <div class="dock-head">점검 기능</div>
-      <div class="action-row">
-        <button type="button" class="act-btn" onclick="openPhotoSourceModal()">
-          <span class="ico">📷</span><span>사진 촬영·업로드</span>
-        </button>
-        <button type="button" class="act-btn primary" onclick="runAnalysis()">
-          <span class="ico">🔍</span><span>AI 분석 시작</span>
-        </button>
-        <button type="button" class="act-btn" onclick="openCompareModal()">
-          <span class="ico">📑</span><span>비교 보기</span>
-        </button>
-        <button type="button" class="act-btn" onclick="exportReportPDF()">
-          <span class="ico">📊</span><span>보고서 생성 (PDF)</span>
-        </button>
-        <button type="button" class="act-btn" onclick="exportExcelCSV()">
-          <span class="ico">⬇️</span><span>결과 저장</span>
-        </button>
-        <button type="button" class="act-btn success" onclick="completeInspection()">
-          <span class="ico">✅</span><span>점검 완료</span>
-        </button>
-      </div>
-    </div>
-
+  <section class="bottom-dock" style="grid-template-columns:1fr;">
     <div class="dock-card">
       <div class="dock-head">건물 정보</div>
       <div class="bldg-info-body">
@@ -653,7 +652,7 @@
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
         <label style="font-weight:700;">검출 민감도 (기본 20 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="8" max="38" value="20" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
+          <input type="range" id="sensRange" min="8" max="38" value="20" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" onchange="runAnalysis()" />
           <span id="sensVal">20</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
