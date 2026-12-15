@@ -1052,7 +1052,7 @@
         }
       }
 
-      // Merge nearby segments belonging to the same continuous crack line (distance <= 10px)
+      // Merge nearby segments belonging to the same continuous crack line
       let merged = true;
       while (merged) {
         merged = false;
@@ -1062,7 +1062,9 @@
             const dx = Math.max(0, Math.max(s1.minX - s2.maxX, s2.minX - s1.maxX));
             const dy = Math.max(0, Math.max(s1.minY - s2.maxY, s2.minY - s1.maxY));
             const dist = Math.hypot(dx, dy);
-            if (dist <= 10) {
+            const cy1 = (s1.minY + s1.maxY) / 2, cy2 = (s2.minY + s2.maxY) / 2;
+            const boxH = Math.max(s1.maxY, s2.maxY) - Math.min(s1.minY, s2.minY);
+            if (dist <= 22 && (Math.abs(cy1 - cy2) < 110 || boxH < imgH * 0.45)) {
               s1.minX = Math.min(s1.minX, s2.minX);
               s1.minY = Math.min(s1.minY, s2.minY);
               s1.maxX = Math.max(s1.maxX, s2.maxX);
