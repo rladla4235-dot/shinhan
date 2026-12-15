@@ -1097,10 +1097,12 @@
 
       // Draw Result Canvas
       resCtx.drawImage(origCanvas, 0, 0);
+      const rImg = resCtx.getImageData(0, 0, imgW, imgH);
+      const inTopCrack = (px, py) => topCracks.some(c => px >= c.minX && px <= c.maxX && py >= c.minY && py <= c.maxY);
       if (viewMode === '3d') {
-        const rImg = resCtx.getImageData(0, 0, imgW, imgH);
         for (let i = 0; i < n; i++) {
-          if (mask[i]) {
+          const px = i % imgW, py = (i / imgW) | 0;
+          if (mask[i] && inTopCrack(px, py)) {
             rImg.data[i * 4] = 239;
             rImg.data[i * 4 + 1] = 68;
             rImg.data[i * 4 + 2] = 68;
@@ -1110,8 +1112,17 @@
             rImg.data[i * 4 + 2] *= 0.92;
           }
         }
-        resCtx.putImageData(rImg, 0, 0);
+      } else {
+        for (let i = 0; i < n; i++) {
+          const px = i % imgW, py = (i / imgW) | 0;
+          if (mask[i] && inTopCrack(px, py)) {
+            rImg.data[i * 4] = 239;
+            rImg.data[i * 4 + 1] = 68;
+            rImg.data[i * 4 + 2] = 68;
+          }
+        }
       }
+      resCtx.putImageData(rImg, 0, 0);
 
       function drawCallout(box, color, line1, line2) {
         resCtx.strokeStyle = color;
@@ -1143,7 +1154,7 @@
         }
       }
 
-      topCracks.slice(0, 4).forEach(c => drawCallout(c, '#dc2626', '균열 의심', `(길이:${c.lenM}m 폭:${c.widthMm}mm)`));
+      topCracks.slice(0, 4).forEach(c => drawCallout(c, '#2563eb', '균열 의심', `(길이:${c.lenM}m 폭:${c.widthMm}mm)`));
 
       // Update Summary (Col 3)
       const bannerEl = document.getElementById('sumBanner');
