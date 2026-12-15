@@ -1251,6 +1251,10 @@
       openHistoryModal();
     }
 
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
     function openHistoryModal() {
       const list = getHistory();
       const box = document.getElementById('historyList');
