@@ -1942,6 +1942,22 @@
     }
 
     renderPatents('all');
+
+    (function trackVisit() {
+      try {
+        if (!location.protocol.startsWith('http')) return;
+        if (sessionStorage.getItem('sh_vis_logged')) return;
+        sessionStorage.setItem('sh_vis_logged', '1');
+        const ns = 'shinhanconst2026';
+        const d = new Date();
+        const ym = 'm' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0');
+        const ref = (document.referrer || '').toLowerCase();
+        const src = ref.includes('naver') ? 'naver' : (ref.includes('daum') || ref.includes('kakao') ? 'daum' : (ref.includes('google') ? 'google' : 'direct'));
+        fetch(`https://abacus.jasoncameron.dev/hit/${ns}/total`, { mode: 'cors', keepalive: true }).catch(() => {});
+        fetch(`https://abacus.jasoncameron.dev/hit/${ns}/${ym}`, { mode: 'cors', keepalive: true }).catch(() => {});
+        fetch(`https://abacus.jasoncameron.dev/hit/${ns}/${src}`, { mode: 'cors', keepalive: true }).catch(() => {});
+      } catch {}
+    })();
     selectMethod('repaint', document.querySelector('.tab-btn.active'));
   </script>
 </body>
