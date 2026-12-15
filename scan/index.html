@@ -644,9 +644,9 @@
     <div class="modal-box">
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 20 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="8" max="38" value="20" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" onchange="runAnalysis()" />
-          <span id="sensVal">20</span>
+        <label style="font-weight:700;">검출 민감도 (기본 26 · 낮을수록 민감)
+          <input type="range" id="sensRange" min="12" max="42" value="26" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" onchange="runAnalysis()" />
+          <span id="sensVal">26</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
           <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
@@ -897,10 +897,11 @@
         const isSky = (b > r + 14 && b > g + 3 && gv > 120) || (y < imgH * 0.35 && gv > 215 && sat < 18);
         const isGlass = (b > r + 12 && b > g + 4);
         const isFoliage = (g > r + 6 && g > b + 6);
-        const isColorful = (sat > 32);
+        const isWoodOrBrick = (r - b > 14 && r > g + 3);
+        const isColorful = (sat > 28);
         const isGlare = (gv > 240);
-        // Do NOT exclude dark crack pixels or beige concrete peeling!
-        if (!isSky && !isGlass && !isFoliage && !isColorful && !isGlare) wallOk[i] = 1;
+        // Only neutral gray/light-concrete wall/road pixels pass
+        if (!isSky && !isGlass && !isFoliage && !isWoodOrBrick && !isColorful && !isGlare) wallOk[i] = 1;
       }
 
       // Exclude window interiors (dark/shaded glass tiles < 96) + 2-tile frame margin around them
@@ -956,7 +957,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 20);
+      const diffThresh = +(document.getElementById('sensRange').value || 26);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -974,8 +975,8 @@
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
-            // Fine valley check: darker than both sides by at least 3 (at 2px or 4px offset)
-            const vGap = 3;
+            // Deep crack valley check: must be noticeably darker than BOTH concrete sides (ignore rough surface bumps)
+            const vGap = 8;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap) || (gray[i - 2] - gVal > vGap && gray[i + 2] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap) || (gray[(y - 2) * imgW + x] - gVal > vGap && gray[(y + 2) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -1043,18 +1044,17 @@
           const fillRatio = cnt / (bw * bh);
           if (fillRatio > 0.48) continue;
 
-          const aspect = bw / Math.max(1, bh);
-          if (aspect > 4.5 && bh < 24 && fillRatio > 0.45) continue; // skip straight horizontal window frames
-          if (bh > bw * 5.5 && bw <= 16 && fillRatio > 0.25) continue; // skip straight vertical sash/pipe frames
+          const shortSide = Math.min(bw, bh), longSide = Math.max(bw, bh);
+          if (shortSide <= 22 && longSide / Math.max(1, shortSide) > 6.0) continue; // skip tile grout, wood plank seams, straight frames
           if (cnt / Math.max(1, diag) > 12.0) continue; // skip dense grating/railing/prop clusters
 
-          // Verify surrounding surface is neutral concrete (exclude colored/dark props & sharp material boundaries)
-          let bgSum = 0, bgSatSum = 0, bgCnt = 0, sameSideCnt = 0, sideCheckCnt = 0;
+          // Verify surrounding surface is neutral rough concrete (exclude smooth panels, tiles, wood, dark props)
+          let bgSum = 0, bgSatSum = 0, bgCnt = 0, sameSideCnt = 0, sideCheckCnt = 0, roughSum = 0, roughCnt = 0;
           const step = Math.max(1, Math.floor(pts.length / 40));
           for (let pi = 0; pi < pts.length; pi += step) {
             const p = pts[pi];
             const px = p % imgW, py = (p / imgW) | 0;
-            const lx = Math.max(0, px - 7), rx = Math.min(imgW - 1, px + 7);
+            const lx = Math.max(1, px - 7), rx = Math.min(imgW - 2, px + 7);
             const li = (py * imgW + lx) * 4, ri = (py * imgW + rx) * 4;
             const lGray = gray[py * imgW + lx], rGray = gray[py * imgW + rx];
             const lSat = Math.max(src[li], src[li + 1], src[li + 2]) - Math.min(src[li], src[li + 1], src[li + 2]);
@@ -1062,13 +1062,16 @@
             bgSum += lGray + rGray;
             bgSatSum += lSat + rSat;
             bgCnt += 2;
-            if (Math.abs(lGray - rGray) < 35) sameSideCnt++;
+            roughSum += Math.abs(lGray - gray[py * imgW + lx - 1]) + Math.abs(rGray - gray[py * imgW + rx + 1]);
+            roughCnt += 2;
+            if (Math.abs(lGray - rGray) < 32) sameSideCnt++;
             sideCheckCnt++;
           }
           if (bgCnt > 0) {
-            if (bgSatSum / bgCnt > 28) continue; // not neutral gray/beige concrete
-            if (bgSum / bgCnt < 92) continue;    // too dark (props/shadows/metal)
-            if (sideCheckCnt > 0 && sameSideCnt / sideCheckCnt < 0.55) continue; // boundary between two different materials
+            if (bgSatSum / bgCnt > 20) continue; // not neutral gray concrete
+            if (bgSum / bgCnt < 95) continue;    // too dark (props/shadows/metal)
+            if (roughCnt > 0 && roughSum / roughCnt < 1.2) continue; // too smooth (glossy tile/panel/plastic)
+            if (sideCheckCnt > 0 && sameSideCnt / sideCheckCnt < 0.60) continue; // boundary between two materials
           }
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag, pts });
@@ -1437,7 +1440,7 @@
       if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
       if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
       if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
-      if (saved.sensRange && saved.prefsVer === 4) {
+      if (saved.sensRange && saved.prefsVer === 5) {
         document.getElementById('sensRange').value = saved.sensRange;
         document.getElementById('sensVal').textContent = saved.sensRange;
       }
@@ -1446,7 +1449,7 @@
     function savePrefs() {
       try {
         localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
-          prefsVer: 4,
+          prefsVer: 5,
           siteName: document.getElementById('siteName').value,
           dongHo: document.getElementById('dongHo').value,
           floorInfo: document.getElementById('floorInfo').value,
