@@ -649,9 +649,9 @@
     <div class="modal-box">
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 26 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="14" max="38" value="26" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
-          <span id="sensVal">26</span>
+        <label style="font-weight:700;">검출 민감도 (기본 16 · 낮을수록 민감)
+          <input type="range" id="sensRange" min="10" max="38" value="16" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
+          <span id="sensVal">16</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
           <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
@@ -936,7 +936,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 22);
+      const diffThresh = +(document.getElementById('sensRange').value || 15);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -954,8 +954,8 @@
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
-            // Gentle valley check: darker than both sides by at least 6
-            const vGap = 6;
+            // Gentle valley check: darker than both sides by at least 5
+            const vGap = 5;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -1022,8 +1022,8 @@
           if (fillRatio > 0.48) continue;
 
           const aspect = bw / Math.max(1, bh);
-          if (aspect > 3.8 && bh < 28) continue; // skip horizontal window/panel frames
-          if (bh > bw * 3.8 && bw < 32) continue; // skip vertical pipes/railings/window frames
+          if (aspect > 4.5 && bh < 24 && fillRatio > 0.55) continue; // skip straight horizontal window frames
+          if (bh > bw * 7.5 && bw < 16 && fillRatio > 0.65) continue; // skip straight vertical pipes/frames (keep vertical cracks)
           if (cnt / Math.max(1, diag) > 13.0) continue; // skip dense grating/railing clusters
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag });
@@ -1058,8 +1058,8 @@
         }
       }
 
-      // Keep concrete wall cracks (relaxed min size so shaded/distant cracks still detect)
-      const majorSegments = segments.filter(s => s.diag >= 55 && s.cnt >= 70);
+      // Keep concrete wall cracks (including fine vertical/diagonal cracks)
+      const majorSegments = segments.filter(s => s.diag >= 40 && s.cnt >= 45);
       const cracks = majorSegments.map(s => {
         const lenM = +(s.diag * 0.0085).toFixed(2);
         const widthMm = +(Math.min(3.5, Math.max(0.5, (s.cnt / Math.max(1, s.diag)) * 0.28))).toFixed(1);
@@ -1122,7 +1122,14 @@
       topCracks.slice(0, 4).forEach(c => drawCallout(c, '#dc2626', '균열 의심', `(길이:${c.lenM}m 폭:${c.widthMm}mm)`));
 
       // Update Summary (Col 3)
-      document.getElementById('sumBanner').innerHTML = `외벽 균열 의심 구역<br />총 ${topCracks.length}개 발견`;
+      const bannerEl = document.getElementById('sumBanner');
+      if (topCracks.length === 0) {
+        bannerEl.style.background = '#16a34a';
+        bannerEl.innerHTML = `스캔 완료 · 의심 균열 없음<br />외벽 상태 양호 (0개)`;
+      } else {
+        bannerEl.style.background = '';
+        bannerEl.innerHTML = `외벽 균열 의심 구역<br />총 ${topCracks.length}개 발견`;
+      }
       document.getElementById('cntCrack').textContent = `${topCracks.length}개`;
 
       const tbody = document.getElementById('crackDetailBody');
