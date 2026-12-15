@@ -1305,10 +1305,12 @@
           }
           if (bName) {
             document.getElementById('siteName').value = bName;
+            try { localStorage.setItem('shinhan_last_site', bName); } catch {}
             syncBldgPanel();
             showToast(`GPS 위치 확인: ${bName}`);
           } else {
             document.getElementById('siteName').value = `GPS (${lat}, ${lon})`;
+            try { localStorage.setItem('shinhan_last_site', document.getElementById('siteName').value); } catch {}
             syncBldgPanel();
           }
         } catch { if (!silent) showToast('주소 조회에 실패했습니다.'); }
@@ -1347,6 +1349,14 @@
       }
       showToast('크롬 우측 상단 [⋮] 메뉴 → [홈 화면에 추가] 또는 [앱 설치]를 눌러 주세요!');
     }
+
+    try {
+      const savedSite = localStorage.getItem('shinhan_last_site');
+      if (savedSite) document.getElementById('siteName').value = savedSite;
+    } catch {}
+    document.getElementById('siteName').addEventListener('change', e => {
+      try { localStorage.setItem('shinhan_last_site', e.target.value); } catch {}
+    });
 
     refreshHistCount();
     loadSample(0);
