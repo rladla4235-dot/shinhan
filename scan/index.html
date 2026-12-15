@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>신한 외벽스캔 PRO · 신한건설주식회사</title>
   <style>
     :root {
@@ -507,6 +510,7 @@
       <button type="button" class="hdr-btn" onclick="loadSample(0)">🏠 홈</button>
       <button type="button" class="hdr-btn" onclick="openHistoryModal()">🕒 점검이력 (<span id="histCount">0</span>)</button>
       <button type="button" class="hdr-btn" onclick="openSettingsModal()">⚙️ 설정</button>
+      <button type="button" class="hdr-btn" id="btnInstallApp" onclick="installAppPrompt()">📲 앱 설치</button>
     </div>
   </header>
 
@@ -1307,6 +1311,29 @@
       }, () => {
         if (!silent) showToast('브라우저 위치 권한을 [허용]으로 켜 주세요.');
       }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+      const b = document.getElementById('btnInstallApp');
+      if (b) b.style.display = 'none';
+    }
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    async function installAppPrompt() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const res = await deferredInstallPrompt.userChoice;
+        if (res && res.outcome === 'accepted') showToast('바탕화면에 앱이 설치됩니다!');
+        deferredInstallPrompt = null;
+        return;
+      }
+      showToast('크롬 우측 상단 [⋮] 메뉴 → [홈 화면에 추가] 또는 [앱 설치]를 눌러 주세요!');
     }
 
     refreshHistCount();
