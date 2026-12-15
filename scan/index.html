@@ -975,8 +975,8 @@
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
-            // Deep crack valley check: noticeably darker than BOTH concrete sides (ignore rough surface bumps)
-            const vGap = 5;
+            // Crack valley check: darker than BOTH sides (ignore shallow bumps while keeping thin crack links)
+            const vGap = 3;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap) || (gray[i - 2] - gVal > vGap && gray[i + 2] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap) || (gray[(y - 2) * imgW + x] - gVal > vGap && gray[(y + 2) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -998,7 +998,7 @@
               if (mask[yy * imgW + xx]) mCnt++;
             }
           }
-          if (tot > 0 && mCnt / tot > 0.16) {
+          if (tot > 0 && mCnt / tot > 0.22) {
             for (let yy = y0; yy < y1; yy++) {
               for (let xx = x0; xx < x1; xx++) mask[yy * imgW + xx] = 0;
             }
@@ -1045,7 +1045,7 @@
           if (fillRatio > 0.48) continue;
 
           const shortSide = Math.min(bw, bh), longSide = Math.max(bw, bh);
-          if (shortSide <= 22 && longSide / Math.max(1, shortSide) > 6.0) continue; // skip tile grout, wood plank seams, straight frames
+          if (shortSide <= 18 && longSide / Math.max(1, shortSide) > 7.5) continue; // skip tile grout, wood plank seams, straight frames
           if (cnt / Math.max(1, diag) > 12.0) continue; // skip dense grating/railing/prop clusters
 
           // Verify surrounding surface is neutral rough concrete (exclude smooth panels, tiles, wood, dark props)
