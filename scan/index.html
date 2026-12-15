@@ -649,9 +649,9 @@
     <div class="modal-box">
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 16 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="10" max="38" value="16" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
-          <span id="sensVal">16</span>
+        <label style="font-weight:700;">검출 민감도 (기본 10 · 낮을수록 민감)
+          <input type="range" id="sensRange" min="7" max="38" value="10" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
+          <span id="sensVal">10</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
           <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
@@ -895,16 +895,17 @@
         const sat = Math.max(r, g, b) - Math.min(r, g, b);
         const isSky = (b > r + 14 && b > g + 3 && gv > 120) || (y < imgH * 0.35 && gv > 215 && sat < 18);
         const isGlass = (b > r + 12 && b > g + 4);
-        const isFoliage = (g > r + 4 && g > b + 4);
-        const isColorful = (sat > 24);
+        const isFoliage = (g > r + 6 && g > b + 6);
+        const isColorful = (sat > 58);
         const isGlare = (gv > 240);
-        // Do NOT exclude dark crack pixels themselves!
+        // Do NOT exclude dark crack pixels or beige concrete peeling!
         if (!isSky && !isGlass && !isFoliage && !isColorful && !isGlare) wallOk[i] = 1;
       }
 
-      // Exclude only truly dark window interiors (>48% very dark/non-wall in 32x32 tile)
-      const tSz = 32;
+      // Exclude window interiors (dark/glass tiles) + 16px frame margin around them
+      const tSz = 24;
       const tw = Math.ceil(imgW / tSz), th = Math.ceil(imgH / tSz);
+      const winTile = new Uint8Array(tw * th);
       for (let ty = 0; ty < th; ty++) {
         for (let tx = 0; tx < tw; tx++) {
           let badCnt = 0, tot = 0;
@@ -914,10 +915,28 @@
             for (let xx = x0; xx < x1; xx++) {
               const ii = yy * imgW + xx;
               tot++;
-              if (gray[ii] < 48 || !wallOk[ii]) badCnt++;
+              if (gray[ii] < 65 || !wallOk[ii]) badCnt++;
             }
           }
-          if (tot > 0 && badCnt / tot > 0.48) {
+          if (tot > 0 && badCnt / tot > 0.45) winTile[ty * tw + tx] = 1;
+        }
+      }
+      for (let ty = 0; ty < th; ty++) {
+        for (let tx = 0; tx < tw; tx++) {
+          let isWinZone = winTile[ty * tw + tx];
+          if (!isWinZone) {
+            for (let dy = -1; dy <= 1 && !isWinZone; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const ny = ty + dy, nx = tx + dx;
+                if (ny >= 0 && ny < th && nx >= 0 && nx < tw && winTile[ny * tw + nx]) {
+                  isWinZone = 1; break;
+                }
+              }
+            }
+          }
+          if (isWinZone) {
+            const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
+            const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
             for (let yy = y0; yy < y1; yy++) {
               for (let xx = x0; xx < x1; xx++) wallOk[yy * imgW + xx] = 0;
             }
@@ -936,7 +955,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 15);
+      const diffThresh = +(document.getElementById('sensRange').value || 10);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -954,8 +973,8 @@
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
-            // Gentle valley check: darker than both sides by at least 5
-            const vGap = 5;
+            // Gentle valley check: darker than both sides by at least 4 (catches faint hairline cracks)
+            const vGap = 4;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
