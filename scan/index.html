@@ -644,9 +644,9 @@
     <div class="modal-box">
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 26 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="12" max="42" value="26" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" onchange="runAnalysis()" />
-          <span id="sensVal">26</span>
+        <label style="font-weight:700;">검출 민감도 (기본 22 · 낮을수록 민감)
+          <input type="range" id="sensRange" min="12" max="42" value="22" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" onchange="runAnalysis()" />
+          <span id="sensVal">22</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
           <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
@@ -957,7 +957,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 26);
+      const diffThresh = +(document.getElementById('sensRange').value || 22);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -975,8 +975,8 @@
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
-            // Deep crack valley check: must be noticeably darker than BOTH concrete sides (ignore rough surface bumps)
-            const vGap = 8;
+            // Deep crack valley check: noticeably darker than BOTH concrete sides (ignore rough surface bumps)
+            const vGap = 5;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap) || (gray[i - 2] - gVal > vGap && gray[i + 2] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap) || (gray[(y - 2) * imgW + x] - gVal > vGap && gray[(y + 2) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -1440,7 +1440,7 @@
       if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
       if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
       if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
-      if (saved.sensRange && saved.prefsVer === 5) {
+      if (saved.sensRange && saved.prefsVer === 6) {
         document.getElementById('sensRange').value = saved.sensRange;
         document.getElementById('sensVal').textContent = saved.sensRange;
       }
@@ -1449,7 +1449,7 @@
     function savePrefs() {
       try {
         localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
-          prefsVer: 5,
+          prefsVer: 6,
           siteName: document.getElementById('siteName').value,
           dongHo: document.getElementById('dongHo').value,
           floorInfo: document.getElementById('floorInfo').value,
