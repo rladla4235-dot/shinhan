@@ -1351,11 +1351,34 @@
     }
 
     try {
-      const savedSite = localStorage.getItem('shinhan_last_site');
-      if (savedSite) document.getElementById('siteName').value = savedSite;
+      const saved = JSON.parse(localStorage.getItem('shinhan_scan_prefs') || '{}');
+      if (saved.siteName) document.getElementById('siteName').value = saved.siteName;
+      if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
+      if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
+      if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
+      if (saved.sensRange) {
+        document.getElementById('sensRange').value = saved.sensRange;
+        document.getElementById('sensVal').textContent = saved.sensRange;
+      }
+      if (saved.warnMmInput) document.getElementById('warnMmInput').value = saved.warnMmInput;
+      if (saved.viewMode === '3d') viewMode = '3d';
     } catch {}
-    document.getElementById('siteName').addEventListener('change', e => {
-      try { localStorage.setItem('shinhan_last_site', e.target.value); } catch {}
+    function savePrefs() {
+      try {
+        localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
+          siteName: document.getElementById('siteName').value,
+          dongHo: document.getElementById('dongHo').value,
+          floorInfo: document.getElementById('floorInfo').value,
+          inspector: document.getElementById('inspector').value,
+          sensRange: document.getElementById('sensRange').value,
+          warnMmInput: document.getElementById('warnMmInput').value,
+          viewMode
+        }));
+      } catch {}
+    }
+    ['siteName', 'dongHo', 'floorInfo', 'inspector', 'sensRange', 'warnMmInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', savePrefs);
     });
 
     refreshHistCount();
