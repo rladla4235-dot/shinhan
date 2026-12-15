@@ -897,7 +897,7 @@
         const isSky = (b > r + 14 && b > g + 3 && gv > 120) || (y < imgH * 0.35 && gv > 215 && sat < 18);
         const isGlass = (b > r + 12 && b > g + 4);
         const isFoliage = (g > r + 6 && g > b + 6);
-        const isColorful = (sat > 58);
+        const isColorful = (sat > 32);
         const isGlare = (gv > 240);
         // Do NOT exclude dark crack pixels or beige concrete peeling!
         if (!isSky && !isGlass && !isFoliage && !isColorful && !isGlare) wallOk[i] = 1;
@@ -985,7 +985,7 @@
         }
       }
 
-      // Suppress only very dense railing/grating tiles (>22% mask density)
+      // Suppress dense railing/grating/prop-object tiles (>16% mask density)
       for (let ty = 0; ty < th; ty++) {
         for (let tx = 0; tx < tw; tx++) {
           let mCnt = 0, tot = 0;
@@ -997,7 +997,7 @@
               if (mask[yy * imgW + xx]) mCnt++;
             }
           }
-          if (tot > 0 && mCnt / tot > 0.22) {
+          if (tot > 0 && mCnt / tot > 0.16) {
             for (let yy = y0; yy < y1; yy++) {
               for (let xx = x0; xx < x1; xx++) mask[yy * imgW + xx] = 0;
             }
@@ -1046,7 +1046,30 @@
           const aspect = bw / Math.max(1, bh);
           if (aspect > 4.5 && bh < 24 && fillRatio > 0.45) continue; // skip straight horizontal window frames
           if (bh > bw * 5.5 && bw <= 16 && fillRatio > 0.25) continue; // skip straight vertical sash/pipe frames
-          if (cnt / Math.max(1, diag) > 13.0) continue; // skip dense grating/railing clusters
+          if (cnt / Math.max(1, diag) > 12.0) continue; // skip dense grating/railing/prop clusters
+
+          // Verify surrounding surface is neutral concrete (exclude colored/dark props & sharp material boundaries)
+          let bgSum = 0, bgSatSum = 0, bgCnt = 0, sameSideCnt = 0, sideCheckCnt = 0;
+          const step = Math.max(1, Math.floor(pts.length / 40));
+          for (let pi = 0; pi < pts.length; pi += step) {
+            const p = pts[pi];
+            const px = p % imgW, py = (p / imgW) | 0;
+            const lx = Math.max(0, px - 7), rx = Math.min(imgW - 1, px + 7);
+            const li = (py * imgW + lx) * 4, ri = (py * imgW + rx) * 4;
+            const lGray = gray[py * imgW + lx], rGray = gray[py * imgW + rx];
+            const lSat = Math.max(src[li], src[li + 1], src[li + 2]) - Math.min(src[li], src[li + 1], src[li + 2]);
+            const rSat = Math.max(src[ri], src[ri + 1], src[ri + 2]) - Math.min(src[ri], src[ri + 1], src[ri + 2]);
+            bgSum += lGray + rGray;
+            bgSatSum += lSat + rSat;
+            bgCnt += 2;
+            if (Math.abs(lGray - rGray) < 35) sameSideCnt++;
+            sideCheckCnt++;
+          }
+          if (bgCnt > 0) {
+            if (bgSatSum / bgCnt > 28) continue; // not neutral gray/beige concrete
+            if (bgSum / bgCnt < 92) continue;    // too dark (props/shadows/metal)
+            if (sideCheckCnt > 0 && sameSideCnt / sideCheckCnt < 0.55) continue; // boundary between two different materials
+          }
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag, pts });
         }
