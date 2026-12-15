@@ -371,11 +371,11 @@
     .action-row {
       padding: 10px;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     @media (max-width: 720px) {
-      .action-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .action-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .act-btn {
       border: 1px solid var(--border);
@@ -488,7 +488,7 @@
     }
     @media (max-width: 720px) {
       .dash-grid { grid-template-columns: 1fr; }
-      .action-row { grid-template-columns: repeat(2, 1fr); }
+      .action-row { grid-template-columns: repeat(3, 1fr); }
     }
     @media print {
       .app-header .header-actions, .bottom-dock, .panel-tools, .gps-btn { display: none !important; }
@@ -538,9 +538,6 @@
       <div class="action-row">
         <button type="button" class="act-btn primary" onclick="openPhotoSourceModal()">
           <span class="ico">📷</span><span>사진 촬영·업로드</span>
-        </button>
-        <button type="button" class="act-btn" onclick="openCompareModal()">
-          <span class="ico">📑</span><span>비교 보기</span>
         </button>
         <button type="button" class="act-btn" onclick="exportReportPDF()">
           <span class="ico">📊</span><span>보고서 생성 (PDF)</span>
