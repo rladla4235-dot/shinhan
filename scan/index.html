@@ -902,7 +902,7 @@
         if (!isSky && !isGlass && !isFoliage && !isColorful && !isGlare) wallOk[i] = 1;
       }
 
-      // Exclude window interiors (dark/glass tiles) + 48px (2-tile) frame margin around them
+      // Exclude window interiors (dark/shaded glass tiles < 96) + 2-tile frame margin around them
       const tSz = 24;
       const tw = Math.ceil(imgW / tSz), th = Math.ceil(imgH / tSz);
       const winTile = new Uint8Array(tw * th);
@@ -915,10 +915,10 @@
             for (let xx = x0; xx < x1; xx++) {
               const ii = yy * imgW + xx;
               tot++;
-              if (gray[ii] < 72 || !wallOk[ii]) badCnt++;
+              if (gray[ii] < 96 || !wallOk[ii]) badCnt++;
             }
           }
-          if (tot > 0 && badCnt / tot > 0.42) winTile[ty * tw + tx] = 1;
+          if (tot > 0 && badCnt / tot > 0.50) winTile[ty * tw + tx] = 1;
         }
       }
       for (let ty = 0; ty < th; ty++) {
@@ -1412,7 +1412,7 @@
       if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
       if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
       if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
-      if (saved.sensRange) {
+      if (saved.sensRange && saved.prefsVer === 2) {
         document.getElementById('sensRange').value = saved.sensRange;
         document.getElementById('sensVal').textContent = saved.sensRange;
       }
@@ -1422,6 +1422,7 @@
     function savePrefs() {
       try {
         localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
+          prefsVer: 2,
           siteName: document.getElementById('siteName').value,
           dongHo: document.getElementById('dongHo').value,
           floorInfo: document.getElementById('floorInfo').value,
