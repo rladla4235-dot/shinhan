@@ -902,44 +902,22 @@
         if (!isSky && !isGlass && !isFoliage && !isColorful && !isGlare) wallOk[i] = 1;
       }
 
-      // Exclude dark window interior & dense railing/frame tiles (40x40 tile + 1-tile dilation)
-      const tSz = 40;
+      // Exclude only truly dark window interiors (>48% very dark/non-wall in 32x32 tile)
+      const tSz = 32;
       const tw = Math.ceil(imgW / tSz), th = Math.ceil(imgH / tSz);
-      const badTile = new Uint8Array(tw * th);
       for (let ty = 0; ty < th; ty++) {
         for (let tx = 0; tx < tw; tx++) {
-          let badCnt = 0, darkCnt = 0, tot = 0;
+          let badCnt = 0, tot = 0;
           const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
           const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
           for (let yy = y0; yy < y1; yy++) {
             for (let xx = x0; xx < x1; xx++) {
               const ii = yy * imgW + xx;
               tot++;
-              if (gray[ii] < 78 || !wallOk[ii]) badCnt++;
-              if (gray[ii] < 112) darkCnt++;
+              if (gray[ii] < 48 || !wallOk[ii]) badCnt++;
             }
           }
-          if (tot > 0 && (badCnt / tot > 0.28 || darkCnt / tot > 0.42)) {
-            badTile[ty * tw + tx] = 1;
-          }
-        }
-      }
-      for (let ty = 0; ty < th; ty++) {
-        for (let tx = 0; tx < tw; tx++) {
-          let nearBad = badTile[ty * tw + tx];
-          if (!nearBad) {
-            for (let dy = -1; dy <= 1 && !nearBad; dy++) {
-              for (let dx = -1; dx <= 1; dx++) {
-                const ny = ty + dy, nx = tx + dx;
-                if (ny >= 0 && ny < th && nx >= 0 && nx < tw && badTile[ny * tw + nx]) {
-                  nearBad = 1; break;
-                }
-              }
-            }
-          }
-          if (nearBad) {
-            const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
-            const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
+          if (tot > 0 && badCnt / tot > 0.48) {
             for (let yy = y0; yy < y1; yy++) {
               for (let xx = x0; xx < x1; xx++) wallOk[yy * imgW + xx] = 0;
             }
@@ -958,7 +936,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 26);
+      const diffThresh = +(document.getElementById('sensRange').value || 22);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -976,8 +954,8 @@
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
-            // Valley check: crack must have brighter concrete on BOTH sides (either H or V or diag)
-            const vGap = 16;
+            // Gentle valley check: darker than both sides by at least 6
+            const vGap = 6;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -987,7 +965,7 @@
         }
       }
 
-      // Suppress dense railing/window-bar tiles where mask density is abnormally high (>16%)
+      // Suppress only very dense railing/grating tiles (>22% mask density)
       for (let ty = 0; ty < th; ty++) {
         for (let tx = 0; tx < tw; tx++) {
           let mCnt = 0, tot = 0;
@@ -999,7 +977,7 @@
               if (mask[yy * imgW + xx]) mCnt++;
             }
           }
-          if (tot > 0 && mCnt / tot > 0.16) {
+          if (tot > 0 && mCnt / tot > 0.22) {
             for (let yy = y0; yy < y1; yy++) {
               for (let xx = x0; xx < x1; xx++) mask[yy * imgW + xx] = 0;
             }
@@ -1044,9 +1022,9 @@
           if (fillRatio > 0.48) continue;
 
           const aspect = bw / Math.max(1, bh);
-          if (aspect > 3.5 && bh < 35) continue; // skip horizontal window/panel frames
-          if (bh > bw * 3.0 && bw < 45) continue; // skip vertical pipes/railings/window frames
-          if (cnt / Math.max(1, diag) > 9.5) continue; // skip dense grating/railing clusters
+          if (aspect > 3.8 && bh < 28) continue; // skip horizontal window/panel frames
+          if (bh > bw * 3.8 && bw < 32) continue; // skip vertical pipes/railings/window frames
+          if (cnt / Math.max(1, diag) > 13.0) continue; // skip dense grating/railing clusters
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag });
         }
@@ -1080,8 +1058,8 @@
         }
       }
 
-      // Keep only major concrete wall cracks (large length & pixel area)
-      const majorSegments = segments.filter(s => s.diag >= 80 && s.cnt >= 120);
+      // Keep concrete wall cracks (relaxed min size so shaded/distant cracks still detect)
+      const majorSegments = segments.filter(s => s.diag >= 55 && s.cnt >= 70);
       const cracks = majorSegments.map(s => {
         const lenM = +(s.diag * 0.0085).toFixed(2);
         const widthMm = +(Math.min(3.5, Math.max(0.5, (s.cnt / Math.max(1, s.diag)) * 0.28))).toFixed(1);
