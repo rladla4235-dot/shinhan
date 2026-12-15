@@ -211,8 +211,11 @@
     .canvas-stage canvas {
       display: block;
       max-width: 100%;
+      max-height: 520px;
+      width: auto;
       height: auto;
-      transform-origin: top left;
+      object-fit: contain;
+      transform-origin: center center;
     }
     .stage-hint {
       position: absolute;
@@ -649,9 +652,9 @@
     <div class="modal-box">
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 8 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="5" max="38" value="8" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
-          <span id="sensVal">8</span>
+        <label style="font-weight:700;">검출 민감도 (기본 12 · 낮을수록 민감)
+          <input type="range" id="sensRange" min="6" max="38" value="12" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
+          <span id="sensVal">12</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
           <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
@@ -955,7 +958,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 7);
+      const diffThresh = +(document.getElementById('sensRange').value || 12);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -1041,8 +1044,8 @@
           if (fillRatio > 0.48) continue;
 
           const aspect = bw / Math.max(1, bh);
-          if (aspect > 4.5 && bh < 24 && fillRatio > 0.55) continue; // skip straight horizontal window frames
-          if (bh > bw * 7.5 && bw < 16 && fillRatio > 0.65) continue; // skip straight vertical pipes/frames (keep vertical cracks)
+          if (aspect > 4.5 && bh < 24 && fillRatio > 0.45) continue; // skip straight horizontal window frames
+          if (bh > bw * 5.5 && bw <= 16 && fillRatio > 0.25) continue; // skip straight vertical sash/pipe frames
           if (cnt / Math.max(1, diag) > 13.0) continue; // skip dense grating/railing clusters
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag });
@@ -1077,8 +1080,8 @@
         }
       }
 
-      // Keep concrete wall cracks (including fine vertical/diagonal cracks)
-      const majorSegments = segments.filter(s => s.diag >= 40 && s.cnt >= 45);
+      // Keep concrete wall cracks
+      const majorSegments = segments.filter(s => s.diag >= 55 && s.cnt >= 65);
       const cracks = majorSegments.map(s => {
         const lenM = +(s.diag * 0.0085).toFixed(2);
         const widthMm = +(Math.min(3.5, Math.max(0.5, (s.cnt / Math.max(1, s.diag)) * 0.28))).toFixed(1);
@@ -1412,7 +1415,7 @@
       if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
       if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
       if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
-      if (saved.sensRange && saved.prefsVer === 2) {
+      if (saved.sensRange && saved.prefsVer === 3) {
         document.getElementById('sensRange').value = saved.sensRange;
         document.getElementById('sensVal').textContent = saved.sensRange;
       }
@@ -1422,7 +1425,7 @@
     function savePrefs() {
       try {
         localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
-          prefsVer: 2,
+          prefsVer: 3,
           siteName: document.getElementById('siteName').value,
           dongHo: document.getElementById('dongHo').value,
           floorInfo: document.getElementById('floorInfo').value,
