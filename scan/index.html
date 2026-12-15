@@ -371,11 +371,11 @@
     .action-row {
       padding: 10px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
     @media (max-width: 720px) {
-      .action-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .action-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .act-btn {
       border: 1px solid var(--border);
@@ -488,7 +488,7 @@
     }
     @media (max-width: 720px) {
       .dash-grid { grid-template-columns: 1fr; }
-      .action-row { grid-template-columns: repeat(3, 1fr); }
+      .action-row { grid-template-columns: repeat(2, 1fr); }
     }
     @media print {
       .app-header .header-actions, .bottom-dock, .panel-tools, .gps-btn { display: none !important; }
@@ -536,8 +536,12 @@
     <div class="dock-card">
       <div class="dock-head">점검 기능 · 촬영/업로드 시 자동 분석</div>
       <div class="action-row">
-        <button type="button" class="act-btn primary" onclick="openPhotoSourceModal()">
-          <span class="ico">📷</span><span>사진 촬영·업로드</span>
+        <div class="act-btn primary" style="position:relative;overflow:hidden;cursor:pointer;">
+          <span class="ico">📸</span><span>바로 사진 촬영</span>
+          <input type="file" id="directCameraInput" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleFileUpload(event)" />
+        </div>
+        <button type="button" class="act-btn" onclick="openPhotoSourceModal()">
+          <span class="ico">🖼️</span><span>앨범·동영상</span>
         </button>
         <button type="button" class="act-btn" onclick="exportReportPDF()">
           <span class="ico">📊</span><span>보고서 생성 (PDF)</span>
