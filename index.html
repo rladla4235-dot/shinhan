@@ -939,22 +939,52 @@
     footer {
       background: var(--navy-deep);
       color: rgba(255, 255, 255, 0.72);
-      padding: 28px 0 calc(28px + env(safe-area-inset-bottom));
+      padding: 32px 0 calc(32px + env(safe-area-inset-bottom));
       font-size: 13px;
+      line-height: 1.75;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .footer-inner {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 14px;
     }
 
-    @media (min-width: 720px) {
-      .footer-inner {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
+    .footer-brand {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+    }
+
+    .footer-row .sep {
+      color: rgba(255, 255, 255, 0.28);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.5);
     }
     /* Patents */
     .patent-band {
@@ -1667,9 +1697,28 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>신한건설주식회사 · 대표 김동성 · 사업자등록번호 416-81-82093</span>
-      <span>대전광역시 중구 산서로 71번길 13(사정동) · T. 042-487-7704 · F. 042-672-0477</span>
-      <span style="font-size:11px;opacity:0.7;">관리자 : 천성진</span>
+      <div class="footer-brand">신한건설주식회사</div>
+      <div class="footer-meta">
+        <div class="footer-row">
+          <span>대표이사 김동성</span>
+          <span class="sep">|</span>
+          <span>사업자등록번호 416-81-82093</span>
+        </div>
+        <div class="footer-row">
+          <span>대전광역시 중구 산서로 71번길 13(사정동)</span>
+        </div>
+        <div class="footer-row">
+          <span>T. <a href="tel:042-487-7704" style="color:inherit;text-decoration:none;">042-487-7704</a></span>
+          <span class="sep">|</span>
+          <span>F. 042-672-0477</span>
+          <span class="sep">|</span>
+          <span>E. shinhan093@hanmail.net</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>SHINHAN CONSTRUCTION CO., LTD.</span>
+        <span>관리자 : 천성진</span>
+      </div>
     </div>
   </footer>
 
