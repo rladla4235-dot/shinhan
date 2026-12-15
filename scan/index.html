@@ -652,9 +652,9 @@
     <div class="modal-box">
       <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
       <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 12 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="6" max="38" value="12" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
-          <span id="sensVal">12</span>
+        <label style="font-weight:700;">검출 민감도 (기본 20 · 낮을수록 민감)
+          <input type="range" id="sensRange" min="8" max="38" value="20" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" />
+          <span id="sensVal">20</span>
         </label>
         <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
           <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
@@ -958,7 +958,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 12);
+      const diffThresh = +(document.getElementById('sensRange').value || 20);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -1020,8 +1020,10 @@
           queue[tail++] = start;
           vis[start] = 1;
           let minX = x, maxX = x, minY = y, maxY = y, cnt = 0;
+          const pts = [];
           while (head < tail) {
             const p = queue[head++];
+            pts.push(p);
             const px = p % imgW, py = (p / imgW) | 0;
             cnt++;
             if (px < minX) minX = px; if (px > maxX) maxX = px;
@@ -1048,7 +1050,7 @@
           if (bh > bw * 5.5 && bw <= 16 && fillRatio > 0.25) continue; // skip straight vertical sash/pipe frames
           if (cnt / Math.max(1, diag) > 13.0) continue; // skip dense grating/railing clusters
 
-          segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag });
+          segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag, pts });
         }
       }
 
@@ -1070,6 +1072,7 @@
               s1.maxX = Math.max(s1.maxX, s2.maxX);
               s1.maxY = Math.max(s1.maxY, s2.maxY);
               s1.cnt += s2.cnt;
+              for (let k = 0; k < s2.pts.length; k++) s1.pts.push(s2.pts[k]);
               s1.bw = s1.maxX - s1.minX + 1;
               s1.bh = s1.maxY - s1.minY + 1;
               s1.diag = Math.hypot(s1.bw, s1.bh);
@@ -1084,6 +1087,8 @@
 
       // Keep only major large concrete wall cracks
       const majorSegments = segments.filter(s => s.diag >= 140 && s.cnt >= 160);
+      const crackPixel = new Uint8Array(n);
+      majorSegments.forEach(s => { for (let k = 0; k < s.pts.length; k++) crackPixel[s.pts[k]] = 1; });
       const cracks = majorSegments.map(s => {
         const lenM = +(s.diag * 0.0085).toFixed(2);
         const widthMm = +(Math.min(3.5, Math.max(0.5, (s.cnt / Math.max(1, s.diag)) * 0.28))).toFixed(1);
@@ -1095,14 +1100,12 @@
       const topCracks = cracks.slice(0, 5);
       lastReport = { cracks: topCracks };
 
-      // Draw Result Canvas
+      // Draw Result Canvas (highlight ONLY actual major crack pixels, never surface texture noise)
       resCtx.drawImage(origCanvas, 0, 0);
       const rImg = resCtx.getImageData(0, 0, imgW, imgH);
-      const inTopCrack = (px, py) => topCracks.some(c => px >= c.minX && px <= c.maxX && py >= c.minY && py <= c.maxY);
       if (viewMode === '3d') {
         for (let i = 0; i < n; i++) {
-          const px = i % imgW, py = (i / imgW) | 0;
-          if (mask[i] && inTopCrack(px, py)) {
+          if (crackPixel[i]) {
             rImg.data[i * 4] = 239;
             rImg.data[i * 4 + 1] = 68;
             rImg.data[i * 4 + 2] = 68;
@@ -1114,8 +1117,7 @@
         }
       } else {
         for (let i = 0; i < n; i++) {
-          const px = i % imgW, py = (i / imgW) | 0;
-          if (mask[i] && inTopCrack(px, py)) {
+          if (crackPixel[i]) {
             rImg.data[i * 4] = 239;
             rImg.data[i * 4 + 1] = 68;
             rImg.data[i * 4 + 2] = 68;
@@ -1428,7 +1430,7 @@
       if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
       if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
       if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
-      if (saved.sensRange && saved.prefsVer === 3) {
+      if (saved.sensRange && saved.prefsVer === 4) {
         document.getElementById('sensRange').value = saved.sensRange;
         document.getElementById('sensVal').textContent = saved.sensRange;
       }
@@ -1438,7 +1440,7 @@
     function savePrefs() {
       try {
         localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
-          prefsVer: 3,
+          prefsVer: 4,
           siteName: document.getElementById('siteName').value,
           dongHo: document.getElementById('dongHo').value,
           floorInfo: document.getElementById('floorInfo').value,
