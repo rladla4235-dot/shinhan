@@ -371,11 +371,11 @@
     .action-row {
       padding: 10px;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
     @media (max-width: 720px) {
-      .action-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .action-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .act-btn {
       border: 1px solid var(--border);
@@ -488,7 +488,7 @@
     }
     @media (max-width: 720px) {
       .dash-grid { grid-template-columns: 1fr; }
-      .action-row { grid-template-columns: repeat(3, 1fr); }
+      .action-row { grid-template-columns: repeat(2, 1fr); }
     }
     @media print {
       .app-header .header-actions, .bottom-dock, .panel-tools, .gps-btn { display: none !important; }
@@ -547,9 +547,6 @@
         </button>
         <button type="button" class="act-btn" onclick="exportExcelCSV()">
           <span class="ico">⬇️</span><span>결과 저장</span>
-        </button>
-        <button type="button" class="act-btn success" onclick="completeInspection()">
-          <span class="ico">✅</span><span>점검 완료</span>
         </button>
       </div>
     </div>
