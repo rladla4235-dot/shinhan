@@ -625,9 +625,6 @@
 
   <footer style="text-align:center;font-size:11px;color:#748296;padding:8px 12px calc(14px + env(safe-area-inset-bottom));">신한건설주식회사 · 관리자 : 천성진</footer>
 
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFileUpload(event)" />
-  <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(event)" />
-  <input type="file" id="videoInput" accept="video/*" style="display:none;" onchange="handleVideoUpload(event)" />
   <canvas id="origCanvas" style="display:none;"></canvas>
 
   <!-- History Modal -->
@@ -677,9 +674,22 @@
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-head"><span>📷 현장 사진 촬영 · 불러오기</span><button class="modal-close" onclick="closeModal('photoSourceModal')">×</button></div>
       <div class="modal-body" style="gap:10px;">
-        <label for="cameraInput" class="act-btn primary" style="padding:15px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">📸 카메라로 바로 촬영</label>
-        <label for="fileInput" class="act-btn" style="padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">🖼️ 앨범에서 사진 선택 (여러 장)</label>
-        <label for="videoInput" class="act-btn" style="padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">🎥 동영상 촬영 / 영상 업로드</label>
+        <div class="act-btn primary" style="position:relative;overflow:hidden;padding:15px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
+          <span>📸 카메라로 바로 촬영</span>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleFileUpload(event)" />
+        </div>
+        <div class="act-btn" style="position:relative;overflow:hidden;padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
+          <span>🖼️ 앨범에서 사진 선택 (여러 장)</span>
+          <input type="file" id="fileInput" accept="image/*" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleFileUpload(event)" />
+        </div>
+        <div class="act-btn" style="position:relative;overflow:hidden;padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
+          <span>🎥 동영상 바로 촬영</span>
+          <input type="file" id="videoCamInput" accept="video/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleVideoUpload(event)" />
+        </div>
+        <div class="act-btn" style="position:relative;overflow:hidden;padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
+          <span>🎬 동영상 파일 선택</span>
+          <input type="file" id="videoInput" accept="video/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleVideoUpload(event)" />
+        </div>
       </div>
     </div>
   </div>
