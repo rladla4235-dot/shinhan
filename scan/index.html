@@ -902,22 +902,23 @@
         if (!isSky && !isGlass && !isFoliage && !isColorful && !isGlare) wallOk[i] = 1;
       }
 
-      // Exclude large dark window interior tiles (>52% dark/non-wall in 24x24 tile)
-      const tSz = 24;
+      // Exclude dark window interior & dense railing/frame tiles (40x40 tile)
+      const tSz = 40;
       const tw = Math.ceil(imgW / tSz), th = Math.ceil(imgH / tSz);
       for (let ty = 0; ty < th; ty++) {
         for (let tx = 0; tx < tw; tx++) {
-          let badCnt = 0, tot = 0;
+          let badCnt = 0, darkCnt = 0, tot = 0;
           const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
           const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
           for (let yy = y0; yy < y1; yy++) {
             for (let xx = x0; xx < x1; xx++) {
               const ii = yy * imgW + xx;
               tot++;
-              if (gray[ii] < 62 || !wallOk[ii]) badCnt++;
+              if (gray[ii] < 72 || !wallOk[ii]) badCnt++;
+              if (gray[ii] < 105) darkCnt++;
             }
           }
-          if (tot > 0 && badCnt / tot > 0.52) {
+          if (tot > 0 && (badCnt / tot > 0.38 || darkCnt / tot > 0.55)) {
             for (let yy = y0; yy < y1; yy++) {
               for (let xx = x0; xx < x1; xx++) wallOk[yy * imgW + xx] = 0;
             }
@@ -939,10 +940,10 @@
       const diffThresh = +(document.getElementById('sensRange').value || 26);
       const mask = new Uint8Array(n);
       const rad = 7;
-      const xStart = roiRect ? Math.max(1, roiRect.x0) : 1;
-      const xEnd = roiRect ? Math.min(imgW - 2, roiRect.x1) : imgW - 2;
-      const yStart = roiRect ? Math.max(1, roiRect.y0) : 1;
-      const yEnd = roiRect ? Math.min(imgH - 2, roiRect.y1) : imgH - 2;
+      const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
+      const xEnd = roiRect ? Math.min(imgW - 5, roiRect.x1) : imgW - 5;
+      const yStart = roiRect ? Math.max(4, roiRect.y0) : 4;
+      const yEnd = roiRect ? Math.min(imgH - 5, roiRect.y1) : imgH - 5;
 
       for (let y = yStart; y <= yEnd; y++) {
         const y0 = Math.max(0, y - rad), y1 = Math.min(imgH - 1, y + rad);
@@ -952,7 +953,36 @@
           const x0 = Math.max(0, x - rad), x1 = Math.min(imgW - 1, x + rad);
           const area = (x1 - x0 + 1) * (y1 - y0 + 1);
           const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
-          if (sum / area - gray[i] > diffThresh) mask[i] = 1;
+          const gVal = gray[i];
+          if (sum / area - gVal > diffThresh) {
+            // Valley check: crack must have brighter concrete on BOTH sides (either H or V or diag)
+            const vGap = 16;
+            const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap);
+            const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap);
+            const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
+            const d2Valley = (gray[(y - 3) * imgW + (x + 3)] - gVal > vGap && gray[(y + 3) * imgW + (x - 3)] - gVal > vGap);
+            if (hValley || vValley || d1Valley || d2Valley) mask[i] = 1;
+          }
+        }
+      }
+
+      // Suppress dense railing/window-bar tiles where mask density is abnormally high (>16%)
+      for (let ty = 0; ty < th; ty++) {
+        for (let tx = 0; tx < tw; tx++) {
+          let mCnt = 0, tot = 0;
+          const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
+          const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
+          for (let yy = y0; yy < y1; yy++) {
+            for (let xx = x0; xx < x1; xx++) {
+              tot++;
+              if (mask[yy * imgW + xx]) mCnt++;
+            }
+          }
+          if (tot > 0 && mCnt / tot > 0.16) {
+            for (let yy = y0; yy < y1; yy++) {
+              for (let xx = x0; xx < x1; xx++) mask[yy * imgW + xx] = 0;
+            }
+          }
         }
       }
 
@@ -993,14 +1023,14 @@
           if (fillRatio > 0.48) continue;
 
           const aspect = bw / Math.max(1, bh);
-          if (aspect > 3.2 && bh < 24) continue; // skip horizontal window/panel frames
-          if (bh > bw * 6 && bw <= 4 && fillRatio > 0.72) continue; // skip straight vertical pipes/frames
+          if (aspect > 3.8 && bh < 26) continue; // skip horizontal window/panel frames
+          if (bh > bw * 4.5 && bw < 18) continue; // skip straight vertical pipes/railings/corners
 
           segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag });
         }
       }
 
-      // Merge nearby segments belonging to the same continuous crack line (distance < 24px)
+      // Merge nearby segments belonging to the same continuous crack line (distance <= 10px)
       let merged = true;
       while (merged) {
         merged = false;
@@ -1010,7 +1040,7 @@
             const dx = Math.max(0, Math.max(s1.minX - s2.maxX, s2.minX - s1.maxX));
             const dy = Math.max(0, Math.max(s1.minY - s2.maxY, s2.minY - s1.maxY));
             const dist = Math.hypot(dx, dy);
-            if (dist <= 24) {
+            if (dist <= 10) {
               s1.minX = Math.min(s1.minX, s2.minX);
               s1.minY = Math.min(s1.minY, s2.minY);
               s1.maxX = Math.max(s1.maxX, s2.maxX);
