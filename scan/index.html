@@ -1130,7 +1130,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 16);
+      const diffThresh = +(document.getElementById('sensRange').value || 12);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -1283,7 +1283,13 @@
       }
 
       // Keep only major large concrete wall cracks
-      const majorSegments = segments.filter(s => s.diag >= 140 && s.cnt >= 160);
+      const majorSegments = segments.filter(s => {
+        const bw = s.maxX - s.minX + 1, bh = s.maxY - s.minY + 1;
+        const longSide = Math.max(bw, bh), shortSide = Math.max(1, Math.min(bw, bh));
+        if (s.diag >= 140 && s.cnt >= 160) return true;
+        if (s.diag >= 85 && s.cnt >= 48 && longSide / shortSide >= 1.6) return true;
+        return false;
+      });
       const crackPixel = new Uint8Array(n);
       majorSegments.forEach(s => { for (let k = 0; k < s.pts.length; k++) crackPixel[s.pts[k]] = 1; });
       const cracks = majorSegments.map(s => {
