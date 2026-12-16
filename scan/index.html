@@ -755,10 +755,10 @@
       </div>
       <div class="map3d-wrap">
         <div class="face-tabs" id="dongTabs3d">
-          <button type="button" class="face-tab active" data-dong="101동" onclick="select3DDong('101동')">🏢 101동 (판상형)</button>
-          <button type="button" class="face-tab" data-dong="102동" onclick="select3DDong('102동')">🏙️ 102동 (타워형)</button>
-          <button type="button" class="face-tab" data-dong="103동" onclick="select3DDong('103동')">🏬 103동 (중층형)</button>
-          <button type="button" class="face-tab" data-dong="104동" onclick="select3DDong('104동')">🏛️ 104동 (광폭형)</button>
+          <button type="button" class="face-tab active" data-dong="101동" onclick="select3DDong('101동')">🏢 101동 (저층 5F)</button>
+          <button type="button" class="face-tab" data-dong="102동" onclick="select3DDong('102동')">🏢 102동 (저층 4F)</button>
+          <button type="button" class="face-tab" data-dong="103동" onclick="select3DDong('103동')">🏢 103동 (저층 5F)</button>
+          <button type="button" class="face-tab" data-dong="104동" onclick="select3DDong('104동')">🏢 104동 (저층 4F)</button>
         </div>
         <div class="map3d-controls">
           <div class="face-tabs">
@@ -768,9 +768,9 @@
             <button type="button" class="face-tab" data-face="left" onclick="select3DFace('left', 90)">좌측(서) (<span id="cnt3d-left">0</span>)</button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d - 0.25)">🔍-</button>
+            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d - 0.4)">🔍-</button>
             <button type="button" class="face-tab" onclick="set3DZoom(1)">100%</button>
-            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d + 0.25)">🔍+</button>
+            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d + 0.4)">🔍+</button>
             <span id="faceSummary3d" style="font-size:12px;color:#475569;font-weight:700;">101동 · 전면(남) 선택</span>
           </div>
         </div>
@@ -1669,10 +1669,10 @@
     let active3DDong = '101동';
     let active3DFace = 'front';
     const DONG_SHAPES = {
-      '101동': { label: '판상형 20F', w: 224, h: 180, d: 76, bg: 'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%)', roof: '#475569', gridX: 22, gridY: 11 },
-      '102동': { label: '타워형 28F', w: 126, h: 222, d: 118, bg: 'linear-gradient(180deg, #eff6ff 0%, #bfdbfe 100%)', roof: '#1e3a8a', gridX: 18, gridY: 9 },
-      '103동': { label: '중층형 15F', w: 184, h: 144, d: 86, bg: 'linear-gradient(180deg, #fefce8 0%, #e7e5e4 100%)', roof: '#78716c', gridX: 20, gridY: 12 },
-      '104동': { label: '광폭형 22F', w: 256, h: 164, d: 92, bg: 'linear-gradient(180deg, #f1f5f9 0%, #94a3b8 100%)', roof: '#334155', gridX: 24, gridY: 10 }
+      '101동': { label: '저층 5F', w: 220, h: 112, d: 86, bg: 'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%)', roof: '#475569', gridX: 22, gridY: 16 },
+      '102동': { label: '저층 4F', w: 210, h: 98, d: 84, bg: 'linear-gradient(180deg, #eff6ff 0%, #bfdbfe 100%)', roof: '#1e3a8a', gridX: 22, gridY: 16 },
+      '103동': { label: '저층 5F', w: 230, h: 112, d: 88, bg: 'linear-gradient(180deg, #fefce8 0%, #e7e5e4 100%)', roof: '#78716c', gridX: 22, gridY: 16 },
+      '104동': { label: '저층 4F', w: 216, h: 98, d: 84, bg: 'linear-gradient(180deg, #f1f5f9 0%, #94a3b8 100%)', roof: '#334155', gridX: 22, gridY: 16 }
     };
     const complexCracks3D = {
       '101동': { front: [], right: [], back: [], left: [] },
@@ -1725,7 +1725,7 @@
     }
 
     function set3DZoom(val) {
-      zoom3d = Math.max(0.6, Math.min(2.4, Number(val) || 1));
+      zoom3d = Math.max(0.55, Math.min(4.5, Number(val) || 1));
       applyCubeTransform();
     }
 
