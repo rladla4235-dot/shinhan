@@ -1130,7 +1130,7 @@
         }
       }
 
-      const diffThresh = +(document.getElementById('sensRange').value || 22);
+      const diffThresh = +(document.getElementById('sensRange').value || 16);
       const mask = new Uint8Array(n);
       const rad = 7;
       const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
@@ -1149,7 +1149,7 @@
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
             // Crack valley check: darker than BOTH sides (ignore shallow bumps while keeping thin crack links)
-            const vGap = 3;
+            const vGap = 2;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap) || (gray[i - 2] - gVal > vGap && gray[i + 2] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap) || (gray[(y - 2) * imgW + x] - gVal > vGap && gray[(y + 2) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -1358,7 +1358,7 @@
       } else {
         tbody.innerHTML = topCracks.map(c => `<tr><td>${c.locLabel}</td><td>${c.lenM} m</td><td style="color:#dc2626;font-weight:800;">${c.widthMm} mm</td></tr>`).join('');
       }
-      update3DFaceFromAnalysis(topCracks, W, H);
+      update3DFaceFromAnalysis(topCracks, imgW, imgH);
     }
 
     function renderZoomCard(canvasId, box, lblId, badgeId, lblTxt, badgeTxt) {
