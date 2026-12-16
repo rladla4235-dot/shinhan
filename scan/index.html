@@ -755,10 +755,10 @@
       </div>
       <div class="map3d-wrap">
         <div class="face-tabs" id="dongTabs3d">
-          <button type="button" class="face-tab active" data-dong="101동" onclick="select3DDong('101동')">🏢 101동</button>
-          <button type="button" class="face-tab" data-dong="102동" onclick="select3DDong('102동')">🏢 102동</button>
-          <button type="button" class="face-tab" data-dong="103동" onclick="select3DDong('103동')">🏢 103동</button>
-          <button type="button" class="face-tab" data-dong="104동" onclick="select3DDong('104동')">🏢 104동</button>
+          <button type="button" class="face-tab active" data-dong="101동" onclick="select3DDong('101동')">🏢 101동 (판상형)</button>
+          <button type="button" class="face-tab" data-dong="102동" onclick="select3DDong('102동')">🏙️ 102동 (타워형)</button>
+          <button type="button" class="face-tab" data-dong="103동" onclick="select3DDong('103동')">🏬 103동 (중층형)</button>
+          <button type="button" class="face-tab" data-dong="104동" onclick="select3DDong('104동')">🏛️ 104동 (광폭형)</button>
         </div>
         <div class="map3d-controls">
           <div class="face-tabs">
@@ -1662,6 +1662,12 @@
     // 3D Apartment Complex Crack Map Logic
     let active3DDong = '101동';
     let active3DFace = 'front';
+    const DONG_SHAPES = {
+      '101동': { label: '판상형 20F', w: 224, h: 180, d: 76, bg: 'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%)', roof: '#475569', gridX: 22, gridY: 11 },
+      '102동': { label: '타워형 28F', w: 126, h: 222, d: 118, bg: 'linear-gradient(180deg, #eff6ff 0%, #bfdbfe 100%)', roof: '#1e3a8a', gridX: 18, gridY: 9 },
+      '103동': { label: '중층형 15F', w: 184, h: 144, d: 86, bg: 'linear-gradient(180deg, #fefce8 0%, #e7e5e4 100%)', roof: '#78716c', gridX: 20, gridY: 12 },
+      '104동': { label: '광폭형 22F', w: 256, h: 164, d: 92, bg: 'linear-gradient(180deg, #f1f5f9 0%, #94a3b8 100%)', roof: '#334155', gridX: 24, gridY: 10 }
+    };
     const complexCracks3D = {
       '101동': { front: [], right: [], back: [], left: [] },
       '102동': { front: [], right: [], back: [], left: [] },
@@ -1669,6 +1675,32 @@
       '104동': { front: [], right: [], back: [], left: [] }
     };
     let rotX3d = -16, rotY3d = -26, zoom3d = 1;
+
+    function applyDongGeometry(dong) {
+      const s = DONG_SHAPES[dong] || DONG_SHAPES['101동'];
+      const cube = document.getElementById('bldgCube');
+      if (!cube) return;
+      cube.style.width = s.w + 'px';
+      cube.style.height = s.h + 'px';
+      const front = document.getElementById('face3d-front');
+      const back  = document.getElementById('face3d-back');
+      const right = document.getElementById('face3d-right');
+      const left  = document.getElementById('face3d-left');
+      const roof  = document.getElementById('roofLabel3d');
+      const wallPattern = `repeating-linear-gradient(to bottom, rgba(71,85,105,0.22) 0 1px, transparent 1px ${s.gridY}px), repeating-linear-gradient(to right, rgba(71,85,105,0.16) 0 1px, transparent 1px ${s.gridX}px), ${s.bg}`;
+      [front, back, right, left].forEach(el => { if (el) el.style.background = wallPattern; });
+      if (front) { front.style.width = s.w + 'px'; front.style.left = '0px'; front.style.transform = `rotateY(0deg) translateZ(${s.d / 2}px)`; }
+      if (back)  { back.style.width = s.w + 'px';  back.style.left = '0px';  back.style.transform = `rotateY(180deg) translateZ(${s.d / 2}px)`; }
+      if (right) { right.style.width = s.d + 'px'; right.style.left = ((s.w - s.d) / 2) + 'px'; right.style.transform = `rotateY(90deg) translateZ(${s.w / 2}px)`; }
+      if (left)  { left.style.width = s.d + 'px';  left.style.left = ((s.w - s.d) / 2) + 'px';  left.style.transform = `rotateY(-90deg) translateZ(${s.w / 2}px)`; }
+      if (roof) {
+        roof.style.width = s.w + 'px';
+        roof.style.height = s.d + 'px';
+        roof.style.top = ((s.h - s.d) / 2) + 'px';
+        roof.style.background = s.roof;
+        roof.style.transform = `rotateX(90deg) translateZ(${s.h / 2}px)`;
+      }
+    }
 
     function applyCubeTransform() {
       const cube = document.getElementById('bldgCube');
@@ -1706,6 +1738,7 @@
     }
 
     function render3DBuildingMap() {
+      applyDongGeometry(active3DDong);
       const dongMap = complexCracks3D[active3DDong] || (complexCracks3D[active3DDong] = { front: [], right: [], back: [], left: [] });
       const faces = [
         { k: 'front', label: '전면(남)' },
