@@ -749,8 +749,8 @@
       <div class="dock-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <span>🏢 아파트 단지 3D 외벽 균열 맵</span>
         <label class="face-tab" style="background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer;">
-          📸 외벽 다중 사진 일괄 매핑
-          <input type="file" accept="image/*" multiple style="display:none;" onchange="handleDroneMultiUpload(event)" />
+          📸 외벽 4면 사진·영상 일괄 매핑
+          <input type="file" accept="image/*,video/*" multiple style="display:none;" onchange="handleDroneMultiUpload(event)" />
         </label>
       </div>
       <div class="map3d-wrap">
@@ -1674,10 +1674,14 @@
       '103동': { front: [], right: [], back: [], left: [] },
       '104동': { front: [], right: [], back: [], left: [] }
     };
+    const complexTextures3D = {
+      '101동': {}, '102동': {}, '103동': {}, '104동': {}
+    };
     let rotX3d = -16, rotY3d = -26, zoom3d = 1;
 
     function applyDongGeometry(dong) {
       const s = DONG_SHAPES[dong] || DONG_SHAPES['101동'];
+      const texMap = complexTextures3D[dong] || {};
       const cube = document.getElementById('bldgCube');
       if (!cube) return;
       cube.style.width = s.w + 'px';
@@ -1688,7 +1692,14 @@
       const left  = document.getElementById('face3d-left');
       const roof  = document.getElementById('roofLabel3d');
       const wallPattern = `repeating-linear-gradient(to bottom, rgba(71,85,105,0.22) 0 1px, transparent 1px ${s.gridY}px), repeating-linear-gradient(to right, rgba(71,85,105,0.16) 0 1px, transparent 1px ${s.gridX}px), ${s.bg}`;
-      [front, back, right, left].forEach(el => { if (el) el.style.background = wallPattern; });
+      [['front', front], ['back', back], ['right', right], ['left', left]].forEach(([k, el]) => {
+        if (!el) return;
+        if (texMap[k]) {
+          el.style.background = `url(${texMap[k]}) center / cover no-repeat`;
+        } else {
+          el.style.background = wallPattern;
+        }
+      });
       if (front) { front.style.width = s.w + 'px'; front.style.left = '0px'; front.style.transform = `rotateY(0deg) translateZ(${s.d / 2}px)`; }
       if (back)  { back.style.width = s.w + 'px';  back.style.left = '0px';  back.style.transform = `rotateY(180deg) translateZ(${s.d / 2}px)`; }
       if (right) { right.style.width = s.d + 'px'; right.style.left = ((s.w - s.d) / 2) + 'px'; right.style.transform = `rotateY(90deg) translateZ(${s.w / 2}px)`; }
@@ -1772,17 +1783,57 @@
         lenM: c.lenM,
         widthMm: c.widthMm
       }));
+      try {
+        const texMap = complexTextures3D[dong] || (complexTextures3D[dong] = {});
+        const rc = document.getElementById('resCanvas');
+        if (rc && rc.width > 0) texMap[active3DFace] = rc.toDataURL('image/jpeg', 0.82);
+      } catch {}
       render3DBuildingMap();
     }
 
     async function handleDroneMultiUpload(e) {
-      const files = Array.from(e.target.files || []).slice(0, 4);
+      const files = Array.from(e.target.files || []);
       if (!files.length) return;
       const order = ['front', 'right', 'back', 'left'];
-      showToast(`외벽 사진 ${files.length}장을 3D 외벽에 매핑 중...`);
-      for (let i = 0; i < files.length; i++) {
-        const face = order[i];
-        active3DFace = face;
+      if (files[0].type && files[0].type.startsWith('video/')) {
+        showToast('동영상에서 동·서·남·북 4면 장면을 추출해 3D 실사 매핑 중...');
+        const vUrl = URL.createObjectURL(files[0]);
+        const video = document.createElement('video');
+        video.src = vUrl;
+        video.muted = true;
+        video.playsInline = true;
+        await new Promise((res, rej) => {
+          video.onloadedmetadata = res;
+          video.onerror = rej;
+        }).catch(() => {});
+        const dur = Math.max(1, video.duration || 4);
+        const ratios = [0.1, 0.35, 0.6, 0.85];
+        const tmpC = document.createElement('canvas');
+        tmpC.width = video.videoWidth || 960;
+        tmpC.height = video.videoHeight || 540;
+        const tCtx = tmpC.getContext('2d');
+        for (let i = 0; i < 4; i++) {
+          active3DFace = order[i];
+          video.currentTime = Math.min(dur - 0.05, dur * ratios[i]);
+          await new Promise(res => { video.onseeked = res; setTimeout(res, 600); });
+          tCtx.drawImage(video, 0, 0, tmpC.width, tmpC.height);
+          const dataUrl = tmpC.toDataURL('image/jpeg', 0.9);
+          await new Promise(res => {
+            const img = new Image();
+            img.onload = () => { loadImageObj(img); setTimeout(res, 120); };
+            img.src = dataUrl;
+          });
+        }
+        URL.revokeObjectURL(vUrl);
+        select3DFace('front', -28);
+        showToast('동영상 4면 실사 3D 균열 매핑 완료!');
+        e.target.value = '';
+        return;
+      }
+      const picFiles = files.slice(0, 4);
+      showToast(`외벽 사진 ${picFiles.length}장을 3D 실사 외벽에 매핑 중...`);
+      for (let i = 0; i < picFiles.length; i++) {
+        active3DFace = order[i];
         await new Promise(res => {
           const r = new FileReader();
           r.onload = ev => {
@@ -1790,11 +1841,12 @@
             img.onload = () => { loadImageObj(img); setTimeout(res, 120); };
             img.src = ev.target.result;
           };
-          r.readAsDataURL(files[i]);
+          r.readAsDataURL(picFiles[i]);
         });
       }
       select3DFace('front', -28);
-      showToast(`외벽 ${files.length}면 3D 균열 매핑 완료!`);
+      showToast(`외벽 ${picFiles.length}면 실사 3D 균열 매핑 완료!`);
+      e.target.value = '';
     }
 
     (function init3DDrag() {
