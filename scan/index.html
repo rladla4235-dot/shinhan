@@ -477,8 +477,8 @@
       pointer-events: none;
     }
     .bldg-cube {
-      width: 140px;
-      height: 190px;
+      width: 220px;
+      height: 184px;
       position: relative;
       transform-style: preserve-3d;
       transition: transform 0.14s ease-out;
@@ -487,19 +487,19 @@
       position: absolute;
       inset: 0;
       background:
-        repeating-linear-gradient(to bottom, rgba(148,163,184,0.18) 0 1px, transparent 1px 19px),
-        repeating-linear-gradient(to right, rgba(148,163,184,0.14) 0 1px, transparent 1px 28px),
-        linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
-      border: 1.5px solid rgba(51,65,85,0.55);
+        repeating-linear-gradient(to bottom, rgba(100,116,139,0.22) 0 1px, transparent 1px 12px),
+        repeating-linear-gradient(to right, rgba(100,116,139,0.16) 0 1px, transparent 1px 22px),
+        linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      border: 1.5px solid rgba(51,65,85,0.6);
       backface-visibility: visible;
       overflow: hidden;
     }
     .bldg-face.roof {
-      width: 140px;
-      height: 140px;
-      top: 25px;
-      background: linear-gradient(135deg, #94a3b8, #64748b);
-      transform: rotateX(90deg) translateZ(95px);
+      width: 220px;
+      height: 80px;
+      top: 52px;
+      background: linear-gradient(135deg, #64748b, #475569);
+      transform: rotateX(90deg) translateZ(92px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -507,10 +507,10 @@
       font-size: 11px;
       font-weight: 800;
     }
-    .bldg-face.front { transform: rotateY(0deg) translateZ(70px); }
-    .bldg-face.right { transform: rotateY(90deg) translateZ(70px); }
-    .bldg-face.back  { transform: rotateY(180deg) translateZ(70px); }
-    .bldg-face.left  { transform: rotateY(-90deg) translateZ(70px); }
+    .bldg-face.front { width: 220px; transform: rotateY(0deg) translateZ(40px); }
+    .bldg-face.back  { width: 220px; transform: rotateY(180deg) translateZ(40px); }
+    .bldg-face.right { width: 80px; left: 70px; transform: rotateY(90deg) translateZ(110px); }
+    .bldg-face.left  { width: 80px; left: 70px; transform: rotateY(-90deg) translateZ(110px); }
     .face-badge {
       position: absolute;
       top: 4px;
@@ -747,21 +747,32 @@
   <section class="bottom-dock" style="grid-template-columns:1fr;">
     <div class="dock-card">
       <div class="dock-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <span>🏢 3D 외벽 전체 균열 맵 (드론 4면)</span>
+        <span>🏢 아파트 단지 3D 외벽 균열 맵</span>
         <label class="face-tab" style="background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer;">
           🛸 드론 다중 사진 일괄 매핑
           <input type="file" accept="image/*" multiple style="display:none;" onchange="handleDroneMultiUpload(event)" />
         </label>
       </div>
       <div class="map3d-wrap">
+        <div class="face-tabs" id="dongTabs3d">
+          <button type="button" class="face-tab active" data-dong="101동" onclick="select3DDong('101동')">🏢 101동</button>
+          <button type="button" class="face-tab" data-dong="102동" onclick="select3DDong('102동')">🏢 102동</button>
+          <button type="button" class="face-tab" data-dong="103동" onclick="select3DDong('103동')">🏢 103동</button>
+          <button type="button" class="face-tab" data-dong="104동" onclick="select3DDong('104동')">🏢 104동</button>
+        </div>
         <div class="map3d-controls">
           <div class="face-tabs">
-            <button type="button" class="face-tab active" data-face="front" onclick="select3DFace('front', 0)">전면 (<span id="cnt3d-front">0</span>)</button>
-            <button type="button" class="face-tab" data-face="right" onclick="select3DFace('right', -90)">우측 (<span id="cnt3d-right">0</span>)</button>
-            <button type="button" class="face-tab" data-face="back" onclick="select3DFace('back', -180)">후면 (<span id="cnt3d-back">0</span>)</button>
-            <button type="button" class="face-tab" data-face="left" onclick="select3DFace('left', 90)">좌측 (<span id="cnt3d-left">0</span>)</button>
+            <button type="button" class="face-tab active" data-face="front" onclick="select3DFace('front', 0)">전면(남) (<span id="cnt3d-front">0</span>)</button>
+            <button type="button" class="face-tab" data-face="right" onclick="select3DFace('right', -90)">우측(동) (<span id="cnt3d-right">0</span>)</button>
+            <button type="button" class="face-tab" data-face="back" onclick="select3DFace('back', -180)">후면(북) (<span id="cnt3d-back">0</span>)</button>
+            <button type="button" class="face-tab" data-face="left" onclick="select3DFace('left', 90)">좌측(서) (<span id="cnt3d-left">0</span>)</button>
           </div>
-          <span id="faceSummary3d" style="font-size:12px;color:#475569;font-weight:700;">현재 선택 면: 전면</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d - 0.25)">🔍-</button>
+            <button type="button" class="face-tab" onclick="set3DZoom(1)">100%</button>
+            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d + 0.25)">🔍+</button>
+            <span id="faceSummary3d" style="font-size:12px;color:#475569;font-weight:700;">101동 · 전면(남) 선택</span>
+          </div>
         </div>
         <div class="map3d-stage" id="map3dStage">
           <div class="bldg-cube" id="bldgCube" style="transform: rotateX(-16deg) rotateY(-28deg);">
@@ -1648,38 +1659,64 @@
       if (el) el.addEventListener('change', savePrefs);
     });
 
-    // 3D Building Crack Map Logic
+    // 3D Apartment Complex Crack Map Logic
+    let active3DDong = '101동';
     let active3DFace = 'front';
-    const faceCracks3D = { front: [], right: [], back: [], left: [] };
-    let rotX3d = -16, rotY3d = -28;
+    const complexCracks3D = {
+      '101동': { front: [], right: [], back: [], left: [] },
+      '102동': { front: [], right: [], back: [], left: [] },
+      '103동': { front: [], right: [], back: [], left: [] },
+      '104동': { front: [], right: [], back: [], left: [] }
+    };
+    let rotX3d = -16, rotY3d = -26, zoom3d = 1;
 
     function applyCubeTransform() {
       const cube = document.getElementById('bldgCube');
-      if (cube) cube.style.transform = `rotateX(${rotX3d}deg) rotateY(${rotY3d}deg)`;
+      if (cube) cube.style.transform = `scale(${zoom3d}) rotateX(${rotX3d}deg) rotateY(${rotY3d}deg)`;
+    }
+
+    function set3DZoom(val) {
+      zoom3d = Math.max(0.6, Math.min(2.4, Number(val) || 1));
+      applyCubeTransform();
+    }
+
+    function select3DDong(dong) {
+      active3DDong = dong;
+      document.getElementById('dongHo').value = dong;
+      syncBldgPanel();
+      savePrefs();
+      document.querySelectorAll('#dongTabs3d .face-tab').forEach(b => b.classList.toggle('active', b.dataset.dong === dong));
+      render3DBuildingMap();
+      update3DSummaryText();
+    }
+
+    function update3DSummaryText() {
+      const names = { front: '전면(남)', right: '우측(동)', back: '후면(북)', left: '좌측(서)' };
+      const sum = document.getElementById('faceSummary3d');
+      if (sum) sum.textContent = `${active3DDong} · ${names[active3DFace]} 선택`;
     }
 
     function select3DFace(face, targetYaw) {
       active3DFace = face;
       document.querySelectorAll('.face-tab[data-face]').forEach(b => b.classList.toggle('active', b.dataset.face === face));
-      const names = { front: '전면', right: '우측', back: '후면', left: '좌측' };
-      const sum = document.getElementById('faceSummary3d');
-      if (sum) sum.textContent = `현재 선택 면: ${names[face]} (촬영 시 자동 반영)`;
+      update3DSummaryText();
       rotX3d = -14;
       rotY3d = targetYaw;
       applyCubeTransform();
     }
 
     function render3DBuildingMap() {
+      const dongMap = complexCracks3D[active3DDong] || (complexCracks3D[active3DDong] = { front: [], right: [], back: [], left: [] });
       const faces = [
-        { k: 'front', label: '전면' },
-        { k: 'right', label: '우측' },
-        { k: 'back',  label: '후면' },
-        { k: 'left',  label: '좌측' }
+        { k: 'front', label: '전면(남)' },
+        { k: 'right', label: '우측(동)' },
+        { k: 'back',  label: '후면(북)' },
+        { k: 'left',  label: '좌측(서)' }
       ];
       faces.forEach(f => {
         const el = document.getElementById('face3d-' + f.k);
         const cntEl = document.getElementById('cnt3d-' + f.k);
-        const list = faceCracks3D[f.k] || [];
+        const list = dongMap[f.k] || [];
         if (cntEl) cntEl.textContent = list.length;
         if (!el) return;
         el.innerHTML = `<span class="face-badge">${f.label}</span>` + list.map(c => `
@@ -1689,11 +1726,14 @@
         `).join('');
       });
       const roof = document.getElementById('roofLabel3d');
-      if (roof) roof.textContent = document.getElementById('dongHo').value || '101동';
+      if (roof) roof.textContent = `${active3DDong} 옥상`;
     }
 
     function update3DFaceFromAnalysis(topCracks, W, H) {
-      faceCracks3D[active3DFace] = (topCracks || []).map(c => ({
+      const dong = document.getElementById('dongHo').value.trim() || active3DDong;
+      active3DDong = dong;
+      const dongMap = complexCracks3D[dong] || (complexCracks3D[dong] = { front: [], right: [], back: [], left: [] });
+      dongMap[active3DFace] = (topCracks || []).map(c => ({
         xp: Math.min(88, Math.max(12, Math.round(((c.minX + c.maxX) / 2 / (W || 1)) * 100))),
         yp: Math.min(88, Math.max(14, Math.round(((c.minY + c.maxY) / 2 / (H || 1)) * 100))),
         lenM: c.lenM,
@@ -1727,7 +1767,7 @@
     (function init3DDrag() {
       const stage = document.getElementById('map3dStage');
       if (!stage) return;
-      let dragging = false, sx = 0, sy = 0;
+      let dragging = false, sx = 0, sy = 0, pinchDist = 0;
       const start = (x, y) => { dragging = true; sx = x; sy = y; };
       const move = (x, y) => {
         if (!dragging) return;
@@ -1736,12 +1776,27 @@
         sx = x; sy = y;
         applyCubeTransform();
       };
-      const end = () => { dragging = false; };
+      const end = () => { dragging = false; pinchDist = 0; };
       stage.addEventListener('mousedown', ev => start(ev.clientX, ev.clientY));
       window.addEventListener('mousemove', ev => move(ev.clientX, ev.clientY));
       window.addEventListener('mouseup', end);
-      stage.addEventListener('touchstart', ev => { if (ev.touches[0]) start(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
-      stage.addEventListener('touchmove', ev => { if (ev.touches[0]) move(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
+      stage.addEventListener('wheel', ev => {
+        ev.preventDefault();
+        set3DZoom(zoom3d + (ev.deltaY < 0 ? 0.12 : -0.12));
+      }, { passive: false });
+      stage.addEventListener('touchstart', ev => {
+        if (ev.touches.length === 2) {
+          dragging = false;
+          pinchDist = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY);
+        } else if (ev.touches[0]) start(ev.touches[0].clientX, ev.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchmove', ev => {
+        if (ev.touches.length === 2) {
+          const d = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY);
+          if (pinchDist > 0) set3DZoom(zoom3d + (d - pinchDist) * 0.008);
+          pinchDist = d;
+        } else if (ev.touches[0]) move(ev.touches[0].clientX, ev.touches[0].clientY);
+      }, { passive: true });
       stage.addEventListener('touchend', end);
     })();
 
