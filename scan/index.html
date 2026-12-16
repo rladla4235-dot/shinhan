@@ -749,7 +749,7 @@
       <div class="dock-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <span>🏢 아파트 단지 3D 외벽 균열 맵</span>
         <label class="face-tab" style="background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer;">
-          🛸 드론 다중 사진 일괄 매핑
+          📸 외벽 다중 사진 일괄 매핑
           <input type="file" accept="image/*" multiple style="display:none;" onchange="handleDroneMultiUpload(event)" />
         </label>
       </div>
@@ -1746,7 +1746,7 @@
       const files = Array.from(e.target.files || []).slice(0, 4);
       if (!files.length) return;
       const order = ['front', 'right', 'back', 'left'];
-      showToast(`드론 사진 ${files.length}장을 3D 외벽에 매핑 중...`);
+      showToast(`외벽 사진 ${files.length}장을 3D 외벽에 매핑 중...`);
       for (let i = 0; i < files.length; i++) {
         const face = order[i];
         active3DFace = face;
@@ -1761,7 +1761,7 @@
         });
       }
       select3DFace('front', -28);
-      showToast(`드론 ${files.length}면 3D 외벽 균열 매핑 완료!`);
+      showToast(`외벽 ${files.length}면 3D 균열 매핑 완료!`);
     }
 
     (function init3DDrag() {
