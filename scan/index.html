@@ -15,8 +15,6 @@
       --panel-2: #16223b;
       --border: #253659;
       --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.35);
-      --cyan: #06b6d4;
       --red: #ef4444;
       --orange: #f97316;
       --yellow: #eab308;
@@ -31,14 +29,14 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(20px + env(safe-area-inset-bottom));
-      font-size: 13px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      font-size: 14px;
     }
 
-    .cmd-bar {
-      background: linear-gradient(90deg, #091122 0%, #111f3c 60%, #0d182e 100%);
+    .top-bar {
+      background: #0b1426;
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -53,68 +51,54 @@
       background: #fff;
       border-radius: 7px;
       padding: 3px 7px;
-      height: 32px;
+      height: 30px;
       display: flex;
       align-items: center;
     }
-    .logo-box img { height: 22px; width: auto; }
+    .logo-box img { height: 20px; width: auto; }
     .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand span { font-size: 11px; color: var(--cyan); font-weight: 700; display: block; }
 
-    .stage-tabs {
+    .actions {
       display: flex;
-      background: #070d19;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 4px;
+      gap: 8px;
       flex-wrap: wrap;
+      width: 100%;
     }
-    .stage-tab {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 7px 11px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
+    @media (min-width: 720px) {
+      .actions { width: auto; }
     }
-    .stage-tab.active {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .act-btn {
+    .btn {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: #fff;
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
     }
-    .act-btn.primary { background: var(--accent); border-color: var(--accent); }
-    .act-btn.green { background: #059669; border-color: #059669; }
+    @media (min-width: 720px) {
+      .btn { flex: initial; padding: 9px 14px; font-size: 13px; }
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); }
+    .btn.green { background: #059669; border-color: #059669; }
 
-    .workspace {
-      max-width: 1480px;
+    .wrap {
+      max-width: 1200px;
       margin: 0 auto;
       padding: 12px;
       display: grid;
-      grid-template-columns: 280px 1fr 340px;
+      grid-template-columns: 1fr 340px;
       gap: 12px;
       align-items: start;
     }
-    @media (max-width: 1120px) {
-      .workspace { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .wrap { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -123,1064 +107,363 @@
       border-radius: 12px;
       padding: 12px;
     }
-    .panel-head {
+
+    .site-bar {
       display: flex;
-      justify-content: space-between;
+      gap: 8px;
       align-items: center;
       margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 800;
-      color: #e2e8f0;
+      flex-wrap: wrap;
     }
-
-    .field-row { display: grid; grid-template-columns: 1fr 90px; gap: 6px; margin-bottom: 10px; }
-    .site-input, .floor-select {
-      width: 100%;
-      background: #070d19;
+    .site-input {
+      flex: 1;
+      min-width: 160px;
+      background: #081020;
       border: 1px solid var(--border);
       color: #fff;
-      padding: 8px 10px;
+      padding: 8px 11px;
       border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .legend {
       font-size: 12px;
       font-weight: 700;
-    }
-
-    .dong-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .dong-btn {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
       color: var(--muted);
-      padding: 8px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: left;
-    }
-    .dong-btn.active {
-      border-color: var(--cyan);
-      color: #fff;
-      background: rgba(6, 182, 212, 0.14);
-    }
-    .dong-btn small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
-    .dong-btn.has-urgent small { color: #fca5a5; }
-
-    .unit-matrix {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      margin-top: 6px;
-      max-height: 185px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .unit-cell {
-      background: #070d19;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 2px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .unit-cell.has-defect {
-      border-color: rgba(239, 68, 68, 0.7);
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-    }
-    .unit-cell.selected {
-      outline: 2px solid var(--cyan);
-      color: #fff;
-    }
-
-    .center-col { display: flex; flex-direction: column; gap: 12px; }
-    .toolbar-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .chip-group { display: flex; gap: 5px; flex-wrap: wrap; }
-    .mini-chip {
-      background: #070d19;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .mini-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .mini-chip.scanned::after { content: " •"; color: var(--green); }
-
-    .privacy-btn {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .privacy-btn.off {
-      background: #070d19;
-      border-color: var(--border);
-      color: var(--muted);
-    }
-
-    .twin-stage {
-      height: 300px;
-      background: radial-gradient(circle at 50% 35%, #162a4f 0%, #060b16 80%);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      perspective: 1200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      cursor: grab;
-      touch-action: none;
-    }
-    .twin-hud {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      color: #93c5fd;
-      pointer-events: none;
-      z-index: 5;
-    }
-    .complex-pivot {
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.08s linear;
-    }
-    .bldg-3d {
-      position: absolute;
-      transform-style: preserve-3d;
-      cursor: pointer;
-    }
-    .face-3d {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      background-size: cover;
-      background-position: center;
-      border: 1px solid rgba(147, 197, 253, 0.4);
-      overflow: hidden;
-    }
-    .bldg-3d.active .face-3d {
-      border: 1.5px solid #38bdf8;
-      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
-    }
-    .pin-3d {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ef4444;
-      border: 1.5px solid #fff;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 8px #ef4444;
-    }
-    .roof-3d {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      background: #1e293b;
-      border: 1px solid #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: #e2e8f0;
     }
 
     .canvas-wrap {
-      background: #050912;
+      background: #050a14;
       border: 1px solid var(--border);
       border-radius: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       overflow: hidden;
-      min-height: 260px;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
-      flex-direction: column;
     }
-    #scanCanvas {
-      max-width: 100%;
-      max-height: 450px;
-      width: auto;
-      height: auto;
-      display: block;
-    }
-    .empty-stage-hint {
-      padding: 28px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
+    #scanCanvas { width: 100%; height: auto; display: block; }
 
-    .kpi-row {
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .kpi {
-      background: #070d19;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .kpi strong { display: block; font-size: 16px; font-weight: 900; color: #fff; }
-    .kpi span { font-size: 10px; color: var(--muted); font-weight: 700; }
-
-    .defect-table {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 280px;
-      overflow-y: auto;
+      gap: 8px;
       margin-bottom: 12px;
     }
-    .d-row {
-      background: #070d19;
+    .kpi {
+      background: #081020;
       border: 1px solid var(--border);
-      border-left: 3px solid var(--red);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .kpi strong { display: block; font-size: 19px; font-weight: 800; color: #fff; }
+    .kpi span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .list-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+    .crack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .c-row {
+      background: #081020;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .d-row.mid { border-left-color: var(--orange); }
-    .d-row.low { border-left-color: var(--yellow); }
-    .d-row.done { border-left-color: var(--green); }
-    .prio {
-      font-size: 10px;
+    .c-row.mid { border-left-color: var(--orange); }
+    .c-row.low { border-left-color: var(--yellow); }
+    .c-row strong { display: block; font-size: 13px; }
+    .c-row small { font-size: 11px; color: var(--muted); }
+    .badge {
+      font-size: 11px;
       font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 999px;
-      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
     }
-    .prio.high { background: rgba(239,68,68,0.2); color: #fca5a5; }
-    .prio.mid { background: rgba(249,115,22,0.2); color: #fdba74; }
-    .prio.low { background: rgba(234,179,8,0.2); color: #fde047; }
-    .prio.done { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .badge.mid { background: rgba(249, 115, 22, 0.16); color: #fdba74; }
+    .badge.low { background: rgba(234, 179, 8, 0.16); color: #fde047; }
 
-    .summary-card {
-      background: linear-gradient(180deg, #12213d 0%, #0b1528 100%);
-      border: 1px solid #2b4578;
-      border-radius: 10px;
-      padding: 11px;
+    .footer-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .summary-card h4 { font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 6px; }
-    .summary-card p { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .footer-box a { color: #60a5fa; text-decoration: none; font-weight: 800; }
 
-    .hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .status-toast {
+    .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid var(--cyan);
+      background: #0f172a;
+      border: 1px solid var(--accent);
       color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
       font-weight: 800;
-      z-index: 60;
+      z-index: 99;
       display: none;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
     }
 
     @media print {
       body { background: #fff; color: #000; }
-      .panel, .summary-card { background: #fff; color: #000; border-color: #cbd5e1; }
-      .cmd-bar .top-actions { display: none; }
+      .top-bar .actions { display: none; }
+      .panel { border: 1px solid #ccc; background: #fff; color: #000; }
+      .kpi, .c-row { background: #f8fafc; color: #000; border-color: #cbd5e1; }
     }
   </style>
 </head>
 <body>
-
-<header class="cmd-bar">
-  <div class="brand">
-    <div class="logo-box"><img src="shinhan-logo.png" alt="신한건설주식회사" /></div>
-    <div>
+  <header class="top-bar">
+    <div class="brand">
+      <div class="logo-box"><img src="shinhan-logo.png" alt="신한건설주식회사" /></div>
       <h1>신한 외벽스캔 PRO</h1>
-      <span>스마트폰 망원촬영 · 아파트 재도장 영업 진단 플랫폼</span>
     </div>
-  </div>
-
-  <div class="stage-tabs" id="stageTabs">
-    <button class="stage-tab active" data-stage="before">① 공사 전 사전조사</button>
-    <button class="stage-tab" data-stage="mid">② 균열보수 후(도장 전)</button>
-    <button class="stage-tab" data-stage="after">③ 준공 후 최종확인</button>
-  </div>
-
-  <div class="top-actions">
-    <button class="act-btn primary" id="btnCam">📸 망원 촬영</button>
-    <button class="act-btn" id="btnFile">🖼️ 사진·영상</button>
-    <button class="act-btn" id="btnCsv">📊 물량표(CSV)</button>
-    <button class="act-btn green" id="btnPrint">📄 진단 보고서</button>
-  </div>
-  <input type="file" id="camInput" class="hidden-input" accept="image/*" capture="environment" />
-  <input type="file" id="fileInput" class="hidden-input" accept="image/*,video/*" />
-</header>
-
-<main class="workspace">
-  <aside class="panel">
-    <div class="panel-head">
-      <span>🔭 망원 촬영 조건 · 단지</span>
-      <button class="mini-chip" id="btnReset" style="font-size:10px;padding:3px 7px;">초기화</button>
+    <div class="actions">
+      <button class="btn primary" id="btnCam">📸 바로 촬영</button>
+      <button class="btn" id="btnFile">🖼️ 사진 불러오기</button>
+      <button class="btn green" id="btnPrint">📄 보고서</button>
+      <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" />
+      <input type="file" id="fileInput" accept="image/*" style="display:none" />
     </div>
-    <div class="field-row">
-      <input id="siteName" class="site-input" type="text" value="대전 둔산 시범단지" placeholder="단지명" />
-      <select id="floorSelect" class="floor-select">
-        <option value="5">5층</option>
-        <option value="10">10층</option>
-        <option value="15" selected>15층</option>
-        <option value="20">20층</option>
-        <option value="25">25층</option>
-      </select>
-    </div>
+  </header>
 
-    <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;">촬영 위치 · 망원 렌즈</div>
-    <div class="chip-group" id="lensChips" style="margin-bottom:10px;">
-      <button class="mini-chip active" data-mult="1.0" data-lens="지상 3~5배">지상 3~5배</button>
-      <button class="mini-chip" data-mult="1.25" data-lens="맞은편 10배">맞은편 10배</button>
-      <button class="mini-chip" data-mult="0.7" data-lens="외장 20배">외장 20배</button>
-    </div>
-
-    <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">세대별 외벽 맵 (클릭 시 위치 확인)</div>
-    <div class="unit-matrix" id="unitMatrix"></div>
-
-    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-      <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;">샘플 현장 데이터</div>
-      <div class="chip-group">
-        <button class="mini-chip" data-sample="roadview_side.png">측벽 균열</button>
-        <button class="mini-chip" data-sample="roadview_front.png">단지 전면</button>
-        <button class="mini-chip" data-sample="sample3.png">기둥 균열</button>
-      </div>
-    </div>
-  </aside>
-
-  <section class="center-col">
-    <div class="panel">
-      <div class="toolbar-row">
-        <div class="chip-group" id="viewModeChips">
-          <button class="mini-chip active" data-vmode="3d">📐 3D 단지 뷰</button>
-          <button class="mini-chip" data-vmode="cad">🗺️ 2D 입면 전개도(도면)</button>
-        </div>
-        <div class="chip-group" id="faceChips">
-          <button class="mini-chip active" data-face="0">전면</button>
-          <button class="mini-chip" data-face="1">우측</button>
-          <button class="mini-chip" data-face="2">후면</button>
-          <button class="mini-chip" data-face="3">좌측</button>
-        </div>
-        <div class="chip-group">
-          <button class="privacy-btn" id="btnPrivacy">🔒 창문 사생활 가림 ON</button>
-          <button class="mini-chip" id="rotL">⟲</button>
-          <button class="mini-chip" id="rotR">⟳</button>
-          <button class="mini-chip" id="zoomOut">🔍-</button>
-          <button class="mini-chip" id="zoomIn">🔍+</button>
-        </div>
-      </div>
-
-      <div class="twin-stage" id="twinStage">
-        <div class="twin-hud">
-          <span id="hudTitle">📐 대전 둔산 시범단지 · 전면 (15층 기준)</span>
-          <span id="hudZoom">1.0x</span>
-        </div>
-        <div class="complex-pivot" id="complexPivot"></div>
-        <canvas id="cadCanvas" style="display:none;max-width:100%;max-height:280px;background:#071124;border-radius:6px;"></canvas>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span id="inspectorTitle">🔍 고해상도 AI 판독 뷰 (전면 · ① 공사 전 사전조사)</span>
-        <span id="qualityTag" style="font-size:11px;color:var(--green);">🔴≥0.5mm · 🟠0.3~0.5mm · 🟡&lt;0.3mm</span>
+  <main class="wrap">
+    <section class="panel" id="scanPanel">
+      <div class="site-bar">
+        <input id="siteName" class="site-input" type="text" value="현장 외벽 점검" placeholder="현장명 입력" />
+        <span class="legend">🔴 0.5mm↑ · 🟠 0.3~0.5mm · 🟡 0.3mm↓</span>
       </div>
       <div class="canvas-wrap">
         <canvas id="scanCanvas"></canvas>
-        <div class="empty-stage-hint" id="emptyHint" style="display:none;"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <aside class="panel">
-    <div class="panel-head">
-      <span>📊 결함 수치 · 보수 물량</span>
-      <span id="stageBadge" style="font-size:11px;color:var(--amber);">사전조사</span>
-    </div>
-
-    <div class="kpi-row">
-      <div class="kpi"><strong id="kpiCount">0건</strong><span>균열 보수</span></div>
-      <div class="kpi"><strong id="kpiLen">0.0m</strong><span>실링 물량</span></div>
-      <div class="kpi"><strong id="kpiSpall">0곳</strong><span>박리·백태</span></div>
-    </div>
-
-    <div class="defect-table" id="defectTable"></div>
-
-    <div class="summary-card">
-      <h4>📋 관리사무소 · 입대의 재도장 영업 제안</h4>
-      <p id="reportSummary"></p>
-      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
-        <span>신한건설주식회사 · 재도장·방수 특허 45건</span>
-        <a href="tel:042-487-7704" style="color:var(--cyan);font-weight:800;text-decoration:none;">📞 042-487-7704</a>
+    <aside class="panel">
+      <div class="kpi-grid">
+        <div class="kpi"><strong id="kCount">0건</strong><span>검출 균열</span></div>
+        <div class="kpi"><strong id="kLen">0.0m</strong><span>총 길이</span></div>
+        <div class="kpi"><strong id="kMax">0.0mm</strong><span>최대 폭</span></div>
       </div>
-    </div>
-  </aside>
-</main>
 
-<div class="status-toast" id="toast"></div>
+      <div class="list-title">검출된 균열 목록</div>
+      <div class="crack-list" id="crackList"></div>
+
+      <div class="footer-box">
+        <span>신한건설주식회사</span>
+        <a href="tel:0424877704">📞 042-487-7704</a>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  const STORAGE_KEY = "shinhan_scan_pro_v4";
-  const DONGS = ["101동", "102동", "103동", "104동"];
-  const FACE_NAMES = ["전면", "우측", "후면", "좌측"];
-  const STAGE_NAMES = { before: "① 공사 전 사전조사", mid: "② 균열보수 후(도장 전)", after: "③ 준공 후 최종확인" };
-  const STAGE_TAGS = { before: "사전조사", mid: "보수품질", after: "준공완료" };
-
-  const state = {
-    siteName: "대전 둔산 시범단지",
-    floors: 15,
-    dong: "101동",
-    face: 0,
-    stage: "before",
-    viewMode: "3d",
-    lensLabel: "지상 3~5배",
-    lensMult: 1.0,
-    privacyBlur: true,
-    rotY: -28,
-    rotX: -18,
-    zoom: 1.0,
-    selectedUnit: null,
-    // records[dong][face][stage] = { texUrl, rawUrl, cracks, windows, spallCount }
-    records: {}
-  };
-
   const canvas = document.getElementById("scanCanvas");
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const ctx = canvas.getContext("2d");
 
   function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(t._tid);
-    t._tid = setTimeout(() => { t.style.display = "none"; }, 2600);
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
   }
 
-  function saveState() {
-    try {
-      const lite = {
-        siteName: state.siteName,
-        floors: state.floors,
-        records: state.records
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(lite));
-    } catch (e) { /* storage quota ignore */ }
-  }
-
-  function loadSavedState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      if (parsed.siteName) {
-        state.siteName = parsed.siteName;
-        document.getElementById("siteName").value = parsed.siteName;
-      }
-      if (parsed.floors) {
-        state.floors = Number(parsed.floors);
-        document.getElementById("floorSelect").value = String(state.floors);
-      }
-      if (parsed.records) state.records = parsed.records;
-      return Object.keys(state.records).length > 0;
-    } catch (e) { return false; }
-  }
-
-  function getRec(dong = state.dong, face = state.face, stage = state.stage) {
-    return state.records?.[dong]?.[face]?.[stage] || null;
-  }
-
-  function setRec(dong, face, stage, data) {
-    if (!state.records[dong]) state.records[dong] = {};
-    if (!state.records[dong][face]) state.records[dong][face] = {};
-    state.records[dong][face][stage] = data;
-    saveState();
-  }
-
-  function getDongCracks(dong) {
-    let total = 0;
-    let maxW = 0;
-    for (let f = 0; f < 4; f++) {
-      const rec = getRec(dong, f, "before");
-      if (rec?.cracks) {
-        total += rec.cracks.length;
-        rec.cracks.forEach(c => { if (c.maxW > maxW) maxW = c.maxW; });
-      }
-    }
-    return { total, maxW };
-  }
-
-  function renderFaceChips() {
-    document.querySelectorAll("#faceChips .mini-chip").forEach(btn => {
-      const f = Number(btn.dataset.face);
-      btn.classList.toggle("active", f === state.face);
-      btn.classList.toggle("scanned", !!getRec(state.dong, f, state.stage));
-    });
-  }
-
-  function renderUnits() {
-    const mat = document.getElementById("unitMatrix");
-    const rec = getRec();
-    const cracks = rec?.cracks || [];
-    const defectUnits = new Set();
-    cracks.forEach(c => {
-      const floor = Math.min(state.floors, Math.max(1, state.floors + 1 - Math.ceil((c.yp / 100) * state.floors)));
-      const line = Math.min(4, Math.max(1, Math.ceil((c.xp / 100) * 4)));
-      defectUnits.add(`${floor}0${line}`);
-    });
-    let html = "";
-    for (let f = state.floors; f >= 1; f--) {
-      for (let l = 1; l <= 4; l++) {
-        const u = `${f}0${l}`;
-        const has = defectUnits.has(u) && state.stage !== "after";
-        const sel = state.selectedUnit === u ? "selected" : "";
-        html += `<div class="unit-cell ${has ? "has-defect" : ""} ${sel}" onclick="window.__pickUnit('${u}')">${u}호</div>`;
-      }
-    }
-    mat.innerHTML = html;
-  }
-  window.__pickUnit = (u) => {
-    state.selectedUnit = state.selectedUnit === u ? null : u;
-    renderUnits();
-    drawCurrentInspector();
-  };
-
-  function analyzeImageElement(img, targetDong = state.dong, targetFace = state.face, targetStage = state.stage, silent = false) {
-    const maxW = 860;
+  function analyzeImage(img) {
+    const maxW = 900;
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
     const h = Math.round(img.height * scale);
 
-    const off = document.createElement("canvas");
-    off.width = w; off.height = h;
-    const octx = off.getContext("2d", { willReadFrequently: true });
-    octx.drawImage(img, 0, 0, w, h);
-    const rawUrl = off.toDataURL("image/jpeg", 0.82);
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(img, 0, 0, w, h);
 
-    const d = octx.getImageData(0, 0, w, h).data;
-    const gray = new Float32Array(w * h);
-    let spallPx = 0;
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    const gray = new Uint8Array(w * h);
+    const isTreeOrSky = new Uint8Array(w * h);
+
     for (let i = 0; i < w * h; i++) {
-      const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
-      const l = 0.299 * r + 0.587 * g + 0.114 * b;
-      gray[i] = l;
-      if (r > g + 22 && r > b + 35 && l > 90 && l < 210) spallPx++;
-    }
-    const spallCount = Math.min(8, Math.floor(spallPx / 220));
-
-    // Refined privacy window detection: exclude foliage (green) and bright sky, detect dark rectangular windows inside core facade
-    const wins = [];
-    const step = 28;
-    for (let y = Math.round(h * 0.18); y < h * 0.82; y += step) {
-      for (let x = Math.round(w * 0.16); x < w * 0.84; x += step) {
-        let dark = 0, green = 0, cnt = 0;
-        for (let dy = 0; dy < 22; dy += 4) {
-          for (let dx = 0; dx < 22; dx += 4) {
-            const pi = (y + dy) * w + (x + dx);
-            const rr = d[pi*4], gg = d[pi*4+1], bb = d[pi*4+2];
-            if (gg > rr + 4 && gg > bb + 4) green++;
-            if (gray[pi] < 65) dark++;
-            cnt++;
-          }
-        }
-        if (green / cnt < 0.15 && dark / cnt > 0.72) wins.push([x, y, 26, 26]);
+      const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+      const v = (r * 77 + g * 150 + b * 29) >> 8;
+      gray[i] = v;
+      if ((g > r + 10 && g > b + 6) || (v > 218 && b >= r)) {
+        isTreeOrSky[i] = 1;
       }
     }
 
-    // Crack valley map
-    const mask = new Uint8Array(w * h);
-    const gap = 3;
-    for (let y = gap + 4; y < h - gap - 4; y++) {
-      for (let x = gap + 4; x < w - gap - 4; x++) {
+    const crackMask = new Uint8Array(w * h);
+    for (let y = 2; y < h - 2; y++) {
+      for (let x = 2; x < w - 2; x++) {
         const idx = y * w + x;
-        const rr = d[idx*4], gg = d[idx*4+1], bb = d[idx*4+2];
-        if (gg > rr + 3 && gg > bb + 3) continue;
-        if (gray[idx] > 215) continue;
+        if (isTreeOrSky[idx]) continue;
         const c = gray[idx];
-        const hDiff = Math.min(gray[idx - gap], gray[idx + gap]) - c;
-        const vDiff = Math.min(gray[idx - gap * w], gray[idx + gap * w]) - c;
-        const d1Diff = Math.min(gray[idx - gap * w - gap], gray[idx + gap * w + gap]) - c;
-        const bg = (gray[idx - gap] + gray[idx + gap] + gray[idx - gap * w] + gray[idx + gap * w]) * 0.25;
-        if (bg > 95 && Math.max(hDiff, vDiff, d1Diff) > 20) mask[idx] = 1;
+        const bg = (gray[idx - 2] + gray[idx + 2] + gray[idx - 2 * w] + gray[idx + 2 * w]) >> 2;
+        const diff = bg - c;
+        if (diff >= 9 && c < 185) {
+          crackMask[idx] = 1;
+        }
       }
     }
 
     const visited = new Uint8Array(w * h);
-    const found = [];
-    const wallH = state.floors * 3.0 * state.lensMult;
-    for (let y = 6; y < h - 6; y++) {
-      for (let x = 6; x < w - 6; x++) {
+    const cracks = [];
+    for (let y = 3; y < h - 3; y++) {
+      for (let x = 3; x < w - 3; x++) {
         const start = y * w + x;
-        if (!mask[start] || visited[start]) continue;
-        const stack = [start];
+        if (!crackMask[start] || visited[start]) continue;
+
+        const queue = [start];
         visited[start] = 1;
         const pts = [];
         let minX = x, maxX = x, minY = y, maxY = y;
-        while (stack.length) {
-          const cur = stack.pop();
-          const cx = cur % w, cy = (cur / w) | 0;
+
+        while (queue.length > 0 && pts.length < 4000) {
+          const cur = queue.pop();
+          const cx = cur % w;
+          const cy = (cur / w) | 0;
           pts.push([cx, cy]);
           if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
           if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+
           for (let dy = -2; dy <= 2; dy++) {
             for (let dx = -2; dx <= 2; dx++) {
               const nx = cx + dx, ny = cy + dy;
-              if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
-                const ni = ny * w + nx;
-                if (mask[ni] && !visited[ni]) { visited[ni] = 1; stack.push(ni); }
+              if (nx < 1 || nx >= w - 1 || ny < 1 || ny >= h - 1) continue;
+              const ni = ny * w + nx;
+              if (crackMask[ni] && !visited[ni]) {
+                visited[ni] = 1;
+                queue.push(ni);
               }
             }
           }
         }
-        const diag = Math.hypot(maxX - minX, maxY - minY);
-        const density = pts.length / Math.max(1, (maxX - minX + 1) * (maxY - minY + 1));
-        const midPt = pts[Math.floor(pts.length / 2)];
-        const inCore = midPt[1] > h * 0.14 && midPt[1] < h * 0.90 && midPt[0] > w * 0.08 && midPt[0] < w * 0.92;
-        if (inCore && diag >= 70 && pts.length >= 55 && pts.length <= 1400 && density < 0.14) {
-          const lenM = +(diag * (wallH / h) * 0.45).toFixed(2);
-          const maxWm = +(Math.min(2.4, Math.max(0.25, (pts.length / diag) * 0.28))).toFixed(1);
-          const avgWm = +(maxWm * 0.7).toFixed(1);
-          const xp = (midPt[0] / w) * 100;
-          const yp = (midPt[1] / h) * 100;
-          const floor = Math.min(state.floors, Math.max(1, state.floors + 1 - Math.ceil((yp / 100) * state.floors)));
-          const line = Math.min(4, Math.max(1, Math.ceil((xp / 100) * 4)));
-          // Sampled points for lightweight storage
-          const slimPts = pts.filter((_, i) => i % 2 === 0);
-          found.push({ pts: slimPts, minX, minY, maxX, maxY, xp, yp, lenM, avgW: avgWm, maxW: maxWm, unit: `${floor}0${line}호` });
+
+        const bw = maxX - minX + 1, bh = maxY - minY + 1;
+        const span = Math.hypot(bw, bh);
+        const density = pts.length / (bw * bh);
+        if (pts.length >= 16 && span >= 16 && density < 0.24) {
+          cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
     }
 
-    found.sort((a, b) => b.lenM - a.lenM);
-    const cracks = found.slice(0, 6);
-
-    setRec(targetDong, targetFace, targetStage, {
-      w, h,
-      rawUrl,
-      cracks,
-      windows: wins,
-      spallCount
+    cracks.sort((a, b) => b.span - a.span);
+    const topCracks = cracks.slice(0, 10).map((c, idx) => {
+      const lenM = +(Math.max(0.25, (c.span / w) * 8.5)).toFixed(2);
+      const maxW = +(Math.min(2.2, Math.max(0.2, (c.pts.length / (c.span * 2.1)) * 0.45))).toFixed(1);
+      const pos = c.minY < h * 0.35 ? "상단부" : (c.minY < h * 0.7 ? "중단부" : "하단부");
+      return { ...c, id: idx + 1, lenM, maxW, pos };
     });
 
-    if (!silent) {
-      refreshAll();
-      showToast(`${targetDong} ${FACE_NAMES[targetFace]} · 균열 ${cracks.length}건 판독 저장됨`);
+    // 선명한 균열 표시 그리기
+    topCracks.forEach(c => {
+      const color = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
+      ctx.fillStyle = color;
+      c.pts.forEach(([px, py]) => {
+        ctx.fillRect(px - 1, py - 1, 3, 3);
+      });
+
+      const bx = Math.max(4, Math.min(w - 145, c.minX));
+      const by = Math.max(24, c.minY - 6);
+      ctx.fillStyle = "rgba(7, 13, 25, 0.9)";
+      ctx.fillRect(bx, by - 18, 138, 20);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by - 18, 138, 20);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`#${c.id} ${c.lenM}m (${c.maxW}mm)`, bx + 6, by - 4);
+    });
+
+    // 결과 목록 렌더링
+    const totalLen = topCracks.reduce((s, c) => s + c.lenM, 0);
+    const maxWidth = topCracks.length ? Math.max(...topCracks.map(c => c.maxW)) : 0;
+    document.getElementById("kCount").textContent = `${topCracks.length}건`;
+    document.getElementById("kLen").textContent = `${totalLen.toFixed(1)}m`;
+    document.getElementById("kMax").textContent = `${maxWidth.toFixed(1)}mm`;
+
+    const listEl = document.getElementById("crackList");
+    if (!topCracks.length) {
+      listEl.innerHTML = `<div class="c-row low"><div><strong>특이 균열 없음</strong><small>촬영 각도나 거리를 조절해 다시 찍어 보세요.</small></div></div>`;
+    } else {
+      listEl.innerHTML = topCracks.map(c => {
+        const cls = c.maxW >= 0.5 ? "" : (c.maxW >= 0.3 ? "mid" : "low");
+        const label = c.maxW >= 0.5 ? "긴급보수" : (c.maxW >= 0.3 ? "실링보수" : "경미");
+        return `
+          <div class="c-row ${cls}">
+            <div>
+              <strong>#${c.id} ${c.pos} 외벽 균열</strong>
+              <small>길이 ${c.lenM}m · 최대 폭 ${c.maxW}mm</small>
+            </div>
+            <span class="badge ${cls}">${label}</span>
+          </div>
+        `;
+      }).join("");
     }
+    showToast(`균열 ${topCracks.length}건 자동 검출 완료`);
   }
 
-  function loadImageFromSrc(src, targetDong = state.dong, targetFace = state.face, targetStage = state.stage, silent = false) {
+  function loadSrc(src) {
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.onload = () => analyzeImageElement(img, targetDong, targetFace, targetStage, silent);
+    img.onload = () => analyzeImage(img);
     img.src = src;
-  }
-
-  function handleVideoUpload(file) {
-    const video = document.createElement("video");
-    video.muted = true;
-    video.playsInline = true;
-    const url = URL.createObjectURL(file);
-    video.src = url;
-    showToast("동영상 4면 프레임 추출 및 AI 판독 중...");
-    video.onloadedmetadata = async () => {
-      const dur = Math.max(1, video.duration || 4);
-      const marks = [0.1, 0.35, 0.6, 0.85];
-      for (let i = 0; i < 4; i++) {
-        await new Promise(res => {
-          video.currentTime = dur * marks[i];
-          video.onseeked = () => {
-            const c = document.createElement("canvas");
-            c.width = video.videoWidth || 860;
-            c.height = video.videoHeight || 540;
-            c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-            const img = new Image();
-            img.onload = () => {
-              analyzeImageElement(img, state.dong, i, state.stage, true);
-              res();
-            };
-            img.src = c.toDataURL("image/jpeg", 0.85);
-          };
-        });
-      }
-      URL.revokeObjectURL(url);
-      refreshAll();
-      showToast(`${state.dong} 4면 동영상 자동 매핑 완료`);
-    };
   }
 
   function handleFile(f) {
     if (!f) return;
-    if (f.type && f.type.startsWith("video/")) {
-      handleVideoUpload(f);
-      return;
-    }
+    showToast("🔍 균열 자동 검출 중...");
     const r = new FileReader();
-    r.onload = e => loadImageFromSrc(e.target.result);
+    r.onload = e => {
+      loadSrc(e.target.result);
+      setTimeout(() => {
+        document.getElementById("scanPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+    };
     r.readAsDataURL(f);
   }
-
-  function drawCurrentInspector() {
-    const rec = getRec();
-    const emptyHint = document.getElementById("emptyHint");
-    if (!rec) {
-      canvas.style.display = "none";
-      emptyHint.style.display = "block";
-      emptyHint.innerHTML = `<strong>${state.dong} ${FACE_NAMES[state.face]} (${STAGE_NAMES[state.stage]})</strong> 사진이 아직 등록되지 않았습니다.<br/>상단 <b>📸 망원 촬영</b> 또는 <b>🖼️ 사진·영상</b> 버튼으로 촬영 자료를 올려 주세요.`;
-      return;
-    }
-    canvas.style.display = "block";
-    emptyHint.style.display = "none";
-
-    const img = new Image();
-    img.onload = () => {
-      canvas.width = rec.w;
-      canvas.height = rec.h;
-      ctx.clearRect(0, 0, rec.w, rec.h);
-      ctx.drawImage(img, 0, 0, rec.w, rec.h);
-
-      if (state.privacyBlur && rec.windows?.length) {
-        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
-        rec.windows.forEach(([x, y, ww, hh]) => ctx.fillRect(x, y, ww, hh));
-      }
-
-      if (state.selectedUnit) {
-        const fl = parseInt(state.selectedUnit.slice(0, -3), 10) || 1;
-        const ln = parseInt(state.selectedUnit.slice(-2, -1), 10) || 1;
-        const rx = ((ln - 1) / 4) * rec.w;
-        const ry = ((state.floors - fl) / state.floors) * rec.h;
-        ctx.strokeStyle = "#06b6d4";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(rx, ry, rec.w / 4, rec.h / state.floors);
-      }
-
-      if (state.stage === "after") {
-        ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
-        ctx.fillRect(0, 0, rec.w, rec.h);
-        ctx.fillStyle = "#059669";
-        ctx.fillRect(14, 14, 220, 28);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 13px sans-serif";
-        ctx.fillText("✓ 재도장 준공 및 보수 완료", 24, 33);
-        return;
-      }
-
-      rec.cracks.forEach((c, idx) => {
-        const widthColor = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
-        const color = state.stage === "mid" ? "#10b981" : widthColor;
-        ctx.fillStyle = color;
-        c.pts.forEach(p => ctx.fillRect(p[0] - 1, p[1] - 1, 2.5, 2.5));
-        ctx.strokeStyle = state.stage === "mid" ? "#34d399" : "#38bdf8";
-        ctx.lineWidth = 1.8;
-        ctx.strokeRect(c.minX - 5, c.minY - 5, c.maxX - c.minX + 10, c.maxY - c.minY + 10);
-
-        ctx.fillStyle = state.stage === "mid" ? "#059669" : widthColor;
-        ctx.fillRect(c.minX - 5, Math.max(0, c.minY - 22), 156, 18);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px sans-serif";
-        const tag = state.stage === "mid" ? `✓ 보수확인 #${idx+1}` : `#${idx+1} ${c.unit} · ${c.lenM}m (${c.maxW}mm)`;
-        ctx.fillText(tag, c.minX, Math.max(13, c.minY - 9));
-      });
-    };
-    img.src = rec.rawUrl;
-  }
-
-  function renderTable() {
-    const rec = getRec() || getRec(state.dong, state.face, "before");
-    const cracks = rec?.cracks || [];
-    const activeCracks = state.stage === "after" ? [] : cracks;
-    const totalLen = activeCracks.reduce((s, c) => s + c.lenM, 0);
-    const spall = state.stage === "after" ? 0 : (rec?.spallCount || 0);
-
-    document.getElementById("kpiCount").textContent = `${activeCracks.length}건`;
-    document.getElementById("kpiLen").textContent = `${totalLen.toFixed(1)}m`;
-    document.getElementById("kpiSpall").textContent = `${spall}곳`;
-
-    const tbl = document.getElementById("defectTable");
-    if (!rec) {
-      tbl.innerHTML = `<div class="d-row done"><div><strong>촬영 대기</strong><div style="font-size:11px;color:var(--muted);">${state.dong} ${FACE_NAMES[state.face]} 사진을 올리면 자동 판독됩니다.</div></div></div>`;
-      document.getElementById("reportSummary").textContent = `${state.dong} ${FACE_NAMES[state.face]} 사진을 올려주시면 보수 물량과 추천 공법을 자동 산출합니다.`;
-      return;
-    }
-
-    if (state.stage === "after") {
-      tbl.innerHTML = `<div class="d-row done"><div><strong>준공 검사 완료</strong><div style="font-size:11px;color:var(--muted);">${state.dong} ${FACE_NAMES[state.face]} 재도장 마감 확인</div></div><span class="prio done">준공적합</span></div>`;
-      document.getElementById("reportSummary").textContent = `${state.dong} 균열 보수 및 재도장 준공 확인이 완료되어 향후 하자이력 관리 기준으로 저장됩니다.`;
-      return;
-    }
-
-    tbl.innerHTML = cracks.map((c, i) => {
-      const cls = state.stage === "mid" ? "done" : (c.maxW >= 0.5 ? "" : (c.maxW >= 0.3 ? "mid" : "low"));
-      const badge = state.stage === "mid"
-        ? `<span class="prio done">실링완료</span>`
-        : (c.maxW >= 0.5 ? `<span class="prio high">긴급보수</span>` : (c.maxW >= 0.3 ? `<span class="prio mid">실링보수</span>` : `<span class="prio low">경미도장</span>`));
-      return `<div class="d-row ${cls}">
-        <div>
-          <div style="font-weight:800;">#${i+1} ${c.unit} 외벽 균열</div>
-          <div style="font-size:11px;color:var(--muted);">길이 ${c.lenM}m · 평균 ${c.avgW}mm / 최대 ${c.maxW}mm</div>
-        </div>
-        ${badge}
-      </div>`;
-    }).join("") || `<div class="d-row done"><div><strong>특이 균열 없음</strong><div style="font-size:11px;color:var(--muted);">현재 면에서 0.3mm 이상 균열이 검출되지 않았습니다.</div></div><span class="prio done">양호</span></div>`;
-
-    document.getElementById("reportSummary").textContent = state.stage === "mid"
-      ? `${state.dong} ${FACE_NAMES[state.face]} 도장 전 품질검사(${state.lensLabel}): ${cracks.length}건(${totalLen.toFixed(1)}m) 보수 상태 확인.`
-      : `${state.dong} ${FACE_NAMES[state.face]} 망원 스캔(${state.lensLabel}): 균열 ${cracks.length}건(${totalLen.toFixed(1)}m)·박리 ${spall}곳 확인. 도장 전 V-커팅 실링 및 고탄성 재도장 제안.`;
-  }
-
-  function render3DComplex() {
-    const pivot = document.getElementById("complexPivot");
-    pivot.style.transform = `scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
-
-    const hPx = Math.min(148, Math.max(92, 72 + state.floors * 3.2));
-    const b = { id: state.dong, x: 0, z: 0, w: 148, d: 78, h: hPx };
-    const facesHtml = [
-      { idx: 0, w: b.w, tr: `translate(-50%,-50%) translateZ(${b.d/2}px)` },
-      { idx: 1, w: b.d, tr: `translate(-50%,-50%) rotateY(90deg) translateZ(${b.w/2}px)` },
-      { idx: 2, w: b.w, tr: `translate(-50%,-50%) rotateY(180deg) translateZ(${b.d/2}px)` },
-      { idx: 3, w: b.d, tr: `translate(-50%,-50%) rotateY(-90deg) translateZ(${b.w/2}px)` }
-    ].map(f => {
-      const rec = getRec(b.id, f.idx, state.stage) || getRec(b.id, f.idx, "before");
-      const bg = rec?.rawUrl ? `background-image:url('${rec.rawUrl}')` : `background:#24324d`;
-      const pins = (rec?.cracks || []).map(c => `<div class="pin-3d" style="left:${c.xp}%;top:${c.yp}%;"></div>`).join("");
-      return `<div class="face-3d" style="width:${f.w}px;height:${b.h}px;transform:${f.tr};${bg}">${pins}</div>`;
-    }).join("");
-    pivot.innerHTML = `
-      <div class="bldg-3d active" style="transform:translate3d(${b.x}px, 0px, ${b.z}px);">
-        ${facesHtml}
-        <div class="roof-3d" style="width:${b.w}px;height:${b.d}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(${b.h/2}px);">${state.siteName}</div>
-      </div>
-    `;
-  }
-
-  function renderCadElevation() {
-    const cc = document.getElementById("cadCanvas");
-    const cctx = cc.getContext("2d");
-    cc.width = 560; cc.height = 260;
-    cctx.fillStyle = "#071124";
-    cctx.fillRect(0, 0, 560, 260);
-    cctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
-    cctx.lineWidth = 1;
-    for (let x = 40; x <= 520; x += 120) {
-      cctx.beginPath(); cctx.moveTo(x, 20); cctx.lineTo(x, 235); cctx.stroke();
-    }
-    const stepY = 215 / 5;
-    for (let i = 0; i <= 5; i++) {
-      const y = 20 + i * stepY;
-      cctx.beginPath(); cctx.moveTo(40, y); cctx.lineTo(520, y); cctx.stroke();
-    }
-    cctx.strokeStyle = "#38bdf8";
-    cctx.lineWidth = 2;
-    cctx.strokeRect(40, 20, 480, 215);
-    cctx.fillStyle = "#93c5fd";
-    cctx.font = "bold 11px sans-serif";
-    for (let i = 0; i < 5; i++) {
-      const fl = Math.max(1, Math.round(state.floors - (i * (state.floors / 5))));
-      cctx.fillText(`${fl}F`, 12, 20 + i * stepY + 22);
-    }
-    for (let l = 1; l <= 4; l++) {
-      cctx.fillText(`${l}라인`, 40 + (l - 1) * 120 + 44, 252);
-    }
-    const rec = getRec() || getRec(state.dong, state.face, "before");
-    (rec?.cracks || []).forEach((c, i) => {
-      const px = 40 + (c.xp / 100) * 480;
-      const py = 20 + (c.yp / 100) * 215;
-      const col = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
-      cctx.strokeStyle = col;
-      cctx.lineWidth = 3;
-      cctx.beginPath();
-      cctx.moveTo(px - 14, py - 10);
-      cctx.lineTo(px + 14, py + 10);
-      cctx.stroke();
-      cctx.fillStyle = col;
-      cctx.fillRect(px + 6, py - 16, 92, 16);
-      cctx.fillStyle = "#fff";
-      cctx.font = "bold 10px sans-serif";
-      cctx.fillText(`#${i+1} ${c.lenM}m(${c.maxW}mm)`, px + 9, py - 5);
-    });
-  }
-
-  function refreshAll() {
-    document.getElementById("hudTitle").textContent = `📐 ${state.siteName} · ${FACE_NAMES[state.face]} (${state.floors}층 기준)`;
-    document.getElementById("inspectorTitle").textContent = `🔍 고해상도 AI 판독 뷰 (${FACE_NAMES[state.face]} · ${STAGE_NAMES[state.stage]})`;
-    document.getElementById("stageBadge").textContent = STAGE_TAGS[state.stage];
-    renderFaceChips();
-    renderUnits();
-    drawCurrentInspector();
-    renderTable();
-    render3DComplex();
-    if (state.viewMode === "cad") renderCadElevation();
-  }
-
-  // Event bindings
-  document.querySelectorAll(".stage-tab").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.stage = btn.dataset.stage;
-      document.querySelectorAll(".stage-tab").forEach(b => b.classList.toggle("active", b === btn));
-      refreshAll();
-    });
-  });
-
-  document.querySelectorAll("#viewModeChips .mini-chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.viewMode = btn.dataset.vmode;
-      document.querySelectorAll("#viewModeChips .mini-chip").forEach(b => b.classList.toggle("active", b === btn));
-      document.getElementById("complexPivot").style.display = state.viewMode === "3d" ? "block" : "none";
-      document.getElementById("cadCanvas").style.display = state.viewMode === "cad" ? "block" : "none";
-      if (state.viewMode === "cad") renderCadElevation();
-    });
-  });
-
-  document.querySelectorAll("#faceChips .mini-chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.face = Number(btn.dataset.face);
-      state.selectedUnit = null;
-      refreshAll();
-    });
-  });
-
-  document.querySelectorAll("#lensChips .mini-chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.lensMult = Number(btn.dataset.mult);
-      state.lensLabel = btn.dataset.lens;
-      document.querySelectorAll("#lensChips .mini-chip").forEach(b => b.classList.toggle("active", b === btn));
-      const rec = getRec();
-      if (rec?.rawUrl) loadImageFromSrc(rec.rawUrl);
-    });
-  });
-
-  document.getElementById("floorSelect").addEventListener("change", e => {
-    state.floors = Number(e.target.value);
-    saveState();
-    const rec = getRec();
-    if (rec?.rawUrl) loadImageFromSrc(rec.rawUrl);
-    else refreshAll();
-  });
-
-  document.getElementById("siteName").addEventListener("input", e => {
-    state.siteName = e.target.value.trim() || "단지";
-    saveState();
-    document.getElementById("hudTitle").textContent = `📐 ${state.siteName} · ${state.dong} ${FACE_NAMES[state.face]} (${state.floors}층 기준)`;
-  });
-
-  document.getElementById("btnPrivacy").addEventListener("click", e => {
-    state.privacyBlur = !state.privacyBlur;
-    e.target.classList.toggle("off", !state.privacyBlur);
-    e.target.textContent = state.privacyBlur ? "🔒 창문 사생활 가림 ON" : "🔓 창문 가림 OFF";
-    drawCurrentInspector();
-  });
 
   document.getElementById("btnCam").addEventListener("click", () => document.getElementById("camInput").click());
   document.getElementById("btnFile").addEventListener("click", () => document.getElementById("fileInput").click());
   document.getElementById("btnPrint").addEventListener("click", () => window.print());
-  document.getElementById("camInput").addEventListener("change", e => handleFile(e.target.files[0]));
-  document.getElementById("fileInput").addEventListener("change", e => handleFile(e.target.files[0]));
-  document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => loadImageFromSrc(b.dataset.sample)));
-
-  document.getElementById("btnReset").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEY);
-    state.records = {};
-    loadImageFromSrc("roadview_side.png", "101동", 0, "before", true);
-    setTimeout(() => {
-      refreshAll();
-      showToast("현장 스캔 데이터를 초기화했습니다.");
-    }, 300);
-  });
-
-  document.getElementById("btnCsv").addEventListener("click", () => {
-    const rows = [["단지명", "동", "면", "단계", "세대위치", "길이(m)", "평균폭(mm)", "최대폭(mm)", "보수등급", "권장공법"]];
-    DONGS.forEach(d => {
-      for (let f = 0; f < 4; f++) {
-        const rec = getRec(d, f, state.stage) || getRec(d, f, "before");
-        (rec?.cracks || []).forEach(c => {
-          const grade = c.maxW >= 0.5 ? "긴급(V커팅)" : (c.maxW >= 0.3 ? "실링보수" : "경미(도장)");
-          const method = c.maxW >= 0.5 ? "V커팅 탄성실링 + 재도장" : "고탄성 퍼티 + 재도장";
-          rows.push([state.siteName, d, FACE_NAMES[f], STAGE_TAGS[state.stage], c.unit, c.lenM, c.avgW, c.maxW, grade, method]);
-        });
-      }
-    });
-    const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = `${state.siteName}_외벽균열물량표.csv`;
-    a.click();
-  });
-
-  // 3D Stage Drag & Controls
-  const ts = document.getElementById("twinStage");
-  let dragging = false, lx = 0, ly = 0;
-  ts.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
-  window.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    state.rotY += (e.clientX - lx) * 0.5;
-    state.rotX = Math.max(-48, Math.min(10, state.rotX - (e.clientY - ly) * 0.4));
-    lx = e.clientX; ly = e.clientY;
-    render3DComplex();
-  });
-  window.addEventListener("pointerup", () => { dragging = false; });
-
-  document.getElementById("rotL").addEventListener("click", () => { state.rotY -= 30; render3DComplex(); });
-  document.getElementById("rotR").addEventListener("click", () => { state.rotY += 30; render3DComplex(); });
-  document.getElementById("zoomIn").addEventListener("click", () => {
-    state.zoom = Math.min(3.5, +(state.zoom + 0.4).toFixed(1));
-    document.getElementById("hudZoom").textContent = `${state.zoom.toFixed(1)}x`;
-    render3DComplex();
-  });
-  document.getElementById("zoomOut").addEventListener("click", () => {
-    state.zoom = Math.max(0.7, +(state.zoom - 0.4).toFixed(1));
-    document.getElementById("hudZoom").textContent = `${state.zoom.toFixed(1)}x`;
-    render3DComplex();
-  });
+  document.getElementById("camInput").addEventListener("change", e => { handleFile(e.target.files[0]); e.target.value = ""; });
+  document.getElementById("fileInput").addEventListener("change", e => { handleFile(e.target.files[0]); e.target.value = ""; });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  const hasSaved = loadSavedState();
-  if (!hasSaved) {
-    loadImageFromSrc("roadview_side.png", "101동", 0, "before");
-  } else {
-    refreshAll();
-  }
+  loadSrc("roadview_side.png");
 })();
 </script>
 </body>
