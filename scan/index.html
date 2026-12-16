@@ -310,14 +310,16 @@
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
     const gray = new Uint8Array(w * h);
-    const isTreeOrSky = new Uint8Array(w * h);
+    const isConcrete = new Uint8Array(w * h);
 
+    // 1. 무채색/연한 도장 콘크리트 외벽 픽셀만 구분 (창문·하늘·수목·어두운 구조물 제외)
     for (let i = 0; i < w * h; i++) {
       const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
       const v = (r * 77 + g * 150 + b * 29) >> 8;
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
       gray[i] = v;
-      if ((g > r + 4 && g >= b) || (v > 215 && b >= r)) {
-        isTreeOrSky[i] = 1;
+      if (sat <= 30 && v >= 95 && v <= 228) {
+        isConcrete[i] = 1;
       }
     }
 
@@ -327,15 +329,24 @@
     const roiY2 = Math.round(h * 0.86);
 
     const crackMask = new Uint8Array(w * h);
-    for (let y = Math.max(6, roiY1); y < Math.min(h - 6, roiY2); y++) {
-      for (let x = Math.max(6, roiX1); x < Math.min(w - 6, roiX2); x++) {
+    for (let y = Math.max(7, roiY1); y < Math.min(h - 7, roiY2); y++) {
+      for (let x = Math.max(7, roiX1); x < Math.min(w - 7, roiX2); x++) {
         const idx = y * w + x;
-        if (isTreeOrSky[idx]) continue;
         const c = gray[idx];
+        // 주변 6px 바깥 4방향이 매끈한 콘크리트 외벽인지 확인
+        const l6 = idx - 6, r6 = idx + 6, u6 = idx - 6 * w, d6 = idx + 6 * w;
+        const concCount = isConcrete[l6] + isConcrete[r6] + isConcrete[u6] + isConcrete[d6];
+        if (concCount < 3) continue;
+
+        const gL = gray[l6], gR = gray[r6], gU = gray[u6], gD = gray[d6];
+        const bg6 = (gL + gR + gU + gD) >> 2;
+        const wallSmooth = Math.max(gL, gR, gU, gD) - Math.min(gL, gR, gU, gD);
+        // 창틀·난간·줄눈처럼 거친 경계(wallSmooth > 32) 제외
+        if (wallSmooth > 34) continue;
+
         const bg2 = (gray[idx - 2] + gray[idx + 2] + gray[idx - 2 * w] + gray[idx + 2 * w]) >> 2;
-        const bg6 = (gray[idx - 6] + gray[idx + 6] + gray[idx - 6 * w] + gray[idx + 6 * w]) >> 2;
         const diff = Math.max(bg2 - c, bg6 - c);
-        if (diff >= 11 && c < 185) {
+        if (diff >= 12 && c < bg6 - 10) {
           crackMask[idx] = 1;
         }
       }
