@@ -3,1967 +3,1216 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#070d19" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" href="icon-192.png" />
   <title>신한 외벽스캔 PRO · 신한건설주식회사</title>
   <style>
     :root {
-      --bg: #eef2f7;
-      --surface: #ffffff;
-      --surface-alt: #f5f8fc;
-      --navy-top: #0f2c59;
-      --navy-mid: #1a4b8c;
-      --blue: #1d63dc;
-      --blue-soft: #e8f1ff;
-      --red: #dc2626;
-      --red-soft: #fef2f2;
-      --orange: #ea580c;
-      --orange-soft: #fff7ed;
-      --cyan: #0284c7;
-      --cyan-soft: #e0f2fe;
-      --green: #16a34a;
-      --ink: #0f172a;
-      --ink-muted: #64748b;
-      --border: #d8e1ec;
-      --shadow: 0 4px 14px rgba(15, 44, 89, 0.08);
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #16223b;
+      --border: #253659;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --cyan: #06b6d4;
+      --red: #ef4444;
+      --orange: #f97316;
+      --yellow: #eab308;
+      --green: #10b981;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       background: var(--bg);
-      color: var(--ink);
+      color: var(--text);
       min-height: 100vh;
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
       font-size: 13px;
     }
 
-    /* Top Header */
-    .app-header {
-      background: linear-gradient(90deg, #0b2447 0%, #194d96 65%, #123970 100%);
-      color: #fff;
+    .cmd-bar {
+      background: linear-gradient(90deg, #091122 0%, #111f3c 60%, #0d182e 100%);
+      border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      box-shadow: 0 2px 10px rgba(11, 36, 71, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .brand-logo-box {
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
       background: #fff;
-      border-radius: 8px;
-      padding: 4px 8px;
-      height: 38px;
+      border-radius: 7px;
+      padding: 3px 7px;
+      height: 32px;
       display: flex;
       align-items: center;
-      flex-shrink: 0;
+    }
+    .logo-box img { height: 22px; width: auto; }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { font-size: 11px; color: var(--cyan); font-weight: 700; display: block; }
+
+    .stage-tabs {
+      display: flex;
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .stage-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .stage-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .brand-logo-box img { height: 28px; width: auto; display: block; }
-
-    .brand-titles { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .brand-company { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-divider { width: 1px; height: 26px; background: rgba(255,255,255,0.28); }
-    .brand-sys-title { font-size: 15px; font-weight: 800; color: #93c5fd; }
-    .brand-sys-sub { font-size: 11px; color: rgba(255,255,255,0.82); }
-
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .hdr-btn {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.22);
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
       color: #fff;
+      padding: 8px 11px;
       border-radius: 8px;
-      padding: 6px 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 5px;
     }
-    .hdr-btn:hover { background: rgba(255,255,255,0.24); }
+    .act-btn.primary { background: var(--accent); border-color: var(--accent); }
+    .act-btn.green { background: #059669; border-color: #059669; }
 
-    /* Meta Bar */
-    .meta-strip {
-      max-width: 1440px;
-      margin: 10px auto 0;
-      padding: 0 12px;
+    .workspace {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px;
       display: grid;
-      grid-template-columns: 1.5fr 1fr 0.9fr 1fr 1fr auto;
-      gap: 8px;
+      grid-template-columns: 280px 1fr 340px;
+      gap: 12px;
+      align-items: start;
     }
-    @media (max-width: 960px) {
-      .meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .meta-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .meta-pill label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--navy-mid);
-      white-space: nowrap;
-      border-right: 1px solid var(--border);
-      padding-right: 8px;
-    }
-    .meta-pill input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-      background: transparent;
-      min-width: 0;
-    }
-    .gps-btn {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Main 3-Col Dashboard */
-    .dash-grid {
-      max-width: 1440px;
-      margin: 10px auto 0;
-      padding: 0 12px;
-      display: grid;
-      grid-template-columns: 1.25fr 1.45fr 1fr;
-      gap: 10px;
-      align-items: stretch;
-    }
-    @media (max-width: 1100px) {
-      .dash-grid { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 640px) {
-      .dash-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
     }
 
     .panel {
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 12px;
     }
-
     .panel-head {
-      background: linear-gradient(90deg, #163a6b, #235596);
-      color: #fff;
-      padding: 8px 12px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
       font-weight: 800;
+      color: #e2e8f0;
     }
 
-    .panel-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .tbtn {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.28);
-      color: #fff;
-      border-radius: 5px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tbtn.active { background: #fff; color: var(--navy-top); }
-
-    .canvas-stage {
-      flex: 1;
-      background: #e2e8f0;
-      position: relative;
-      overflow: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 360px;
-      max-height: 540px;
-    }
-    .canvas-stage canvas {
-      display: block;
-      max-width: 100%;
-      max-height: 520px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      transform-origin: center center;
-    }
-    .stage-hint {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #fff;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      pointer-events: none;
-    }
-
-    /* Col 3: Zoomed Inspection Cards */
-    .zoom-col-body {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      background: var(--surface-alt);
-    }
-    .zoom-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .zoom-card-head {
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      display: flex;
-      justify-content: space-between;
-    }
-    .zoom-card-head.red { background: var(--red); }
-    .zoom-card-head.orange { background: var(--orange); }
-    .zoom-card-head.blue { background: var(--cyan); }
-    .zoom-img-box {
-      position: relative;
-      height: 118px;
-      background: #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .zoom-img-box canvas { width: 100%; height: 100%; object-fit: cover; }
-    .zoom-badge {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 5px;
-    }
-
-    /* Col 4: Summary & Recommendations */
-    .sum-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      flex: 1;
-    }
-    .alert-banner {
-      background: var(--red);
-      color: #fff;
-      border-radius: 8px;
-      padding: 10px 12px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 14px;
-      line-height: 1.35;
-    }
-    .count-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      font-weight: 700;
-    }
-    .count-row .cnt { font-size: 15px; font-weight: 900; }
-    .cnt.red { color: var(--red); }
-    .cnt.orange { color: var(--orange); }
-    .cnt.blue { color: var(--cyan); }
-
-    .detail-box-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--navy-top);
-      padding: 4px 0 2px;
-      border-bottom: 2px solid var(--navy-mid);
-    }
-    table.detail-tbl {
+    .field-row { display: grid; grid-template-columns: 1fr 90px; gap: 6px; margin-bottom: 10px; }
+    .site-input, .floor-select {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    table.detail-tbl th {
-      background: #e2e8f0;
-      padding: 5px 6px;
-      text-align: center;
-      font-weight: 800;
-    }
-    table.detail-tbl td {
-      border-bottom: 1px solid var(--border);
-      padding: 5px 6px;
-      text-align: center;
-      font-weight: 600;
-    }
-
-    .rec-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; }
-    .rec-list li { display: flex; align-items: center; gap: 6px; }
-    .rec-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--green); color: #fff; font-size: 10px; display: inline-grid; place-items: center; flex-shrink: 0; }
-
-    /* Bottom Dock */
-    .bottom-dock {
-      max-width: 1440px;
-      margin: 10px auto 14px;
-      padding: 0 12px;
-      display: grid;
-      grid-template-columns: 2.2fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 960px) {
-      .bottom-dock { grid-template-columns: 1fr; }
-    }
-
-    .dock-card {
-      background: var(--surface);
+      background: #070d19;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .dock-head {
-      background: #1a4b8c;
       color: #fff;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .action-row {
-      padding: 10px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 720px) {
-      .action-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .act-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 10px;
-      padding: 10px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink);
-      transition: transform 0.12s ease;
-    }
-    .act-btn:hover { transform: translateY(-1px); }
-    .act-btn.primary { background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border-color: #1d4ed8; }
-    .act-btn.success { background: linear-gradient(180deg, #22c55e, #16a34a); color: #fff; border-color: #16a34a; }
-    .act-btn span.ico { font-size: 18px; }
-
-    .bldg-info-body {
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .bldg-kv { font-size: 12px; line-height: 1.75; font-weight: 700; }
-    .bldg-kv span { color: var(--ink-muted); display: inline-block; width: 58px; }
-    .bldg-thumb {
-      width: 96px;
-      height: 68px;
+      padding: 8px 10px;
       border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    /* 3D Building Crack Map */
-    .map3d-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .map3d-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .face-tabs {
-      display: flex;
+    .dong-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
-    .face-tab {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 999px;
+    .dong-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 800;
       cursor: pointer;
+      text-align: left;
     }
-    .face-tab.active {
-      background: #1e3a8a;
+    .dong-btn.active {
+      border-color: var(--cyan);
       color: #fff;
-      border-color: #1e3a8a;
+      background: rgba(6, 182, 212, 0.14);
     }
-    .map3d-stage {
-      width: 100%;
-      height: 330px;
-      background:
-        linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px),
-        radial-gradient(circle at 50% 42%, #17253b 0%, #0b1322 100%);
-      background-size: 28px 28px, 28px 28px, 100% 100%;
-      border: 1px solid #263854;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 980px;
-      overflow: hidden;
-      position: relative;
-      touch-action: none;
-      cursor: grab;
-      user-select: none;
-      box-shadow: inset 0 0 36px rgba(2,6,23,0.7);
+    .dong-btn small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .dong-btn.has-urgent small { color: #fca5a5; }
+
+    .unit-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
-    .map3d-stage:active { cursor: grabbing; }
-    .map3d-hud {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+    .unit-cell {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .unit-cell.has-defect {
+      border-color: rgba(239, 68, 68, 0.7);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .unit-cell.selected {
+      outline: 2px solid var(--cyan);
+      color: #fff;
+    }
+
+    .center-col { display: flex; flex-direction: column; gap: 12px; }
+    .toolbar-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      pointer-events: none;
-      z-index: 5;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .map3d-hud-pill {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #cbd5e1;
-      background: rgba(15,23,42,0.82);
-      border: 1px solid rgba(148,163,184,0.28);
-      padding: 4px 9px;
-      border-radius: 6px;
-      backdrop-filter: blur(4px);
-    }
-    .map3d-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 12px;
+    .chip-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .mini-chip {
+      background: #070d19;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
       font-size: 11px;
-      color: rgba(226,232,240,0.85);
-      background: rgba(15,23,42,0.78);
-      border: 1px solid rgba(148,163,184,0.22);
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mini-chip.scanned::after { content: " •"; color: var(--green); }
+
+    .privacy-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .privacy-btn.off {
+      background: #070d19;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .twin-stage {
+      height: 300px;
+      background: radial-gradient(circle at 50% 35%, #162a4f 0%, #060b16 80%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+    }
+    .twin-hud {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
       pointer-events: none;
       z-index: 5;
     }
-    .bldg-cube {
-      width: 240px;
-      height: 140px;
+    .complex-pivot {
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.14s ease-out;
+      transition: transform 0.08s linear;
     }
-    .bldg-face {
+    .bldg-3d {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
-      border: 1.5px solid rgba(30,41,59,0.78);
-      box-shadow: inset 0 4px 0 rgba(51,65,85,0.45), inset 0 -5px 0 rgba(30,41,59,0.55);
-      backface-visibility: visible;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .face-3d {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(147, 197, 253, 0.4);
       overflow: hidden;
     }
-    .bldg-face.roof {
-      width: 240px;
-      height: 96px;
-      top: 22px;
-      background:
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 24px),
-        linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
-      border: 3px solid #94a3b8;
-      box-shadow: inset 0 0 0 2px rgba(15,23,42,0.45);
-      transform: rotateX(90deg) translateZ(70px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ecfdf5;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    .bldg-3d.active .face-3d {
+      border: 1.5px solid #38bdf8;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
     }
-    .bldg-face.front { width: 240px; transform: rotateY(0deg) translateZ(48px); }
-    .bldg-face.back  { width: 240px; transform: rotateY(180deg) translateZ(48px); }
-    .bldg-face.right { width: 96px; left: 72px; transform: rotateY(90deg) translateZ(120px); }
-    .bldg-face.left  { width: 96px; left: 72px; transform: rotateY(-90deg) translateZ(120px); }
-    .floor-guides {
+    .pin-3d {
       position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-    }
-    .floor-band {
-      flex: 1;
-      border-bottom: 1px dashed rgba(30,41,59,0.34);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 4px;
-    }
-    .floor-band:last-child { border-bottom: none; }
-    .floor-tag {
-      font-size: 8px;
-      font-weight: 800;
-      color: rgba(15,23,42,0.72);
-      background: rgba(255,255,255,0.68);
-      padding: 0 3px;
-      border-radius: 2px;
-      line-height: 1.2;
-    }
-    .face-badge {
-      position: absolute;
-      top: 4px;
-      left: 5px;
-      font-size: 10px;
-      font-weight: 800;
-      color: #1e293b;
-      background: rgba(255,255,255,0.85);
-      padding: 1px 5px;
-      border-radius: 4px;
-      z-index: 2;
-    }
-    .crack-pin {
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      margin: -5.5px 0 0 -5.5px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #ef4444;
-      border: 2px solid #fff;
-      box-shadow: 0 0 8px rgba(239,68,68,0.9);
-      z-index: 3;
+      border: 1.5px solid #fff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px #ef4444;
     }
-    .crack-pin-lbl {
+    .roof-3d {
       position: absolute;
-      left: 12px;
-      top: -4px;
-      white-space: nowrap;
-      font-size: 9px;
-      font-weight: 800;
-      color: #fff;
-      background: rgba(220,38,38,0.92);
-      padding: 1px 4px;
-      border-radius: 3px;
-    }
-
-    /* Modals */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
+      left: 50%;
+      top: 50%;
+      background: #1e293b;
+      border: 1px solid #64748b;
+      display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 90;
-      padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 14px;
-      width: 100%;
-      max-width: 680px;
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
-    .modal-head {
-      background: var(--navy-top);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 10px;
       font-weight: 800;
+      color: #e2e8f0;
     }
-    .modal-close {
-      background: rgba(255,255,255,0.18);
-      border: none;
-      color: #fff;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 
-    .hist-item {
+    .canvas-wrap {
+      background: #050912;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      min-height: 260px;
+      position: relative;
+      flex-direction: column;
+    }
+    #scanCanvas {
+      max-width: 100%;
+      max-height: 450px;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+    .empty-stage-hint {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .kpi strong { display: block; font-size: 16px; font-weight: 900; color: #fff; }
+    .kpi span { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+    .defect-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .d-row {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: 8px;
+      padding: 8px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      cursor: pointer;
+      gap: 8px;
     }
-    .hist-item:hover { background: var(--surface-alt); }
+    .d-row.mid { border-left-color: var(--orange); }
+    .d-row.low { border-left-color: var(--yellow); }
+    .d-row.done { border-left-color: var(--green); }
+    .prio {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .prio.high { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .prio.mid { background: rgba(249,115,22,0.2); color: #fdba74; }
+    .prio.low { background: rgba(234,179,8,0.2); color: #fde047; }
+    .prio.done { background: rgba(16,185,129,0.2); color: #6ee7b7; }
 
-    .toast {
+    .summary-card {
+      background: linear-gradient(180deg, #12213d 0%, #0b1528 100%);
+      border: 1px solid #2b4578;
+      border-radius: 10px;
+      padding: 11px;
+    }
+    .summary-card h4 { font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 6px; }
+    .summary-card p { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+
+    .hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .status-toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
+      background: #1e293b;
+      border: 1px solid var(--cyan);
       color: #fff;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 120;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 60;
       display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
     }
-    @media (max-width: 720px) {
-      .dash-grid { grid-template-columns: 1fr; }
-      .action-row { grid-template-columns: repeat(2, 1fr); }
-    }
+
     @media print {
-      .app-header .header-actions, .bottom-dock, .panel-tools, .gps-btn { display: none !important; }
-      body { background: #fff; }
+      body { background: #fff; color: #000; }
+      .panel, .summary-card { background: #fff; color: #000; border-color: #cbd5e1; }
+      .cmd-bar .top-actions { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand-left">
-      <div class="brand-logo-box"><img src="shinhan-logo.png" alt="SHIN HAN" /></div>
-      <div class="brand-titles">
-        <div class="brand-company">신한건설주식회사</div>
-        <div class="brand-divider"></div>
-        <div>
-          <div class="brand-sys-title">신한 외벽스캔 PRO</div>
-          <div class="brand-sys-sub">AI 외벽 점검 분석 시스템 · 더 안전한 아파트를 만듭니다</div>
-        </div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="hdr-btn" onclick="loadSample(0)">🏠 홈</button>
-      <button type="button" class="hdr-btn" onclick="openHistoryModal()">🕒 점검이력 (<span id="histCount">0</span>)</button>
-      <button type="button" class="hdr-btn" onclick="openSettingsModal()">⚙️ 설정</button>
-      <button type="button" class="hdr-btn" id="btnInstallApp" onclick="installAppPrompt()">📲 앱 설치</button>
-    </div>
-  </header>
 
-  <section class="meta-strip">
-    <div class="meta-pill"><label>🏢 아파트명</label><input id="siteName" value="대전 ○○아파트" /></div>
-    <div class="meta-pill"><label>⊞ 동/호</label><input id="dongHo" value="101동" /></div>
-    <div class="meta-pill"><label>📚 층수</label><input id="floorInfo" value="지상 5층 (1F~5F)" /></div>
-    <div class="meta-pill"><label>📅 점검일자</label><input type="date" id="inspectDate" /></div>
-    <div class="meta-pill"><label>👤 점검자</label><input id="inspector" value="천성진" /></div>
-    <button type="button" class="gps-btn" onclick="fetchGPS()">📍 GPS</button>
-  </section>
-
-  <div id="installBanner" style="display:none;background:linear-gradient(90deg,#059669,#10b981);color:#fff;padding:12px 16px;text-align:center;cursor:pointer;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.15);" onclick="installAppPrompt()">
-    📲 여기를 누르면 폰 바탕화면에 '신한 외벽스캔 PRO' 앱이 바로 설치됩니다! (클릭)
+<header class="cmd-bar">
+  <div class="brand">
+    <div class="logo-box"><img src="shinhan-logo.png" alt="신한건설주식회사" /></div>
+    <div>
+      <h1>신한 외벽스캔 PRO</h1>
+      <span>스마트폰 망원촬영 · 아파트 재도장 영업 진단 플랫폼</span>
+    </div>
   </div>
 
-  <div id="shotStrip" style="display:none;padding:6px 14px;background:#fff;border-bottom:1px solid #dbe4ef;gap:8px;align-items:center;overflow-x:auto;"></div>
+  <div class="stage-tabs" id="stageTabs">
+    <button class="stage-tab active" data-stage="before">① 공사 전 사전조사</button>
+    <button class="stage-tab" data-stage="mid">② 균열보수 후(도장 전)</button>
+    <button class="stage-tab" data-stage="after">③ 준공 후 최종확인</button>
+  </div>
 
-  <section style="padding:12px 14px 0;">
-    <div class="dock-card">
-      <div class="dock-head">점검 기능 · 촬영/업로드 시 자동 분석</div>
-      <div class="action-row">
-        <div class="act-btn primary" style="position:relative;overflow:hidden;cursor:pointer;">
-          <span class="ico">📸</span><span>바로 사진 촬영</span>
-          <input type="file" id="directCameraInput" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleFileUpload(event)" />
-        </div>
-        <button type="button" class="act-btn" onclick="openPhotoSourceModal()">
-          <span class="ico">🖼️</span><span>앨범·동영상</span>
-        </button>
-        <button type="button" class="act-btn" onclick="exportReportPDF()">
-          <span class="ico">📊</span><span>보고서 생성 (PDF)</span>
-        </button>
-        <button type="button" class="act-btn" onclick="exportExcelCSV()">
-          <span class="ico">⬇️</span><span>결과 저장</span>
-        </button>
+  <div class="top-actions">
+    <button class="act-btn primary" id="btnCam">📸 망원 촬영</button>
+    <button class="act-btn" id="btnFile">🖼️ 사진·영상</button>
+    <button class="act-btn" id="btnCsv">📊 물량표(CSV)</button>
+    <button class="act-btn green" id="btnPrint">📄 진단 보고서</button>
+  </div>
+  <input type="file" id="camInput" class="hidden-input" accept="image/*" capture="environment" />
+  <input type="file" id="fileInput" class="hidden-input" accept="image/*,video/*" />
+</header>
+
+<main class="workspace">
+  <aside class="panel">
+    <div class="panel-head">
+      <span>🔭 망원 촬영 조건 · 단지</span>
+      <button class="mini-chip" id="btnReset" style="font-size:10px;padding:3px 7px;">초기화</button>
+    </div>
+    <div class="field-row">
+      <input id="siteName" class="site-input" type="text" value="대전 둔산 시범단지" placeholder="단지명" />
+      <select id="floorSelect" class="floor-select">
+        <option value="5">5층</option>
+        <option value="10">10층</option>
+        <option value="15" selected>15층</option>
+        <option value="20">20층</option>
+        <option value="25">25층</option>
+      </select>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;">촬영 위치 · 망원 렌즈</div>
+    <div class="chip-group" id="lensChips" style="margin-bottom:10px;">
+      <button class="mini-chip active" data-mult="1.0" data-lens="지상 3~5배">지상 3~5배</button>
+      <button class="mini-chip" data-mult="1.25" data-lens="맞은편 10배">맞은편 10배</button>
+      <button class="mini-chip" data-mult="0.7" data-lens="외장 20배">외장 20배</button>
+    </div>
+
+    <div class="dong-grid" id="dongGrid"></div>
+
+    <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">세대별 외벽 맵 (클릭 시 위치 확인)</div>
+    <div class="unit-matrix" id="unitMatrix"></div>
+
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;">샘플 현장 데이터</div>
+      <div class="chip-group">
+        <button class="mini-chip" data-sample="roadview_side.png">측벽 균열</button>
+        <button class="mini-chip" data-sample="roadview_front.png">단지 전면</button>
+        <button class="mini-chip" data-sample="sample3.png">기둥 균열</button>
       </div>
     </div>
-  </section>
+  </aside>
 
-  <main class="dash-grid">
-    <!-- Col 1: Original -->
-    <section class="panel">
+  <section class="center-col">
+    <div class="panel">
+      <div class="toolbar-row">
+        <div class="chip-group" id="viewModeChips">
+          <button class="mini-chip active" data-vmode="3d">📐 3D 단지 뷰</button>
+          <button class="mini-chip" data-vmode="cad">🗺️ 2D 입면 전개도(도면)</button>
+        </div>
+        <div class="chip-group" id="faceChips">
+          <button class="mini-chip active" data-face="0">전면</button>
+          <button class="mini-chip" data-face="1">우측</button>
+          <button class="mini-chip" data-face="2">후면</button>
+          <button class="mini-chip" data-face="3">좌측</button>
+        </div>
+        <div class="chip-group">
+          <button class="privacy-btn" id="btnPrivacy">🔒 창문 사생활 가림 ON</button>
+          <button class="mini-chip" id="rotL">⟲</button>
+          <button class="mini-chip" id="rotR">⟳</button>
+          <button class="mini-chip" id="zoomOut">🔍-</button>
+          <button class="mini-chip" id="zoomIn">🔍+</button>
+        </div>
+      </div>
+
+      <div class="twin-stage" id="twinStage">
+        <div class="twin-hud">
+          <span id="hudTitle">📐 대전 둔산 시범단지 · 101동 포커스 (15층 기준)</span>
+          <span id="hudZoom">1.0x</span>
+        </div>
+        <div class="complex-pivot" id="complexPivot"></div>
+        <canvas id="cadCanvas" style="display:none;max-width:100%;max-height:280px;background:#071124;border-radius:6px;"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
       <div class="panel-head">
-        <span>원본 이미지</span>
-        <div class="panel-tools">
-          <button type="button" class="tbtn" id="roiBtn" onclick="toggleRoiMode()">✂️ 외벽지정</button>
-          <button type="button" class="tbtn" id="roiResetBtn" style="display:none;" onclick="resetRoi()">전체</button>
-          <button type="button" class="tbtn" onclick="setZoom('orig', -0.2)">🔍-</button>
-          <button type="button" class="tbtn" onclick="setZoom('orig', 0.2)">🔍+</button>
-          <button type="button" class="tbtn" id="origZoomLbl" onclick="setZoom('orig', 0)">100%</button>
-        </div>
+        <span id="inspectorTitle">🔍 고해상도 AI 판독 뷰 (101동 · 전면 · ① 공사 전 사전조사)</span>
+        <span id="qualityTag" style="font-size:11px;color:var(--green);">🔴≥0.5mm · 🟠0.3~0.5mm · 🟡&lt;0.3mm</span>
       </div>
-      <div class="canvas-stage" id="origStage">
-        <canvas id="origViewCanvas"></canvas>
-        <div class="stage-hint" id="origHint">사진을 올리거나 아래 샘플을 선택하세요</div>
-      </div>
-    </section>
-
-    <!-- Col 2: Analyzed -->
-    <section class="panel">
-      <div class="panel-head">
-        <span>분석 결과 이미지</span>
-        <div class="panel-tools">
-          <button type="button" class="tbtn" onclick="setZoom('res', -0.2)">🔍-</button>
-          <button type="button" class="tbtn" onclick="setZoom('res', 0.2)">🔍+</button>
-          <button type="button" class="tbtn" id="resZoomLbl" onclick="setZoom('res', 0)">100%</button>
-        </div>
-      </div>
-      <div class="canvas-stage" id="resStage">
-        <canvas id="resCanvas"></canvas>
-        <div class="stage-hint" id="resHint">🔴 외벽 균열 의심 구역만 검출</div>
-      </div>
-    </section>
-
-    <!-- Col 3: Summary & Recommendations -->
-    <section class="panel">
-      <div class="panel-head"><span>📊 분석 결과 요약</span></div>
-      <div class="sum-body">
-        <div class="alert-banner" id="sumBanner">외벽 균열 의심 구역<br />총 0개 발견</div>
-        <div class="count-row"><span>🔴 외벽 균열 검출</span><span class="cnt red" id="cntCrack">0개</span></div>
-
-        <div class="detail-box-title">균열 상세 정보</div>
-        <table class="detail-tbl">
-          <thead><tr><th>위치</th><th>길이</th><th>폭(추정)</th></tr></thead>
-          <tbody id="crackDetailBody">
-            <tr><td colspan="3" style="color:#64748b;">분석 대기 중</td></tr>
-          </tbody>
-        </table>
-
-        <div class="detail-box-title">권고 사항</div>
-        <ul class="rec-list" id="recList">
-          <li><span class="rec-dot">✓</span>균열 부위 정밀 점검 및 보수</li>
-          <li><span class="rec-dot">✓</span>누수 우려 균열 실링·주입 보강</li>
-          <li><span class="rec-dot">✓</span>보수 후 외벽 방수·도장 마감 확인</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <section class="bottom-dock" style="grid-template-columns:1fr;">
-    <div class="dock-card">
-      <div class="dock-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <span>🏢 아파트 단지 3D 외벽 균열 맵</span>
-        <label class="face-tab" style="background:#16a34a;color:#fff;border-color:#16a34a;cursor:pointer;">
-          📸 외벽 4면 사진·영상 일괄 매핑
-          <input type="file" accept="image/*,video/*" multiple style="display:none;" onchange="handleDroneMultiUpload(event)" />
-        </label>
-      </div>
-      <div class="map3d-wrap">
-        <div class="face-tabs" id="dongTabs3d">
-          <button type="button" class="face-tab active" data-dong="101동" onclick="select3DDong('101동')">🏢 101동 (5F · 표준형)</button>
-          <button type="button" class="face-tab" data-dong="102동" onclick="select3DDong('102동')">🏢 102동 (5F · 주동형)</button>
-          <button type="button" class="face-tab" data-dong="103동" onclick="select3DDong('103동')">🏢 103동 (5F · 복도형)</button>
-          <button type="button" class="face-tab" data-dong="104동" onclick="select3DDong('104동')">🏢 104동 (5F · 확장형)</button>
-        </div>
-        <div class="map3d-controls">
-          <div class="face-tabs">
-            <button type="button" class="face-tab active" data-face="front" onclick="select3DFace('front', 0)">전면(남) (<span id="cnt3d-front">0</span>)</button>
-            <button type="button" class="face-tab" data-face="right" onclick="select3DFace('right', -90)">우측(동) (<span id="cnt3d-right">0</span>)</button>
-            <button type="button" class="face-tab" data-face="back" onclick="select3DFace('back', -180)">후면(북) (<span id="cnt3d-back">0</span>)</button>
-            <button type="button" class="face-tab" data-face="left" onclick="select3DFace('left', 90)">좌측(서) (<span id="cnt3d-left">0</span>)</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d - 0.4)">🔍-</button>
-            <button type="button" class="face-tab" onclick="set3DZoom(1)">100%</button>
-            <button type="button" class="face-tab" onclick="set3DZoom(zoom3d + 0.4)">🔍+</button>
-            <span id="faceSummary3d" style="font-size:12px;color:#475569;font-weight:700;">101동 (5F) · 전면(남)</span>
-          </div>
-        </div>
-        <div class="map3d-stage" id="map3dStage">
-          <div class="map3d-hud">
-            <span class="map3d-hud-pill" id="hudDong3d">📐 101동 · 지상 5층 (H 15.0m)</span>
-            <span class="map3d-hud-pill" id="hudZoom3d">배율 100%</span>
-          </div>
-          <div class="bldg-cube" id="bldgCube" style="transform: rotateX(-16deg) rotateY(-28deg);">
-            <div class="bldg-face roof" id="roofLabel3d">옥상</div>
-            <div class="bldg-face front" id="face3d-front"><span class="face-badge">전면</span></div>
-            <div class="bldg-face right" id="face3d-right"><span class="face-badge">우측</span></div>
-            <div class="bldg-face back"  id="face3d-back"><span class="face-badge">후면</span></div>
-            <div class="bldg-face left"  id="face3d-left"><span class="face-badge">좌측</span></div>
-          </div>
-          <div class="map3d-hint">👆 손가락으로 드래그하면 360° 회전합니다</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="dock-card">
-      <div class="dock-head">건물 정보</div>
-      <div class="bldg-info-body">
-        <div class="bldg-kv">
-          <div><span>아파트명</span><b id="bldgSite">대전 ○○아파트</b></div>
-          <div><span>동</span><b id="bldgDong">101동</b></div>
-          <div><span>층</span><b id="bldgFloor">지상 5층 (1F~5F)</b></div>
-        </div>
-        <img id="bldgThumb" class="bldg-thumb" src="sample_apt101.jpg" alt="건물 썸네일" />
+      <div class="canvas-wrap">
+        <canvas id="scanCanvas"></canvas>
+        <div class="empty-stage-hint" id="emptyHint" style="display:none;"></div>
       </div>
     </div>
   </section>
 
-  <footer style="text-align:center;font-size:11px;color:#748296;padding:8px 12px calc(14px + env(safe-area-inset-bottom));">신한건설주식회사 · 관리자 : 천성진</footer>
-
-  <canvas id="origCanvas" style="display:none;"></canvas>
-
-  <!-- History Modal -->
-  <div class="modal-bg" id="historyModal" onclick="if(event.target===this) closeModal('historyModal')">
-    <div class="modal-box">
-      <div class="modal-head"><span>🕒 저장된 외벽 점검 이력</span><button class="modal-close" onclick="closeModal('historyModal')">×</button></div>
-      <div class="modal-body" id="historyList"></div>
+  <aside class="panel">
+    <div class="panel-head">
+      <span>📊 결함 수치 · 보수 물량</span>
+      <span id="stageBadge" style="font-size:11px;color:var(--amber);">사전조사</span>
     </div>
-  </div>
 
-  <!-- Settings Modal -->
-  <div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
-    <div class="modal-box">
-      <div class="modal-head"><span>⚙️ 분석 기준 설정</span><button class="modal-close" onclick="closeModal('settingsModal')">×</button></div>
-      <div class="modal-body">
-        <label style="font-weight:700;">검출 민감도 (기본 22 · 낮을수록 민감)
-          <input type="range" id="sensRange" min="12" max="42" value="22" style="width:100%;margin-top:6px;" oninput="document.getElementById('sensVal').textContent=this.value" onchange="runAnalysis()" />
-          <span id="sensVal">22</span>
-        </label>
-        <label style="font-weight:700;">중/대 균열 경고 기준 (mm)
-          <input type="number" id="warnMmInput" step="0.1" value="0.3" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
-        </label>
-        <label style="font-weight:700;">비교 샘플 바로 불러오기</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="hdr-btn" style="background:#1e3a8a;" onclick="loadSample(0);closeModal('settingsModal')">샘플 1 (아파트 외벽)</button>
-          <button type="button" class="hdr-btn" style="background:#1e3a8a;" onclick="loadSample(1);closeModal('settingsModal')">샘플 2 (근접 균열)</button>
-          <button type="button" class="hdr-btn" style="background:#1e3a8a;" onclick="loadSample(2);closeModal('settingsModal')">샘플 3 (외벽 균열)</button>
-        </div>
-        <button type="button" class="act-btn primary" style="padding:10px;" onclick="closeModal('settingsModal');runAnalysis()">설정 적용 후 재분석</button>
+    <div class="kpi-row">
+      <div class="kpi"><strong id="kpiCount">0건</strong><span>균열 보수</span></div>
+      <div class="kpi"><strong id="kpiLen">0.0m</strong><span>실링 물량</span></div>
+      <div class="kpi"><strong id="kpiSpall">0곳</strong><span>박리·백태</span></div>
+    </div>
+
+    <div class="defect-table" id="defectTable"></div>
+
+    <div class="summary-card">
+      <h4>📋 관리사무소 · 입대의 재도장 영업 제안</h4>
+      <p id="reportSummary"></p>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+        <span>신한건설주식회사 · 재도장·방수 특허 45건</span>
+        <a href="tel:042-487-7704" style="color:var(--cyan);font-weight:800;text-decoration:none;">📞 042-487-7704</a>
       </div>
     </div>
-  </div>
+  </aside>
+</main>
 
-  <!-- Compare Modal -->
-  <div class="modal-bg" id="compareModal" onclick="if(event.target===this) closeModal('compareModal')">
-    <div class="modal-box" style="max-width:900px;">
-      <div class="modal-head"><span>📑 원본 vs AI 분석 비교 보기</span><button class="modal-close" onclick="closeModal('compareModal')">×</button></div>
-      <div class="modal-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div><div style="font-weight:800;margin-bottom:6px;">원본</div><img id="cmpOrigImg" style="width:100%;border-radius:8px;" /></div>
-        <div><div style="font-weight:800;margin-bottom:6px;">AI 분석 결과</div><img id="cmpResImg" style="width:100%;border-radius:8px;" /></div>
-      </div>
-    </div>
-  </div>
+<div class="status-toast" id="toast"></div>
 
-  <!-- Photo Source Modal -->
-  <div class="modal-bg" id="photoSourceModal" onclick="if(event.target===this) closeModal('photoSourceModal')">
-    <div class="modal-box" style="max-width:420px;">
-      <div class="modal-head"><span>📷 현장 사진 촬영 · 불러오기</span><button class="modal-close" onclick="closeModal('photoSourceModal')">×</button></div>
-      <div class="modal-body" style="gap:10px;">
-        <div class="act-btn primary" style="position:relative;overflow:hidden;padding:15px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
-          <span>📸 카메라로 바로 촬영</span>
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleFileUpload(event)" />
-        </div>
-        <div class="act-btn" style="position:relative;overflow:hidden;padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
-          <span>🖼️ 앨범에서 사진 선택 (여러 장)</span>
-          <input type="file" id="fileInput" accept="image/*" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleFileUpload(event)" />
-        </div>
-        <div class="act-btn" style="position:relative;overflow:hidden;padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
-          <span>🎥 동영상 바로 촬영</span>
-          <input type="file" id="videoCamInput" accept="video/*" capture="environment" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleVideoUpload(event)" />
-        </div>
-        <div class="act-btn" style="position:relative;overflow:hidden;padding:14px;flex-direction:row;gap:8px;font-size:14px;cursor:pointer;">
-          <span>🎬 동영상 파일 선택</span>
-          <input type="file" id="videoInput" accept="video/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" onchange="handleVideoUpload(event)" />
-        </div>
-      </div>
-    </div>
-  </div>
+<script>
+(() => {
+  const STORAGE_KEY = "shinhan_scan_pro_v4";
+  const DONGS = ["101동", "102동", "103동", "104동"];
+  const FACE_NAMES = ["전면", "우측", "후면", "좌측"];
+  const STAGE_NAMES = { before: "① 공사 전 사전조사", mid: "② 균열보수 후(도장 전)", after: "③ 준공 후 최종확인" };
+  const STAGE_TAGS = { before: "사전조사", mid: "보수품질", after: "준공완료" };
 
-  <div class="toast" id="toast"></div>
+  const state = {
+    siteName: "대전 둔산 시범단지",
+    floors: 15,
+    dong: "101동",
+    face: 0,
+    stage: "before",
+    viewMode: "3d",
+    lensLabel: "지상 3~5배",
+    lensMult: 1.0,
+    privacyBlur: true,
+    rotY: -28,
+    rotX: -18,
+    zoom: 1.0,
+    selectedUnit: null,
+    // records[dong][face][stage] = { texUrl, rawUrl, cracks, windows, spallCount }
+    records: {}
+  };
 
-  <script src="samples.js"></script>
-  <script>
-    const origCanvas = document.getElementById('origCanvas');
-    const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
-    const origViewCanvas = document.getElementById('origViewCanvas');
-    const origViewCtx = origViewCanvas.getContext('2d');
-    const resCanvas = document.getElementById('resCanvas');
-    const resCtx = resCanvas.getContext('2d');
+  const canvas = document.getElementById("scanCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    let imgW = 0, imgH = 0;
-    let zoomOrig = 1, zoomRes = 1;
-    let roiMode = false, roiRect = null, roiDragging = false, roiStart = null;
-    let lastReport = { cracks: [] };
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
 
-    document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
-    ['siteName', 'dongHo', 'floorInfo'].forEach(id => {
-      document.getElementById(id).addEventListener('input', syncBldgPanel);
-    });
+  function saveState() {
+    try {
+      const lite = {
+        siteName: state.siteName,
+        floors: state.floors,
+        records: state.records
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lite));
+    } catch (e) { /* storage quota ignore */ }
+  }
 
-    function openPhotoSourceModal() {
-      openModal('photoSourceModal');
-    }
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed.siteName) {
+        state.siteName = parsed.siteName;
+        document.getElementById("siteName").value = parsed.siteName;
+      }
+      if (parsed.floors) {
+        state.floors = Number(parsed.floors);
+        document.getElementById("floorSelect").value = String(state.floors);
+      }
+      if (parsed.records) state.records = parsed.records;
+      return Object.keys(state.records).length > 0;
+    } catch (e) { return false; }
+  }
 
-    function syncBldgPanel() {
-      document.getElementById('bldgSite').textContent = document.getElementById('siteName').value || '-';
-      document.getElementById('bldgDong').textContent = document.getElementById('dongHo').value || '-';
-      document.getElementById('bldgFloor').textContent = document.getElementById('floorInfo').value || '-';
-    }
+  function getRec(dong = state.dong, face = state.face, stage = state.stage) {
+    return state.records?.[dong]?.[face]?.[stage] || null;
+  }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(t._tm);
-      t._tm = setTimeout(() => { t.style.display = 'none'; }, 2400);
-    }
+  function setRec(dong, face, stage, data) {
+    if (!state.records[dong]) state.records[dong] = {};
+    if (!state.records[dong][face]) state.records[dong][face] = {};
+    state.records[dong][face][stage] = data;
+    saveState();
+  }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    function setZoom(which, delta) {
-      if (which === 'orig') {
-        zoomOrig = delta === 0 ? 1 : Math.max(0.6, Math.min(2.4, +(zoomOrig + delta).toFixed(1)));
-        origViewCanvas.style.transform = `scale(${zoomOrig})`;
-        document.getElementById('origZoomLbl').textContent = `${Math.round(zoomOrig * 100)}%`;
-      } else {
-        zoomRes = delta === 0 ? 1 : Math.max(0.6, Math.min(2.4, +(zoomRes + delta).toFixed(1)));
-        resCanvas.style.transform = `scale(${zoomRes})`;
-        document.getElementById('resZoomLbl').textContent = `${Math.round(zoomRes * 100)}%`;
+  function getDongCracks(dong) {
+    let total = 0;
+    let maxW = 0;
+    for (let f = 0; f < 4; f++) {
+      const rec = getRec(dong, f, "before");
+      if (rec?.cracks) {
+        total += rec.cracks.length;
+        rec.cracks.forEach(c => { if (c.maxW > maxW) maxW = c.maxW; });
       }
     }
+    return { total, maxW };
+  }
 
-    function toggleRoiMode() {
-      roiMode = !roiMode;
-      document.getElementById('roiBtn').classList.toggle('active', roiMode);
-      origViewCanvas.style.cursor = roiMode ? 'crosshair' : 'default';
-      showToast(roiMode ? '원본 사진 위에서 외벽 영역만 드래그하세요!' : '외벽 지정 모드를 껐습니다.');
-    }
-
-    function resetRoi() {
-      roiRect = null;
-      document.getElementById('roiResetBtn').style.display = 'none';
-      origViewCtx.drawImage(origCanvas, 0, 0);
-      runAnalysis();
-    }
-
-    origViewCanvas.addEventListener('pointerdown', e => {
-      if (!roiMode || !imgW) return;
-      const r = origViewCanvas.getBoundingClientRect();
-      roiStart = { x: Math.round(((e.clientX - r.left) / r.width) * imgW), y: Math.round(((e.clientY - r.top) / r.height) * imgH) };
-      roiDragging = true;
-      origViewCanvas.setPointerCapture(e.pointerId);
-    });
-
-    origViewCanvas.addEventListener('pointermove', e => {
-      if (!roiDragging || !roiStart) return;
-      const r = origViewCanvas.getBoundingClientRect();
-      const cx = Math.max(0, Math.min(imgW - 1, Math.round(((e.clientX - r.left) / r.width) * imgW)));
-      const cy = Math.max(0, Math.min(imgH - 1, Math.round(((e.clientY - r.top) / r.height) * imgH)));
-      origViewCtx.drawImage(origCanvas, 0, 0);
-      origViewCtx.strokeStyle = '#2563eb';
-      origViewCtx.lineWidth = 3;
-      origViewCtx.setLineDash([6, 4]);
-      origViewCtx.strokeRect(Math.min(roiStart.x, cx), Math.min(roiStart.y, cy), Math.abs(cx - roiStart.x), Math.abs(cy - roiStart.y));
-      origViewCtx.setLineDash([]);
-    });
-
-    origViewCanvas.addEventListener('pointerup', e => {
-      if (!roiDragging || !roiStart) return;
-      roiDragging = false;
-      const r = origViewCanvas.getBoundingClientRect();
-      const cx = Math.max(0, Math.min(imgW - 1, Math.round(((e.clientX - r.left) / r.width) * imgW)));
-      const cy = Math.max(0, Math.min(imgH - 1, Math.round(((e.clientY - r.top) / r.height) * imgH)));
-      const x0 = Math.min(roiStart.x, cx), x1 = Math.max(roiStart.x, cx);
-      const y0 = Math.min(roiStart.y, cy), y1 = Math.max(roiStart.y, cy);
-      if (x1 - x0 > 20 && y1 - y0 > 20) {
-        roiRect = { x0, y0, x1, y1 };
-        roiMode = false;
-        document.getElementById('roiBtn').classList.remove('active');
-        document.getElementById('roiResetBtn').style.display = 'inline-block';
-        origViewCanvas.style.cursor = 'default';
-        runAnalysis();
-        showToast('지정한 외벽 영역만 분석했어요!');
-      } else {
-        origViewCtx.drawImage(origCanvas, 0, 0);
-      }
-    });
-
-    function loadImageObj(img) {
-      const maxW = 900;
-      const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
-      imgW = Math.round(img.naturalWidth * scale);
-      imgH = Math.round(img.naturalHeight * scale);
-      origCanvas.width = origViewCanvas.width = resCanvas.width = imgW;
-      origCanvas.height = origViewCanvas.height = resCanvas.height = imgH;
-      origCtx.drawImage(img, 0, 0, imgW, imgH);
-      origViewCtx.drawImage(img, 0, 0, imgW, imgH);
-      roiRect = null;
-      document.getElementById('roiResetBtn').style.display = 'none';
-      document.getElementById('origHint').style.display = 'none';
-      document.getElementById('bldgThumb').src = origCanvas.toDataURL('image/jpeg', 0.6);
-      runAnalysis();
-    }
-
-    let shots = [];
-    let activeShotIdx = -1;
-
-    function renderShotStrip() {
-      const strip = document.getElementById('shotStrip');
-      if (shots.length <= 1) { strip.style.display = 'none'; return; }
-      strip.style.display = 'flex';
-      strip.innerHTML = `<span style="font-size:12px;font-weight:800;color:#1e3a8a;white-space:nowrap;">📷 ${shots.length}장</span>` +
-        shots.map((s, i) => `
-          <div onclick="selectShot(${i})" style="position:relative;flex-shrink:0;cursor:pointer;border:2px solid ${i===activeShotIdx?'#1d4ed8':'#cbd5e1'};border-radius:8px;overflow:hidden;">
-            <img src="${s}" style="width:52px;height:40px;object-fit:cover;display:block;" />
-            <span style="position:absolute;left:2px;top:2px;background:rgba(15,23,42,0.75);color:#fff;font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px;">${i+1}</span>
-          </div>
-        `).join('');
-    }
-
-    function selectShot(idx) {
-      if (!shots[idx]) return;
-      activeShotIdx = idx;
-      renderShotStrip();
-      const img = new Image();
-      img.onload = () => loadImageObj(img);
-      img.src = shots[idx];
-    }
-
-    function handleFileUpload(e) {
-      closeModal('photoSourceModal');
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      let loaded = 0;
-      const startIdx = shots.length;
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          shots.push(ev.target.result);
-          loaded++;
-          if (loaded === files.length) {
-            selectShot(startIdx);
-            showToast(`${files.length}장의 사진을 불러와 바로 분석했습니다!`);
-            document.getElementById('resCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        };
-        reader.readAsDataURL(file);
+  function renderDongGrid() {
+    const grid = document.getElementById("dongGrid");
+    grid.innerHTML = DONGS.map(d => {
+      const { total, maxW } = getDongCracks(d);
+      const status = total === 0 ? "미스캔 · 양호" : (maxW >= 0.5 ? `결함 ${total}건 · 긴급` : `결함 ${total}건 · 주의`);
+      const act = d === state.dong ? "active" : "";
+      const urg = maxW >= 0.5 ? "has-urgent" : "";
+      return `<button class="dong-btn ${act} ${urg}" data-dong="${d}">${d}<small>${status}</small></button>`;
+    }).join("");
+    grid.querySelectorAll(".dong-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.dong = btn.dataset.dong;
+        state.selectedUnit = null;
+        refreshAll();
       });
-      e.target.value = '';
+    });
+  }
+
+  function renderFaceChips() {
+    document.querySelectorAll("#faceChips .mini-chip").forEach(btn => {
+      const f = Number(btn.dataset.face);
+      btn.classList.toggle("active", f === state.face);
+      btn.classList.toggle("scanned", !!getRec(state.dong, f, state.stage));
+    });
+  }
+
+  function renderUnits() {
+    const mat = document.getElementById("unitMatrix");
+    const rec = getRec();
+    const cracks = rec?.cracks || [];
+    const defectUnits = new Set();
+    cracks.forEach(c => {
+      const floor = Math.min(state.floors, Math.max(1, state.floors + 1 - Math.ceil((c.yp / 100) * state.floors)));
+      const line = Math.min(4, Math.max(1, Math.ceil((c.xp / 100) * 4)));
+      defectUnits.add(`${floor}0${line}`);
+    });
+    let html = "";
+    for (let f = state.floors; f >= 1; f--) {
+      for (let l = 1; l <= 4; l++) {
+        const u = `${f}0${l}`;
+        const has = defectUnits.has(u) && state.stage !== "after";
+        const sel = state.selectedUnit === u ? "selected" : "";
+        html += `<div class="unit-cell ${has ? "has-defect" : ""} ${sel}" onclick="window.__pickUnit('${u}')">${u}호</div>`;
+      }
     }
+    mat.innerHTML = html;
+  }
+  window.__pickUnit = (u) => {
+    state.selectedUnit = state.selectedUnit === u ? null : u;
+    renderUnits();
+    drawCurrentInspector();
+  };
 
-    function loadSample(idx) {
-      const sd = window.SAMPLE_DATA || {};
-      const keys = ['sample1.png', 'sample2.png', 'sample3.png'];
-      const src = sd[keys[idx]] || sd[keys[0]] || 'sample_apt101.jpg';
-      const img = new Image();
-      img.onload = () => loadImageObj(img);
-      img.src = src;
+  function analyzeImageElement(img, targetDong = state.dong, targetFace = state.face, targetStage = state.stage, silent = false) {
+    const maxW = 860;
+    const scale = Math.min(1, maxW / img.width);
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+
+    const off = document.createElement("canvas");
+    off.width = w; off.height = h;
+    const octx = off.getContext("2d", { willReadFrequently: true });
+    octx.drawImage(img, 0, 0, w, h);
+    const rawUrl = off.toDataURL("image/jpeg", 0.82);
+
+    const d = octx.getImageData(0, 0, w, h).data;
+    const gray = new Float32Array(w * h);
+    let spallPx = 0;
+    for (let i = 0; i < w * h; i++) {
+      const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      gray[i] = l;
+      if (r > g + 22 && r > b + 35 && l > 90 && l < 210) spallPx++;
     }
+    const spallCount = Math.min(8, Math.floor(spallPx / 220));
 
-    function runAnalysis() {
-      if (!imgW || !imgH) return;
-      const src = origCtx.getImageData(0, 0, imgW, imgH).data;
-      const n = imgW * imgH;
-      const gray = new Float32Array(n);
-      const wallOk = new Uint8Array(n);
-
-      for (let i = 0; i < n; i++) {
-        const idx = i * 4;
-        const y = (i / imgW) | 0;
-        const r = src[idx], g = src[idx + 1], b = src[idx + 2];
-        const gv = 0.299 * r + 0.587 * g + 0.114 * b;
-        gray[i] = gv;
-        const sat = Math.max(r, g, b) - Math.min(r, g, b);
-        const isSky = (b > r + 14 && b > g + 3 && gv > 120) || (y < imgH * 0.35 && gv > 215 && sat < 18);
-        const isGlass = (b > r + 12 && b > g + 4);
-        const isFoliage = (g > r + 6 && g > b + 6);
-        const isWoodOrBrick = (r - b > 14 && r > g + 3);
-        const isColorful = (sat > 28);
-        const isGlare = (gv > 240);
-        // Only neutral gray/light-concrete wall/road pixels pass
-        if (!isSky && !isGlass && !isFoliage && !isWoodOrBrick && !isColorful && !isGlare) wallOk[i] = 1;
-      }
-
-      // Exclude window interiors (dark/shaded glass tiles < 96) + 2-tile frame margin around them
-      const tSz = 24;
-      const tw = Math.ceil(imgW / tSz), th = Math.ceil(imgH / tSz);
-      const winTile = new Uint8Array(tw * th);
-      for (let ty = 0; ty < th; ty++) {
-        for (let tx = 0; tx < tw; tx++) {
-          let badCnt = 0, tot = 0;
-          const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
-          const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
-          for (let yy = y0; yy < y1; yy++) {
-            for (let xx = x0; xx < x1; xx++) {
-              const ii = yy * imgW + xx;
-              tot++;
-              if (gray[ii] < 96 || !wallOk[ii]) badCnt++;
-            }
-          }
-          if (tot > 0 && badCnt / tot > 0.50) winTile[ty * tw + tx] = 1;
-        }
-      }
-      for (let ty = 0; ty < th; ty++) {
-        for (let tx = 0; tx < tw; tx++) {
-          let isWinZone = winTile[ty * tw + tx];
-          if (!isWinZone) {
-            for (let dy = -2; dy <= 2 && !isWinZone; dy++) {
-              for (let dx = -2; dx <= 2; dx++) {
-                const ny = ty + dy, nx = tx + dx;
-                if (ny >= 0 && ny < th && nx >= 0 && nx < tw && winTile[ny * tw + nx]) {
-                  isWinZone = 1; break;
-                }
-              }
-            }
-          }
-          if (isWinZone) {
-            const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
-            const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
-            for (let yy = y0; yy < y1; yy++) {
-              for (let xx = x0; xx < x1; xx++) wallOk[yy * imgW + xx] = 0;
-            }
-          }
-        }
-      }
-
-      // Integral image for local contrast
-      const stride = imgW + 1;
-      const integ = new Float64Array((imgH + 1) * stride);
-      for (let y = 0; y < imgH; y++) {
-        let rowSum = 0;
-        for (let x = 0; x < imgW; x++) {
-          rowSum += gray[y * imgW + x];
-          integ[(y + 1) * stride + (x + 1)] = integ[y * stride + (x + 1)] + rowSum;
-        }
-      }
-
-      const diffThresh = +(document.getElementById('sensRange').value || 12);
-      const mask = new Uint8Array(n);
-      const rad = 7;
-      const xStart = roiRect ? Math.max(4, roiRect.x0) : 4;
-      const xEnd = roiRect ? Math.min(imgW - 5, roiRect.x1) : imgW - 5;
-      const yStart = roiRect ? Math.max(4, roiRect.y0) : 4;
-      const yEnd = roiRect ? Math.min(imgH - 5, roiRect.y1) : imgH - 5;
-
-      for (let y = yStart; y <= yEnd; y++) {
-        const y0 = Math.max(0, y - rad), y1 = Math.min(imgH - 1, y + rad);
-        for (let x = xStart; x <= xEnd; x++) {
-          const i = y * imgW + x;
-          if (!wallOk[i]) continue;
-          const x0 = Math.max(0, x - rad), x1 = Math.min(imgW - 1, x + rad);
-          const area = (x1 - x0 + 1) * (y1 - y0 + 1);
-          const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)] - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
-          const gVal = gray[i];
-          if (sum / area - gVal > diffThresh) {
-            // Crack valley check: darker than BOTH sides (ignore shallow bumps while keeping thin crack links)
-            const vGap = 1.2;
-            const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap) || (gray[i - 2] - gVal > vGap && gray[i + 2] - gVal > vGap);
-            const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap) || (gray[(y - 2) * imgW + x] - gVal > vGap && gray[(y + 2) * imgW + x] - gVal > vGap);
-            const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
-            const d2Valley = (gray[(y - 3) * imgW + (x + 3)] - gVal > vGap && gray[(y + 3) * imgW + (x - 3)] - gVal > vGap);
-            if (hValley || vValley || d1Valley || d2Valley) mask[i] = 1;
-          }
-        }
-      }
-
-      // Suppress dense railing/grating/prop-object tiles (>16% mask density)
-      for (let ty = 0; ty < th; ty++) {
-        for (let tx = 0; tx < tw; tx++) {
-          let mCnt = 0, tot = 0;
-          const x0 = tx * tSz, x1 = Math.min(imgW, x0 + tSz);
-          const y0 = ty * tSz, y1 = Math.min(imgH, y0 + tSz);
-          for (let yy = y0; yy < y1; yy++) {
-            for (let xx = x0; xx < x1; xx++) {
-              tot++;
-              if (mask[yy * imgW + xx]) mCnt++;
-            }
-          }
-          if (tot > 0 && mCnt / tot > 0.22) {
-            for (let yy = y0; yy < y1; yy++) {
-              for (let xx = x0; xx < x1; xx++) mask[yy * imgW + xx] = 0;
-            }
-          }
-        }
-      }
-
-      // Connected components -> Wall Cracks
-      const vis = new Uint8Array(n);
-      const segments = [];
-      const queue = new Int32Array(n);
-
-      for (let y = yStart; y <= yEnd; y++) {
-        for (let x = xStart; x <= xEnd; x++) {
-          const start = y * imgW + x;
-          if (!mask[start] || vis[start]) continue;
-          let head = 0, tail = 0;
-          queue[tail++] = start;
-          vis[start] = 1;
-          let minX = x, maxX = x, minY = y, maxY = y, cnt = 0;
-          const pts = [];
-          while (head < tail) {
-            const p = queue[head++];
-            pts.push(p);
-            const px = p % imgW, py = (p / imgW) | 0;
+    // Refined privacy window detection: exclude foliage (green) and bright sky, detect dark rectangular windows inside core facade
+    const wins = [];
+    const step = 28;
+    for (let y = Math.round(h * 0.18); y < h * 0.82; y += step) {
+      for (let x = Math.round(w * 0.16); x < w * 0.84; x += step) {
+        let dark = 0, green = 0, cnt = 0;
+        for (let dy = 0; dy < 22; dy += 4) {
+          for (let dx = 0; dx < 22; dx += 4) {
+            const pi = (y + dy) * w + (x + dx);
+            const rr = d[pi*4], gg = d[pi*4+1], bb = d[pi*4+2];
+            if (gg > rr + 4 && gg > bb + 4) green++;
+            if (gray[pi] < 65) dark++;
             cnt++;
-            if (px < minX) minX = px; if (px > maxX) maxX = px;
-            if (py < minY) minY = py; if (py > maxY) maxY = py;
-            for (let dy = -2; dy <= 2; dy++) {
-              for (let dx = -2; dx <= 2; dx++) {
-                if (!dx && !dy) continue;
-                const nx = px + dx, ny = py + dy;
-                if (nx >= xStart && nx <= xEnd && ny >= yStart && ny <= yEnd) {
-                  const np = ny * imgW + nx;
-                  if (mask[np] && !vis[np]) { vis[np] = 1; queue[tail++] = np; }
-                }
+          }
+        }
+        if (green / cnt < 0.15 && dark / cnt > 0.72) wins.push([x, y, 26, 26]);
+      }
+    }
+
+    // Crack valley map
+    const mask = new Uint8Array(w * h);
+    const gap = 3;
+    for (let y = gap + 4; y < h - gap - 4; y++) {
+      for (let x = gap + 4; x < w - gap - 4; x++) {
+        const idx = y * w + x;
+        const rr = d[idx*4], gg = d[idx*4+1], bb = d[idx*4+2];
+        if (gg > rr + 3 && gg > bb + 3) continue;
+        if (gray[idx] > 215) continue;
+        const c = gray[idx];
+        const hDiff = Math.min(gray[idx - gap], gray[idx + gap]) - c;
+        const vDiff = Math.min(gray[idx - gap * w], gray[idx + gap * w]) - c;
+        const d1Diff = Math.min(gray[idx - gap * w - gap], gray[idx + gap * w + gap]) - c;
+        const bg = (gray[idx - gap] + gray[idx + gap] + gray[idx - gap * w] + gray[idx + gap * w]) * 0.25;
+        if (bg > 95 && Math.max(hDiff, vDiff, d1Diff) > 20) mask[idx] = 1;
+      }
+    }
+
+    const visited = new Uint8Array(w * h);
+    const found = [];
+    const wallH = state.floors * 3.0 * state.lensMult;
+    for (let y = 6; y < h - 6; y++) {
+      for (let x = 6; x < w - 6; x++) {
+        const start = y * w + x;
+        if (!mask[start] || visited[start]) continue;
+        const stack = [start];
+        visited[start] = 1;
+        const pts = [];
+        let minX = x, maxX = x, minY = y, maxY = y;
+        while (stack.length) {
+          const cur = stack.pop();
+          const cx = cur % w, cy = (cur / w) | 0;
+          pts.push([cx, cy]);
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              const nx = cx + dx, ny = cy + dy;
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                const ni = ny * w + nx;
+                if (mask[ni] && !visited[ni]) { visited[ni] = 1; stack.push(ni); }
               }
             }
           }
-          const bw = maxX - minX + 1, bh = maxY - minY + 1;
-          const diag = Math.hypot(bw, bh);
-          if (cnt < 55 || diag < 42) continue;
-          const fillRatio = cnt / (bw * bh);
-          if (fillRatio > 0.48) continue;
-
-          const shortSide = Math.min(bw, bh), longSide = Math.max(bw, bh);
-          if (shortSide <= 18 && longSide / Math.max(1, shortSide) > 7.5) continue; // skip tile grout, wood plank seams, straight frames
-          if (cnt / Math.max(1, diag) > 12.0) continue; // skip dense grating/railing/prop clusters
-
-          // Verify surrounding surface is neutral rough concrete (exclude smooth panels, tiles, wood, dark props)
-          let bgSum = 0, bgSatSum = 0, bgCnt = 0, sameSideCnt = 0, sideCheckCnt = 0, roughSum = 0, roughCnt = 0;
-          const step = Math.max(1, Math.floor(pts.length / 40));
-          for (let pi = 0; pi < pts.length; pi += step) {
-            const p = pts[pi];
-            const px = p % imgW, py = (p / imgW) | 0;
-            const lx = Math.max(1, px - 7), rx = Math.min(imgW - 2, px + 7);
-            const li = (py * imgW + lx) * 4, ri = (py * imgW + rx) * 4;
-            const lGray = gray[py * imgW + lx], rGray = gray[py * imgW + rx];
-            const lSat = Math.max(src[li], src[li + 1], src[li + 2]) - Math.min(src[li], src[li + 1], src[li + 2]);
-            const rSat = Math.max(src[ri], src[ri + 1], src[ri + 2]) - Math.min(src[ri], src[ri + 1], src[ri + 2]);
-            bgSum += lGray + rGray;
-            bgSatSum += lSat + rSat;
-            bgCnt += 2;
-            roughSum += Math.abs(lGray - gray[py * imgW + lx - 1]) + Math.abs(rGray - gray[py * imgW + rx + 1]);
-            roughCnt += 2;
-            if (Math.abs(lGray - rGray) < 32) sameSideCnt++;
-            sideCheckCnt++;
-          }
-          if (bgCnt > 0) {
-            if (bgSatSum / bgCnt > 24) continue; // not neutral gray concrete
-            if (bgSum / bgCnt < 75) continue;    // too dark (props/shadows/metal)
-            if (roughCnt > 0 && roughSum / roughCnt < 0.8) continue; // too smooth (glossy tile/panel/plastic)
-            if (sideCheckCnt > 0 && sameSideCnt / sideCheckCnt < 0.45) continue; // boundary between two materials
-          }
-
-          segments.push({ minX, minY, maxX, maxY, bw, bh, cnt, diag, pts });
+        }
+        const diag = Math.hypot(maxX - minX, maxY - minY);
+        const density = pts.length / Math.max(1, (maxX - minX + 1) * (maxY - minY + 1));
+        const midPt = pts[Math.floor(pts.length / 2)];
+        const inCore = midPt[1] > h * 0.14 && midPt[1] < h * 0.90 && midPt[0] > w * 0.08 && midPt[0] < w * 0.92;
+        if (inCore && diag >= 70 && pts.length >= 55 && pts.length <= 1400 && density < 0.14) {
+          const lenM = +(diag * (wallH / h) * 0.45).toFixed(2);
+          const maxWm = +(Math.min(2.4, Math.max(0.25, (pts.length / diag) * 0.28))).toFixed(1);
+          const avgWm = +(maxWm * 0.7).toFixed(1);
+          const xp = (midPt[0] / w) * 100;
+          const yp = (midPt[1] / h) * 100;
+          const floor = Math.min(state.floors, Math.max(1, state.floors + 1 - Math.ceil((yp / 100) * state.floors)));
+          const line = Math.min(4, Math.max(1, Math.ceil((xp / 100) * 4)));
+          // Sampled points for lightweight storage
+          const slimPts = pts.filter((_, i) => i % 2 === 0);
+          found.push({ pts: slimPts, minX, minY, maxX, maxY, xp, yp, lenM, avgW: avgWm, maxW: maxWm, unit: `${floor}0${line}호` });
         }
       }
-
-      // Merge nearby segments belonging to the same continuous crack line
-      let merged = true;
-      while (merged) {
-        merged = false;
-        for (let i = 0; i < segments.length; i++) {
-          for (let j = i + 1; j < segments.length; j++) {
-            const s1 = segments[i], s2 = segments[j];
-            const dx = Math.max(0, Math.max(s1.minX - s2.maxX, s2.minX - s1.maxX));
-            const dy = Math.max(0, Math.max(s1.minY - s2.maxY, s2.minY - s1.maxY));
-            const dist = Math.hypot(dx, dy);
-            const cy1 = (s1.minY + s1.maxY) / 2, cy2 = (s2.minY + s2.maxY) / 2;
-            const boxH = Math.max(s1.maxY, s2.maxY) - Math.min(s1.minY, s2.minY);
-            if (dist <= 22 && (Math.abs(cy1 - cy2) < 110 || boxH < imgH * 0.45)) {
-              s1.minX = Math.min(s1.minX, s2.minX);
-              s1.minY = Math.min(s1.minY, s2.minY);
-              s1.maxX = Math.max(s1.maxX, s2.maxX);
-              s1.maxY = Math.max(s1.maxY, s2.maxY);
-              s1.cnt += s2.cnt;
-              for (let k = 0; k < s2.pts.length; k++) s1.pts.push(s2.pts[k]);
-              s1.bw = s1.maxX - s1.minX + 1;
-              s1.bh = s1.maxY - s1.minY + 1;
-              s1.diag = Math.hypot(s1.bw, s1.bh);
-              segments.splice(j, 1);
-              merged = true;
-              break;
-            }
-          }
-          if (merged) break;
-        }
-      }
-
-      // Keep only major large concrete wall cracks
-      const majorSegments = segments.filter(s => {
-        const bw = s.maxX - s.minX + 1, bh = s.maxY - s.minY + 1;
-        const longSide = Math.max(bw, bh), shortSide = Math.max(1, Math.min(bw, bh));
-        if (s.diag >= 140 && s.cnt >= 160) return true;
-        if (s.diag >= 85 && s.cnt >= 48 && longSide / shortSide >= 1.6) return true;
-        return false;
-      });
-      const crackPixel = new Uint8Array(n);
-      majorSegments.forEach(s => { for (let k = 0; k < s.pts.length; k++) crackPixel[s.pts[k]] = 1; });
-      const cracks = majorSegments.map(s => {
-        const lenM = +(s.diag * 0.0085).toFixed(2);
-        const widthMm = +(Math.min(3.5, Math.max(0.5, (s.cnt / Math.max(1, s.diag)) * 0.28))).toFixed(1);
-        const locLabel = s.minY < imgH * 0.35 ? '상단부' : (s.minY < imgH * 0.68 ? '중단부' : '하단부');
-        return { minX: s.minX, minY: s.minY, maxX: s.maxX, maxY: s.maxY, bw: s.bw, bh: s.bh, cnt: s.cnt, lenM, widthMm, locLabel };
-      });
-
-      cracks.sort((a, b) => b.cnt - a.cnt);
-      const topCracks = cracks.slice(0, 5);
-      lastReport = { cracks: topCracks };
-
-      // Draw Result Canvas (highlight ONLY actual major crack pixels, never surface texture noise)
-      resCtx.drawImage(origCanvas, 0, 0);
-      const rImg = resCtx.getImageData(0, 0, imgW, imgH);
-      for (let i = 0; i < n; i++) {
-        if (crackPixel[i]) {
-          rImg.data[i * 4] = 239;
-          rImg.data[i * 4 + 1] = 68;
-          rImg.data[i * 4 + 2] = 68;
-        }
-      }
-      resCtx.putImageData(rImg, 0, 0);
-
-      function drawCallout(box, color, line1, line2) {
-        resCtx.strokeStyle = color;
-        resCtx.lineWidth = 3;
-        resCtx.strokeRect(box.minX, box.minY, box.bw, box.bh);
-
-        const textW = 148, textH = line2 ? 42 : 26;
-        const bx = box.maxX + 12 + textW < imgW ? box.maxX + 12 : Math.max(6, box.minX - textW - 12);
-        const by = Math.max(6, Math.min(imgH - textH - 6, box.minY));
-
-        resCtx.beginPath();
-        resCtx.moveTo(box.minX + box.bw / 2, box.minY + box.bh / 2);
-        resCtx.lineTo(bx + (bx > box.minX ? 0 : textW), by + textH / 2);
-        resCtx.strokeStyle = color;
-        resCtx.lineWidth = 2;
-        resCtx.stroke();
-
-        resCtx.fillStyle = color;
-        resCtx.beginPath();
-        resCtx.roundRect(bx, by, textW, textH, 7);
-        resCtx.fill();
-
-        resCtx.fillStyle = '#fff';
-        resCtx.font = 'bold 12px Pretendard, sans-serif';
-        resCtx.fillText(line1, bx + 8, by + 16);
-        if (line2) {
-          resCtx.font = '600 11px Pretendard, sans-serif';
-          resCtx.fillText(line2, bx + 8, by + 33);
-        }
-      }
-
-      topCracks.slice(0, 4).forEach(c => drawCallout(c, '#2563eb', '균열 의심', `(길이:${c.lenM}m 폭:${c.widthMm}mm)`));
-
-      // Update Summary (Col 3)
-      const bannerEl = document.getElementById('sumBanner');
-      if (topCracks.length === 0) {
-        bannerEl.style.background = '#16a34a';
-        bannerEl.innerHTML = `스캔 완료 · 의심 균열 없음<br />외벽 상태 양호 (0개)`;
-      } else {
-        bannerEl.style.background = '';
-        bannerEl.innerHTML = `외벽 균열 의심 구역<br />총 ${topCracks.length}개 발견`;
-      }
-      document.getElementById('cntCrack').textContent = `${topCracks.length}개`;
-
-      const tbody = document.getElementById('crackDetailBody');
-      if (topCracks.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="color:#16a34a;">의심 균열이 검출되지 않았습니다</td></tr>';
-      } else {
-        tbody.innerHTML = topCracks.map(c => `<tr><td>${c.locLabel}</td><td>${c.lenM} m</td><td style="color:#dc2626;font-weight:800;">${c.widthMm} mm</td></tr>`).join('');
-      }
-      update3DFaceFromAnalysis(topCracks, imgW, imgH);
     }
 
-    function renderZoomCard(canvasId, box, lblId, badgeId, lblTxt, badgeTxt) {
-      const c = document.getElementById(canvasId);
-      const ctx = c.getContext('2d');
-      c.width = 280; c.height = 140;
-      document.getElementById(lblId).textContent = lblTxt;
-      document.getElementById(badgeId).textContent = badgeTxt;
-      if (!box) {
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(0, 0, c.width, c.height);
-        return;
-      }
-      const pad = 22;
-      const sx = Math.max(0, box.minX - pad), sy = Math.max(0, box.minY - pad);
-      const sw = Math.min(imgW - sx, box.bw + pad * 2), sh = Math.min(imgH - sy, box.bh + pad * 2);
-      ctx.drawImage(origCanvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    }
+    found.sort((a, b) => b.lenM - a.lenM);
+    const cracks = found.slice(0, 6);
 
-    function openCompareModal() {
-      if (!imgW) return showToast('먼저 이미지를 불러와 주세요.');
-      document.getElementById('cmpOrigImg').src = origCanvas.toDataURL('image/jpeg', 0.85);
-      document.getElementById('cmpResImg').src = resCanvas.toDataURL('image/jpeg', 0.85);
-      openModal('compareModal');
-    }
+    setRec(targetDong, targetFace, targetStage, {
+      w, h,
+      rawUrl,
+      cracks,
+      windows: wins,
+      spallCount
+    });
 
-    function exportReportPDF() {
-      const site = document.getElementById('siteName').value || '현장';
-      const dong = document.getElementById('dongHo').value || '-';
-      const floor = document.getElementById('floorInfo').value || '-';
-      const dt = document.getElementById('inspectDate').value || '';
-      const insp = document.getElementById('inspector').value || '천성진';
-      const resData = resCanvas.toDataURL('image/jpeg', 0.85);
-      const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${site} 신한 외벽스캔 PRO 보고서</title>
-      <style>body{font-family:sans-serif;padding:24px;color:#0f172a;max-width:860px;margin:0 auto;}h1{font-size:20px;margin-bottom:6px;}table{width:100%;border-collapse:collapse;margin-top:14px;}th,td{border:1px solid #cbd5e1;padding:8px;font-size:13px;text-align:left;}th{background:#f1f5f9;}img{max-width:100%;border-radius:8px;margin-top:12px;}</style></head>
-      <body><h1>신한 외벽스캔 PRO · 신한건설주식회사 점검 보고서</h1>
-      <p><b>현장:</b> ${site} ${dong} (${floor}) | <b>점검일:</b> ${dt} | <b>점검자/관리자:</b> ${insp}</p>
-      <img src="${resData}" />
-      <table><thead><tr><th>구분</th><th>등급</th><th>위치</th><th>길이(m)</th><th>폭(mm)</th></tr></thead><tbody>
-      ${lastReport.cracks.map(c => `<tr><td>균열 의심</td><td>${parseFloat(c.widthMm)>=3?'대(3mm↑)':parseFloat(c.widthMm)>=0.3?'중':'소'}</td><td>${c.locLabel}</td><td>${c.lenM}</td><td>${c.widthMm}</td></tr>`).join('')}
-      </tbody></table><p style="margin-top:18px;font-size:11px;color:#64748b;">신한건설주식회사 · 관리자 : 천성진</p></body></html>`;
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${site}_${dong}_외벽점검보고서.html`;
-      a.click();
-      showToast('보고서 저장 및 인쇄 창을 엽니다.');
-      try { setTimeout(() => window.print(), 250); } catch {}
+    if (!silent) {
+      refreshAll();
+      showToast(`${targetDong} ${FACE_NAMES[targetFace]} · 균열 ${cracks.length}건 판독 저장됨`);
     }
+  }
 
-    function exportExcelCSV() {
-      const site = document.getElementById('siteName').value || '현장';
-      const dong = document.getElementById('dongHo').value || '-';
-      const dt = document.getElementById('inspectDate').value || '';
-      const insp = document.getElementById('inspector').value || '천성진';
-      const rows = [['아파트명', '동/호', '점검일자', '점검자', '구분', '등급', '위치', '길이(m)', '폭(mm)', '면적(m2)']];
-      lastReport.cracks.forEach(c => {
-        const w = parseFloat(c.widthMm);
-        const grade = w >= 3.0 ? '대(3mm이상)' : w >= 0.3 ? '중(0.3~3mm)' : '소(미세)';
-        rows.push([site, dong, dt, insp, '균열 의심', grade, c.locLabel, c.lenM, c.widthMm, '-']);
-      });
-      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${site}_${dong}_외벽점검결과.csv`;
-      a.click();
-      showToast('엑셀(CSV) 파일로 저장했어요!');
-    }
+  function loadImageFromSrc(src, targetDong = state.dong, targetFace = state.face, targetStage = state.stage, silent = false) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => analyzeImageElement(img, targetDong, targetFace, targetStage, silent);
+    img.src = src;
+  }
 
-    function handleVideoUpload(e) {
-      closeModal('photoSourceModal');
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      showToast('동영상에서 외벽 프레임을 추출 중...');
-      const url = URL.createObjectURL(file);
-      const vid = document.createElement('video');
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.src = url;
-      vid.onloadedmetadata = async () => {
-        const dur = Math.max(1, vid.duration || 5);
-        const count = Math.min(8, Math.max(3, Math.floor(dur / 1.5)));
-        const startIdx = shots.length;
-        const c = document.createElement('canvas');
-        c.width = vid.videoWidth || 960;
-        c.height = vid.videoHeight || 540;
-        const ctx = c.getContext('2d');
-        for (let i = 0; i < count; i++) {
-          const t = Math.min(dur - 0.1, (dur / count) * i + 0.2);
-          await new Promise(res => {
-            vid.onseeked = () => {
-              ctx.drawImage(vid, 0, 0, c.width, c.height);
-              shots.push(c.toDataURL('image/jpeg', 0.88));
+  function handleVideoUpload(file) {
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    const url = URL.createObjectURL(file);
+    video.src = url;
+    showToast("동영상 4면 프레임 추출 및 AI 판독 중...");
+    video.onloadedmetadata = async () => {
+      const dur = Math.max(1, video.duration || 4);
+      const marks = [0.1, 0.35, 0.6, 0.85];
+      for (let i = 0; i < 4; i++) {
+        await new Promise(res => {
+          video.currentTime = dur * marks[i];
+          video.onseeked = () => {
+            const c = document.createElement("canvas");
+            c.width = video.videoWidth || 860;
+            c.height = video.videoHeight || 540;
+            c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+            const img = new Image();
+            img.onload = () => {
+              analyzeImageElement(img, state.dong, i, state.stage, true);
               res();
             };
-            vid.currentTime = t;
-          });
-        }
-        URL.revokeObjectURL(url);
-        selectShot(startIdx);
-        showToast(`동영상에서 ${count}개 장면을 뽑아 바로 분석했습니다!`);
-        document.getElementById('resCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      };
-      e.target.value = '';
-    }
-
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem('shinhan_crack_hist_all') || '[]'); } catch { return []; }
-    }
-
-    function refreshHistCount() {
-      document.getElementById('histCount').textContent = getHistory().length;
-    }
-
-    function completeInspection() {
-      const list = getHistory();
-      list.unshift({
-        id: Date.now(),
-        site: document.getElementById('siteName').value,
-        dong: document.getElementById('dongHo').value,
-        floor: document.getElementById('floorInfo').value,
-        date: document.getElementById('inspectDate').value,
-        inspector: document.getElementById('inspector').value,
-        cracks: lastReport.cracks.length,
-        thumb: resCanvas.toDataURL('image/jpeg', 0.4),
-        orig: origCanvas.toDataURL('image/jpeg', 0.7)
-      });
-      localStorage.setItem('shinhan_crack_hist_all', JSON.stringify(list.slice(0, 20)));
-      refreshHistCount();
-      showToast('점검 이력에 저장 완료했습니다!');
-    }
-
-    function loadHistoryItem(idx) {
-      const list = getHistory();
-      const h = list[idx];
-      if (!h) return;
-      document.getElementById('siteName').value = h.site || '';
-      document.getElementById('dongHo').value = h.dong || '';
-      document.getElementById('floorInfo').value = h.floor || '';
-      if (h.date) document.getElementById('inspectDate').value = h.date;
-      if (h.inspector) document.getElementById('inspector').value = h.inspector;
-      syncBldgPanel();
-      closeModal('historyModal');
-      if (h.orig) {
-        const img = new Image();
-        img.onload = () => { loadImageObj(img); showToast(`${h.site} ${h.dong} 이력을 불러왔습니다.`); };
-        img.src = h.orig;
-      }
-    }
-
-    function deleteHistoryItem(idx, e) {
-      e.stopPropagation();
-      const list = getHistory();
-      list.splice(idx, 1);
-      localStorage.setItem('shinhan_crack_hist_all', JSON.stringify(list));
-      refreshHistCount();
-      openHistoryModal();
-    }
-
-    function openSettingsModal() {
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function openHistoryModal() {
-      const list = getHistory();
-      const box = document.getElementById('historyList');
-      if (!list.length) {
-        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">아직 저장된 점검 이력이 없습니다. 하단 <b>점검 완료</b>를 누르면 저장됩니다.</div>';
-      } else {
-        box.innerHTML = list.map((h, i) => `
-          <div class="hist-item" style="cursor:pointer;" onclick="loadHistoryItem(${i})">
-            <img src="${h.thumb}" style="width:70px;height:52px;object-fit:cover;border-radius:6px;" />
-            <div style="flex:1;">
-              <div style="font-weight:800;">${h.site} · ${h.dong} (${h.floor})</div>
-              <div style="font-size:12px;color:#64748b;">${h.date} · 외벽 균열 ${h.cracks}건</div>
-            </div>
-            <button type="button" class="tbtn" style="background:#fee2e2;color:#b91c1c;" onclick="deleteHistoryItem(${i}, event)">삭제</button>
-          </div>
-        `).join('');
-      }
-      openModal('historyModal');
-    }
-
-    async function fetchGPS(silent) {
-      if (!navigator.geolocation) { if (!silent) showToast('GPS를 지원하지 않는 기기입니다.'); return; }
-      if (!silent) showToast('현재 위치의 건물명을 정밀 조회 중...');
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude.toFixed(6), lon = pos.coords.longitude.toFixed(6);
-        try {
-          let bName = '';
-          try {
-            const r = await fetch(`api/reverse-geocode?lat=${lat}&lon=${lon}`);
-            if (r.ok) { const d = await r.json(); if (d.ok && d.building_name) bName = d.building_name; }
-          } catch {}
-          if (!bName) {
-            const nr = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=ko&addressdetails=1&zoom=18`);
-            if (nr.ok) {
-              const nd = await nr.json(); const a = nd.address || {};
-              bName = nd.name || a.building || a.apartments || [a.city || a.province, a.borough || a.city_district, a.road, a.house_number].filter(Boolean).join(' ').trim();
-            }
-          }
-          if (bName) {
-            document.getElementById('siteName').value = bName;
-            try { localStorage.setItem('shinhan_last_site', bName); } catch {}
-            syncBldgPanel();
-            showToast(`GPS 위치 확인: ${bName}`);
-          } else {
-            document.getElementById('siteName').value = `GPS (${lat}, ${lon})`;
-            try { localStorage.setItem('shinhan_last_site', document.getElementById('siteName').value); } catch {}
-            syncBldgPanel();
-          }
-        } catch { if (!silent) showToast('주소 조회에 실패했습니다.'); }
-      }, async () => {
-        try {
-          const ir = await fetch('https://ipwho.is/?lang=ko');
-          if (ir.ok) {
-            const id = await ir.json();
-            if (id && id.success && id.latitude && id.longitude) {
-              const nr = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${id.latitude}&lon=${id.longitude}&accept-language=ko&addressdetails=1&zoom=14`);
-              let area = [id.region, id.city].filter(Boolean).join(' ');
-              if (nr.ok) {
-                const nd = await nr.json(); const a = nd.address || {};
-                area = [a.province || a.city, a.borough || a.city_district || a.county, a.suburb || a.quarter || a.town].filter(Boolean).join(' ').trim() || area;
-              }
-              if (area) {
-                document.getElementById('siteName').value = area;
-                try { localStorage.setItem('shinhan_last_site', area); savePrefs(); } catch {}
-                syncBldgPanel();
-                if (!silent) showToast(`현재 지역 자동 반영: ${area}`);
-                return;
-              }
-            }
-          }
-        } catch {}
-        if (!silent) showToast('위치 권한을 [허용]으로 켜 주세요.');
-      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
-    }
-
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const banner = document.getElementById('installBanner');
-      if (banner) banner.style.display = 'block';
-    });
-    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
-      const b = document.getElementById('btnInstallApp');
-      if (b) b.style.display = 'none';
-      const banner = document.getElementById('installBanner');
-      if (banner) banner.style.display = 'none';
-    }
-    if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-    async function installAppPrompt() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const res = await deferredInstallPrompt.userChoice;
-        if (res && res.outcome === 'accepted') {
-          showToast('바탕화면에 앱이 설치됩니다!');
-          const banner = document.getElementById('installBanner');
-          if (banner) banner.style.display = 'none';
-        }
-        deferredInstallPrompt = null;
-        return;
-      }
-      showToast('크롬 우측 상단 [⋮] 메뉴 → [홈 화면에 추가] 또는 [앱 설치]를 눌러 주세요!');
-    }
-
-    try {
-      const saved = JSON.parse(localStorage.getItem('shinhan_scan_prefs') || '{}');
-      if (saved.siteName) document.getElementById('siteName').value = saved.siteName;
-      if (saved.dongHo) document.getElementById('dongHo').value = saved.dongHo;
-      if (saved.floorInfo) document.getElementById('floorInfo').value = saved.floorInfo;
-      if (saved.inspector) document.getElementById('inspector').value = saved.inspector;
-      if (saved.sensRange && saved.prefsVer === 6) {
-        document.getElementById('sensRange').value = saved.sensRange;
-        document.getElementById('sensVal').textContent = saved.sensRange;
-      }
-      if (saved.warnMmInput) document.getElementById('warnMmInput').value = saved.warnMmInput;
-    } catch {}
-    function savePrefs() {
-      try {
-        localStorage.setItem('shinhan_scan_prefs', JSON.stringify({
-          prefsVer: 6,
-          siteName: document.getElementById('siteName').value,
-          dongHo: document.getElementById('dongHo').value,
-          floorInfo: document.getElementById('floorInfo').value,
-          inspector: document.getElementById('inspector').value,
-          sensRange: document.getElementById('sensRange').value,
-          warnMmInput: document.getElementById('warnMmInput').value
-        }));
-      } catch {}
-    }
-    ['siteName', 'dongHo', 'floorInfo', 'inspector', 'sensRange', 'warnMmInput'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('change', savePrefs);
-    });
-
-    // 3D Apartment Complex Crack Map Logic (5F Consistent BIM View)
-    let active3DDong = '101동';
-    let active3DFace = 'front';
-    const DONG_SHAPES = {
-      '101동': { label: '5F · 표준형', w: 240, h: 140, d: 96, bg: 'linear-gradient(180deg, #f8fafc 0%, #dbe4ee 100%)', roof: 'linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%)', gridX: 24, gridY: 28 },
-      '102동': { label: '5F · 주동형', w: 232, h: 140, d: 96, bg: 'linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%)', roof: 'linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%)', gridX: 24, gridY: 28 },
-      '103동': { label: '5F · 복도형', w: 248, h: 140, d: 96, bg: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)', roof: 'linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%)', gridX: 24, gridY: 28 },
-      '104동': { label: '5F · 확장형', w: 236, h: 140, d: 96, bg: 'linear-gradient(180deg, #f1f5f9 0%, #d5dee9 100%)', roof: 'linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%)', gridX: 24, gridY: 28 }
-    };
-    const complexCracks3D = {
-      '101동': { front: [], right: [], back: [], left: [] },
-      '102동': { front: [], right: [], back: [], left: [] },
-      '103동': { front: [], right: [], back: [], left: [] },
-      '104동': { front: [], right: [], back: [], left: [] }
-    };
-    const complexTextures3D = {
-      '101동': {}, '102동': {}, '103동': {}, '104동': {}
-    };
-    let rotX3d = -16, rotY3d = -26, zoom3d = 1;
-
-    function applyDongGeometry(dong) {
-      const s = DONG_SHAPES[dong] || DONG_SHAPES['101동'];
-      const texMap = complexTextures3D[dong] || {};
-      const cube = document.getElementById('bldgCube');
-      if (!cube) return;
-      cube.style.width = s.w + 'px';
-      cube.style.height = s.h + 'px';
-      const front = document.getElementById('face3d-front');
-      const back  = document.getElementById('face3d-back');
-      const right = document.getElementById('face3d-right');
-      const left  = document.getElementById('face3d-left');
-      const roof  = document.getElementById('roofLabel3d');
-      const wallPattern = `repeating-linear-gradient(to bottom, rgba(30,41,59,0.28) 0 2px, transparent 2px ${s.gridY}px), repeating-linear-gradient(to right, rgba(51,65,85,0.14) 0 1px, transparent 1px ${s.gridX}px), ${s.bg}`;
-      [['front', front], ['back', back], ['right', right], ['left', left]].forEach(([k, el]) => {
-        if (!el) return;
-        if (texMap[k]) {
-          el.style.background = `url(${texMap[k]}) center / cover no-repeat`;
-        } else {
-          el.style.background = wallPattern;
-        }
-      });
-      if (front) { front.style.width = s.w + 'px'; front.style.left = '0px'; front.style.transform = `rotateY(0deg) translateZ(${s.d / 2}px)`; }
-      if (back)  { back.style.width = s.w + 'px';  back.style.left = '0px';  back.style.transform = `rotateY(180deg) translateZ(${s.d / 2}px)`; }
-      if (right) { right.style.width = s.d + 'px'; right.style.left = ((s.w - s.d) / 2) + 'px'; right.style.transform = `rotateY(90deg) translateZ(${s.w / 2}px)`; }
-      if (left)  { left.style.width = s.d + 'px';  left.style.left = ((s.w - s.d) / 2) + 'px';  left.style.transform = `rotateY(-90deg) translateZ(${s.w / 2}px)`; }
-      if (roof) {
-        roof.style.width = s.w + 'px';
-        roof.style.height = s.d + 'px';
-        roof.style.top = ((s.h - s.d) / 2) + 'px';
-        roof.style.background = `repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 24px), repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 24px), ${s.roof}`;
-        roof.style.transform = `rotateX(90deg) translateZ(${s.h / 2}px)`;
-      }
-    }
-
-    function applyCubeTransform() {
-      const cube = document.getElementById('bldgCube');
-      if (cube) cube.style.transform = `scale(${zoom3d}) rotateX(${rotX3d}deg) rotateY(${rotY3d}deg)`;
-      const hz = document.getElementById('hudZoom3d');
-      if (hz) hz.textContent = `배율 ${Math.round(zoom3d * 100)}%`;
-    }
-
-    function set3DZoom(val) {
-      zoom3d = Math.max(0.55, Math.min(4.5, Number(val) || 1));
-      applyCubeTransform();
-    }
-
-    function select3DDong(dong) {
-      active3DDong = dong;
-      document.getElementById('dongHo').value = dong;
-      syncBldgPanel();
-      savePrefs();
-      document.querySelectorAll('#dongTabs3d .face-tab').forEach(b => b.classList.toggle('active', b.dataset.dong === dong));
-      render3DBuildingMap();
-      update3DSummaryText();
-    }
-
-    function update3DSummaryText() {
-      const names = { front: '전면(남)', right: '우측(동)', back: '후면(북)', left: '좌측(서)' };
-      const sum = document.getElementById('faceSummary3d');
-      if (sum) sum.textContent = `${active3DDong} (5F) · ${names[active3DFace]}`;
-      const hd = document.getElementById('hudDong3d');
-      if (hd) hd.textContent = `📐 ${active3DDong} · 지상 5층 (H 15.0m)`;
-    }
-
-    function select3DFace(face, targetYaw) {
-      active3DFace = face;
-      document.querySelectorAll('.face-tab[data-face]').forEach(b => b.classList.toggle('active', b.dataset.face === face));
-      update3DSummaryText();
-      rotX3d = -14;
-      rotY3d = targetYaw;
-      applyCubeTransform();
-    }
-
-    function render3DBuildingMap() {
-      applyDongGeometry(active3DDong);
-      const dongMap = complexCracks3D[active3DDong] || (complexCracks3D[active3DDong] = { front: [], right: [], back: [], left: [] });
-      const faces = [
-        { k: 'front', label: '전면(남)' },
-        { k: 'right', label: '우측(동)' },
-        { k: 'back',  label: '후면(북)' },
-        { k: 'left',  label: '좌측(서)' }
-      ];
-      const floorHtml = `<div class="floor-guides">${['5F','4F','3F','2F','1F'].map(fl => `<div class="floor-band"><span class="floor-tag">${fl}</span></div>`).join('')}</div>`;
-      faces.forEach(f => {
-        const el = document.getElementById('face3d-' + f.k);
-        const cntEl = document.getElementById('cnt3d-' + f.k);
-        const list = dongMap[f.k] || [];
-        if (cntEl) cntEl.textContent = list.length;
-        if (!el) return;
-        el.innerHTML = floorHtml + `<span class="face-badge">${f.label}</span>` + list.map(c => `
-          <div class="crack-pin" style="left:${c.xp}%;top:${c.yp}%;">
-            <span class="crack-pin-lbl">${c.lenM}m/${c.widthMm}mm</span>
-          </div>
-        `).join('');
-      });
-      const roof = document.getElementById('roofLabel3d');
-      if (roof) roof.textContent = `${active3DDong} · 5F 옥상`;
-    }
-
-    function update3DFaceFromAnalysis(topCracks, W, H) {
-      const dong = document.getElementById('dongHo').value.trim() || active3DDong;
-      active3DDong = dong;
-      const dongMap = complexCracks3D[dong] || (complexCracks3D[dong] = { front: [], right: [], back: [], left: [] });
-      dongMap[active3DFace] = (topCracks || []).map(c => ({
-        xp: Math.min(88, Math.max(12, Math.round(((c.minX + c.maxX) / 2 / (W || 1)) * 100))),
-        yp: Math.min(88, Math.max(14, Math.round(((c.minY + c.maxY) / 2 / (H || 1)) * 100))),
-        lenM: c.lenM,
-        widthMm: c.widthMm
-      }));
-      try {
-        const texMap = complexTextures3D[dong] || (complexTextures3D[dong] = {});
-        const rc = document.getElementById('resCanvas');
-        if (rc && rc.width > 0) texMap[active3DFace] = rc.toDataURL('image/jpeg', 0.82);
-      } catch {}
-      render3DBuildingMap();
-    }
-
-    async function handleDroneMultiUpload(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const order = ['front', 'right', 'back', 'left'];
-      if (files[0].type && files[0].type.startsWith('video/')) {
-        showToast('동영상에서 동·서·남·북 4면 장면을 추출해 3D 실사 매핑 중...');
-        const vUrl = URL.createObjectURL(files[0]);
-        const video = document.createElement('video');
-        video.src = vUrl;
-        video.muted = true;
-        video.playsInline = true;
-        await new Promise((res, rej) => {
-          video.onloadedmetadata = res;
-          video.onerror = rej;
-        }).catch(() => {});
-        const dur = Math.max(1, video.duration || 4);
-        const ratios = [0.1, 0.35, 0.6, 0.85];
-        const tmpC = document.createElement('canvas');
-        tmpC.width = video.videoWidth || 960;
-        tmpC.height = video.videoHeight || 540;
-        const tCtx = tmpC.getContext('2d');
-        for (let i = 0; i < 4; i++) {
-          active3DFace = order[i];
-          video.currentTime = Math.min(dur - 0.05, dur * ratios[i]);
-          await new Promise(res => { video.onseeked = res; setTimeout(res, 600); });
-          tCtx.drawImage(video, 0, 0, tmpC.width, tmpC.height);
-          const dataUrl = tmpC.toDataURL('image/jpeg', 0.9);
-          await new Promise(res => {
-            const img = new Image();
-            img.onload = () => { loadImageObj(img); setTimeout(res, 120); };
-            img.src = dataUrl;
-          });
-        }
-        URL.revokeObjectURL(vUrl);
-        select3DFace('front', -28);
-        showToast('동영상 4면 실사 3D 균열 매핑 완료!');
-        e.target.value = '';
-        return;
-      }
-      const picFiles = files.slice(0, 4);
-      showToast(`외벽 사진 ${picFiles.length}장을 3D 실사 외벽에 매핑 중...`);
-      for (let i = 0; i < picFiles.length; i++) {
-        active3DFace = order[i];
-        await new Promise(res => {
-          const r = new FileReader();
-          r.onload = ev => {
-            const img = new Image();
-            img.onload = () => { loadImageObj(img); setTimeout(res, 120); };
-            img.src = ev.target.result;
+            img.src = c.toDataURL("image/jpeg", 0.85);
           };
-          r.readAsDataURL(picFiles[i]);
         });
       }
-      select3DFace('front', -28);
-      showToast(`외벽 ${picFiles.length}면 실사 3D 균열 매핑 완료!`);
-      e.target.value = '';
+      URL.revokeObjectURL(url);
+      refreshAll();
+      showToast(`${state.dong} 4면 동영상 자동 매핑 완료`);
+    };
+  }
+
+  function handleFile(f) {
+    if (!f) return;
+    if (f.type && f.type.startsWith("video/")) {
+      handleVideoUpload(f);
+      return;
+    }
+    const r = new FileReader();
+    r.onload = e => loadImageFromSrc(e.target.result);
+    r.readAsDataURL(f);
+  }
+
+  function drawCurrentInspector() {
+    const rec = getRec();
+    const emptyHint = document.getElementById("emptyHint");
+    if (!rec) {
+      canvas.style.display = "none";
+      emptyHint.style.display = "block";
+      emptyHint.innerHTML = `<strong>${state.dong} ${FACE_NAMES[state.face]} (${STAGE_NAMES[state.stage]})</strong> 사진이 아직 등록되지 않았습니다.<br/>상단 <b>📸 망원 촬영</b> 또는 <b>🖼️ 사진·영상</b> 버튼으로 촬영 자료를 올려 주세요.`;
+      return;
+    }
+    canvas.style.display = "block";
+    emptyHint.style.display = "none";
+
+    const img = new Image();
+    img.onload = () => {
+      canvas.width = rec.w;
+      canvas.height = rec.h;
+      ctx.clearRect(0, 0, rec.w, rec.h);
+      ctx.drawImage(img, 0, 0, rec.w, rec.h);
+
+      if (state.privacyBlur && rec.windows?.length) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        rec.windows.forEach(([x, y, ww, hh]) => ctx.fillRect(x, y, ww, hh));
+      }
+
+      if (state.selectedUnit) {
+        const fl = parseInt(state.selectedUnit.slice(0, -3), 10) || 1;
+        const ln = parseInt(state.selectedUnit.slice(-2, -1), 10) || 1;
+        const rx = ((ln - 1) / 4) * rec.w;
+        const ry = ((state.floors - fl) / state.floors) * rec.h;
+        ctx.strokeStyle = "#06b6d4";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(rx, ry, rec.w / 4, rec.h / state.floors);
+      }
+
+      if (state.stage === "after") {
+        ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+        ctx.fillRect(0, 0, rec.w, rec.h);
+        ctx.fillStyle = "#059669";
+        ctx.fillRect(14, 14, 220, 28);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText("✓ 재도장 준공 및 보수 완료", 24, 33);
+        return;
+      }
+
+      rec.cracks.forEach((c, idx) => {
+        const widthColor = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
+        const color = state.stage === "mid" ? "#10b981" : widthColor;
+        ctx.fillStyle = color;
+        c.pts.forEach(p => ctx.fillRect(p[0] - 1, p[1] - 1, 2.5, 2.5));
+        ctx.strokeStyle = state.stage === "mid" ? "#34d399" : "#38bdf8";
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(c.minX - 5, c.minY - 5, c.maxX - c.minX + 10, c.maxY - c.minY + 10);
+
+        ctx.fillStyle = state.stage === "mid" ? "#059669" : widthColor;
+        ctx.fillRect(c.minX - 5, Math.max(0, c.minY - 22), 156, 18);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        const tag = state.stage === "mid" ? `✓ 보수확인 #${idx+1}` : `#${idx+1} ${c.unit} · ${c.lenM}m (${c.maxW}mm)`;
+        ctx.fillText(tag, c.minX, Math.max(13, c.minY - 9));
+      });
+    };
+    img.src = rec.rawUrl;
+  }
+
+  function renderTable() {
+    const rec = getRec() || getRec(state.dong, state.face, "before");
+    const cracks = rec?.cracks || [];
+    const activeCracks = state.stage === "after" ? [] : cracks;
+    const totalLen = activeCracks.reduce((s, c) => s + c.lenM, 0);
+    const spall = state.stage === "after" ? 0 : (rec?.spallCount || 0);
+
+    document.getElementById("kpiCount").textContent = `${activeCracks.length}건`;
+    document.getElementById("kpiLen").textContent = `${totalLen.toFixed(1)}m`;
+    document.getElementById("kpiSpall").textContent = `${spall}곳`;
+
+    const tbl = document.getElementById("defectTable");
+    if (!rec) {
+      tbl.innerHTML = `<div class="d-row done"><div><strong>촬영 대기</strong><div style="font-size:11px;color:var(--muted);">${state.dong} ${FACE_NAMES[state.face]} 사진을 올리면 자동 판독됩니다.</div></div></div>`;
+      document.getElementById("reportSummary").textContent = `${state.dong} ${FACE_NAMES[state.face]} 사진을 올려주시면 보수 물량과 추천 공법을 자동 산출합니다.`;
+      return;
     }
 
-    (function init3DDrag() {
-      const stage = document.getElementById('map3dStage');
-      if (!stage) return;
-      let dragging = false, sx = 0, sy = 0, pinchDist = 0;
-      const start = (x, y) => { dragging = true; sx = x; sy = y; };
-      const move = (x, y) => {
-        if (!dragging) return;
-        rotY3d += (x - sx) * 0.55;
-        rotX3d = Math.max(-55, Math.min(25, rotX3d - (y - sy) * 0.4));
-        sx = x; sy = y;
-        applyCubeTransform();
-      };
-      const end = () => { dragging = false; pinchDist = 0; };
-      stage.addEventListener('mousedown', ev => start(ev.clientX, ev.clientY));
-      window.addEventListener('mousemove', ev => move(ev.clientX, ev.clientY));
-      window.addEventListener('mouseup', end);
-      stage.addEventListener('wheel', ev => {
-        ev.preventDefault();
-        set3DZoom(zoom3d + (ev.deltaY < 0 ? 0.12 : -0.12));
-      }, { passive: false });
-      stage.addEventListener('touchstart', ev => {
-        if (ev.touches.length === 2) {
-          dragging = false;
-          pinchDist = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY);
-        } else if (ev.touches[0]) start(ev.touches[0].clientX, ev.touches[0].clientY);
-      }, { passive: true });
-      stage.addEventListener('touchmove', ev => {
-        if (ev.touches.length === 2) {
-          const d = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY);
-          if (pinchDist > 0) set3DZoom(zoom3d + (d - pinchDist) * 0.008);
-          pinchDist = d;
-        } else if (ev.touches[0]) move(ev.touches[0].clientX, ev.touches[0].clientY);
-      }, { passive: true });
-      stage.addEventListener('touchend', end);
-    })();
+    if (state.stage === "after") {
+      tbl.innerHTML = `<div class="d-row done"><div><strong>준공 검사 완료</strong><div style="font-size:11px;color:var(--muted);">${state.dong} ${FACE_NAMES[state.face]} 재도장 마감 확인</div></div><span class="prio done">준공적합</span></div>`;
+      document.getElementById("reportSummary").textContent = `${state.dong} 균열 보수 및 재도장 준공 확인이 완료되어 향후 하자이력 관리 기준으로 저장됩니다.`;
+      return;
+    }
 
-    refreshHistCount();
-    loadSample(0);
-  </script>
+    tbl.innerHTML = cracks.map((c, i) => {
+      const cls = state.stage === "mid" ? "done" : (c.maxW >= 0.5 ? "" : (c.maxW >= 0.3 ? "mid" : "low"));
+      const badge = state.stage === "mid"
+        ? `<span class="prio done">실링완료</span>`
+        : (c.maxW >= 0.5 ? `<span class="prio high">긴급보수</span>` : (c.maxW >= 0.3 ? `<span class="prio mid">실링보수</span>` : `<span class="prio low">경미도장</span>`));
+      return `<div class="d-row ${cls}">
+        <div>
+          <div style="font-weight:800;">#${i+1} ${c.unit} 외벽 균열</div>
+          <div style="font-size:11px;color:var(--muted);">길이 ${c.lenM}m · 평균 ${c.avgW}mm / 최대 ${c.maxW}mm</div>
+        </div>
+        ${badge}
+      </div>`;
+    }).join("") || `<div class="d-row done"><div><strong>특이 균열 없음</strong><div style="font-size:11px;color:var(--muted);">현재 면에서 0.3mm 이상 균열이 검출되지 않았습니다.</div></div><span class="prio done">양호</span></div>`;
+
+    document.getElementById("reportSummary").textContent = state.stage === "mid"
+      ? `${state.dong} ${FACE_NAMES[state.face]} 도장 전 품질검사(${state.lensLabel}): ${cracks.length}건(${totalLen.toFixed(1)}m) 보수 상태 확인.`
+      : `${state.dong} ${FACE_NAMES[state.face]} 망원 스캔(${state.lensLabel}): 균열 ${cracks.length}건(${totalLen.toFixed(1)}m)·박리 ${spall}곳 확인. 도장 전 V-커팅 실링 및 고탄성 재도장 제안.`;
+  }
+
+  function render3DComplex() {
+    const pivot = document.getElementById("complexPivot");
+    pivot.style.transform = `scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
+
+    const hPx = Math.min(135, Math.max(85, 65 + state.floors * 3));
+    const dongs = [
+      { id: "101동", x: -95, z: 35, w: 92, d: 44, h: hPx },
+      { id: "102동", x: 95,  z: 35, w: 92, d: 44, h: hPx },
+      { id: "103동", x: -95, z: -55, w: 92, d: 44, h: hPx },
+      { id: "104동", x: 95,  z: -55, w: 92, d: 44, h: hPx }
+    ];
+
+    pivot.innerHTML = dongs.map(b => {
+      const isAct = b.id === state.dong;
+      const facesHtml = [
+        { idx: 0, w: b.w, tr: `translate(-50%,-50%) translateZ(${b.d/2}px)` },
+        { idx: 1, w: b.d, tr: `translate(-50%,-50%) rotateY(90deg) translateZ(${b.w/2}px)` },
+        { idx: 2, w: b.w, tr: `translate(-50%,-50%) rotateY(180deg) translateZ(${b.d/2}px)` },
+        { idx: 3, w: b.d, tr: `translate(-50%,-50%) rotateY(-90deg) translateZ(${b.w/2}px)` }
+      ].map(f => {
+        const rec = getRec(b.id, f.idx, state.stage) || getRec(b.id, f.idx, "before");
+        const bg = rec?.rawUrl ? `background-image:url('${rec.rawUrl}')` : `background:#24324d`;
+        const pins = (rec?.cracks || []).map(c => `<div class="pin-3d" style="left:${c.xp}%;top:${c.yp}%;"></div>`).join("");
+        return `<div class="face-3d" style="width:${f.w}px;height:${b.h}px;transform:${f.tr};${bg}">${pins}</div>`;
+      }).join("");
+      return `
+        <div class="bldg-3d ${isAct ? "active" : ""}" style="transform:translate3d(${b.x}px, 0px, ${b.z}px);" onclick="window.__pickDong('${b.id}')">
+          ${facesHtml}
+          <div class="roof-3d" style="width:${b.w}px;height:${b.d}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(${b.h/2}px);">${b.id}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  window.__pickDong = (d) => { state.dong = d; state.selectedUnit = null; refreshAll(); };
+
+  function renderCadElevation() {
+    const cc = document.getElementById("cadCanvas");
+    const cctx = cc.getContext("2d");
+    cc.width = 560; cc.height = 260;
+    cctx.fillStyle = "#071124";
+    cctx.fillRect(0, 0, 560, 260);
+    cctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
+    cctx.lineWidth = 1;
+    for (let x = 40; x <= 520; x += 120) {
+      cctx.beginPath(); cctx.moveTo(x, 20); cctx.lineTo(x, 235); cctx.stroke();
+    }
+    const stepY = 215 / 5;
+    for (let i = 0; i <= 5; i++) {
+      const y = 20 + i * stepY;
+      cctx.beginPath(); cctx.moveTo(40, y); cctx.lineTo(520, y); cctx.stroke();
+    }
+    cctx.strokeStyle = "#38bdf8";
+    cctx.lineWidth = 2;
+    cctx.strokeRect(40, 20, 480, 215);
+    cctx.fillStyle = "#93c5fd";
+    cctx.font = "bold 11px sans-serif";
+    for (let i = 0; i < 5; i++) {
+      const fl = Math.max(1, Math.round(state.floors - (i * (state.floors / 5))));
+      cctx.fillText(`${fl}F`, 12, 20 + i * stepY + 22);
+    }
+    for (let l = 1; l <= 4; l++) {
+      cctx.fillText(`${l}라인`, 40 + (l - 1) * 120 + 44, 252);
+    }
+    const rec = getRec() || getRec(state.dong, state.face, "before");
+    (rec?.cracks || []).forEach((c, i) => {
+      const px = 40 + (c.xp / 100) * 480;
+      const py = 20 + (c.yp / 100) * 215;
+      const col = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
+      cctx.strokeStyle = col;
+      cctx.lineWidth = 3;
+      cctx.beginPath();
+      cctx.moveTo(px - 14, py - 10);
+      cctx.lineTo(px + 14, py + 10);
+      cctx.stroke();
+      cctx.fillStyle = col;
+      cctx.fillRect(px + 6, py - 16, 92, 16);
+      cctx.fillStyle = "#fff";
+      cctx.font = "bold 10px sans-serif";
+      cctx.fillText(`#${i+1} ${c.lenM}m(${c.maxW}mm)`, px + 9, py - 5);
+    });
+  }
+
+  function refreshAll() {
+    document.getElementById("hudTitle").textContent = `📐 ${state.siteName} · ${state.dong} ${FACE_NAMES[state.face]} (${state.floors}층 기준)`;
+    document.getElementById("inspectorTitle").textContent = `🔍 고해상도 AI 판독 뷰 (${state.dong} · ${FACE_NAMES[state.face]} · ${STAGE_NAMES[state.stage]})`;
+    document.getElementById("stageBadge").textContent = STAGE_TAGS[state.stage];
+    renderDongGrid();
+    renderFaceChips();
+    renderUnits();
+    drawCurrentInspector();
+    renderTable();
+    render3DComplex();
+    if (state.viewMode === "cad") renderCadElevation();
+  }
+
+  // Event bindings
+  document.querySelectorAll(".stage-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.stage = btn.dataset.stage;
+      document.querySelectorAll(".stage-tab").forEach(b => b.classList.toggle("active", b === btn));
+      refreshAll();
+    });
+  });
+
+  document.querySelectorAll("#viewModeChips .mini-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.viewMode = btn.dataset.vmode;
+      document.querySelectorAll("#viewModeChips .mini-chip").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("complexPivot").style.display = state.viewMode === "3d" ? "block" : "none";
+      document.getElementById("cadCanvas").style.display = state.viewMode === "cad" ? "block" : "none";
+      if (state.viewMode === "cad") renderCadElevation();
+    });
+  });
+
+  document.querySelectorAll("#faceChips .mini-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.face = Number(btn.dataset.face);
+      state.selectedUnit = null;
+      refreshAll();
+    });
+  });
+
+  document.querySelectorAll("#lensChips .mini-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.lensMult = Number(btn.dataset.mult);
+      state.lensLabel = btn.dataset.lens;
+      document.querySelectorAll("#lensChips .mini-chip").forEach(b => b.classList.toggle("active", b === btn));
+      const rec = getRec();
+      if (rec?.rawUrl) loadImageFromSrc(rec.rawUrl);
+    });
+  });
+
+  document.getElementById("floorSelect").addEventListener("change", e => {
+    state.floors = Number(e.target.value);
+    saveState();
+    const rec = getRec();
+    if (rec?.rawUrl) loadImageFromSrc(rec.rawUrl);
+    else refreshAll();
+  });
+
+  document.getElementById("siteName").addEventListener("input", e => {
+    state.siteName = e.target.value.trim() || "단지";
+    saveState();
+    document.getElementById("hudTitle").textContent = `📐 ${state.siteName} · ${state.dong} ${FACE_NAMES[state.face]} (${state.floors}층 기준)`;
+  });
+
+  document.getElementById("btnPrivacy").addEventListener("click", e => {
+    state.privacyBlur = !state.privacyBlur;
+    e.target.classList.toggle("off", !state.privacyBlur);
+    e.target.textContent = state.privacyBlur ? "🔒 창문 사생활 가림 ON" : "🔓 창문 가림 OFF";
+    drawCurrentInspector();
+  });
+
+  document.getElementById("btnCam").addEventListener("click", () => document.getElementById("camInput").click());
+  document.getElementById("btnFile").addEventListener("click", () => document.getElementById("fileInput").click());
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+  document.getElementById("camInput").addEventListener("change", e => handleFile(e.target.files[0]));
+  document.getElementById("fileInput").addEventListener("change", e => handleFile(e.target.files[0]));
+  document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => loadImageFromSrc(b.dataset.sample)));
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state.records = {};
+    loadImageFromSrc("roadview_side.png", "101동", 0, "before", true);
+    setTimeout(() => {
+      refreshAll();
+      showToast("현장 스캔 데이터를 초기화했습니다.");
+    }, 300);
+  });
+
+  document.getElementById("btnCsv").addEventListener("click", () => {
+    const rows = [["단지명", "동", "면", "단계", "세대위치", "길이(m)", "평균폭(mm)", "최대폭(mm)", "보수등급", "권장공법"]];
+    DONGS.forEach(d => {
+      for (let f = 0; f < 4; f++) {
+        const rec = getRec(d, f, state.stage) || getRec(d, f, "before");
+        (rec?.cracks || []).forEach(c => {
+          const grade = c.maxW >= 0.5 ? "긴급(V커팅)" : (c.maxW >= 0.3 ? "실링보수" : "경미(도장)");
+          const method = c.maxW >= 0.5 ? "V커팅 탄성실링 + 재도장" : "고탄성 퍼티 + 재도장";
+          rows.push([state.siteName, d, FACE_NAMES[f], STAGE_TAGS[state.stage], c.unit, c.lenM, c.avgW, c.maxW, grade, method]);
+        });
+      }
+    });
+    const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = `${state.siteName}_외벽균열물량표.csv`;
+    a.click();
+  });
+
+  // 3D Stage Drag & Controls
+  const ts = document.getElementById("twinStage");
+  let dragging = false, lx = 0, ly = 0;
+  ts.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    state.rotY += (e.clientX - lx) * 0.5;
+    state.rotX = Math.max(-48, Math.min(10, state.rotX - (e.clientY - ly) * 0.4));
+    lx = e.clientX; ly = e.clientY;
+    render3DComplex();
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+
+  document.getElementById("rotL").addEventListener("click", () => { state.rotY -= 30; render3DComplex(); });
+  document.getElementById("rotR").addEventListener("click", () => { state.rotY += 30; render3DComplex(); });
+  document.getElementById("zoomIn").addEventListener("click", () => {
+    state.zoom = Math.min(3.5, +(state.zoom + 0.4).toFixed(1));
+    document.getElementById("hudZoom").textContent = `${state.zoom.toFixed(1)}x`;
+    render3DComplex();
+  });
+  document.getElementById("zoomOut").addEventListener("click", () => {
+    state.zoom = Math.max(0.7, +(state.zoom - 0.4).toFixed(1));
+    document.getElementById("hudZoom").textContent = `${state.zoom.toFixed(1)}x`;
+    render3DComplex();
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  const hasSaved = loadSavedState();
+  if (!hasSaved) {
+    loadImageFromSrc("roadview_side.png", "101동", 0, "before");
+  } else {
+    refreshAll();
+  }
+})();
+</script>
 </body>
 </html>
