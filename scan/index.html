@@ -316,20 +316,20 @@
       const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
       const v = (r * 77 + g * 150 + b * 29) >> 8;
       gray[i] = v;
-      if ((g > r + 10 && g > b + 6) || (v > 218 && b >= r)) {
+      if ((g > r + 2 && g >= b) || (v > 215 && b >= r) || v < 62) {
         isTreeOrSky[i] = 1;
       }
     }
 
     const crackMask = new Uint8Array(w * h);
-    for (let y = 2; y < h - 2; y++) {
-      for (let x = 2; x < w - 2; x++) {
+    for (let y = Math.round(h * 0.06); y < Math.round(h * 0.88); y++) {
+      for (let x = 4; x < w - 4; x++) {
         const idx = y * w + x;
-        if (isTreeOrSky[idx]) continue;
+        if (isTreeOrSky[idx] || isTreeOrSky[idx - 2] || isTreeOrSky[idx + 2]) continue;
         const c = gray[idx];
         const bg = (gray[idx - 2] + gray[idx + 2] + gray[idx - 2 * w] + gray[idx + 2 * w]) >> 2;
         const diff = bg - c;
-        if (diff >= 9 && c < 185) {
+        if (diff >= 10 && c < 180) {
           crackMask[idx] = 1;
         }
       }
@@ -371,7 +371,7 @@
         const bw = maxX - minX + 1, bh = maxY - minY + 1;
         const span = Math.hypot(bw, bh);
         const density = pts.length / (bw * bh);
-        if (pts.length >= 16 && span >= 16 && density < 0.24) {
+        if (pts.length >= 18 && span >= 18 && density < 0.14) {
           cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
