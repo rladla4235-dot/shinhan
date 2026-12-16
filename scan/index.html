@@ -476,8 +476,6 @@
       <button class="mini-chip" data-mult="0.7" data-lens="외장 20배">외장 20배</button>
     </div>
 
-    <div class="dong-grid" id="dongGrid"></div>
-
     <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">세대별 외벽 맵 (클릭 시 위치 확인)</div>
     <div class="unit-matrix" id="unitMatrix"></div>
 
@@ -515,7 +513,7 @@
 
       <div class="twin-stage" id="twinStage">
         <div class="twin-hud">
-          <span id="hudTitle">📐 대전 둔산 시범단지 · 101동 포커스 (15층 기준)</span>
+          <span id="hudTitle">📐 대전 둔산 시범단지 · 전면 (15층 기준)</span>
           <span id="hudZoom">1.0x</span>
         </div>
         <div class="complex-pivot" id="complexPivot"></div>
@@ -525,7 +523,7 @@
 
     <div class="panel">
       <div class="panel-head">
-        <span id="inspectorTitle">🔍 고해상도 AI 판독 뷰 (101동 · 전면 · ① 공사 전 사전조사)</span>
+        <span id="inspectorTitle">🔍 고해상도 AI 판독 뷰 (전면 · ① 공사 전 사전조사)</span>
         <span id="qualityTag" style="font-size:11px;color:var(--green);">🔴≥0.5mm · 🟠0.3~0.5mm · 🟡&lt;0.3mm</span>
       </div>
       <div class="canvas-wrap">
@@ -650,24 +648,6 @@
       }
     }
     return { total, maxW };
-  }
-
-  function renderDongGrid() {
-    const grid = document.getElementById("dongGrid");
-    grid.innerHTML = DONGS.map(d => {
-      const { total, maxW } = getDongCracks(d);
-      const status = total === 0 ? "미스캔 · 양호" : (maxW >= 0.5 ? `결함 ${total}건 · 긴급` : `결함 ${total}건 · 주의`);
-      const act = d === state.dong ? "active" : "";
-      const urg = maxW >= 0.5 ? "has-urgent" : "";
-      return `<button class="dong-btn ${act} ${urg}" data-dong="${d}">${d}<small>${status}</small></button>`;
-    }).join("");
-    grid.querySelectorAll(".dong-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.dong = btn.dataset.dong;
-        state.selectedUnit = null;
-        refreshAll();
-      });
-    });
   }
 
   function renderFaceChips() {
@@ -991,36 +971,26 @@
     const pivot = document.getElementById("complexPivot");
     pivot.style.transform = `scale(${state.zoom}) rotateX(${state.rotX}deg) rotateY(${state.rotY}deg)`;
 
-    const hPx = Math.min(135, Math.max(85, 65 + state.floors * 3));
-    const dongs = [
-      { id: "101동", x: -95, z: 35, w: 92, d: 44, h: hPx },
-      { id: "102동", x: 95,  z: 35, w: 92, d: 44, h: hPx },
-      { id: "103동", x: -95, z: -55, w: 92, d: 44, h: hPx },
-      { id: "104동", x: 95,  z: -55, w: 92, d: 44, h: hPx }
-    ];
-
-    pivot.innerHTML = dongs.map(b => {
-      const isAct = b.id === state.dong;
-      const facesHtml = [
-        { idx: 0, w: b.w, tr: `translate(-50%,-50%) translateZ(${b.d/2}px)` },
-        { idx: 1, w: b.d, tr: `translate(-50%,-50%) rotateY(90deg) translateZ(${b.w/2}px)` },
-        { idx: 2, w: b.w, tr: `translate(-50%,-50%) rotateY(180deg) translateZ(${b.d/2}px)` },
-        { idx: 3, w: b.d, tr: `translate(-50%,-50%) rotateY(-90deg) translateZ(${b.w/2}px)` }
-      ].map(f => {
-        const rec = getRec(b.id, f.idx, state.stage) || getRec(b.id, f.idx, "before");
-        const bg = rec?.rawUrl ? `background-image:url('${rec.rawUrl}')` : `background:#24324d`;
-        const pins = (rec?.cracks || []).map(c => `<div class="pin-3d" style="left:${c.xp}%;top:${c.yp}%;"></div>`).join("");
-        return `<div class="face-3d" style="width:${f.w}px;height:${b.h}px;transform:${f.tr};${bg}">${pins}</div>`;
-      }).join("");
-      return `
-        <div class="bldg-3d ${isAct ? "active" : ""}" style="transform:translate3d(${b.x}px, 0px, ${b.z}px);" onclick="window.__pickDong('${b.id}')">
-          ${facesHtml}
-          <div class="roof-3d" style="width:${b.w}px;height:${b.d}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(${b.h/2}px);">${b.id}</div>
-        </div>
-      `;
+    const hPx = Math.min(148, Math.max(92, 72 + state.floors * 3.2));
+    const b = { id: state.dong, x: 0, z: 0, w: 148, d: 78, h: hPx };
+    const facesHtml = [
+      { idx: 0, w: b.w, tr: `translate(-50%,-50%) translateZ(${b.d/2}px)` },
+      { idx: 1, w: b.d, tr: `translate(-50%,-50%) rotateY(90deg) translateZ(${b.w/2}px)` },
+      { idx: 2, w: b.w, tr: `translate(-50%,-50%) rotateY(180deg) translateZ(${b.d/2}px)` },
+      { idx: 3, w: b.d, tr: `translate(-50%,-50%) rotateY(-90deg) translateZ(${b.w/2}px)` }
+    ].map(f => {
+      const rec = getRec(b.id, f.idx, state.stage) || getRec(b.id, f.idx, "before");
+      const bg = rec?.rawUrl ? `background-image:url('${rec.rawUrl}')` : `background:#24324d`;
+      const pins = (rec?.cracks || []).map(c => `<div class="pin-3d" style="left:${c.xp}%;top:${c.yp}%;"></div>`).join("");
+      return `<div class="face-3d" style="width:${f.w}px;height:${b.h}px;transform:${f.tr};${bg}">${pins}</div>`;
     }).join("");
+    pivot.innerHTML = `
+      <div class="bldg-3d active" style="transform:translate3d(${b.x}px, 0px, ${b.z}px);">
+        ${facesHtml}
+        <div class="roof-3d" style="width:${b.w}px;height:${b.d}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(${b.h/2}px);">${state.siteName}</div>
+      </div>
+    `;
   }
-  window.__pickDong = (d) => { state.dong = d; state.selectedUnit = null; refreshAll(); };
 
   function renderCadElevation() {
     const cc = document.getElementById("cadCanvas");
@@ -1070,10 +1040,9 @@
   }
 
   function refreshAll() {
-    document.getElementById("hudTitle").textContent = `📐 ${state.siteName} · ${state.dong} ${FACE_NAMES[state.face]} (${state.floors}층 기준)`;
-    document.getElementById("inspectorTitle").textContent = `🔍 고해상도 AI 판독 뷰 (${state.dong} · ${FACE_NAMES[state.face]} · ${STAGE_NAMES[state.stage]})`;
+    document.getElementById("hudTitle").textContent = `📐 ${state.siteName} · ${FACE_NAMES[state.face]} (${state.floors}층 기준)`;
+    document.getElementById("inspectorTitle").textContent = `🔍 고해상도 AI 판독 뷰 (${FACE_NAMES[state.face]} · ${STAGE_NAMES[state.stage]})`;
     document.getElementById("stageBadge").textContent = STAGE_TAGS[state.stage];
-    renderDongGrid();
     renderFaceChips();
     renderUnits();
     drawCurrentInspector();
