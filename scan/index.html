@@ -1149,7 +1149,7 @@
           const gVal = gray[i];
           if (sum / area - gVal > diffThresh) {
             // Crack valley check: darker than BOTH sides (ignore shallow bumps while keeping thin crack links)
-            const vGap = 2;
+            const vGap = 1.2;
             const hValley = (gray[i - 4] - gVal > vGap && gray[i + 4] - gVal > vGap) || (gray[i - 2] - gVal > vGap && gray[i + 2] - gVal > vGap);
             const vValley = (gray[(y - 4) * imgW + x] - gVal > vGap && gray[(y + 4) * imgW + x] - gVal > vGap) || (gray[(y - 2) * imgW + x] - gVal > vGap && gray[(y + 2) * imgW + x] - gVal > vGap);
             const d1Valley = (gray[(y - 3) * imgW + (x - 3)] - gVal > vGap && gray[(y + 3) * imgW + (x + 3)] - gVal > vGap);
@@ -1200,8 +1200,8 @@
             cnt++;
             if (px < minX) minX = px; if (px > maxX) maxX = px;
             if (py < minY) minY = py; if (py > maxY) maxY = py;
-            for (let dy = -1; dy <= 1; dy++) {
-              for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
                 if (!dx && !dy) continue;
                 const nx = px + dx, ny = py + dy;
                 if (nx >= xStart && nx <= xEnd && ny >= yStart && ny <= yEnd) {
