@@ -321,9 +321,14 @@
       }
     }
 
+    const roiX1 = Math.round(w * 0.20);
+    const roiX2 = Math.round(w * 0.80);
+    const roiY1 = Math.round(h * 0.10);
+    const roiY2 = Math.round(h * 0.86);
+
     const crackMask = new Uint8Array(w * h);
-    for (let y = Math.round(h * 0.06); y < Math.round(h * 0.88); y++) {
-      for (let x = 4; x < w - 4; x++) {
+    for (let y = roiY1; y < roiY2; y++) {
+      for (let x = roiX1; x < roiX2; x++) {
         const idx = y * w + x;
         if (isTreeOrSky[idx] || isTreeOrSky[idx - 2] || isTreeOrSky[idx + 2]) continue;
         const c = gray[idx];
@@ -384,6 +389,19 @@
       const pos = c.minY < h * 0.35 ? "상단부" : (c.minY < h * 0.7 ? "중단부" : "하단부");
       return { ...c, id: idx + 1, lenM, maxW, pos };
     });
+
+    // 중앙 포커스 구역 표시 (바깥 영역 제외 안내)
+    ctx.fillStyle = "rgba(7, 13, 25, 0.28)";
+    ctx.fillRect(0, 0, w, roiY1);
+    ctx.fillRect(0, roiY2, w, h - roiY2);
+    ctx.fillRect(0, roiY1, roiX1, roiY2 - roiY1);
+    ctx.fillRect(roiX2, roiY1, w - roiX2, roiY2 - roiY1);
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(roiX1, roiY1, roiX2 - roiX1, roiY2 - roiY1);
+    ctx.restore();
 
     // 선명한 균열 표시 그리기
     topCracks.forEach(c => {
