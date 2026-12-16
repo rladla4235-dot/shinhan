@@ -327,6 +327,7 @@
 
   <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script>
 (() => {
   const canvas = document.getElementById("scanCanvas");
@@ -340,7 +341,230 @@
     el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
   }
 
-  function analyzeImage(img) {
+  let _crackSessionPromise = null;
+  function getCrackSession() {
+    if (_crackSessionPromise) return _crackSessionPromise;
+    _crackSessionPromise = (async () => {
+      if (typeof ort === "undefined") throw new Error("ort unavailable");
+      ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+      ort.env.wasm.numThreads = 1;
+      const urls = [
+        "crack_ai.onnx",
+        "https://raw.githubusercontent.com/rladla4235-dot/shinhan/main/scan/crack_ai.onnx"
+      ];
+      for (const url of urls) {
+        try {
+          return await ort.InferenceSession.create(url, { executionProviders: ["wasm"] });
+        } catch (_) {}
+      }
+      throw new Error("model load failed");
+    })();
+    return _crackSessionPromise;
+  }
+
+  function renderResults(topCracks, w, h, roiX1, roiY1, roiX2, roiY2) {
+    // 중앙 포커스 구역 표시 (바깥 영역 제외 안내)
+    ctx.fillStyle = "rgba(7, 13, 25, 0.28)";
+    ctx.fillRect(0, 0, w, roiY1);
+    ctx.fillRect(0, roiY2, w, h - roiY2);
+    ctx.fillRect(0, roiY1, roiX1, roiY2 - roiY1);
+    ctx.fillRect(roiX2, roiY1, w - roiX2, roiY2 - roiY1);
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(roiX1, roiY1, roiX2 - roiX1, roiY2 - roiY1);
+    ctx.restore();
+
+    // 선명한 균열 표시 그리기 (라벨 겹침 방지)
+    const placedBoxes = [];
+    topCracks.forEach(c => {
+      const color = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
+      ctx.fillStyle = color;
+      c.pts.forEach(([px, py]) => {
+        ctx.fillRect(px - 1, py - 1, 3, 3);
+      });
+
+      const bx = Math.max(4, Math.min(w - 145, c.minX));
+      let by = Math.max(24, c.minY - 6);
+      for (let t = 0; t < 6; t++) {
+        const hit = placedBoxes.some(([ox, oy]) => Math.abs(ox - bx) < 138 && Math.abs(oy - by) < 22);
+        if (!hit) break;
+        by = Math.min(h - 10, by + 23);
+      }
+      placedBoxes.push([bx, by]);
+      ctx.fillStyle = "rgba(7, 13, 25, 0.9)";
+      ctx.fillRect(bx, by - 18, 138, 20);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by - 18, 138, 20);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`#${c.id} ${c.lenM}m (${c.maxW}mm)`, bx + 6, by - 4);
+    });
+
+    const totalLen = topCracks.reduce((s, c) => s + c.lenM, 0);
+    const maxWidth = topCracks.length ? Math.max(...topCracks.map(c => c.maxW)) : 0;
+    document.getElementById("kCount").textContent = `${topCracks.length}건`;
+    document.getElementById("kLen").textContent = `${totalLen.toFixed(1)}m`;
+    document.getElementById("kMax").textContent = `${maxWidth.toFixed(1)}mm`;
+
+    const listEl = document.getElementById("crackList");
+    if (!topCracks.length) {
+      listEl.innerHTML = `<div class="c-row low"><div><strong>특이 균열 없음</strong><small>촬영 각도나 거리를 조절해 다시 찍어 보세요.</small></div></div>`;
+    } else {
+      listEl.innerHTML = topCracks.map(c => {
+        const cls = c.maxW >= 0.5 ? "" : (c.maxW >= 0.3 ? "mid" : "low");
+        const label = c.maxW >= 0.5 ? "긴급보수" : (c.maxW >= 0.3 ? "실링보수" : "경미");
+        return `
+          <div class="c-row ${cls}">
+            <div>
+              <strong>#${c.id} ${c.pos} 외벽 균열</strong>
+              <small>길이 ${c.lenM}m · 최대 폭 ${c.maxW}mm</small>
+            </div>
+            <span class="badge ${cls}">${label}</span>
+          </div>
+        `;
+      }).join("");
+    }
+    showToast(`균열 ${topCracks.length}건 정밀 판독 완료`);
+  }
+
+  function mergeAndPickTop(cracks, w, h) {
+    const merged = [];
+    for (const c of cracks) {
+      const sampleA = c.pts.filter((_, i) => i % 6 === 0);
+      let targetIdx = -1;
+      for (let m = 0; m < merged.length; m++) {
+        const mc = merged[m];
+        if (c.maxX + 34 < mc.minX || mc.maxX + 34 < c.minX || c.maxY + 34 < mc.minY || mc.maxY + 34 < c.minY) continue;
+        const sampleB = mc.pts.filter((_, i) => i % 6 === 0);
+        let close = false;
+        for (const [ax, ay] of sampleA) {
+          for (const [bx, by] of sampleB) {
+            if ((ax - bx) * (ax - bx) + (ay - by) * (ay - by) <= 1024) { close = true; break; }
+          }
+          if (close) break;
+        }
+        if (close) { targetIdx = m; break; }
+      }
+      if (targetIdx >= 0) {
+        const mc = merged[targetIdx];
+        mc.pts = mc.pts.concat(c.pts);
+        mc.minX = Math.min(mc.minX, c.minX);
+        mc.maxX = Math.max(mc.maxX, c.maxX);
+        mc.minY = Math.min(mc.minY, c.minY);
+        mc.maxY = Math.max(mc.maxY, c.maxY);
+        mc.span = Math.hypot(mc.maxX - mc.minX + 1, mc.maxY - mc.minY + 1);
+      } else {
+        merged.push({ ...c });
+      }
+    }
+    merged.sort((a, b) => b.span - a.span);
+    return merged.slice(0, 5).map((c, idx) => {
+      const lenM = +(Math.max(0.35, (c.span / w) * 8.5)).toFixed(2);
+      const maxW = +(Math.min(2.2, Math.max(0.3, (c.pts.length / Math.max(1, c.span * 2.4)) * 0.45))).toFixed(1);
+      const pos = c.minY < h * 0.35 ? "상단부" : (c.minY < h * 0.7 ? "중단부" : "하단부");
+      return { ...c, id: idx + 1, lenM, maxW, pos };
+    });
+  }
+
+  async function analyzeWithModel(img, w, h, roiX1, roiY1, roiX2, roiY2) {
+    const sess = await getCrackSession();
+    const S = 640;
+    const scale = Math.min(S / w, S / h);
+    const nw = Math.round(w * scale);
+    const nh = Math.round(h * scale);
+    const dx = Math.floor((S - nw) / 2);
+    const dy = Math.floor((S - nh) / 2);
+
+    const off = document.createElement("canvas");
+    off.width = S; off.height = S;
+    const octx = off.getContext("2d");
+    octx.fillStyle = "#727272";
+    octx.fillRect(0, 0, S, S);
+    octx.drawImage(canvas, dx, dy, nw, nh);
+
+    const pixels = octx.getImageData(0, 0, S, S).data;
+    const input = new Float32Array(3 * S * S);
+    const area = S * S;
+    for (let i = 0; i < area; i++) {
+      input[i] = pixels[i * 4] / 255.0;
+      input[area + i] = pixels[i * 4 + 1] / 255.0;
+      input[2 * area + i] = pixels[i * 4 + 2] / 255.0;
+    }
+
+    const tensor = new ort.Tensor("float32", input, [1, 3, S, S]);
+    const results = await sess.run({ images: tensor });
+    const out0 = results.output0.data; // [1, 37, 8400]
+    const out1 = results.output1.data; // [1, 32, 160, 160]
+    const N = 8400;
+
+    const cands = [];
+    for (let i = 0; i < N; i++) {
+      const score = out0[4 * N + i];
+      if (score < 0.24) continue;
+      const cx = out0[i], cy = out0[N + i], bw = out0[2 * N + i], bh = out0[3 * N + i];
+      const coeffs = new Float32Array(32);
+      for (let k = 0; k < 32; k++) coeffs[k] = out0[(5 + k) * N + i];
+      cands.push({ x1: cx - bw / 2, y1: cy - bh / 2, x2: cx + bw / 2, y2: cy + bh / 2, score, coeffs });
+    }
+    cands.sort((a, b) => b.score - a.score);
+
+    const kept = [];
+    for (const c of cands) {
+      let overlap = false;
+      for (const k of kept) {
+        const ix1 = Math.max(c.x1, k.x1), iy1 = Math.max(c.y1, k.y1);
+        const ix2 = Math.min(c.x2, k.x2), iy2 = Math.min(c.y2, k.y2);
+        const inter = Math.max(0, ix2 - ix1) * Math.max(0, iy2 - iy1);
+        const union = (c.x2 - c.x1) * (c.y2 - c.y1) + (k.x2 - k.x1) * (k.y2 - k.y1) - inter;
+        if (union > 0 && inter / union > 0.45) { overlap = true; break; }
+      }
+      if (!overlap) kept.push(c);
+      if (kept.length >= 12) break;
+    }
+
+    const cracks = [];
+    const M = 160;
+    for (const k of kept) {
+      const mx1 = Math.max(0, Math.floor((k.x1 / S) * M));
+      const my1 = Math.max(0, Math.floor((k.y1 / S) * M));
+      const mx2 = Math.min(M - 1, Math.ceil((k.x2 / S) * M));
+      const my2 = Math.min(M - 1, Math.ceil((k.y2 / S) * M));
+      const pts = [];
+      let minX = w, maxX = 0, minY = h, maxY = 0;
+
+      for (let my = my1; my <= my2; my++) {
+        for (let mx = mx1; mx <= mx2; mx++) {
+          let sum = 0;
+          const base = my * M + mx;
+          for (let c = 0; c < 32; c++) {
+            sum += k.coeffs[c] * out1[c * M * M + base];
+          }
+          const prob = 1 / (1 + Math.exp(-sum));
+          if (prob > 0.45) {
+            const px = Math.round((((mx + 0.5) * (S / M)) - dx) / scale);
+            const py = Math.round((((my + 0.5) * (S / M)) - dy) / scale);
+            if (px >= roiX1 && px <= roiX2 && py >= roiY1 && py <= roiY2) {
+              pts.push([px, py]);
+              if (px < minX) minX = px; if (px > maxX) maxX = px;
+              if (py < minY) minY = py; if (py > maxY) maxY = py;
+            }
+          }
+        }
+      }
+      if (pts.length >= 10) {
+        const span = Math.hypot(maxX - minX + 1, maxY - minY + 1);
+        if (span >= 18) cracks.push({ pts, minX, minY, maxX, maxY, span });
+      }
+    }
+
+    const topCracks = mergeAndPickTop(cracks, w, h);
+    renderResults(topCracks, w, h, roiX1, roiY1, roiX2, roiY2);
+  }
+
+  async function analyzeImage(img) {
     const maxW = 900;
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
@@ -349,6 +573,19 @@
     canvas.width = w;
     canvas.height = h;
     ctx.drawImage(img, 0, 0, w, h);
+
+    const roiX1 = Math.round(w * 0.16);
+    const roiX2 = Math.round(w * 0.84);
+    const roiY1 = Math.round(h * 0.10);
+    const roiY2 = Math.round(h * 0.90);
+
+    showToast("🔍 외벽 균열 정밀 판독 중...");
+    try {
+      await analyzeWithModel(img, w, h, roiX1, roiY1, roiX2, roiY2);
+      return;
+    } catch (_) {
+      // 오프라인 등 모델 로드 불가 시 기본 판독으로 대체
+    }
 
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
@@ -366,14 +603,14 @@
       }
     }
 
-    const roiX1 = Math.round(w * 0.20);
-    const roiX2 = Math.round(w * 0.80);
-    const roiY1 = Math.round(h * 0.14);
-    const roiY2 = Math.round(h * 0.86);
+    const fRoiX1 = Math.round(w * 0.20);
+    const fRoiX2 = Math.round(w * 0.80);
+    const fRoiY1 = Math.round(h * 0.14);
+    const fRoiY2 = Math.round(h * 0.86);
 
     const crackMask = new Uint8Array(w * h);
-    for (let y = Math.max(7, roiY1); y < Math.min(h - 7, roiY2); y++) {
-      for (let x = Math.max(7, roiX1); x < Math.min(w - 7, roiX2); x++) {
+    for (let y = Math.max(7, fRoiY1); y < Math.min(h - 7, fRoiY2); y++) {
+      for (let x = Math.max(7, fRoiX1); x < Math.min(w - 7, fRoiX2); x++) {
         const idx = y * w + x;
         const c = gray[idx];
         // 주변 6px 바깥 4방향이 매끈한 콘크리트 외벽인지 확인
@@ -477,72 +714,7 @@
       return { ...c, id: idx + 1, lenM, maxW, pos };
     });
 
-    // 중앙 포커스 구역 표시 (바깥 영역 제외 안내)
-    ctx.fillStyle = "rgba(7, 13, 25, 0.28)";
-    ctx.fillRect(0, 0, w, roiY1);
-    ctx.fillRect(0, roiY2, w, h - roiY2);
-    ctx.fillRect(0, roiY1, roiX1, roiY2 - roiY1);
-    ctx.fillRect(roiX2, roiY1, w - roiX2, roiY2 - roiY1);
-    ctx.save();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
-    ctx.strokeRect(roiX1, roiY1, roiX2 - roiX1, roiY2 - roiY1);
-    ctx.restore();
-
-    // 선명한 균열 표시 그리기 (라벨 겹침 방지)
-    const placedBoxes = [];
-    topCracks.forEach(c => {
-      const color = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
-      ctx.fillStyle = color;
-      c.pts.forEach(([px, py]) => {
-        ctx.fillRect(px - 1, py - 1, 3, 3);
-      });
-
-      const bx = Math.max(4, Math.min(w - 145, c.minX));
-      let by = Math.max(24, c.minY - 6);
-      for (let t = 0; t < 6; t++) {
-        const hit = placedBoxes.some(([ox, oy]) => Math.abs(ox - bx) < 138 && Math.abs(oy - by) < 22);
-        if (!hit) break;
-        by = Math.min(h - 10, by + 23);
-      }
-      placedBoxes.push([bx, by]);
-      ctx.fillStyle = "rgba(7, 13, 25, 0.9)";
-      ctx.fillRect(bx, by - 18, 138, 20);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx, by - 18, 138, 20);
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 11px sans-serif";
-      ctx.fillText(`#${c.id} ${c.lenM}m (${c.maxW}mm)`, bx + 6, by - 4);
-    });
-
-    // 결과 목록 렌더링
-    const totalLen = topCracks.reduce((s, c) => s + c.lenM, 0);
-    const maxWidth = topCracks.length ? Math.max(...topCracks.map(c => c.maxW)) : 0;
-    document.getElementById("kCount").textContent = `${topCracks.length}건`;
-    document.getElementById("kLen").textContent = `${totalLen.toFixed(1)}m`;
-    document.getElementById("kMax").textContent = `${maxWidth.toFixed(1)}mm`;
-
-    const listEl = document.getElementById("crackList");
-    if (!topCracks.length) {
-      listEl.innerHTML = `<div class="c-row low"><div><strong>특이 균열 없음</strong><small>촬영 각도나 거리를 조절해 다시 찍어 보세요.</small></div></div>`;
-    } else {
-      listEl.innerHTML = topCracks.map(c => {
-        const cls = c.maxW >= 0.5 ? "" : (c.maxW >= 0.3 ? "mid" : "low");
-        const label = c.maxW >= 0.5 ? "긴급보수" : (c.maxW >= 0.3 ? "실링보수" : "경미");
-        return `
-          <div class="c-row ${cls}">
-            <div>
-              <strong>#${c.id} ${c.pos} 외벽 균열</strong>
-              <small>길이 ${c.lenM}m · 최대 폭 ${c.maxW}mm</small>
-            </div>
-            <span class="badge ${cls}">${label}</span>
-          </div>
-        `;
-      }).join("");
-    }
-    showToast(`균열 ${topCracks.length}건 자동 검출 완료`);
+    renderResults(topCracks, w, h, roiX1, roiY1, roiX2, roiY2);
   }
 
   function loadSrc(src) {
