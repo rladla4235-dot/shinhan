@@ -164,7 +164,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -324,7 +324,6 @@
 
     <aside class="panel">
       <div class="kpi-grid">
-        <div class="kpi"><strong id="kCount">0건</strong><span>검출 균열</span></div>
         <div class="kpi"><strong id="kLen">0.0m</strong><span>총 길이</span></div>
         <div class="kpi"><strong id="kMax">0.0mm</strong><span>최대 폭</span></div>
       </div>
@@ -384,7 +383,7 @@
     return ortLoading;
   }
 
-  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete) {
+  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap) {
     const sess = await getOrtSession();
     if (!sess) return null;
     const S = 640;
@@ -420,7 +419,7 @@
       const raw = [];
       for (let i = 0; i < numBoxes; i++) {
         const conf = dData[4 * numBoxes + i];
-        if (conf < 0.18) continue;
+        if (conf < 0.24) continue;
         const cx = dData[i], cy = dData[numBoxes + i];
         const bw = dData[2 * numBoxes + i], bh = dData[3 * numBoxes + i];
         const x1 = cx - bw / 2, y1 = cy - bh / 2, x2 = cx + bw / 2, y2 = cy + bh / 2;
@@ -465,6 +464,15 @@
             const mOff = sy * 160 + sx;
             for (let k = 0; k < 32; k++) sum += b.coeff[k] * pData[k * 25600 + mOff];
             if (sum > 0) {
+              const gIdx = py * w + px0;
+              if (!isConcrete[gIdx]) continue;
+              const cVal = grayMap[gIdx];
+              const lVal = grayMap[py * w + Math.max(0, px0 - 5)];
+              const rVal = grayMap[py * w + Math.min(w - 1, px0 + 5)];
+              const tVal = grayMap[Math.max(0, py - 5) * w + px0];
+              const bVal = grayMap[Math.min(h - 1, py + 5) * w + px0];
+              const bgAvg = (lVal + rVal + tVal + bVal) >> 2;
+              if (bgAvg - cVal < 4) continue;
               pts.push([px0, py]);
               if (px0 < minX) minX = px0; if (px0 > maxX) maxX = px0;
               if (py < minY) minY = py; if (py > maxY) maxY = py;
@@ -502,20 +510,22 @@
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
     const isConcrete = new Uint8Array(w * h);
+    const grayMap = new Uint8Array(w * h);
 
     for (let i = 0; i < w * h; i++) {
       const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
       const v = (r * 77 + g * 150 + b * 29) >> 8;
+      grayMap[i] = v;
       const sat = Math.max(r, g, b) - Math.min(r, g, b);
       if (sat <= 30 && !(g > r + 4 && g >= b) && !(v > 224 && b >= r) && v >= 30 && v <= 235) {
         isConcrete[i] = 1;
       }
     }
 
-    const roiX1 = Math.round(w * 0.20);
-    const roiX2 = Math.round(w * 0.86);
-    const roiY1 = Math.round(h * 0.14);
-    const roiY2 = Math.round(h * 0.86);
+    const roiX1 = Math.round(w * 0.18);
+    const roiX2 = Math.round(w * 0.88);
+    const roiY1 = Math.round(h * 0.12);
+    const roiY2 = Math.round(h * 0.88);
 
     const cracks = [];
     const crackMask = new Uint8Array(w * h);
@@ -705,15 +715,14 @@
         ctx.strokeRect(bx, by - 18, 138, 20);
         ctx.fillStyle = "#fff";
         ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`#${c.id} ${c.lenM}m (${c.maxW}mm)`, bx + 6, by - 4);
+        ctx.fillText(`${c.lenM}m (${c.maxW}mm)`, bx + 6, by - 4);
       });
 
       const totalLen = topCracks.reduce((s, c) => s + c.lenM, 0);
       const maxWidth = topCracks.length ? Math.max(...topCracks.map(c => c.maxW)) : 0;
-      document.getElementById("kCount").textContent = `${topCracks.length}건`;
       document.getElementById("kLen").textContent = `${totalLen.toFixed(1)}m`;
       document.getElementById("kMax").textContent = `${maxWidth.toFixed(1)}mm`;
-      showToast(tag ? `${tag} ${topCracks.length}건 검출 완료` : `최대 줌인 콘크리트 벽 ${topCracks.length}건 검출 완료`);
+      showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
     }
 
     renderCracks(mergedCracks);
@@ -721,7 +730,7 @@
 
     try {
       const modelCracks = await Promise.race([
-        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete),
+        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap),
         new Promise(res => setTimeout(() => res(null), 18000))
       ]);
       if (modelCracks && modelCracks.length > 0) {
