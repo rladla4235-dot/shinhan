@@ -744,7 +744,10 @@
   function loadSrc(src, autoZoom2x = false) {
     setZoom(autoZoom2x ? 2 : 1);
     const img = new Image();
-    img.onload = () => analyzeImage(img, autoZoom2x);
+    img.onload = () => {
+      try { analyzeImage(img, autoZoom2x); } catch (err) { showToast("분석 오류: " + err.message); }
+    };
+    img.onerror = () => showToast("샘플 이미지를 불러오지 못했습니다.");
     img.src = src;
   }
 
@@ -892,7 +895,7 @@
           saveLocalDeviceAuth({ token, deviceId: info.deviceId });
           if (urlToken) history.replaceState(null, "", location.pathname);
           authGate.style.display = "none";
-          loadSrc("real_sample.png");
+          loadSrc("sample_wall.jpg?v=1");
         } else {
           blockScreen("이미 다른 기기에 등록된 전용 링크입니다.<br/>기기 변경 시 관리자에게 재발급을 요청해 주세요.");
         }
@@ -919,7 +922,7 @@
       saveLocalDeviceAuth({ token, deviceId: newDevId });
       if (urlToken) history.replaceState(null, "", location.pathname);
       authGate.style.display = "none";
-      loadSrc("real_sample.png");
+      loadSrc("sample_wall.jpg?v=1");
     } catch (e) {
       blockScreen("접속 확인 중 네트워크 오류가 발생했습니다.<br/>잠시 후 다시 열어 주세요.");
     }
