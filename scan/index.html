@@ -419,7 +419,7 @@
       const raw = [];
       for (let i = 0; i < numBoxes; i++) {
         const conf = dData[4 * numBoxes + i];
-        if (conf < 0.24) continue;
+        if (conf < 0.35) continue;
         const cx = dData[i], cy = dData[numBoxes + i];
         const bw = dData[2 * numBoxes + i], bh = dData[3 * numBoxes + i];
         const x1 = cx - bw / 2, y1 = cy - bh / 2, x2 = cx + bw / 2, y2 = cy + bh / 2;
@@ -472,18 +472,18 @@
               const tVal = grayMap[Math.max(0, py - 5) * w + px0];
               const bVal = grayMap[Math.min(h - 1, py + 5) * w + px0];
               const bgAvg = (lVal + rVal + tVal + bVal) >> 2;
-              if (bgAvg - cVal < 4) continue;
+              if (bgAvg - cVal < 12) continue;
               pts.push([px0, py]);
               if (px0 < minX) minX = px0; if (px0 > maxX) maxX = px0;
               if (py < minY) minY = py; if (py > maxY) maxY = py;
             }
           }
         }
-        if (pts.length >= 6) {
+        if (pts.length >= 16) {
           const concreteHits = pts.filter(([px, py]) => isConcrete[py * w + px]).length;
-          if (concreteHits / pts.length < 0.55) continue;
+          if (concreteHits / pts.length < 0.65) continue;
           const span = Math.hypot(maxX - minX + 1, maxY - minY + 1);
-          if (span >= 14) items.push({ pts, minX, minY, maxX, maxY, span });
+          if (span >= 28) items.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
     };
@@ -578,7 +578,7 @@
               const b1 = tGray[zi - d], b2 = tGray[zi + d], b3 = tGray[zi - d * zw], b4 = tGray[zi + d * zw];
               const bg = (b1 + b2 + b3 + b4) >> 2;
               const wallSmooth = Math.max(Math.abs(b1 - b2), Math.abs(b3 - b4));
-              if (wallSmooth <= 38 && bg - c >= 5 && bg >= 70 && bg <= 235 && c < 200) { hit = true; break; }
+              if (wallSmooth <= 30 && bg - c >= 12 && bg >= 80 && bg <= 232 && c < 188) { hit = true; break; }
             }
             if (hit) {
               const ox = tx1 + Math.floor(zx / z);
@@ -628,7 +628,7 @@
         const bw = maxX - minX + 1, bh = maxY - minY + 1;
         const span = Math.hypot(bw, bh);
         const density = pts.length / (bw * bh);
-        if (pts.length >= 12 && span >= 16 && density < 0.25) {
+        if (pts.length >= 20 && span >= 26 && density < 0.16) {
           cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
