@@ -791,11 +791,12 @@
     document.getElementById("printDateLabel").textContent = "점검일시: " + dt;
     const prevTitle = document.title;
     document.title = `외벽균열보고서_${siteVal}_${now.toISOString().slice(0, 10)}`;
-    showToast("🖨️ 프린터 연결 및 보고서 인쇄 창을 여는 중...");
-    setTimeout(() => {
+    try {
       window.print();
-      document.title = prevTitle;
-    }, 150);
+    } catch (e) {
+      showToast("인쇄가 차단된 브라우저입니다. 삼성 브라우저나 크롬에서 열어 주세요.");
+    }
+    setTimeout(() => { document.title = prevTitle; }, 500);
   }
 
   document.getElementById("btnCam").addEventListener("click", () => document.getElementById("camInput").click());
