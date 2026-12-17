@@ -632,24 +632,41 @@
       }
     }
 
-    // 인접 균열 조각 통합
+    // 검출된 균열 조각을 하나로 연결·통합 (1건)
     const mergedCracks = [];
-    for (const c of cracks) {
-      let target = null;
-      for (const m of mergedCracks) {
-        const gap = Math.max(0, Math.max(m.minX - c.maxX, c.minX - m.maxX, m.minY - c.maxY, c.minY - m.maxY));
-        if (gap <= 28) { target = m; break; }
+    if (cracks.length > 0) {
+      const allPts = [];
+      let gMinX = w, gMinY = h, gMaxX = 0, gMaxY = 0;
+      const bridges = [];
+      cracks.sort((a, b) => a.minY - b.minY || a.minX - b.minX);
+      for (let i = 0; i < cracks.length; i++) {
+        const c = cracks[i];
+        allPts.push(...c.pts);
+        if (c.minX < gMinX) gMinX = c.minX;
+        if (c.minY < gMinY) gMinY = c.minY;
+        if (c.maxX > gMaxX) gMaxX = c.maxX;
+        if (c.maxY > gMaxY) gMaxY = c.maxY;
+        if (i > 0) {
+          const prev = cracks[i - 1];
+          let bestA = prev.pts[0], bestB = c.pts[0], bestD = Infinity;
+          for (let pa = 0; pa < prev.pts.length; pa += Math.max(1, (prev.pts.length / 40) | 0)) {
+            for (let pb = 0; pb < c.pts.length; pb += Math.max(1, (c.pts.length / 40) | 0)) {
+              const d = Math.hypot(prev.pts[pa][0] - c.pts[pb][0], prev.pts[pa][1] - c.pts[pb][1]);
+              if (d < bestD) { bestD = d; bestA = prev.pts[pa]; bestB = c.pts[pb]; }
+            }
+          }
+          bridges.push([bestA, bestB]);
+        }
       }
-      if (target) {
-        target.pts.push(...c.pts);
-        target.minX = Math.min(target.minX, c.minX);
-        target.minY = Math.min(target.minY, c.minY);
-        target.maxX = Math.max(target.maxX, c.maxX);
-        target.maxY = Math.max(target.maxY, c.maxY);
-        target.span = Math.hypot(target.maxX - target.minX + 1, target.maxY - target.minY + 1);
-      } else {
-        mergedCracks.push({ ...c, pts: [...c.pts] });
-      }
+      mergedCracks.push({
+        pts: allPts,
+        bridges,
+        minX: gMinX,
+        minY: gMinY,
+        maxX: gMaxX,
+        maxY: gMaxY,
+        span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
+      });
     }
 
     function renderCracks(rawList, tag) {
@@ -680,6 +697,18 @@
         c.pts.forEach(([px, py]) => {
           ctx.fillRect(px - 2, py - 2, 4, 4);
         });
+        if (c.bridges && c.bridges.length) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          c.bridges.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(a[0], a[1]);
+            ctx.lineTo(b[0], b[1]);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
 
         const bx = Math.max(4, Math.min(w - 145, c.minX));
         let by = Math.max(24, c.minY - 6);
