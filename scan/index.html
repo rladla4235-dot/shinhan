@@ -650,9 +650,6 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  loadSrc("roadview_side.png");
-})();
-
   // 사진 영역 전용 핀치 줌·드래그 이동 (페이지 전체 줌 차단)
   const canvasWrap = document.getElementById("canvasWrap");
   const zValEl = document.getElementById("zVal");
@@ -703,6 +700,9 @@
     e.preventDefault();
     setZoom(zScale + (e.deltaY < 0 ? 0.3 : -0.3));
   }, { passive: false });
+
+  loadSrc("roadview_side.png");
+})();
 </script>
 </body>
 </html>
