@@ -533,7 +533,7 @@
             if (tSkip[zi]) continue;
             const c = tGray[zi];
             const bg = (tGray[zi - 4] + tGray[zi + 4] + tGray[zi - 4 * zw] + tGray[zi + 4 * zw]) >> 2;
-            if (bg - c >= 7 && c < 192) {
+            if (bg - c >= 6 && c < 198) {
               const ox = tx1 + (zx >> 1);
               const oy = ty1 + (zy >> 1);
               if (ox >= roiX1 && ox < roiX2 && oy >= roiY1 && oy < roiY2) {
@@ -672,7 +672,7 @@
         runCrackAI(img, w, h, roiX1, roiY1, roiX2, roiY2),
         new Promise(res => setTimeout(() => res(null), 12000))
       ]);
-      if (aiCracks && aiCracks.length > 0) {
+      if (cracks.length === 0 && aiCracks && aiCracks.length > 0) {
         ctx.drawImage(img, 0, 0, w, h);
         renderCracks(aiCracks, "정밀 판독");
       }
