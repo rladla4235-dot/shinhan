@@ -474,8 +474,8 @@
       }
     }
 
-    const roiX1 = Math.round(w * 0.16);
-    const roiX2 = Math.round(w * 0.86);
+    const roiX1 = Math.round(w * 0.28);
+    const roiX2 = Math.round(w * 0.85);
     const roiY1 = Math.round(h * 0.16);
     const roiY2 = Math.round(h * 0.84);
 
@@ -532,8 +532,10 @@
             const zi = zy * zw + zx;
             if (tSkip[zi]) continue;
             const c = tGray[zi];
-            const bg = (tGray[zi - 4] + tGray[zi + 4] + tGray[zi - 4 * zw] + tGray[zi + 4 * zw]) >> 2;
-            if (bg - c >= 6 && c < 198) {
+            const b1 = tGray[zi - 4], b2 = tGray[zi + 4], b3 = tGray[zi - 4 * zw], b4 = tGray[zi + 4 * zw];
+            const bg = (b1 + b2 + b3 + b4) >> 2;
+            const wallSmooth = Math.max(Math.abs(b1 - b2), Math.abs(b3 - b4));
+            if (wallSmooth <= 24 && bg - c >= 9 && bg > 110 && c < 188) {
               const ox = tx1 + (zx >> 1);
               const oy = ty1 + (zy >> 1);
               if (ox >= roiX1 && ox < roiX2 && oy >= roiY1 && oy < roiY2) {
@@ -565,8 +567,8 @@
           if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
           if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
 
-          for (let dy = -3; dy <= 3; dy++) {
-            for (let dx = -3; dx <= 3; dx++) {
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
               const nx = cx + dx, ny = cy + dy;
               if (nx < 1 || nx >= w - 1 || ny < 1 || ny >= h - 1) continue;
               const ni = ny * w + nx;
