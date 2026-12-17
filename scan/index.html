@@ -469,13 +469,13 @@
       const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
       const v = (r * 77 + g * 150 + b * 29) >> 8;
       gray[i] = v;
-      if ((g > r + 2 && g >= b) || (v > 215 && b >= r) || v < 62) {
+      if ((g > r + 2 && g >= b) || (v > 215 && b >= r) || v < 30) {
         isTreeOrSky[i] = 1;
       }
     }
 
-    const roiX1 = Math.round(w * 0.22);
-    const roiX2 = Math.round(w * 0.78);
+    const roiX1 = Math.round(w * 0.16);
+    const roiX2 = Math.round(w * 0.86);
     const roiY1 = Math.round(h * 0.16);
     const roiY2 = Math.round(h * 0.84);
 
@@ -490,6 +490,58 @@
         const diff = bg - c;
         if (diff >= 10 && c < 180) {
           crackMask[idx] = 1;
+        }
+      }
+    }
+
+    // 자체 줌 타일 정밀 스캔: 원본 고해상도 이미지를 3x3 구역으로 확대해 빠진 가는 균열 보강
+    const tileCols = 3, tileRows = 3;
+    const roiW = roiX2 - roiX1, roiH = roiY2 - roiY1;
+    const tCanvas = document.createElement("canvas");
+    const tCtx = tCanvas.getContext("2d");
+    const natScaleX = img.width / w, natScaleY = img.height / h;
+
+    for (let tr = 0; tr < tileRows; tr++) {
+      for (let tc = 0; tc < tileCols; tc++) {
+        const tx1 = Math.max(roiX1, Math.floor(roiX1 + (roiW * tc) / tileCols - 12));
+        const ty1 = Math.max(roiY1, Math.floor(roiY1 + (roiH * tr) / tileRows - 12));
+        const tx2 = Math.min(roiX2, Math.ceil(roiX1 + (roiW * (tc + 1)) / tileCols + 12));
+        const ty2 = Math.min(roiY2, Math.ceil(roiY1 + (roiH * (tr + 1)) / tileRows + 12));
+        const tw = tx2 - tx1, th = ty2 - ty1;
+        if (tw < 20 || th < 20) continue;
+
+        const z = 2; // 자체 2배 확대 줌 스캔
+        const zw = tw * z, zh = th * z;
+        tCanvas.width = zw; tCanvas.height = zh;
+        tCtx.drawImage(
+          img,
+          tx1 * natScaleX, ty1 * natScaleY, tw * natScaleX, th * natScaleY,
+          0, 0, zw, zh
+        );
+        const td = tCtx.getImageData(0, 0, zw, zh).data;
+        const tGray = new Uint8Array(zw * zh);
+        const tSkip = new Uint8Array(zw * zh);
+        for (let i = 0; i < zw * zh; i++) {
+          const r = td[i * 4], g = td[i * 4 + 1], b = td[i * 4 + 2];
+          const v = (r * 77 + g * 150 + b * 29) >> 8;
+          tGray[i] = v;
+          if ((g > r + 2 && g >= b) || (v > 215 && b >= r) || v < 30) tSkip[i] = 1;
+        }
+        for (let zy = 4; zy < zh - 4; zy++) {
+          for (let zx = 4; zx < zw - 4; zx++) {
+            const zi = zy * zw + zx;
+            if (tSkip[zi]) continue;
+            const c = tGray[zi];
+            const bg = (tGray[zi - 4] + tGray[zi + 4] + tGray[zi - 4 * zw] + tGray[zi + 4 * zw]) >> 2;
+            if (bg - c >= 7 && c < 192) {
+              const ox = tx1 + (zx >> 1);
+              const oy = ty1 + (zy >> 1);
+              if (ox >= roiX1 && ox < roiX2 && oy >= roiY1 && oy < roiY2) {
+                const oIdx = oy * w + ox;
+                if (!isTreeOrSky[oIdx]) crackMask[oIdx] = 1;
+              }
+            }
+          }
         }
       }
     }
@@ -513,8 +565,8 @@
           if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
           if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
 
-          for (let dy = -2; dy <= 2; dy++) {
-            for (let dx = -2; dx <= 2; dx++) {
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) {
               const nx = cx + dx, ny = cy + dy;
               if (nx < 1 || nx >= w - 1 || ny < 1 || ny >= h - 1) continue;
               const ni = ny * w + nx;
