@@ -302,6 +302,20 @@
 
   <div class="toast" id="toast"></div>
 
+  <div id="authGate" style="position:fixed;inset:0;z-index:999;background:rgba(7,13,25,0.96);display:none;align-items:center;justify-content:center;padding:18px;">
+    <div style="background:#0f172a;border:1px solid #253659;border-radius:16px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:inline-flex;align-items:center;margin-bottom:12px;">
+        <img src="shinhan-logo.png" alt="신한건설산업주식회사" style="height:26px;width:auto;" />
+      </div>
+      <h2 style="font-size:17px;font-weight:800;color:#f1f5f9;margin-bottom:6px;">신한 외벽스캔 PRO</h2>
+      <p style="font-size:12.5px;color:#94a3b8;margin-bottom:16px;">등록된 5명 사용자만 이용할 수 있습니다.<br/>최초 1회 인증 후 다시 묻지 않습니다.</p>
+      <input id="authPhoneInput" type="tel" placeholder="휴대폰 번호 입력 (예: 010-0000-0000)" style="width:100%;padding:12px 14px;border:1px solid #253659;background:#081020;color:#fff;border-radius:10px;font-size:15px;font-weight:700;text-align:center;outline:none;margin-bottom:10px;" />
+      <button type="button" id="authSubmitBtn" style="width:100%;padding:13px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">인증 후 시작</button>
+      <div id="authErrMsg" style="display:none;margin-top:10px;font-size:12px;color:#f87171;font-weight:700;">등록되지 않은 번호입니다. 관리자에게 문의하세요.</div>
+      <div style="margin-top:14px;font-size:11px;color:#64748b;">신한건설산업주식회사</div>
+    </div>
+  </div>
+
 <script>
 (() => {
   const canvas = document.getElementById("scanCanvas");
@@ -758,7 +772,55 @@
     setZoom(zScale + (e.deltaY < 0 ? 0.3 : -0.3));
   }, { passive: false });
 
-  loadSrc("roadview_side.png");
+  const ALLOWED_HASHES = [
+    "2bdb394fa319c919d0c2f874",
+    "53952c900c0322bca57e2949",
+    "9d1bab84c4e61a9f67065bd6",
+    "4dc8c60bbc8ae0f08beffd62",
+    "3df34d5d3b2c6159b0bec63d"
+  ];
+  function normPhone(p) { return String(p || "").replace(/\D/g, ""); }
+  async function hashPhone(p) {
+    const s = "shinhan2026:" + normPhone(p);
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+  }
+  function getSavedAuth() {
+    try {
+      const ls = localStorage.getItem("shinhan_scan_auth_v1");
+      if (ls && ALLOWED_HASHES.includes(ls)) return ls;
+      const m = document.cookie.match(/(?:^|; )shinhan_scan_auth_v1=([^;]+)/);
+      if (m && ALLOWED_HASHES.includes(m[1])) return m[1];
+    } catch (e) {}
+    return null;
+  }
+  function saveAuth(h) {
+    try { localStorage.setItem("shinhan_scan_auth_v1", h); } catch (e) {}
+    try { document.cookie = `shinhan_scan_auth_v1=${h}; max-age=${365 * 86400}; path=/; SameSite=Lax`; } catch (e) {}
+  }
+
+  const authGate = document.getElementById("authGate");
+  const authInput = document.getElementById("authPhoneInput");
+  const authErr = document.getElementById("authErrMsg");
+  async function verifyAuth() {
+    const h = await hashPhone(authInput.value);
+    if (ALLOWED_HASHES.includes(h)) {
+      saveAuth(h);
+      authGate.style.display = "none";
+      authErr.style.display = "none";
+      loadSrc("roadview_side.png");
+    } else {
+      authErr.style.display = "block";
+    }
+  }
+  document.getElementById("authSubmitBtn").addEventListener("click", verifyAuth);
+  authInput.addEventListener("keydown", e => { if (e.key === "Enter") verifyAuth(); });
+
+  if (getSavedAuth()) {
+    loadSrc("roadview_side.png");
+  } else {
+    authGate.style.display = "flex";
+  }
 })();
 </script>
 </body>
