@@ -488,6 +488,54 @@
       font-weight: 700;
     }
 
+    /* 화면에 항상 떠 있는 플로팅 카카오톡 상담 버튼 */
+    .kakao-float {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: #FEE500;
+      color: #191919;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kakao-float:hover {
+      background: #F4DC00;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+    }
+
+    .kakao-float:active {
+      transform: translateY(0);
+    }
+
+    .kakao-float .kakao-ico {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 480px) {
+      .kakao-float {
+        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        padding: 11px 16px;
+        font-size: 14px;
+      }
+    }
+
     .hero-visual {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1325,7 +1373,7 @@
     .patent-modal {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 10000;
       background: rgba(8, 14, 21, 0.84);
       backdrop-filter: blur(4px);
       display: none;
@@ -2205,5 +2253,10 @@
     })();
     selectMethod('repaint', document.querySelector('.tab-btn.active'));
   </script>
+
+  <a href="https://open.kakao.com/o/sY8jCW1i" class="kakao-float" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 상담 바로가기">
+    <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
+    <span>카톡 상담</span>
+  </a>
 </body>
 </html>
