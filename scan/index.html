@@ -337,7 +337,7 @@
     return ortLoading;
   }
 
-  async function runCrackAI(img, w, h, roiX1, roiY1, roiX2, roiY2) {
+  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete) {
     const sess = await getOrtSession();
     if (!sess) return null;
     const S = 640;
@@ -424,6 +424,8 @@
         }
       }
       if (pts.length >= 8) {
+        const concreteHits = pts.filter(([px, py]) => isConcrete[py * w + px]).length;
+        if (concreteHits / pts.length < 0.65) continue;
         const span = Math.hypot(maxX - minX + 1, maxY - minY + 1);
         if (span >= 18) items.push({ pts, minX, minY, maxX, maxY, span });
       }
@@ -450,7 +452,7 @@
     return merged;
   }
 
-  async function analyzeImage(img) {
+  async function analyzeImage(img, autoZoom2x = false) {
     const maxW = 900;
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
@@ -463,14 +465,15 @@
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
     const gray = new Uint8Array(w * h);
-    const isTreeOrSky = new Uint8Array(w * h);
+    const isConcrete = new Uint8Array(w * h);
 
     for (let i = 0; i < w * h; i++) {
       const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
       const v = (r * 77 + g * 150 + b * 29) >> 8;
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
       gray[i] = v;
-      if ((g > r + 2 && g >= b) || (v > 215 && b >= r) || v < 30) {
-        isTreeOrSky[i] = 1;
+      if (sat <= 26 && !(g > r + 2 && g >= b) && !(v > 218 && b >= r) && v >= 35 && v <= 232) {
+        isConcrete[i] = 1;
       }
     }
 
@@ -481,20 +484,8 @@
 
     const cracks = [];
     const crackMask = new Uint8Array(w * h);
-    for (let y = roiY1; y < roiY2; y++) {
-      for (let x = roiX1; x < roiX2; x++) {
-        const idx = y * w + x;
-        if (isTreeOrSky[idx] || isTreeOrSky[idx - 2] || isTreeOrSky[idx + 2]) continue;
-        const c = gray[idx];
-        const bg = (gray[idx - 2] + gray[idx + 2] + gray[idx - 2 * w] + gray[idx + 2 * w]) >> 2;
-        const diff = bg - c;
-        if (diff >= 10 && c < 180) {
-          crackMask[idx] = 1;
-        }
-      }
-    }
 
-    // 자체 줌 타일 정밀 스캔: 원본 고해상도 이미지를 3x3 구역으로 확대해 빠진 가는 균열 보강
+    // 매번 원본 고해상도 이미지를 2배 줌인 타일로 정밀 스캔 (콘크리트 벽면만 분석)
     const tileCols = 3, tileRows = 3;
     const roiW = roiX2 - roiX1, roiH = roiY2 - roiY1;
     const tCanvas = document.createElement("canvas");
@@ -510,7 +501,7 @@
         const tw = tx2 - tx1, th = ty2 - ty1;
         if (tw < 20 || th < 20) continue;
 
-        const z = 2; // 자체 2배 확대 줌 스캔
+        const z = 2; // 2배 줌인 스캔
         const zw = tw * z, zh = th * z;
         tCanvas.width = zw; tCanvas.height = zh;
         tCtx.drawImage(
@@ -520,27 +511,30 @@
         );
         const td = tCtx.getImageData(0, 0, zw, zh).data;
         const tGray = new Uint8Array(zw * zh);
-        const tSkip = new Uint8Array(zw * zh);
+        const tConc = new Uint8Array(zw * zh);
         for (let i = 0; i < zw * zh; i++) {
           const r = td[i * 4], g = td[i * 4 + 1], b = td[i * 4 + 2];
           const v = (r * 77 + g * 150 + b * 29) >> 8;
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
           tGray[i] = v;
-          if ((g > r + 2 && g >= b) || (v > 215 && b >= r) || v < 30) tSkip[i] = 1;
+          if (sat <= 26 && !(g > r + 2 && g >= b) && !(v > 218 && b >= r) && v >= 35 && v <= 232) {
+            tConc[i] = 1;
+          }
         }
         for (let zy = 4; zy < zh - 4; zy++) {
           for (let zx = 4; zx < zw - 4; zx++) {
             const zi = zy * zw + zx;
-            if (tSkip[zi]) continue;
+            if (!tConc[zi] || !tConc[zi - 4] || !tConc[zi + 4] || !tConc[zi - 4 * zw] || !tConc[zi + 4 * zw]) continue;
             const c = tGray[zi];
             const b1 = tGray[zi - 4], b2 = tGray[zi + 4], b3 = tGray[zi - 4 * zw], b4 = tGray[zi + 4 * zw];
             const bg = (b1 + b2 + b3 + b4) >> 2;
             const wallSmooth = Math.max(Math.abs(b1 - b2), Math.abs(b3 - b4));
-            if (wallSmooth <= 24 && bg - c >= 9 && bg > 110 && c < 188) {
+            if (wallSmooth <= 22 && bg - c >= 9 && bg >= 85 && bg <= 230 && c < 188) {
               const ox = tx1 + (zx >> 1);
               const oy = ty1 + (zy >> 1);
               if (ox >= roiX1 && ox < roiX2 && oy >= roiY1 && oy < roiY2) {
                 const oIdx = oy * w + ox;
-                if (!isTreeOrSky[oIdx]) crackMask[oIdx] = 1;
+                if (isConcrete[oIdx]) crackMask[oIdx] = 1;
               }
             }
           }
@@ -663,38 +657,39 @@
         `;
       }).join("");
     }
-    showToast(tag ? `${tag} ${topCracks.length}건 검출 완료` : `균열 ${topCracks.length}건 자동 검출 완료`);
+    showToast(tag ? `${tag} ${topCracks.length}건 검출 완료` : `2배 줌인 콘크리트 벽 ${topCracks.length}건 검출 완료`);
     }
 
     renderCracks(cracks);
+    if (autoZoom2x) setZoom(2);
 
-    // 백그라운드에서 4,000장 학습 모델 정밀 판독 실행 (최대 12초)
+    // 백그라운드 정밀 판독 실행 (최대 12초, 콘크리트 벽만 통과)
     try {
-      const aiCracks = await Promise.race([
-        runCrackAI(img, w, h, roiX1, roiY1, roiX2, roiY2),
+      const modelCracks = await Promise.race([
+        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete),
         new Promise(res => setTimeout(() => res(null), 12000))
       ]);
-      if (cracks.length === 0 && aiCracks && aiCracks.length > 0) {
+      if (cracks.length === 0 && modelCracks && modelCracks.length > 0) {
         ctx.drawImage(img, 0, 0, w, h);
-        renderCracks(aiCracks, "정밀 판독");
+        renderCracks(modelCracks, "정밀 판독");
       }
     } catch (e) {}
   }
 
-  function loadSrc(src) {
-    setZoom(1);
+  function loadSrc(src, autoZoom2x = false) {
+    setZoom(autoZoom2x ? 2 : 1);
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.onload = () => analyzeImage(img);
+    img.onload = () => analyzeImage(img, autoZoom2x);
     img.src = src;
   }
 
   function handleFile(f) {
     if (!f) return;
-    showToast("🔍 균열 자동 검출 중...");
+    showToast("🔍 2배 줌인 콘크리트 벽 분석 중...");
     const r = new FileReader();
     r.onload = e => {
-      loadSrc(e.target.result);
+      loadSrc(e.target.result, true);
       setTimeout(() => {
         document.getElementById("scanPanel").scrollIntoView({ behavior: "smooth", block: "start" });
       }, 150);
