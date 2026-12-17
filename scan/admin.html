@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="dark" />
+  <title>사용자 관리 · 신한 외벽스캔 PRO</title>
+  <style>
+    :root { --bg: #070d19; --panel: #0f172a; --panel-2: #16223b; --border: #253659; --accent: #3b82f6; --green: #10b981; --red: #ef4444; --text: #f1f5f9; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box { background: #fff; border-radius: 7px; padding: 4px 8px; display: flex; align-items: center; }
+    .logo-box img { height: 22px; width: auto; }
+    h1 { font-size: 17px; font-weight: 800; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input { flex: 1; min-width: 140px; background: #081020; border: 1px solid var(--border); color: #fff; padding: 11px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; outline: none; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; background: var(--accent); color: #fff; }
+    button.green { background: #059669; }
+    button.gray { background: var(--panel-2); border: 1px solid var(--border); }
+    button.red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .user-list { display: flex; flex-direction: column; gap: 10px; }
+    .u-item { background: #081020; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .u-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .u-name { font-size: 15px; font-weight: 800; }
+    .u-phone { font-size: 13px; color: var(--muted); font-weight: 700; margin-left: 6px; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+    .badge.wait { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+    .badge.done { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .u-link { font-size: 12px; color: #93c5fd; word-break: break-all; background: #0b1426; padding: 7px 10px; border-radius: 8px; border: 1px solid #1e293b; }
+    .u-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .u-btns button { padding: 8px 12px; font-size: 12.5px; flex: 1; min-width: 90px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid var(--accent); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 800; display: none; z-index: 99; }
+    .err { color: #f87171; font-size: 12.5px; font-weight: 700; margin-top: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo-box"><img src="shinhan-logo.png" alt="신한건설산업주식회사" /></div>
+        <h1>사용자 · 접속 링크 관리</h1>
+      </div>
+      <button class="gray" id="btnLogout" style="display:none;padding:8px 12px;font-size:12.5px;">로그아웃</button>
+    </div>
+
+    <div class="card" id="loginCard">
+      <h2>관리자 로그인</h2>
+      <div class="row">
+        <input id="pwInput" type="password" placeholder="관리자 비밀번호 입력" />
+        <button id="btnLogin">로그인</button>
+      </div>
+      <div class="err" id="loginErr">비밀번호가 올바르지 않습니다.</div>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <div class="card">
+        <h2>새 사용자 추가 (1회용 기기 잠금 링크 발급)</h2>
+        <div class="row">
+          <input id="newName" type="text" placeholder="이름 / 직책 (예: 김부장)" />
+          <input id="newPhone" type="tel" placeholder="전화번호 (예: 010-1234-5678)" />
+          <button class="green" id="btnAdd">추가 및 링크 생성</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>등록된 사용자 (<span id="userCount">0</span>명)</h2>
+        <div class="user-list" id="userList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const API_KEY = "AIzaSyC8xNlE1qkdAsL7C0KNuamiI7cgyOoW5dc";
+  const DB_URL = "https://shinhan-wallscan-default-rtdb.firebaseio.com";
+  const ADMIN_EMAIL = "admin@shinhan-wallscan.com";
+  const SCAN_BASE = location.origin + location.pathname.replace(/admin\.html$/, "");
+
+  let idToken = sessionStorage.getItem("shinhan_admin_token") || "";
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+  }
+
+  function genToken() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    let out = "sh_";
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+    return out;
+  }
+
+  async function doLogin() {
+    const pw = document.getElementById("pwInput").value.trim();
+    if (!pw) return;
+    document.getElementById("loginErr").style.display = "none";
+    try {
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: ADMIN_EMAIL, password: pw, returnSecureToken: true })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.idToken) {
+        document.getElementById("loginErr").style.display = "block";
+        return;
+      }
+      idToken = data.idToken;
+      sessionStorage.setItem("shinhan_admin_token", idToken);
+      showPanel();
+    } catch (e) {
+      document.getElementById("loginErr").style.display = "block";
+    }
+  }
+
+  function showPanel() {
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("btnLogout").style.display = "inline-block";
+    loadUsers();
+  }
+
+  async function loadUsers() {
+    try {
+      const res = await fetch(`${DB_URL}/t.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" });
+      if (res.status === 401) {
+        sessionStorage.removeItem("shinhan_admin_token");
+        idToken = "";
+        document.getElementById("loginCard").style.display = "block";
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("btnLogout").style.display = "none";
+        return;
+      }
+      const data = (await res.json()) || {};
+      const entries = Object.entries(data).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
+      document.getElementById("userCount").textContent = entries.length;
+      const listEl = document.getElementById("userList");
+      if (!entries.length) {
+        listEl.innerHTML = `<div style="color:#94a3b8;font-size:13px;">등록된 사용자가 없습니다.</div>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(([tok, u]) => {
+        const url = `${SCAN_BASE}?k=${tok}`;
+        const locked = Boolean(u.deviceId);
+        return `
+          <div class="u-item">
+            <div class="u-top">
+              <div><span class="u-name">${u.name || "사용자"}</span><span class="u-phone">${u.phone || ""}</span></div>
+              <span class="badge ${locked ? "done" : "wait"}">${locked ? "기기 잠금 완료" : "미사용 (1회용 대기)"}</span>
+            </div>
+            <div class="u-link">${url}</div>
+            <div class="u-btns">
+              <button class="gray" data-copy="${url}">📋 링크 복사</button>
+              <button data-reissue="${tok}" data-name="${u.name || ""}" data-phone="${u.phone || ""}">🔄 재발급</button>
+              <button class="red" data-del="${tok}" data-name="${u.name || ""}">🗑️ 삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy);
+            showToast("전용 링크를 복사했습니다.");
+          } catch (e) {
+            prompt("아래 링크를 복사하세요:", btn.dataset.copy);
+          }
+        };
+      });
+
+      listEl.querySelectorAll("[data-reissue]").forEach(btn => {
+        btn.onclick = async () => {
+          const oldTok = btn.dataset.reissue;
+          const newTok = genToken();
+          await fetch(`${DB_URL}/t/${oldTok}.json?auth=${encodeURIComponent(idToken)}`, { method: "DELETE" });
+          await fetch(`${DB_URL}/t/${newTok}.json?auth=${encodeURIComponent(idToken)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: btn.dataset.name, phone: btn.dataset.phone, active: true, createdAt: Date.now() })
+          });
+          showToast("새 1회용 링크를 재발급했습니다.");
+          loadUsers();
+        };
+      });
+
+      listEl.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm(`${btn.dataset.name} 사용자를 삭제하시겠습니까?\n기존 기기에서도 즉시 접속이 차단됩니다.`)) return;
+          await fetch(`${DB_URL}/t/${btn.dataset.del}.json?auth=${encodeURIComponent(idToken)}`, { method: "DELETE" });
+          showToast("사용자를 삭제했습니다.");
+          loadUsers();
+        };
+      });
+    } catch (e) {
+      showToast("목록을 불러오지 못했습니다.");
+    }
+  }
+
+  document.getElementById("btnAdd").onclick = async () => {
+    const name = document.getElementById("newName").value.trim();
+    const phone = document.getElementById("newPhone").value.trim();
+    if (!name || !phone) { showToast("이름과 전화번호를 입력하세요."); return; }
+    const tok = genToken();
+    await fetch(`${DB_URL}/t/${tok}.json?auth=${encodeURIComponent(idToken)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, phone, active: true, createdAt: Date.now() })
+    });
+    document.getElementById("newName").value = "";
+    document.getElementById("newPhone").value = "";
+    showToast("새 사용자와 1회용 링크를 생성했습니다.");
+    loadUsers();
+  };
+
+  document.getElementById("btnLogin").onclick = doLogin;
+  document.getElementById("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+  document.getElementById("btnLogout").onclick = () => {
+    sessionStorage.removeItem("shinhan_admin_token");
+    location.reload();
+  };
+
+  if (idToken) showPanel();
+})();
+</script>
+</body>
+</html>
