@@ -479,14 +479,7 @@
     const roiY1 = Math.round(h * 0.16);
     const roiY2 = Math.round(h * 0.84);
 
-    let cracks = null;
-    try {
-      const aiCracks = await runCrackAI(img, w, h, roiX1, roiY1, roiX2, roiY2);
-      if (aiCracks && aiCracks.length > 0) cracks = aiCracks;
-    } catch (e) {}
-
-    if (!cracks) {
-    cracks = [];
+    const cracks = [];
     const crackMask = new Uint8Array(w * h);
     for (let y = roiY1; y < roiY2; y++) {
       for (let x = roiX1; x < roiX2; x++) {
@@ -542,9 +535,9 @@
       }
     }
 
-    }
-    cracks.sort((a, b) => b.span - a.span);
-    const topCracks = cracks.slice(0, 5).map((c, idx) => {
+    function renderCracks(rawList, tag) {
+      rawList.sort((a, b) => b.span - a.span);
+      const topCracks = rawList.slice(0, 5).map((c, idx) => {
       const lenM = +(Math.max(0.35, (c.span / w) * 8.5)).toFixed(2);
       const maxW = +(Math.min(2.2, Math.max(0.3, (c.pts.length / (c.span * 2.1)) * 0.45))).toFixed(1);
       const pos = c.minY < h * 0.35 ? "상단부" : (c.minY < h * 0.7 ? "중단부" : "하단부");
@@ -616,7 +609,22 @@
         `;
       }).join("");
     }
-    showToast(`균열 ${topCracks.length}건 자동 검출 완료`);
+    showToast(tag ? `${tag} ${topCracks.length}건 검출 완료` : `균열 ${topCracks.length}건 자동 검출 완료`);
+    }
+
+    renderCracks(cracks);
+
+    // 백그라운드에서 4,000장 학습 모델 정밀 판독 실행 (최대 12초)
+    try {
+      const aiCracks = await Promise.race([
+        runCrackAI(img, w, h, roiX1, roiY1, roiX2, roiY2),
+        new Promise(res => setTimeout(() => res(null), 12000))
+      ]);
+      if (aiCracks && aiCracks.length > 0) {
+        ctx.drawImage(img, 0, 0, w, h);
+        renderCracks(aiCracks, "정밀 판독");
+      }
+    } catch (e) {}
   }
 
   function loadSrc(src) {
