@@ -329,9 +329,6 @@
         <div class="kpi"><strong id="kMax">0.0mm</strong><span>최대 폭</span></div>
       </div>
 
-      <div class="list-title">검출된 균열 목록</div>
-      <div class="crack-list" id="crackList"></div>
-
       <div class="footer-box">
         <span>신한건설산업주식회사</span>
         <a href="tel:0424877704">📞 042-487-7704</a>
@@ -697,18 +694,6 @@
         c.pts.forEach(([px, py]) => {
           ctx.fillRect(px - 2, py - 2, 4, 4);
         });
-        if (c.bridges && c.bridges.length) {
-          ctx.save();
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 3;
-          c.bridges.forEach(([a, b]) => {
-            ctx.beginPath();
-            ctx.moveTo(a[0], a[1]);
-            ctx.lineTo(b[0], b[1]);
-            ctx.stroke();
-          });
-          ctx.restore();
-        }
 
         const bx = Math.max(4, Math.min(w - 145, c.minX));
         let by = Math.max(24, c.minY - 6);
@@ -733,25 +718,6 @@
       document.getElementById("kCount").textContent = `${topCracks.length}건`;
       document.getElementById("kLen").textContent = `${totalLen.toFixed(1)}m`;
       document.getElementById("kMax").textContent = `${maxWidth.toFixed(1)}mm`;
-
-      const listEl = document.getElementById("crackList");
-      if (!topCracks.length) {
-        listEl.innerHTML = `<div class="c-row low"><div><strong>특이 균열 없음</strong><small>촬영 각도나 거리를 조절해 다시 찍어 보세요.</small></div></div>`;
-      } else {
-        listEl.innerHTML = topCracks.map(c => {
-          const cls = c.maxW >= 0.5 ? "" : (c.maxW >= 0.3 ? "mid" : "low");
-          const label = c.maxW >= 0.5 ? "긴급보수" : (c.maxW >= 0.3 ? "실링보수" : "경미");
-          return `
-            <div class="c-row ${cls}">
-              <div>
-                <strong>#${c.id} ${c.pos} 외벽 균열</strong>
-                <small>길이 ${c.lenM}m · 최대 폭 ${c.maxW}mm</small>
-              </div>
-              <span class="badge ${cls}">${label}</span>
-            </div>
-          `;
-        }).join("");
-      }
       showToast(tag ? `${tag} ${topCracks.length}건 검출 완료` : `최대 줌인 콘크리트 벽 ${topCracks.length}건 검출 완료`);
     }
 
