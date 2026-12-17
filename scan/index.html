@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#070d19" />
   <link rel="manifest" href="manifest.json" />
@@ -237,7 +237,19 @@
       .panel { border: 1px solid #ccc; background: #fff; color: #000; }
       .kpi, .c-row { background: #f8fafc; color: #000; border-color: #cbd5e1; }
     }
-  </style>
+    .canvas-wrap { position: relative; overflow: hidden; touch-action: none; }
+    #scanCanvas { transform-origin: center center; transition: transform 0.05s linear; display: block; width: 100%; }
+    .zoom-ctrl {
+      position: absolute; top: 8px; right: 8px; z-index: 10;
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(7, 13, 25, 0.85); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 99px; padding: 3px 8px; font-size: 12px; font-weight: 800; color: #e2e8f0;
+    }
+    .zoom-ctrl button {
+      background: none; border: none; color: #38bdf8; font-size: 15px; font-weight: 900;
+      cursor: pointer; padding: 2px 6px; line-height: 1;
+    }
+    </style>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 </head>
 <body>
@@ -261,7 +273,12 @@
         <input id="siteName" class="site-input" type="text" value="현장 외벽 점검" placeholder="현장명 입력" />
         <span class="legend">🔴 0.5mm↑ · 🟠 0.3~0.5mm · 🟡 0.3mm↓</span>
       </div>
-      <div class="canvas-wrap">
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="zoom-ctrl">
+          <button type="button" id="zOut">－</button>
+          <span id="zVal">1.0x</span>
+          <button type="button" id="zIn">＋</button>
+        </div>
         <canvas id="scanCanvas"></canvas>
       </div>
     </section>
@@ -603,6 +620,7 @@
   }
 
   function loadSrc(src) {
+    setZoom(1);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => analyzeImage(img);
@@ -634,6 +652,57 @@
 
   loadSrc("roadview_side.png");
 })();
+
+  // 사진 영역 전용 핀치 줌·드래그 이동 (페이지 전체 줌 차단)
+  const canvasWrap = document.getElementById("canvasWrap");
+  const zValEl = document.getElementById("zVal");
+  let zScale = 1, zPanX = 0, zPanY = 0;
+  function applyZoom() {
+    if (zScale <= 1) { zScale = 1; zPanX = 0; zPanY = 0; }
+    canvas.style.transform = `translate(${zPanX}px, ${zPanY}px) scale(${zScale})`;
+    zValEl.textContent = zScale.toFixed(1) + "x";
+  }
+  function setZoom(ns) {
+    zScale = Math.min(5, Math.max(1, ns));
+    applyZoom();
+  }
+  document.getElementById("zIn").onclick = () => setZoom(zScale + 0.5);
+  document.getElementById("zOut").onclick = () => setZoom(zScale - 0.5);
+  zValEl.onclick = () => setZoom(1);
+
+  let pinchDist0 = 0, pinchScale0 = 1, drag0 = null;
+  function tDist(t1, t2) { return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY); }
+  canvasWrap.addEventListener("touchstart", e => {
+    if (e.target.closest(".zoom-ctrl")) return;
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      pinchDist0 = tDist(e.touches[0], e.touches[1]);
+      pinchScale0 = zScale;
+      drag0 = null;
+    } else if (e.touches.length === 1 && zScale > 1) {
+      drag0 = { x: e.touches[0].clientX - zPanX, y: e.touches[0].clientY - zPanY };
+    }
+  }, { passive: false });
+
+  canvasWrap.addEventListener("touchmove", e => {
+    if (e.target.closest(".zoom-ctrl")) return;
+    if (e.touches.length === 2 && pinchDist0 > 0) {
+      e.preventDefault();
+      const d = tDist(e.touches[0], e.touches[1]);
+      setZoom(pinchScale0 * (d / pinchDist0));
+    } else if (e.touches.length === 1 && drag0 && zScale > 1) {
+      e.preventDefault();
+      zPanX = e.touches[0].clientX - drag0.x;
+      zPanY = e.touches[0].clientY - drag0.y;
+      applyZoom();
+    }
+  }, { passive: false });
+
+  canvasWrap.addEventListener("touchend", () => { pinchDist0 = 0; drag0 = null; });
+  canvasWrap.addEventListener("wheel", e => {
+    e.preventDefault();
+    setZoom(zScale + (e.deltaY < 0 ? 0.3 : -0.3));
+  }, { passive: false });
 </script>
 </body>
 </html>
