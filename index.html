@@ -435,86 +435,34 @@
       font-weight: 600;
     }
 
-    /* 카카오톡 상담 버튼 (카카오 고유 노란색) */
-    .btn-kakao,
-    .kakao-chip {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: #FEE500;
-      color: #191919;
-      font-weight: 700;
-      border: 0;
-      text-decoration: none;
-      transition: background-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn-kakao {
-      padding: 13px 22px;
-      border-radius: 9px;
-      font-size: 15px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-    }
-
-    .kakao-chip {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      line-height: 1.4;
-      vertical-align: middle;
-    }
-
-    .btn-kakao:hover,
-    .kakao-chip:hover {
-      background: #F4DC00;
-    }
-
-    .btn-kakao .kakao-ico {
-      width: 18px;
-      height: 18px;
-      flex: 0 0 auto;
-    }
-
-    .kakao-chip .kakao-ico {
-      width: 14px;
-      height: 14px;
-      flex: 0 0 auto;
-    }
-
-    .info-val a.kakao-chip {
-      color: #191919;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
     /* 화면에 항상 떠 있는 플로팅 카카오톡 상담 버튼 */
     .kakao-float {
       position: fixed;
       right: 20px;
-      bottom: calc(20px + env(safe-area-inset-bottom));
+      bottom: 84px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       z-index: 9999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       padding: 12px 18px;
       border-radius: 999px;
       background: #FEE500;
       color: #191919;
-      font-size: 14.5px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       line-height: 1;
       text-decoration: none;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.22);
       transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .kakao-float:hover {
       background: #F4DC00;
       transform: translateY(-1px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
     }
 
     .kakao-float:active {
@@ -522,17 +470,18 @@
     }
 
     .kakao-float .kakao-ico {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       flex: 0 0 auto;
     }
 
     @media (max-width: 480px) {
       .kakao-float {
-        right: 14px;
-        bottom: calc(14px + env(safe-area-inset-bottom));
-        padding: 11px 16px;
-        font-size: 14px;
+        right: 16px;
+        bottom: 84px;
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+        padding: 12px 18px;
+        font-size: 15px;
       }
     }
 
@@ -1482,10 +1431,9 @@
           </p>
           <div class="hero-actions">
             <a href="tel:042-487-7704" class="btn-primary">📞 대표전화 042-487-7704</a>
-            <a href="https://open.kakao.com/o/sY8jCW1i" class="btn-kakao" target="_blank" rel="noopener noreferrer"><svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg><span>카카오톡 상담</span></a>
             <a href="#services" class="btn-ghost">보수공사 분야 보기</a>
           </div>
-          <p class="hero-desc" style="font-size:13.5px;margin:12px 0 0;">전화·카톡 모두 바로 연결됩니다. 무료 방문 견적 가능.</p>
+          <p class="hero-desc" style="font-size:13.5px;margin:12px 0 0;">대표전화로 바로 연결됩니다. 무료 방문 견적 가능.</p>
         </div>
 
         <aside class="hero-visual">
@@ -1883,10 +1831,6 @@
                 <span class="info-val"><a href="tel:042-487-7704">042-487-7704</a></span>
               </div>
               <div class="info-row">
-                <span class="info-label">카톡 상담</span>
-                <span class="info-val"><a href="https://open.kakao.com/o/sY8jCW1i" class="kakao-chip" target="_blank" rel="noopener noreferrer"><svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg><span>카카오톡 상담</span></a></span>
-              </div>
-              <div class="info-row">
                 <span class="info-label">팩스</span>
                 <span class="info-val">042-672-0477</span>
               </div>
@@ -1934,7 +1878,6 @@
 
             <div class="cta-buttons">
               <a href="tel:042-487-7704" class="btn-white">📞 대표전화 · 042-487-7704</a>
-              <a href="https://open.kakao.com/o/sY8jCW1i" class="btn-kakao" target="_blank" rel="noopener noreferrer"><svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg><span>카카오톡 상담</span></a>
               <div class="email-pill">이메일 · shinhan093@hanmail.net</div>
             </div>
           </div>
@@ -1961,9 +1904,6 @@
           <span>F. 042-672-0477</span>
           <span class="sep">|</span>
           <span>E. shinhan093@hanmail.net</span>
-        </div>
-        <div class="footer-row">
-          <span><a href="https://open.kakao.com/o/sY8jCW1i" class="kakao-chip" target="_blank" rel="noopener noreferrer"><svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg><span>카톡 상담</span></a></span>
         </div>
       </div>
       <div class="footer-bottom">
