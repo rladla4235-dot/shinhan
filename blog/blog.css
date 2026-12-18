@@ -30,6 +30,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  word-break: keep-all;
 }
 
 a {
@@ -372,8 +373,7 @@ img {
     align-items: stretch;
   }
   .post-card.featured .post-card-media {
-    aspect-ratio: auto;
-    min-height: 320px;
+    aspect-ratio: 16 / 10;
   }
   .post-card.featured .post-card-title {
     font-size: 26px;
@@ -796,6 +796,7 @@ img {
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
+  word-break: keep-all;
 }
 
 .back-link {
