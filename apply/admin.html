@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>접수 관리 | 신한건설산업주식회사</title>
+<style>
+  :root{--bg:#f4f2ee;--surface:#fff;--surface-alt:#ebe7e0;--ink:#151c24;--ink-muted:#56616e;--navy:#142230;--accent:#a8460b;--border:rgba(21,28,36,.11);--danger:#b42318;--ok:#1b6e3c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.5}
+  button,input{font-family:inherit}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{height:34px;width:auto}
+  .brand{font-size:14px;font-weight:800;color:var(--navy)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 16px;box-shadow:0 12px 32px rgba(11,20,30,.08);margin-bottom:14px}
+  h1{font-size:21px;margin:0 0 6px;color:var(--navy)}
+  h2{font-size:16px;margin:0 0 10px}
+  .muted{color:var(--ink-muted);font-size:13.5px;margin:0}
+  label{display:block;font-size:13.5px;font-weight:700;margin:12px 0 5px}
+  input[type="password"]{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid rgba(21,28,36,.2);border-radius:12px;font-size:17px;background:#fbfaf8}
+  input[type="password"]:focus{outline:none;border-color:var(--navy);background:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:0;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;background:var(--navy);color:#fff}
+  .btn:disabled{opacity:.6}
+  .btn.block{width:100%;margin-top:14px;min-height:54px}
+  .btn.ghost{background:var(--surface-alt);color:var(--ink);font-size:14px;min-height:42px}
+  .btn.small{min-height:40px;font-size:13.5px;padding:0 12px;background:var(--surface-alt);color:var(--ink)}
+  .btn.small.on{background:var(--navy);color:#fff}
+  .err{display:none;margin-top:10px;color:var(--danger);font-size:13.5px;font-weight:700}
+  .err.show{display:block}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .item{border:1px solid var(--border);border-radius:14px;padding:13px 13px 12px;margin-bottom:10px;background:#fbfaf8}
+  .item.done{opacity:.72}
+  .row1{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .rcpt{font-weight:800;font-size:16px;color:var(--navy);font-variant-numeric:tabular-nums}
+  .when{font-size:12.5px;color:var(--ink-muted)}
+  .who{font-size:16.5px;font-weight:800;margin:6px 0 1px}
+  .phone{font-size:16px;font-weight:800;color:var(--accent);text-decoration:none;font-variant-numeric:tabular-nums}
+  .meta{font-size:14px;color:var(--ink);margin-top:6px}
+  .meta b{font-weight:700}
+  .memo{white-space:pre-wrap;margin-top:6px;font-size:14px;color:var(--ink-muted);background:var(--surface-alt);border-radius:10px;padding:8px 10px}
+  .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .empty{padding:24px 6px;text-align:center;color:var(--ink-muted);font-size:14px}
+  textarea.copy{width:100%;min-height:160px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--border);font-size:13px;display:none}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img class="logo" src="shinhan-logo.png" alt="신한건설산업주식회사">
+    <span class="brand">신한건설산업주식회사 · 무료 현장진단 접수 관리</span>
+  </div>
+
+  <div class="card" id="loginCard">
+    <h1>관리자 로그인</h1>
+    <p class="muted">접수 목록은 관리자만 볼 수 있습니다.</p>
+    <label for="pwInput">관리자 비밀번호</label>
+    <input id="pwInput" type="password" autocomplete="current-password" placeholder="비밀번호">
+    <button class="btn block" id="loginBtn" type="button">로그인</button>
+    <p class="err" id="loginErr">비밀번호가 맞지 않습니다. 다시 확인해 주세요.</p>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="card">
+      <div class="bar">
+        <h2 style="margin:0">접수 목록 <span id="countLabel" class="muted"></span></h2>
+        <div>
+          <button class="btn small" id="reloadBtn" type="button">새로고침</button>
+          <button class="btn small" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="btn small on" data-tab="all" type="button">전체</button>
+        <button class="btn small" data-tab="new" type="button">신규</button>
+        <button class="btn small" data-tab="done" type="button">완료</button>
+        <button class="btn small" data-tab="hold" type="button">보류</button>
+      </div>
+      <div id="list" style="margin-top:12px"></div>
+      <button class="btn ghost" id="copyBtn" type="button" style="margin-top:4px">전체 목록 복사</button>
+      <textarea class="copy" id="copyArea" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DB_URL = "https://shinhan-wallscan-default-rtdb.firebaseio.com";
+  var API_KEY = "AIzaSyC8xNlE1qkdAsL7C0KNuamiI7cgyOoW5dc";
+  var ADMIN_USER = "admin@shinhan-wallscan.com";
+  var LABEL = { "new": "신규", "done": "완료", "hold": "보류" };
+
+  var idToken = sessionStorage.getItem("shinhan_apply_admin_token") || "";
+  var rows = [];
+  var tab = "all";
+
+  var loginCard = document.getElementById("loginCard");
+  var panel = document.getElementById("panel");
+  var pwInput = document.getElementById("pwInput");
+  var loginBtn = document.getElementById("loginBtn");
+  var loginErr = document.getElementById("loginErr");
+  var listEl = document.getElementById("list");
+  var countLabel = document.getElementById("countLabel");
+  var copyArea = document.getElementById("copyArea");
+
+  function fmtPhone(s) {
+    var d = String(s || "").replace(/[^0-9]/g, "");
+    if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    return String(s || "");
+  }
+
+  function fmtWhen(iso) {
+    var t = new Date(iso);
+    if (isNaN(t.getTime())) return String(iso || "");
+    try {
+      return t.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return t.toLocaleString("ko-KR"); }
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  function login() {
+    var pw = pwInput.value.trim();
+    if (!pw) return;
+    loginErr.classList.remove("show");
+    loginBtn.disabled = true;
+    fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: ADMIN_USER, password: pw, returnSecureToken: true })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (x) {
+      loginBtn.disabled = false;
+      if (!x.ok || !x.d.idToken) {
+        loginErr.classList.add("show");
+        return;
+      }
+      idToken = x.d.idToken;
+      sessionStorage.setItem("shinhan_apply_admin_token", idToken);
+      pwInput.value = "";
+      showPanel();
+    }).catch(function () {
+      loginBtn.disabled = false;
+      loginErr.textContent = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      loginErr.classList.add("show");
+    });
+  }
+
+  function showPanel() {
+    loginCard.hidden = true;
+    panel.hidden = false;
+    loadList();
+  }
+
+  function loadList() {
+    listEl.textContent = "";
+    listEl.appendChild(el("div", "empty", "불러오는 중입니다…"));
+    fetch(DB_URL + "/apply.json?auth=" + encodeURIComponent(idToken), { cache: "no-store" }).then(function (r) {
+      if (r.status === 401) {
+        sessionStorage.removeItem("shinhan_apply_admin_token");
+        idToken = "";
+        panel.hidden = true;
+        loginCard.hidden = false;
+        throw new Error("auth");
+      }
+      return r.json();
+    }).then(function (data) {
+      rows = [];
+      if (data && typeof data === "object") {
+        Object.keys(data).forEach(function (k) {
+          var v = data[k] || {};
+          v._key = k;
+          rows.push(v);
+        });
+      }
+      rows.sort(function (a, b) { return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
+      draw();
+    }).catch(function (e) {
+      if (String(e && e.message) === "auth") return;
+      listEl.textContent = "";
+      listEl.appendChild(el("div", "empty", "목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."));
+    });
+  }
+
+  function draw() {
+    var shown = rows.filter(function (r) { return tab === "all" || (r.status || "new") === tab; });
+    countLabel.textContent = "(" + shown.length + " / 전체 " + rows.length + ")";
+    listEl.textContent = "";
+    if (!shown.length) {
+      listEl.appendChild(el("div", "empty", "표시할 접수가 없습니다."));
+      return;
+    }
+    shown.forEach(function (r) {
+      var st = r.status || "new";
+      var box = el("div", "item" + (st === "done" ? " done" : ""));
+      var row1 = el("div", "row1");
+      row1.appendChild(el("span", "rcpt", r.receipt || "(번호 없음)"));
+      row1.appendChild(el("span", "when", fmtWhen(r.createdAt)));
+      box.appendChild(row1);
+      box.appendChild(el("div", "who", r.name || ""));
+      var ph = el("a", "phone", fmtPhone(r.phone));
+      ph.setAttribute("href", "tel:" + String(r.phone || "").replace(/[^0-9]/g, ""));
+      box.appendChild(ph);
+      box.appendChild(el("div", "meta", "[" + (r.building || "") + "] " + (r.city || "") + " · " + (r.place || "") + " · " + (r.concern || "")));
+      if (r.memo) box.appendChild(el("div", "memo", r.memo));
+      var acts = el("div", "acts");
+      ["new", "done", "hold"].forEach(function (s) {
+        var b = el("button", "btn small" + (st === s ? " on" : ""), LABEL[s]);
+        b.type = "button";
+        b.addEventListener("click", function () { setStatus(r._key, s, b); });
+        acts.appendChild(b);
+      });
+      box.appendChild(acts);
+      listEl.appendChild(box);
+    });
+  }
+
+  function setStatus(key, status, btn) {
+    btn.disabled = true;
+    fetch(DB_URL + "/apply/" + encodeURIComponent(key) + "/status.json?auth=" + encodeURIComponent(idToken), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(status)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("error");
+      return loadList();
+    }).catch(function () {
+      btn.disabled = false;
+      loginErr.textContent = "상태를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      loginErr.classList.add("show");
+    });
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).then(function () { return true; }).catch(function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+
+  function makeText() {
+    var lines = ["접수번호 | 접수시각 | 건물 | 지역 | 상세위치 | 고민 | 성함 | 연락처 | 상태 | 메모"];
+    rows.forEach(function (r) {
+      lines.push([r.receipt, fmtWhen(r.createdAt), r.building, r.city, r.place, r.concern, r.name, fmtPhone(r.phone), LABEL[r.status || "new"] || r.status, (r.memo || "").replace(/\n/g, " ")].join(" | "));
+    });
+    return lines.join("\n");
+  }
+
+  loginBtn.addEventListener("click", login);
+  pwInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") login(); });
+  document.getElementById("reloadBtn").addEventListener("click", loadList);
+  document.getElementById("logoutBtn").addEventListener("click", function () {
+    sessionStorage.removeItem("shinhan_apply_admin_token");
+    idToken = "";
+    rows = [];
+    panel.hidden = true;
+    loginCard.hidden = false;
+  });
+  document.getElementById("tabs").addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute || !t.getAttribute("data-tab")) return;
+    tab = t.getAttribute("data-tab");
+    var tabs = document.querySelectorAll("#tabs .btn");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("on");
+    t.classList.add("on");
+    draw();
+  });
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var txt = makeText();
+    copyText(txt).then(function (ok) {
+      if (ok) {
+        var b = document.getElementById("copyBtn");
+        b.textContent = "복사했어요";
+        setTimeout(function () { b.textContent = "전체 목록 복사"; }, 1600);
+      } else {
+        copyArea.value = txt;
+        copyArea.style.display = "block";
+        copyArea.focus();
+        copyArea.select();
+      }
+    });
+  });
+
+  if (idToken) showPanel();
+})();
+</script>
+</body>
+</html>

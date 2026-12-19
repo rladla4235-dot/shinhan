@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#142230">
+<meta name="description" content="신한건설산업주식회사 무료 현장진단 접수. 대전·세종 상가, 빌딩, 공장, 창고, 주택, 관공서, 학교, 아파트의 누수·결로, 옥상방수, 외벽균열, 재도장, 에폭시 상담을 30초 만에 신청하세요.">
+<title>무료 현장진단 접수 | 신한건설산업주식회사</title>
+<style>
+  :root{
+    --bg:#f4f2ee;
+    --surface:#ffffff;
+    --surface-alt:#ebe7e0;
+    --ink:#151c24;
+    --ink-muted:#56616e;
+    --navy:#142230;
+    --navy-deep:#0b141e;
+    --accent:#a8460b;
+    --accent-deep:#8c3a08;
+    --danger:#b42318;
+    --border:rgba(21,28,36,.11);
+    --shadow:0 12px 32px rgba(11,20,30,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55;word-break:keep-all}
+  button,input,textarea{font-family:inherit}
+  .page{max-width:560px;margin:0 auto;padding:0 16px calc(36px + env(safe-area-inset-bottom, 0px))}
+
+  .top{display:flex;align-items:center;gap:10px;padding:18px 2px 4px}
+  .logo{display:block;height:38px;width:auto}
+  .brand{font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
+
+  .hero{padding:14px 2px 4px}
+  h1{font-family:"Do Hyeon","Pretendard",sans-serif;font-weight:400;font-size:31px;line-height:1.2;margin:0 0 10px;color:var(--navy-deep);letter-spacing:-.01em}
+  .lead{margin:0;font-size:15.5px;color:var(--ink-muted)}
+  .points{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+  .points li{font-size:13px;font-weight:700;color:var(--navy);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 11px}
+
+  .card{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 16px 18px}
+
+  fieldset{border:0;margin:0;padding:0 0 18px}
+  fieldset + fieldset, .card > .consent, .card > .banner, .card > .btn.primary{margin-top:0}
+  fieldset + fieldset{border-top:1px solid var(--border);padding-top:16px}
+  legend{display:block;width:100%;padding:0;margin-bottom:10px;font-size:16px;font-weight:800;color:var(--ink)}
+  .req{color:var(--accent);font-size:12px;font-weight:700;margin-left:3px;vertical-align:1px}
+  .opt{color:var(--ink-muted);font-size:12px;font-weight:600;margin-left:3px;vertical-align:1px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;-webkit-appearance:none;min-height:46px;padding:0 15px;border:1.5px solid transparent;border-radius:12px;background:var(--surface-alt);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip:focus-visible{outline:3px solid rgba(168,70,11,.45);outline-offset:2px}
+
+  .lbl{display:block;margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--ink)}
+  fieldset > .lbl:first-of-type{margin-top:12px}
+  input[type="text"],input[type="tel"],textarea{display:block;width:100%;min-height:52px;padding:13px 14px;border:1.5px solid rgba(21,28,36,.2);border-radius:12px;background:#fbfaf8;color:var(--ink);font-size:17px;line-height:1.4;appearance:none;-webkit-appearance:none}
+  textarea{min-height:98px;resize:vertical}
+  input[type="text"]:focus,input[type="tel"]:focus,textarea:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(20,34,48,.12)}
+  input::placeholder,textarea::placeholder{color:var(--ink-muted);opacity:.82}
+  input.invalid,textarea.invalid{border-color:var(--danger);background:#fff7f6}
+
+  .hint{margin:7px 2px 0;font-size:13px;color:var(--ink-muted)}
+  .err{display:none;margin:7px 2px 0;font-size:13.5px;font-weight:700;color:var(--danger)}
+  .err.show{display:block}
+  .err.banner{margin:0 0 12px;padding:12px 13px;border-radius:12px;background:#fdecea;border:1px solid rgba(180,35,24,.25)}
+
+  .consent{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border-radius:12px;background:var(--surface-alt);cursor:pointer}
+  .consent input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--navy);cursor:pointer}
+  .consent label{font-size:13.5px;line-height:1.5;color:var(--ink);cursor:pointer}
+  .consent label b{color:var(--accent);font-weight:800}
+  .card > .err{margin-top:7px}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:14px;font-size:17px;font-weight:800;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .btn:active{transform:scale(.99)}
+  .btn.primary{margin-top:16px;background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(168,70,11,.24)}
+  .btn.primary:active{background:var(--accent-deep)}
+  .btn.primary[disabled]{opacity:.68;cursor:default;transform:none}
+  .btn.light{background:var(--surface);color:var(--navy);border:1.5px solid var(--border);margin-top:10px}
+  .btn.kakao{background:#fee500;color:#191919;margin-top:10px}
+  .btn.ghost{background:transparent;color:var(--ink-muted);margin-top:6px;font-size:15px;font-weight:700;min-height:48px}
+  .telno{font-variant-numeric:tabular-nums}
+
+  .contact{margin-top:14px;padding:16px 16px 16px;border-radius:var(--radius);background:var(--navy);color:#fff}
+  .contact-t{margin:0 0 4px;font-size:14px;color:rgba(255,255,255,.78)}
+  .contact .btn.light{margin-top:10px}
+  .contact .btn.kakao{margin-top:8px}
+
+  .done{text-align:center;padding:26px 18px 20px}
+  .done-mark{display:block;width:58px;height:58px;margin:0 auto 12px}
+  .done h2{margin:0 0 8px;font-family:"Do Hyeon","Pretendard",sans-serif;font-weight:400;font-size:28px;color:var(--navy-deep)}
+  .done-sub{margin:0 auto;max-width:330px;font-size:15px;color:var(--ink-muted)}
+  .receipt-box{margin:18px 0 18px;padding:16px 12px;border-radius:14px;background:var(--surface-alt)}
+  .receipt-lbl{display:block;font-size:13px;font-weight:700;color:var(--ink-muted)}
+  .receipt-no{display:block;margin:4px 0 4px;font-size:27px;font-weight:800;letter-spacing:.02em;color:var(--navy-deep);font-variant-numeric:tabular-nums;word-break:break-all}
+  .receipt-note{display:block;font-size:13px;color:var(--ink-muted)}
+  .done .btn.light,.done .btn.kakao{margin-top:10px}
+  .done .btn.ghost{margin-top:6px}
+
+  .foot{margin-top:22px;padding:0 2px;font-size:12.5px;line-height:1.65;color:var(--ink-muted)}
+  .foot p{margin:0}
+  .foot-name{margin-bottom:2px !important;font-size:13.5px;font-weight:800;color:var(--navy)}
+
+  [hidden]{display:none !important}
+
+  @media (min-width:720px){
+    .page{padding-left:24px;padding-right:24px}
+    .card{padding:24px 22px}
+    h1{font-size:34px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <img class="logo" src="shinhan-logo.png" alt="신한건설산업주식회사">
+    <span class="brand">신한건설산업주식회사</span>
+  </header>
+
+  <div id="formView">
+    <div class="hero">
+      <h1>무료 현장진단 접수</h1>
+      <p class="lead">누수, 옥상방수, 외벽균열, 재도장. 어디서부터 손봐야 할지 막막하실 때, 지금 건물 상태를 먼저 확인해 드립니다.</p>
+      <ul class="points">
+        <li>대전·세종 방문</li>
+        <li>무료 현장 확인</li>
+        <li>30초 간단 접수</li>
+      </ul>
+    </div>
+
+    <form id="applyForm" novalidate>
+      <div class="card">
+        <fieldset data-field="building">
+          <legend>건물 종류 <span class="req">필수</span></legend>
+          <div class="chips">
+            <button type="button" class="chip" data-group="building" data-value="상가" aria-pressed="false">상가</button>
+            <button type="button" class="chip" data-group="building" data-value="빌딩" aria-pressed="false">빌딩</button>
+            <button type="button" class="chip" data-group="building" data-value="공장" aria-pressed="false">공장</button>
+            <button type="button" class="chip" data-group="building" data-value="창고" aria-pressed="false">창고</button>
+            <button type="button" class="chip" data-group="building" data-value="주택" aria-pressed="false">주택</button>
+            <button type="button" class="chip" data-group="building" data-value="관공서" aria-pressed="false">관공서</button>
+            <button type="button" class="chip" data-group="building" data-value="학교" aria-pressed="false">학교</button>
+            <button type="button" class="chip" data-group="building" data-value="아파트" aria-pressed="false">아파트</button>
+          </div>
+          <p class="err" data-err="building"></p>
+        </fieldset>
+
+        <fieldset data-field="city">
+          <legend>지역 <span class="req">필수</span></legend>
+          <div class="chips">
+            <button type="button" class="chip" data-group="city" data-value="대전" aria-pressed="false">대전</button>
+            <button type="button" class="chip" data-group="city" data-value="세종" aria-pressed="false">세종</button>
+          </div>
+          <p class="err" data-err="city"></p>
+          <label class="lbl" for="placeInput">상세 위치 <span class="req">필수</span></label>
+          <input id="placeInput" name="place" type="text" maxlength="80" autocomplete="off" placeholder="예: 서구 둔산동 ○○빌딩 5층, ○○아파트 ○동">
+          <p class="hint">동·번지·건물명까지 적어 주시면 찾아가기 쉽습니다.</p>
+          <p class="err" data-err="place"></p>
+        </fieldset>
+
+        <fieldset data-field="concern">
+          <legend>보수 고민 <span class="req">필수</span></legend>
+          <div class="chips">
+            <button type="button" class="chip" data-group="concern" data-value="누수·결로" aria-pressed="false">누수·결로</button>
+            <button type="button" class="chip" data-group="concern" data-value="옥상방수" aria-pressed="false">옥상방수</button>
+            <button type="button" class="chip" data-group="concern" data-value="외벽균열" aria-pressed="false">외벽균열</button>
+            <button type="button" class="chip" data-group="concern" data-value="재도장" aria-pressed="false">재도장</button>
+            <button type="button" class="chip" data-group="concern" data-value="에폭시" aria-pressed="false">에폭시</button>
+            <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false">기타</button>
+          </div>
+          <p class="err" data-err="concern"></p>
+        </fieldset>
+
+        <fieldset data-field="contact">
+          <legend>연락 받으실 분 <span class="req">필수</span></legend>
+          <label class="lbl" for="nameInput">성함</label>
+          <input id="nameInput" name="name" type="text" maxlength="20" autocomplete="name" placeholder="성함">
+          <p class="err" data-err="name"></p>
+          <label class="lbl" for="phoneInput">연락처</label>
+          <input id="phoneInput" name="phone" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000">
+          <p class="err" data-err="phone"></p>
+        </fieldset>
+
+        <fieldset data-field="memo">
+          <legend>증상 메모 <span class="opt">선택</span></legend>
+          <textarea id="memoInput" name="memo" maxlength="500" rows="3" placeholder="예: 장마철마다 옥상 천장에 물자국이 생깁니다. 3년 전에 외벽 도장을 한 번 했어요."></textarea>
+          <p class="hint">언제부터, 어느 부위에, 어떤 증상인지 적어 주시면 진단에 도움이 됩니다.</p>
+          <p class="err" data-err="memo"></p>
+        </fieldset>
+
+        <div class="consent" data-field="consent">
+          <input id="consentBox" type="checkbox">
+          <label for="consentBox"><b>[필수]</b> 입력하신 성함·연락처·위치 정보는 무료 현장진단 상담 연락 목적으로만 사용하며, 다른 곳에 공개하거나 다른 목적으로 쓰지 않습니다.</label>
+        </div>
+        <p class="err" data-err="consent"></p>
+
+        <p class="err banner" id="formError" role="alert"></p>
+
+        <button type="submit" class="btn primary" id="submitBtn">무료 현장진단 접수하기</button>
+      </div>
+    </form>
+
+    <div class="contact">
+      <p class="contact-t">전화가 더 편하시면 바로 연락 주세요.</p>
+      <a class="btn light" href="tel:01054382617">전화 상담 <span class="telno">010-5438-2617</span></a>
+      <a class="btn kakao" href="https://open.kakao.com/o/sY8jCW1i" target="_blank" rel="noopener noreferrer">카카오톡 오픈채팅 상담</a>
+    </div>
+  </div>
+
+  <div id="doneView" hidden>
+    <div class="card done">
+      <svg class="done-mark" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#142230"></circle><path d="M16.5 29.5l7.5 7.5 15.5-16.5" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <h2>접수 완료</h2>
+      <p class="done-sub">접수해 주셔서 감사합니다. 담당자가 내용을 확인한 뒤 직접 연락드립니다.</p>
+      <div class="receipt-box">
+        <span class="receipt-lbl">접수번호</span>
+        <strong class="receipt-no" id="receiptNo"></strong>
+        <span class="receipt-note">상담 시 이 번호를 알려 주시면 빠릅니다.</span>
+      </div>
+      <a class="btn light" href="tel:01054382617">전화 상담 <span class="telno">010-5438-2617</span></a>
+      <a class="btn kakao" href="https://open.kakao.com/o/sY8jCW1i" target="_blank" rel="noopener noreferrer">카카오톡 오픈채팅 상담</a>
+      <button type="button" class="btn ghost" id="resetBtn">새 접수 작성</button>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p class="foot-name">신한건설산업주식회사</p>
+    <p>대전광역시 중구 산서로 71번길 13(사정동)</p>
+    <p>세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</p>
+    <p>직통 상담 010-5438-2617 · 카카오톡 오픈채팅</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var FB_URL = "https://shinhan-wallscan-default-rtdb.firebaseio.com";
+  var FB_PATH = "/apply.json";
+  var RECEIPT_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+  var formView = document.getElementById("formView");
+  var doneView = document.getElementById("doneView");
+  var form = document.getElementById("applyForm");
+  var submitBtn = document.getElementById("submitBtn");
+  var formError = document.getElementById("formError");
+  var receiptNo = document.getElementById("receiptNo");
+  var placeInput = document.getElementById("placeInput");
+  var nameInput = document.getElementById("nameInput");
+  var phoneInput = document.getElementById("phoneInput");
+  var memoInput = document.getElementById("memoInput");
+  var consentBox = document.getElementById("consentBox");
+  var resetBtn = document.getElementById("resetBtn");
+
+  var picked = { building: "", city: "", concern: "" };
+  var mode = "";
+  var msgBusy = "접수 중입니다…";
+  var msgIdle = "무료 현장진단 접수하기";
+
+  var fieldSel = {
+    building: '[data-field="building"]',
+    city: '[data-field="city"]',
+    place: "#placeInput",
+    concern: '[data-field="concern"]',
+    name: "#nameInput",
+    phone: "#phoneInput",
+    memo: "#memoInput",
+    consent: '[data-field="consent"]'
+  };
+
+  function q1(sel) { return form.querySelector(sel); }
+
+  function showErr(field, msg) {
+    var el = q1('[data-err="' + field + '"]');
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.classList.add("show");
+    } else {
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+  }
+
+  function clearAllErr() {
+    var errs = form.querySelectorAll(".err");
+    for (var i = 0; i < errs.length; i++) {
+      errs[i].textContent = "";
+      errs[i].classList.remove("show");
+    }
+    markInvalid(placeInput, false);
+    markInvalid(nameInput, false);
+    markInvalid(phoneInput, false);
+    formError.textContent = "";
+    formError.classList.remove("show");
+  }
+
+  function markInvalid(el, bad) {
+    if (!el) return;
+    if (bad) el.classList.add("invalid");
+    else el.classList.remove("invalid");
+  }
+
+  function setPicked(group, value) {
+    picked[group] = value;
+    var chips = form.querySelectorAll('.chip[data-group="' + group + '"]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute("data-value") === value;
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    showErr(group, "");
+  }
+
+  form.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest(".chip") : null;
+    if (!t) return;
+    setPicked(t.getAttribute("data-group"), t.getAttribute("data-value"));
+  });
+
+  placeInput.addEventListener("input", function () { showErr("place", ""); markInvalid(placeInput, false); });
+  nameInput.addEventListener("input", function () { showErr("name", ""); markInvalid(nameInput, false); });
+  phoneInput.addEventListener("input", function () { showErr("phone", ""); markInvalid(phoneInput, false); });
+  memoInput.addEventListener("input", function () { showErr("memo", ""); markInvalid(memoInput, false); });
+  consentBox.addEventListener("change", function () { showErr("consent", ""); });
+
+  phoneInput.addEventListener("blur", function () {
+    if (phoneInput.value.replace(/[^0-9]/g, "").length > 0) phoneInput.value = formatPhone(phoneInput.value);
+  });
+
+  function digitsOf(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+
+  function phoneOk(s) {
+    var d = digitsOf(s);
+    return /^(01[016789][0-9]{7,8}|0[2-9][0-9]{7,9})$/.test(d);
+  }
+
+  function formatPhone(s) {
+    var d = digitsOf(s);
+    if (/^01[016789][0-9]{8}$/.test(d)) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    if (/^01[016789][0-9]{7}$/.test(d)) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    if (d.length >= 9 && d.length <= 10 && d.charAt(0) === "0") return d.replace(/^([0-9]{2,3})([0-9]{3,4})([0-9]{4})$/, "$1-$2-$3");
+    return String(s || "").trim();
+  }
+
+  function collect() {
+    return {
+      building: picked.building,
+      city: picked.city,
+      place: placeInput.value.trim(),
+      concern: picked.concern,
+      name: nameInput.value.trim(),
+      phone: formatPhone(phoneInput.value),
+      memo: memoInput.value.trim(),
+      consent: consentBox.checked === true
+    };
+  }
+
+  function validate(p) {
+    var bad = {};
+    if (!p.building) bad.building = "건물 종류를 선택해 주세요.";
+    if (!p.city) bad.city = "지역을 선택해 주세요.";
+    if (p.place.length < 2) bad.place = "상세 위치를 입력해 주세요. (예: 서구 둔산동 ○○빌딩)";
+    else if (p.place.length > 80) bad.place = "상세 위치는 80자 이내로 적어 주세요.";
+    if (!p.concern) bad.concern = "보수 고민을 선택해 주세요.";
+    if (!p.name) bad.name = "성함을 입력해 주세요.";
+    else if (p.name.length > 20) bad.name = "성함은 20자 이내로 적어 주세요.";
+    if (!p.phone) bad.phone = "연락처를 입력해 주세요.";
+    else if (!phoneOk(p.phone)) bad.phone = "연락 가능한 전화번호를 정확히 입력해 주세요.";
+    if (p.memo.length > 500) bad.memo = "증상 메모는 500자 이내로 적어 주세요.";
+    if (!p.consent) bad.consent = "개인정보 수집에 동의해 주셔야 접수됩니다.";
+    return bad;
+  }
+
+  function focusOn(key) {
+    var sel = fieldSel[key];
+    if (!sel) return;
+    var el = form.querySelector(sel);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function setBusy(b) {
+    submitBtn.disabled = b;
+    submitBtn.textContent = b ? msgBusy : msgIdle;
+  }
+
+  function detectMode() {
+    if (mode) return Promise.resolve(mode);
+    if (typeof window.initialData !== "undefined") {
+      mode = "api";
+      return Promise.resolve(mode);
+    }
+    return fetch("api/ping", { cache: "no-store" }).then(function (r) {
+      var ct = (r.headers && r.headers.get("content-type")) || "";
+      mode = (r.ok && ct.indexOf("json") !== -1) ? "api" : "firebase";
+      return mode;
+    }).catch(function () {
+      mode = "firebase";
+      return mode;
+    });
+  }
+
+  function randomCode(n) {
+    var out = "";
+    var buf = new Uint8Array(n);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(buf);
+    } else {
+      for (var j = 0; j < n; j++) buf[j] = Math.floor(Math.random() * 256);
+    }
+    for (var i = 0; i < n; i++) out += RECEIPT_CHARS.charAt(buf[i] % RECEIPT_CHARS.length);
+    return out;
+  }
+
+  function kstDay() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10).replace(/-/g, "");
+  }
+
+  function sendApi(payload) {
+    return fetch("api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) {
+        if (!r.ok || !data || !data.ok || !data.receipt) {
+          var e = new Error("submit_error");
+          e.userMessage = (data && data.error) || "";
+          throw e;
+        }
+        return { receipt: data.receipt };
+      });
+    });
+  }
+
+  function sendFirebase(payload) {
+    var receipt = "SH-" + kstDay() + "-" + randomCode(4);
+    var record = {
+      receipt: receipt,
+      building: payload.building,
+      city: payload.city,
+      place: payload.place,
+      concern: payload.concern,
+      name: payload.name,
+      phone: payload.phone,
+      memo: payload.memo,
+      createdAt: new Date().toISOString(),
+      status: "new"
+    };
+    return fetch(FB_URL + FB_PATH, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("submit_error");
+      return { receipt: receipt };
+    });
+  }
+
+  function send(payload) {
+    return detectMode().then(function (m) {
+      return m === "api" ? sendApi(payload) : sendFirebase(payload);
+    });
+  }
+
+  function resetFields() {
+    form.reset();
+    picked.building = "";
+    picked.city = "";
+    picked.concern = "";
+    var chips = form.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", "false");
+    clearAllErr();
+  }
+
+  function showDone(receipt) {
+    receiptNo.textContent = receipt;
+    resetFields();
+    formView.hidden = true;
+    doneView.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (submitBtn.disabled) return;
+    formError.textContent = "";
+    formError.classList.remove("show");
+    var payload = collect();
+    var bad = validate(payload);
+    var keys = Object.keys(bad);
+    var fieldKeys = ["building", "city", "place", "concern", "name", "phone", "memo", "consent"];
+    for (var i = 0; i < fieldKeys.length; i++) showErr(fieldKeys[i], bad[fieldKeys[i]] || "");
+    markInvalid(placeInput, !!bad.place);
+    markInvalid(nameInput, !!bad.name);
+    markInvalid(phoneInput, !!bad.phone);
+    if (keys.length) {
+      focusOn(keys[0]);
+      return;
+    }
+    setBusy(true);
+    send(payload).then(function (out) {
+      setBusy(false);
+      showDone(out.receipt);
+    }).catch(function (err) {
+      setBusy(false);
+      var m = (err && err.userMessage) ? err.userMessage : "";
+      if (!m) m = "접수에 실패했습니다. 잠시 후 다시 시도하시거나 010-5438-2617로 전화 주세요.";
+      formError.textContent = m;
+      formError.classList.add("show");
+      formError.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  resetBtn.addEventListener("click", function () {
+    resetFields();
+    doneView.hidden = true;
+    formView.hidden = false;
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
