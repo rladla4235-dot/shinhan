@@ -229,7 +229,7 @@
   function setStatus(key, status, btn) {
     btn.disabled = true;
     fetch(DB_URL + "/apply/" + encodeURIComponent(key) + "/status.json?auth=" + encodeURIComponent(idToken), {
-      method: "PATCH",
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(status)
     }).then(function (r) {
