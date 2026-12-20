@@ -435,6 +435,31 @@
       font-weight: 600;
     }
 
+    .btn-apply {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 700;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-apply:hover {
+      background: #e9eef3;
+    }
+
+    @media (max-width: 560px) {
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
     /* 화면에 항상 떠 있는 플로팅 카카오톡 상담 버튼 */
     .kakao-float {
       position: fixed;
@@ -1077,6 +1102,24 @@
       font-weight: 700;
     }
 
+    .btn-apply-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-apply-cta:hover {
+      background: #bd5e18;
+    }
+
     .email-pill {
       display: flex;
       align-items: center;
@@ -1431,6 +1474,7 @@
           </p>
           <div class="hero-actions">
             <a href="tel:042-487-7704" class="btn-primary">📞 대표전화 042-487-7704</a>
+            <a href="/apply/" class="btn-apply">📋 무료 현장진단 접수</a>
             <a href="#services" class="btn-ghost">보수공사 분야 보기</a>
           </div>
           <p class="hero-desc" style="font-size:13.5px;margin:12px 0 0;">대표전화로 바로 연결됩니다. 무료 방문 견적 가능.</p>
@@ -1596,7 +1640,7 @@
         </div>
 
         <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:grid;gap:16px;">
-          <img src="ai-crack-sample.jpg" alt="신한건설산업주식회사 정밀 외벽 점검 분석 시스템 구현 화면 샘플" style="width:100%;border-radius:12px;border:1px solid var(--border);" />
+          <img src="crack-sample-view.jpg" alt="신한건설산업주식회사 정밀 외벽 점검 분석 시스템 구현 화면 샘플" style="width:100%;border-radius:12px;border:1px solid var(--border);" />
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
             <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;">
@@ -1847,6 +1891,7 @@
 
             <div class="cta-buttons">
               <a href="tel:042-487-7704" class="btn-white">📞 대표전화 · 042-487-7704</a>
+              <a href="/apply/" class="btn-apply-cta">📋 무료 현장진단 접수</a>
               <div class="email-pill">이메일 · shinhan093@hanmail.net</div>
             </div>
           </div>
