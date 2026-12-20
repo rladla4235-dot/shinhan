@@ -665,7 +665,89 @@
     return exclude;
   }
 
-  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask) {
+  // 희미한 잔균열·미세 노이즈 조각과 1.0mm 미만 잔실금을 걸러내는 기준 (2026-12-21)
+  const FRAG_CON_MEAN = 28;     // 조각 평균 명암 대비(31x31 주변 벽면 평균 - 픽셀 밝기) 최소값
+  const FRAG_CON_STRONG = 24;   // '뚜렷한 점' 기준 대비
+  const FRAG_STRONG_FRAC = 0.35; // 뚜렷한 점 비율 최소값
+  const MIN_WIDTH_MM = 1.0;     // 최대 폭이 1.0mm 미만이면 결과에서 제외
+  const MIN_LEN_MM = 60;        // 통합 균열 길이(대각선 기준) 최소값
+  const DARK_PIXEL_MAX = 120;   // 실제 어두운 균열 픽셀 기준 밝기
+  const DARK_CON_MIN = 40;      // 실제 어두운 균열 픽셀의 평균 대비 최소값
+  const DARK_FRAC_MIN = 0.2;    // 전체 점 중 실제 어두운 균열 픽셀 비율 최소값
+
+  function buildGrayIntegral(gray, w, h) {
+    const sw = w + 1;
+    const S = new Float64Array(sw * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < w; x++) {
+        rowSum += gray[y * w + x];
+        S[(y + 1) * sw + (x + 1)] = S[y * sw + (x + 1)] + rowSum;
+      }
+    }
+    return S;
+  }
+
+  // 31x31(반지름 15) 주변 벽면 평균 밝기보다 이 픽셀이 얼마나 어두운지 (명암 대비)
+  function localContrast(gray, S, w, h, x, y) {
+    const sw = w + 1, R = 15;
+    const ya = y - R < 0 ? 0 : y - R, yb = y + R >= h ? h - 1 : y + R;
+    const xa = x - R < 0 ? 0 : x - R, xb = x + R >= w ? w - 1 : x + R;
+    const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
+    return sum / ((yb - ya + 1) * (xb - xa + 1)) - gray[y * w + x];
+  }
+
+  // 조각(타일 검출 컴포넌트·학습모델 후보 덩어리)이 사람 눈에 뚜렷한지 판정
+  function isClearFragment(pts, gray, S, w, h) {
+    if (!pts.length) return false;
+    let sum = 0, strong = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const c = localContrast(gray, S, w, h, pts[i][0], pts[i][1]);
+      sum += c;
+      if (c >= FRAG_CON_STRONG) strong++;
+    }
+    return (sum / pts.length) >= FRAG_CON_MEAN && (strong / pts.length) >= FRAG_STRONG_FRAC;
+  }
+
+  // 학습모델 후보 점을 4px 칸 기준으로 이어진 덩어리로 나눈다.
+  // 한 후보 상자 안에 섞여 들어온 희미한 잔균열(예: 벽면 이음매 점선)을 따로 떼어낼 수 있다.
+  function splitPointClusters(pts) {
+    const cellMap = new Map();
+    for (let i = 0; i < pts.length; i++) {
+      const cx = pts[i][0] >> 2, cy = pts[i][1] >> 2;
+      const key = cy * 4096 + cx;
+      let arr = cellMap.get(key);
+      if (!arr) { arr = []; cellMap.set(key, arr); }
+      arr.push(i);
+    }
+    const parent = new Map();
+    cellMap.forEach((_, k) => parent.set(k, k));
+    function find(a) {
+      while (parent.get(a) !== a) { const p = parent.get(a); parent.set(a, parent.get(p)); a = p; }
+      return a;
+    }
+    function union(a, b) { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(rb, ra); }
+    cellMap.forEach((_, k) => {
+      const cx = k % 4096, cy = (k / 4096) | 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nk = (cy + dy) * 4096 + (cx + dx);
+          if (cellMap.has(nk)) union(k, nk);
+        }
+      }
+    });
+    const groups = new Map();
+    cellMap.forEach((arr, k) => {
+      const r = find(k);
+      let g = groups.get(r);
+      if (!g) { g = []; groups.set(r, g); }
+      for (let j = 0; j < arr.length; j++) g.push(pts[arr[j]]);
+    });
+    return Array.from(groups.values());
+  }
+
+  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS) {
     const sess = await getOrtSession();
     if (!sess) return null;
     const S = 640;
@@ -771,7 +853,20 @@
           const concreteHits = pts.filter(([px, py]) => isConcrete[py * w + px]).length;
           if (concreteHits / pts.length < 0.65) continue;
           const span = Math.hypot(maxX - minX + 1, maxY - minY + 1);
-          if (span >= 28) items.push({ pts, minX, minY, maxX, maxY, span });
+          if (span < 28) continue;
+          // 후보 조각을 이어진 덩어리로 나눠 희미한 잔균열·자잘한 노이즈 덩어리를 걸러낸다.
+          for (const cluster of splitPointClusters(pts)) {
+            if (cluster.length < 16) continue;
+            let cMinX = w, cMinY = h, cMaxX = 0, cMaxY = 0;
+            for (const [px, py] of cluster) {
+              if (px < cMinX) cMinX = px; if (px > cMaxX) cMaxX = px;
+              if (py < cMinY) cMinY = py; if (py > cMaxY) cMaxY = py;
+            }
+            const cSpan = Math.hypot(cMaxX - cMinX + 1, cMaxY - cMinY + 1);
+            if (cSpan < 28) continue;
+            if (!isClearFragment(cluster, grayMap, grayS, w, h)) continue;
+            items.push({ pts: cluster, minX: cMinX, minY: cMinY, maxX: cMaxX, maxY: cMaxY, span: cSpan });
+          }
         }
       }
     };
@@ -808,6 +903,7 @@
       const sat = Math.max(r, g, b) - Math.min(r, g, b);
       if (isWallPixel(r, g, b, v, sat)) isConcrete[i] = 1;
     }
+    const grayS = buildGrayIntegral(grayMap, w, h);
 
     const roiX1 = Math.round(w * 0.18);
     const roiX2 = Math.round(w * 0.88);
@@ -933,7 +1029,8 @@
           let darkCnt = 0;
           for (const p of pts) if (grayMap[p[1] * w + p[0]] <= 110) darkCnt++;
           const darkRatio = darkCnt / pts.length;
-          const keep = darkRatio >= 0.15 && (density < 0.16 || (elong >= 2.5 && darkRatio >= 0.3));
+          const keep = darkRatio >= 0.15 && (density < 0.16 || (elong >= 2.5 && darkRatio >= 0.3))
+            && isClearFragment(pts, grayMap, grayS, w, h);
           if (keep) cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
@@ -1068,18 +1165,49 @@
       ctx.restore();
 
       const allPts = [];
-      ctx.fillStyle = "#ef4444";
       topCracks.forEach(c => {
-        c.pts.forEach(([px, py]) => {
-          ctx.fillRect(px - 2, py - 2, 4, 4);
-          allPts.push([px, py]);
-        });
+        c.pts.forEach(([px, py]) => { allPts.push([px, py]); });
       });
 
       // 통합된 균열 전체에서 제일 넓은 지점과 최대 폭(mm) — 길이(m)는 표기하지 않는다.
       const widest = allPts.length ? measureWidest(allPts, widthDark, w, h) : null;
-      const widthMm = widest ? +(widest.t * 500 / w).toFixed(1) : 0;
-      document.getElementById("kMax").textContent = `${(widthMm > 0 ? widthMm : 0).toFixed(1)}mm`;
+      const widthRaw = widest ? widest.t * 500 / w : 0;
+      const widthMm = +widthRaw.toFixed(1);
+
+      // 최종 검증: 최대 폭 1.0mm 이상 + 일정 길이 + 뚜렷한 명암 대비(실제 어두운 균열 픽셀 포함).
+      // 하나라도 못 넘으면 잔실금·희미한 노이즈로 보고 0.0mm 처리(빨간 선·라벨 미표시).
+      let conSum = 0, strongCnt = 0, darkCnt = 0, darkConSum = 0;
+      let pMinX = w, pMinY = h, pMaxX = 0, pMaxY = 0;
+      for (let i = 0; i < allPts.length; i++) {
+        const px = allPts[i][0], py = allPts[i][1];
+        const cVal = localContrast(grayMap, grayS, w, h, px, py);
+        conSum += cVal;
+        if (cVal >= FRAG_CON_STRONG) strongCnt++;
+        if (grayMap[py * w + px] <= DARK_PIXEL_MAX) { darkCnt++; darkConSum += cVal; }
+        if (px < pMinX) pMinX = px; if (px > pMaxX) pMaxX = px;
+        if (py < pMinY) pMinY = py; if (py > pMaxY) pMaxY = py;
+      }
+      const nPts = allPts.length || 1;
+      const conMean = conSum / nPts;
+      const strongFrac = strongCnt / nPts;
+      const darkFrac = darkCnt / nPts;
+      const darkCon = darkCnt ? darkConSum / darkCnt : 0;
+      const lenMm = allPts.length ? Math.hypot(pMaxX - pMinX + 1, pMaxY - pMinY + 1) * 500 / w : 0;
+      const accepted = allPts.length > 0 && widthRaw >= MIN_WIDTH_MM && lenMm >= MIN_LEN_MM &&
+        conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC && darkFrac >= DARK_FRAC_MIN && darkCon >= DARK_CON_MIN;
+
+      if (!accepted) {
+        document.getElementById("kMax").textContent = "0.0mm";
+        showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
+        return;
+      }
+
+      ctx.fillStyle = "#ef4444";
+      allPts.forEach(([px, py]) => {
+        ctx.fillRect(px - 2, py - 2, 4, 4);
+      });
+
+      document.getElementById("kMax").textContent = `${widthMm.toFixed(1)}mm`;
 
       if (widest && widthMm > 0) {
         const cx = widest.cx, cy = widest.cy;
@@ -1130,7 +1258,7 @@
 
     try {
       const modelCracks = await Promise.race([
-        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask),
+        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS),
         new Promise(res => setTimeout(() => res(null), 45000))
       ]);
       if (tiltCheckActive && phoneFacingFloor) return;
