@@ -1131,7 +1131,7 @@
     try {
       const modelCracks = await Promise.race([
         runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask),
-        new Promise(res => setTimeout(() => res(null), 18000))
+        new Promise(res => setTimeout(() => res(null), 45000))
       ]);
       if (tiltCheckActive && phoneFacingFloor) return;
       if (modelCracks && modelCracks.length > 0) {
