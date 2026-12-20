@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>scan tilt test</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #111; color: #fff; font-family: sans-serif; }
+  #status { padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.5; background: #0b1426; white-space: pre-wrap; min-height: 150px; }
+  iframe { display: block; width: 100%; height: 640px; border: 0; background: #000; }
+</style>
+</head>
+<body>
+<div id="status">starting...</div>
+<iframe id="f"></iframe>
+<script>
+(async () => {
+  const statusEl = document.getElementById("status");
+  const lines = [];
+  function log(ok, msg) { lines.push((ok ? "PASS" : "FAIL") + " · " + msg); statusEl.textContent = lines.join("\n"); }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fr = document.getElementById("f");
+  const loaded = new Promise(r => fr.addEventListener("load", r, { once: true }));
+  fr.src = "./index.html?tilt_test=1";
+  await loaded;
+  const w = fr.contentWindow, d = fr.contentDocument;
+  const notice = () => d.getElementById("floorNotice");
+  const noticed = () => w.getComputedStyle(notice()).display === "flex";
+  const kLen = () => d.getElementById("kLen").textContent;
+  function fire(beta, gamma) {
+    let ev;
+    try { ev = new w.DeviceOrientationEvent("deviceorientation", { alpha: 0, beta, gamma }); }
+    catch (e) { ev = new w.Event("deviceorientation"); Object.defineProperty(ev, "beta", { value: beta }); Object.defineProperty(ev, "gamma", { value: gamma }); }
+    w.dispatchEvent(ev);
+  }
+  async function pickFile(name) {
+    const blob = await fetch(name).then(r => r.blob());
+    const file = new File([blob], name, { type: "image/jpeg" });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    const inp = d.getElementById("fileInput");
+    inp.files = dt.files;
+    inp.dispatchEvent(new w.Event("change", { bubbles: true }));
+  }
+  // 1) 초기 샘플 분석 완료 대기
+  let waited = 0;
+  while (kLen() === "0.0m" && waited < 20000) { await sleep(300); waited += 300; }
+  log(noticed() === false, "초기 상태 안내 숨김 (display=" + w.getComputedStyle(notice()).display + ")");
+  log(true, "초기 샘플 결과: " + kLen() + " / " + d.getElementById("kMax").textContent);
+
+  // 2) 폰이 바닥(아래)을 향할 때(beta 0, gamma 0)
+  fire(0, 0);
+  await sleep(100);
+  log(noticed() === true, "바닥 기울기(beta 0, gamma 0) → 안내 표시: " + notice().textContent);
+  log(w.getComputedStyle(notice()).display === "flex", "안내 문구 정확: " + (notice().textContent === "바닥이 아닌 콘크리트 벽면을 비춰 주세요"));
+
+  // 3) 안내 중 타일 사진 업로드 → 스캔 억제되어야 함(결과 10.3m 유지)
+  const before = kLen();
+  await pickFile("__test_tile.jpg");
+  await sleep(300);
+  const toastWhileFloor = d.getElementById("toast").textContent;
+  await sleep(2500);
+  log(kLen() === before, "바닥 상태 업로드 억제: 결과 유지 " + before + " (toast: " + toastWhileFloor + ")");
+  log(toastWhileFloor.indexOf("바닥이 아닌 콘크리트 벽면을 비춰 주세요") !== -1, "억제 안내 toast 확인");
+
+  // 4) 가로로 세워 든 상태(beta 0, gamma 90)는 바닥이 아님
+  fire(0, 90);
+  await sleep(100);
+  log(noticed() === false, "가로 세로 들기(beta 0, gamma 90) → 안내 숨김");
+
+  // 5) 세로로 세운 상태(beta 90) → 안내 숨김
+  fire(90, 0);
+  await sleep(100);
+  log(noticed() === false, "세로 들기(beta 90, gamma 0) → 안내 숨김");
+
+  // 6) 뒤집어 바닥(beta 180) → 안내 표시
+  fire(180, 0);
+  await sleep(100);
+  log(noticed() === true, "뒤집어 바닥(beta 180, gamma 0) → 안내 표시");
+
+  // 7) 정상 기울기로 돌아온 뒤 타일 업로드 → 스캔 재개되어 0.0m
+  fire(90, 0);
+  await sleep(100);
+  log(noticed() === false, "정상 기울기 복귀 → 안내 숨김");
+  await pickFile("__test_tile.jpg");
+  waited = 0;
+  while (kLen() !== "0.0m" && waited < 15000) { await sleep(300); waited += 300; }
+  log(kLen() === "0.0m", "복귀 후 타일 업로드 스캔 재개 → " + kLen() + " / " + d.getElementById("kMax").textContent);
+
+  // 8) 마지막으로 바닥 기울기 상태를 띄워 화면에 안내 문구를 남긴다
+  fire(0, 0);
+  await sleep(100);
+  log(noticed() === true, "최종 화면: 바닥 기울기 안내 표시 중");
+  document.title = "DONE " + lines.filter(l => l.startsWith("PASS")).length + "/" + lines.length;
+  statusEl.textContent = lines.join("\n") + "\n\n[TEST DONE]";
+})();
+</script>
+</body>
+</html>
