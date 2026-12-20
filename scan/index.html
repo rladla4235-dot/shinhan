@@ -376,6 +376,8 @@
   const STORAGE_KEY = "shinhan_scan_device_v2";
   const canvas = document.getElementById("scanCanvas");
   const ctx = canvas.getContext("2d");
+  // 큰 원본 사진을 900px로 줄일 때 기본 저품질 축소는 얇은 균열이 뭉개지므로 고품질 축소를 쓴다.
+  ctx.imageSmoothingQuality = "high";
 
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -666,7 +668,7 @@
   }
 
   // 희미한 잔균열·미세 노이즈 조각과 1.0mm 미만 잔실금을 걸러내는 기준 (2026-12-21)
-  const FRAG_CON_MEAN = 28;     // 조각 평균 명암 대비(31x31 주변 벽면 평균 - 픽셀 밝기) 최소값
+  const FRAG_CON_MEAN = 32;     // 조각 평균 명암 대비(31x31 주변 벽면 평균 - 픽셀 밝기) 최소값
   const FRAG_CON_STRONG = 24;   // '뚜렷한 점' 기준 대비
   const FRAG_STRONG_FRAC = 0.35; // 뚜렷한 점 비율 최소값
   const MIN_WIDTH_MM = 1.0;     // 최대 폭이 1.0mm 미만이면 결과에서 제외
