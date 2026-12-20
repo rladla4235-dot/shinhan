@@ -190,7 +190,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -347,7 +347,6 @@
 
     <aside class="panel">
       <div class="kpi-grid">
-        <div class="kpi"><strong id="kLen">0.0m</strong><span>총 길이</span></div>
         <div class="kpi"><strong id="kMax">0.0mm</strong><span>최대 폭</span></div>
       </div>
 
@@ -404,6 +403,17 @@
       })();
     }
     return ortLoading;
+  }
+
+  // 벽면(콘크리트·도장 외벽) 판정: 초록 식물과 하늘 파랑만 제외하고,
+  // 베이지·황토·아이보리·회색 도장 벽면과 깊은 균열 내부(어두운 픽셀, v<60)는 벽면으로 포함한다.
+  function isWallPixel(r, g, b, v, sat) {
+    if (g > r + 6 && g > b + 2) return false;              // 수목·초록
+    if (b > r + 14 && b > g + 4 && v > 120) return false;  // 하늘(파랑)
+    if (v > 240) return false;                             // 흰 하늘·강한 반사
+    if (v < 60) return true;                               // 깊은 균열 내부(검은 틈)
+    const satMax = (r >= b) ? 110 : 55;                    // 따뜻한 도장 벽면(베이지·황토·아이보리) 허용
+    return sat <= satMax;
   }
 
   // 타일 줄눈(격자 직선) 판정: ROI 안에서 수직·수평으로 곧게 이어지고 일정 간격으로 반복되는
@@ -527,40 +537,111 @@
     return mask;
   }
 
-  // 아스팔트 바닥(거친 자갈 입자 질감) 판정: 주변 콘크리트 벽면(wallSmooth)에 비해
-  // 국소 고주파 명암 분산(고주파 에너지)이 큰 영역을 바닥으로 보고 제외 영역(1)으로 표시한다.
+  // 균열 보호용 '길쭉한 어두운 선' 마스크: 어두운 픽셀(gray < 90)의 연결 덩어리 중
+  // 넓이 40px↑, 길이 30px↑, 길쭉한 비율 2.5↑ 인 것만 균열로 보고 1px 팽창해 돌려준다.
+  function buildDarkLineMask(gray, w, h) {
+    const n = w * h;
+    const dark = new Uint8Array(n);
+    for (let i = 0; i < n; i++) dark[i] = gray[i] < 90 ? 1 : 0;
+    const seen = new Uint8Array(n);
+    const line = new Uint8Array(n);
+    const stack = new Int32Array(n);
+    for (let start = 0; start < n; start++) {
+      if (!dark[start] || seen[start]) continue;
+      let sp = 0; stack[sp++] = start; seen[start] = 1;
+      const comp = [];
+      let minX = w, maxX = 0, minY = h, maxY = 0;
+      while (sp > 0) {
+        const cur = stack[--sp];
+        const cx = cur % w, cy = (cur / w) | 0;
+        comp.push(cur);
+        if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+            const ni = ny * w + nx;
+            if (dark[ni] && !seen[ni]) { seen[ni] = 1; stack[sp++] = ni; }
+          }
+        }
+      }
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      const span = Math.hypot(bw, bh);
+      const elong = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+      if (comp.length >= 40 && span >= 30 && elong >= 2.5) {
+        for (const idx of comp) line[idx] = 1;
+      }
+    }
+    const dil = new Uint8Array(n);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (!line[y * w + x]) continue;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+            dil[ny * w + nx] = 1;
+          }
+        }
+      }
+    }
+    return dil;
+  }
+
+  // 아스팔트 바닥(거친 자갈 입자 질감) 판정:
+  // 1) 길쭉한 어두운 균열 선 주변은 질감 계산에서 빼고(보호), 남은 주변 벽면 픽셀만으로
+  //    국소 고주파 에너지를 정규화해 잰다 → 굵은 균열 가장자리가 아스팔트로 오인되어
+  //    균열 자체가 지워지던 문제와, 거친 스타코·페인트 벽면을 바닥으로 지우던 문제를 막는다.
+  // 2) 보호 픽셀이 많은(균열 한가운데) 곳은 더 넓은(81x81) 창의 주변 질감으로 판단한다.
   function buildAsphaltMask(gray, w, h, roiX1, roiX2, roiY1, roiY2) {
     const n = w * h;
+    const lineMask = buildDarkLineMask(gray, w, h);
     const lap = new Float32Array(n);
     for (let y = 1; y < h - 1; y++) {
       let i = y * w + 1;
       for (let x = 1; x < w - 1; x++, i++) {
         const avg = (gray[i - 1] + gray[i + 1] + gray[i - w] + gray[i + w]) >> 2;
-        lap[i] = Math.abs(gray[i] - avg);
+        if (!lineMask[i]) lap[i] = Math.abs(gray[i] - avg);
       }
     }
-    // 31x31 박스 평균(적분 영상)
-    const R = 15;
     const sw = w + 1;
     const S = new Float64Array(sw * (h + 1));
+    const SL = new Int32Array(sw * (h + 1));
     for (let y = 0; y < h; y++) {
-      let rowSum = 0;
+      let rowSum = 0, rowLine = 0;
       for (let x = 0; x < w; x++) {
         rowSum += lap[y * w + x];
+        rowLine += lineMask[y * w + x];
         S[(y + 1) * sw + (x + 1)] = S[y * sw + (x + 1)] + rowSum;
+        SL[(y + 1) * sw + (x + 1)] = SL[y * sw + (x + 1)] + rowLine;
       }
     }
     const mask = new Uint8Array(n);
-    const TEX_HI = 6.5, TEX_LO = 6.0, WALL_SMOOTH_HI = 40;
+    const TEX_HI = 6.2, TEX_LO = 5.8, WALL_SMOOTH_HI = 40;
     for (let y = roiY1; y < roiY2; y++) {
-      const ya = Math.max(0, y - R), yb = Math.min(h - 1, y + R);
+      const ya = Math.max(0, y - 15), yb = Math.min(h - 1, y + 15);
+      const ya2 = Math.max(0, y - 40), yb2 = Math.min(h - 1, y + 40);
       for (let x = roiX1; x < roiX2; x++) {
-        const xa = Math.max(0, x - R), xb = Math.min(w - 1, x + R);
+        const i = y * w + x;
+        const xa = Math.max(0, x - 15), xb = Math.min(w - 1, x + 15);
+        const cnt = (yb - ya + 1) * (xb - xa + 1);
         const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
-        const tex = sum / ((yb - ya + 1) * (xb - xa + 1));
-        if (tex < TEX_LO) continue;
+        const lsum = SL[(yb + 1) * sw + (xb + 1)] - SL[ya * sw + (xb + 1)] - SL[(yb + 1) * sw + xa] + SL[ya * sw + xa];
+        const eff = cnt - lsum;
+        let tex;
+        if (eff >= cnt * 0.35) {
+          tex = sum / eff;
+        } else {
+          const xa2 = Math.max(0, x - 40), xb2 = Math.min(w - 1, x + 40);
+          const cnt2 = (yb2 - ya2 + 1) * (xb2 - xa2 + 1);
+          const sum2 = S[(yb2 + 1) * sw + (xb2 + 1)] - S[ya2 * sw + (xb2 + 1)] - S[(yb2 + 1) * sw + xa2] + S[ya2 * sw + xa2];
+          const lsum2 = SL[(yb2 + 1) * sw + (xb2 + 1)] - SL[ya2 * sw + (xb2 + 1)] - SL[(yb2 + 1) * sw + xa2] + SL[ya2 * sw + xa2];
+          const eff2 = cnt2 - lsum2;
+          tex = eff2 >= cnt2 * 0.35 ? sum2 / eff2 : sum / cnt;
+        }
         let hit = tex >= TEX_HI;
-        if (!hit) {
+        if (!hit && tex >= TEX_LO && !lineMask[i]) {
           const x2l = x >= 2 ? x - 2 : 0, x2r = x + 2 < w ? x + 2 : w - 1;
           const y2t = y >= 2 ? y - 2 : 0, y2b = y + 2 < h ? y + 2 : h - 1;
           const x4l = x >= 4 ? x - 4 : 0, x4r = x + 4 < w ? x + 4 : w - 1;
@@ -569,9 +650,9 @@
           ws = Math.max(ws, Math.abs(gray[y2t * w + x] - gray[y2b * w + x]));
           ws = Math.max(ws, Math.abs(gray[y * w + x4l] - gray[y * w + x4r]));
           ws = Math.max(ws, Math.abs(gray[y4t * w + x] - gray[y4b * w + x]));
-          hit = ws >= WALL_SMOOTH_HI;
+          if (ws >= WALL_SMOOTH_HI) hit = true;
         }
-        if (hit) mask[y * w + x] = 1;
+        if (hit) mask[i] = 1;
       }
     }
     return mask;
@@ -669,12 +750,17 @@
               if (!isConcrete[gIdx]) continue;
               if (excludeMask && excludeMask[gIdx]) continue;
               const cVal = grayMap[gIdx];
-              const lVal = grayMap[py * w + Math.max(0, px0 - 5)];
-              const rVal = grayMap[py * w + Math.min(w - 1, px0 + 5)];
-              const tVal = grayMap[Math.max(0, py - 5) * w + px0];
-              const bVal = grayMap[Math.min(h - 1, py + 5) * w + px0];
-              const bgAvg = (lVal + rVal + tVal + bVal) >> 2;
-              if (bgAvg - cVal < 12) continue;
+              // 좁은 균열(±5px)뿐 아니라 굵은 균열(±10~30px)도 배경 벽면을 만날 수 있게 여러 반지름으로 확인
+              let bgOk = false;
+              for (const rad of [5, 10, 18, 30]) {
+                const lVal = grayMap[py * w + Math.max(0, px0 - rad)];
+                const rVal = grayMap[py * w + Math.min(w - 1, px0 + rad)];
+                const tVal = grayMap[Math.max(0, py - rad) * w + px0];
+                const bVal = grayMap[Math.min(h - 1, py + rad) * w + px0];
+                const bgAvg = (lVal + rVal + tVal + bVal) >> 2;
+                if (bgAvg - cVal >= 12) { bgOk = true; break; }
+              }
+              if (!bgOk) continue;
               pts.push([px0, py]);
               if (px0 < minX) minX = px0; if (px0 > maxX) maxX = px0;
               if (py < minY) minY = py; if (py > maxY) maxY = py;
@@ -700,7 +786,7 @@
   }
 
   async function analyzeImage(img, autoZoom2x = false) {
-    if (phoneFacingFloor) return;
+    if (tiltCheckActive && phoneFacingFloor) return;
     const maxW = 900;
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
@@ -720,9 +806,7 @@
       const v = (r * 77 + g * 150 + b * 29) >> 8;
       grayMap[i] = v;
       const sat = Math.max(r, g, b) - Math.min(r, g, b);
-      if (sat <= 30 && !(g > r + 4 && g >= b) && !(v > 224 && b >= r) && v >= 30 && v <= 235) {
-        isConcrete[i] = 1;
-      }
+      if (isWallPixel(r, g, b, v, sat)) isConcrete[i] = 1;
     }
 
     const roiX1 = Math.round(w * 0.18);
@@ -732,6 +816,9 @@
 
     // 바닥·타일 오인식 제외 마스크 (타일 줄눈 격자 + 아스팔트 바닥 질감)
     const excludeMask = buildSurfaceExcludeMask(grayMap, w, h, isConcrete, roiX1, roiX2, roiY1, roiY2);
+
+    // 최대 균열 폭 측정용 어두운 영역 (주변 벽면 밝기의 62%, 최대 135보다 어두운 픽셀)
+    const widthDark = buildWidthDark(grayMap, w, h);
 
     const cracks = [];
     const crackMask = new Uint8Array(w * h);
@@ -769,9 +856,7 @@
           const v = (r * 77 + g * 150 + b * 29) >> 8;
           const sat = Math.max(r, g, b) - Math.min(r, g, b);
           tGray[i] = v;
-          if (sat <= 30 && !(g > r + 4 && g >= b) && !(v > 224 && b >= r) && v >= 30 && v <= 235) {
-            tConc[i] = 1;
-          }
+          if (isWallPixel(r, g, b, v, sat)) tConc[i] = 1;
         }
         for (let zy = 16; zy < zh - 16; zy += 2) {
           for (let zx = 16; zx < zw - 16; zx += 2) {
@@ -779,12 +864,18 @@
             if (!tConc[zi]) continue;
             const c = tGray[zi];
             let hit = false;
-            for (const d of [8, 16]) {
+            // 좁은 균열(8,16)뿐 아니라 굵고 넓은 균열도 잡도록 더 넓은 간격(32,48)까지 본다.
+            for (const d of [8, 16, 32, 48]) {
+              if (zx - d < 0 || zx + d >= zw || zy - d < 0 || zy + d >= zh) continue;
               if (!tConc[zi - d] || !tConc[zi + d] || !tConc[zi - d * zw] || !tConc[zi + d * zw]) continue;
               const b1 = tGray[zi - d], b2 = tGray[zi + d], b3 = tGray[zi - d * zw], b4 = tGray[zi + d * zw];
               const bg = (b1 + b2 + b3 + b4) >> 2;
               const wallSmooth = Math.max(Math.abs(b1 - b2), Math.abs(b3 - b4));
-              if (wallSmooth <= 30 && bg - c >= 12 && bg >= 80 && bg <= 232 && c < 188) { hit = true; break; }
+              const big = d >= 32;
+              const wsLim = big ? 30 + (d - 16) * 0.7 : 30;
+              const diffMin = big ? 24 : 12;
+              const cMax = big ? 130 : 188;
+              if (wallSmooth <= wsLim && bg - c >= diffMin && bg >= 80 && bg <= 232 && c < cMax) { hit = true; break; }
             }
             if (hit) {
               const ox = tx1 + Math.floor(zx / z);
@@ -834,8 +925,17 @@
         const bw = maxX - minX + 1, bh = maxY - minY + 1;
         const span = Math.hypot(bw, bh);
         const density = pts.length / (bw * bh);
-        if (pts.length >= 20 && span >= 26 && density < 0.16) {
-          cracks.push({ pts, minX, minY, maxX, maxY, span });
+        const elong = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+        if (pts.length >= 20 && span >= 26) {
+          // 기존: 희소한 대각선 조각(density<0.16). 굵고 넓은 균열은 밀도가 높으므로
+          // 길쭉한 모양(elong>=2.5)이고 어두운(<=110) 점 비율 30% 이상이면 받아들인다.
+          let keep = density < 0.16;
+          if (!keep && elong >= 2.5) {
+            let darkCnt = 0;
+            for (const p of pts) if (grayMap[p[1] * w + p[0]] <= 110) darkCnt++;
+            if (darkCnt / pts.length >= 0.3) keep = true;
+          }
+          if (keep) cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
     }
@@ -877,14 +977,84 @@
       });
     }
 
+    // 주변(31x31) 벽면 밝기의 62%(최대 135)보다 어두운 픽셀 = 균열 틈 영역
+    function buildWidthDark(gray, w, h) {
+      const sw = w + 1;
+      const S = new Float64Array(sw * (h + 1));
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        for (let x = 0; x < w; x++) {
+          rowSum += gray[y * w + x];
+          S[(y + 1) * sw + (x + 1)] = S[y * sw + (x + 1)] + rowSum;
+        }
+      }
+      const dark = new Uint8Array(w * h);
+      const R = 15;
+      for (let y = 0; y < h; y++) {
+        const ya = Math.max(0, y - R), yb = Math.min(h - 1, y + R);
+        for (let x = 0; x < w; x++) {
+          const xa = Math.max(0, x - R), xb = Math.min(w - 1, x + R);
+          const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
+          const bg = sum / ((yb - ya + 1) * (xb - xa + 1));
+          const th = Math.min(bg * 0.62, 135);
+          if (gray[y * w + x] < th) dark[y * w + x] = 1;
+        }
+      }
+      return dark;
+    }
+
+    // 통합된 균열 점들 중 '가장 넓은 지점'을 찾는다.
+    // 각 점에서 4방향(가로·세로·대각선 2개)으로 어두운 틈이 이어진 길이 중 가장 짧은 값 = 그 지점 균열 폭(px).
+    // 폭이 가장 큰 점의 중심 좌표(cx, cy)와 폭(px)을 돌려준다.
+    function measureWidest(pts, dark, w, h) {
+      const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+      const seen = new Set();
+      const cand = [];
+      for (const p of pts) {
+        const x = p[0] | 0, y = p[1] | 0;
+        const key = y * w + x;
+        if (!seen.has(key)) { seen.add(key); cand.push([x, y]); }
+      }
+      if (!cand.length) return null;
+      const MAXS = 700;
+      const step = cand.length > MAXS ? cand.length / MAXS : 1;
+      const total = Math.min(cand.length, MAXS);
+      let best = null;
+      for (let i = 0; i < total; i++) {
+        const pt = cand[Math.floor(i * step)];
+        const x = pt[0], y = pt[1];
+        if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+        if (!dark[y * w + x]) continue;
+        let minRun = 1e9, mdx = 1, mdy = 0, mF = 1, mB = 0;
+        for (const dd of DIRS) {
+          const dx = dd[0], dy = dd[1];
+          let f = 0, cx = x, cy = y;
+          while (cx >= 0 && cx < w && cy >= 0 && cy < h && dark[cy * w + cx]) {
+            cx += dx; cy += dy; f++;
+            if (f > 120) break;
+          }
+          let b = 0; cx = x - dx; cy = y - dy;
+          while (cx >= 0 && cx < w && cy >= 0 && cy < h && dark[cy * w + cx]) {
+            cx -= dx; cy -= dy; b++;
+            if (b > 120) break;
+          }
+          const run = f + b;
+          if (run < minRun) { minRun = run; mdx = dx; mdy = dy; mF = f; mB = b; }
+        }
+        if (!best || minRun > best.t) best = { t: minRun, x, y, dx: mdx, dy: mdy, b: mB, f: mF };
+      }
+      if (best) {
+        const sx = best.x - best.dx * best.b, sy = best.y - best.dy * best.b;
+        const ex = best.x + best.dx * (best.f - 1), ey = best.y + best.dy * (best.f - 1);
+        best.cx = Math.round((sx + ex) / 2);
+        best.cy = Math.round((sy + ey) / 2);
+      }
+      return best;
+    }
+
     function renderCracks(rawList, tag) {
       rawList.sort((a, b) => b.span - a.span);
-      const topCracks = rawList.slice(0, 5).map((c, idx) => {
-        const lenM = +(Math.max(0.35, (c.span / w) * 8.5)).toFixed(2);
-        const maxW = +(Math.min(2.2, Math.max(0.3, (c.pts.length / (c.span * 2.1)) * 0.45))).toFixed(1);
-        const pos = c.minY < h * 0.35 ? "상단부" : (c.minY < h * 0.7 ? "중단부" : "하단부");
-        return { ...c, id: idx + 1, lenM, maxW, pos };
-      });
+      const topCracks = rawList.slice(0, 5);
 
       ctx.fillStyle = "rgba(7, 13, 25, 0.28)";
       ctx.fillRect(0, 0, w, roiY1);
@@ -898,36 +1068,61 @@
       ctx.strokeRect(roiX1, roiY1, roiX2 - roiX1, roiY2 - roiY1);
       ctx.restore();
 
-      const placedBoxes = [];
+      const allPts = [];
+      ctx.fillStyle = "#ef4444";
       topCracks.forEach(c => {
-        const color = c.maxW >= 0.5 ? "#ef4444" : (c.maxW >= 0.3 ? "#f97316" : "#eab308");
-        ctx.fillStyle = color;
         c.pts.forEach(([px, py]) => {
           ctx.fillRect(px - 2, py - 2, 4, 4);
+          allPts.push([px, py]);
         });
-
-        const bx = Math.max(4, Math.min(w - 145, c.minX));
-        let by = Math.max(24, c.minY - 6);
-        for (let t = 0; t < 6; t++) {
-          const hit = placedBoxes.some(([ox, oy]) => Math.abs(ox - bx) < 138 && Math.abs(oy - by) < 22);
-          if (!hit) break;
-          by = Math.min(h - 10, by + 23);
-        }
-        placedBoxes.push([bx, by]);
-        ctx.fillStyle = "rgba(7, 13, 25, 0.9)";
-        ctx.fillRect(bx, by - 18, 138, 20);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(bx, by - 18, 138, 20);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`${c.lenM}m (${c.maxW}mm)`, bx + 6, by - 4);
       });
 
-      const totalLen = topCracks.reduce((s, c) => s + c.lenM, 0);
-      const maxWidth = topCracks.length ? Math.max(...topCracks.map(c => c.maxW)) : 0;
-      document.getElementById("kLen").textContent = `${totalLen.toFixed(1)}m`;
-      document.getElementById("kMax").textContent = `${maxWidth.toFixed(1)}mm`;
+      // 통합된 균열 전체에서 제일 넓은 지점과 최대 폭(mm) — 길이(m)는 표기하지 않는다.
+      const widest = allPts.length ? measureWidest(allPts, widthDark, w, h) : null;
+      const widthMm = widest ? +(widest.t * 500 / w).toFixed(1) : 0;
+      document.getElementById("kMax").textContent = `${(widthMm > 0 ? widthMm : 0).toFixed(1)}mm`;
+
+      if (widest && widthMm > 0) {
+        const cx = widest.cx, cy = widest.cy;
+        const fs = Math.max(13, Math.round(w / 42));
+        const ringR = Math.max(11, w / 80, widest.t * 0.75 + 6);
+        // 제일 넓은 지점 강조 원 (흰 테두리 + 빨간 링)
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, ringR + 2.5, 0, Math.PI * 2);
+        ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#ef4444"; ctx.stroke();
+
+        const label = `최대 폭 ${widthMm.toFixed(1)}mm`;
+        ctx.font = `bold ${fs}px sans-serif`;
+        const boxW = Math.ceil(ctx.measureText(label).width) + 16;
+        const boxH = fs + 10;
+        let side = 1;
+        let bx = cx + ringR + 18;
+        if (bx + boxW > w - 4) { bx = cx - ringR - 18 - boxW; side = -1; }
+        bx = Math.max(4, Math.min(w - boxW - 4, bx));
+        const by = Math.max(6, Math.min(h - boxH - 6, cy - boxH / 2));
+        // 지시선 (강조 원 → 라벨)
+        const lx = side > 0 ? bx : bx + boxW;
+        const ly = by + boxH / 2;
+        const vx = lx - cx, vy = ly - cy;
+        const vlen = Math.hypot(vx, vy) || 1;
+        const ax = cx + (vx / vlen) * ringR, ay = cy + (vy / vlen) * ringR;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lx, ly);
+        ctx.lineWidth = 4.5; ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lx, ly);
+        ctx.lineWidth = 2.2; ctx.strokeStyle = "#ef4444"; ctx.stroke();
+        // 라벨 박스
+        ctx.fillStyle = "rgba(7, 13, 25, 0.92)";
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.lineWidth = 2.5; ctx.strokeStyle = "#ef4444";
+        ctx.strokeRect(bx, by, boxW, boxH);
+        ctx.fillStyle = "#ffffff";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, bx + 8, by + boxH / 2 + 0.5);
+        ctx.restore();
+      }
+
       showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
     }
 
@@ -939,7 +1134,7 @@
         runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask),
         new Promise(res => setTimeout(() => res(null), 18000))
       ]);
-      if (phoneFacingFloor) return;
+      if (tiltCheckActive && phoneFacingFloor) return;
       if (modelCracks && modelCracks.length > 0) {
         const combined = [...cracks, ...modelCracks];
         const allPts = [];
@@ -974,10 +1169,13 @@
     img.src = src;
   }
 
-  function handleFile(f) {
+  // fromCamera=true: '📸 바로 촬영'(카메라)에서 온 사진 → 폰 기울기(바닥 향함) 검사·차단 적용
+  // fromCamera=false: '🖼️ 사진 불러오기'(저장된 사진·웹 사진) → 폰을 눕혀 들고 있어도 절대 차단하지 않음
+  function handleFile(f, fromCamera) {
     if (!f) return;
-    if (phoneFacingFloor) {
-      floorNoticeEl.style.display = "flex";
+    tiltCheckActive = !!fromCamera;
+    updateFloorNotice();
+    if (fromCamera && phoneFacingFloor) {
       showToast("바닥이 아닌 콘크리트 벽면을 비춰 주세요");
       return;
     }
@@ -1009,20 +1207,33 @@
     setTimeout(() => { document.title = prevTitle; }, 500);
   }
 
-  document.getElementById("btnCam").addEventListener("click", () => document.getElementById("camInput").click());
-  document.getElementById("btnFile").addEventListener("click", () => document.getElementById("fileInput").click());
+  document.getElementById("btnCam").addEventListener("click", () => {
+    tiltCheckActive = true;
+    updateFloorNotice();
+    document.getElementById("camInput").click();
+  });
+  document.getElementById("btnFile").addEventListener("click", () => {
+    tiltCheckActive = false;
+    updateFloorNotice();
+    document.getElementById("fileInput").click();
+  });
   document.getElementById("btnPrint").addEventListener("click", printReport);
-  document.getElementById("camInput").addEventListener("change", e => { handleFile(e.target.files[0]); e.target.value = ""; });
-  document.getElementById("fileInput").addEventListener("change", e => { handleFile(e.target.files[0]); e.target.value = ""; });
+  document.getElementById("camInput").addEventListener("change", e => { handleFile(e.target.files[0], true); e.target.value = ""; });
+  document.getElementById("fileInput").addEventListener("change", e => { handleFile(e.target.files[0], false); e.target.value = ""; });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  // 3) 폰 기울기 확인: 카메라가 바닥(아래)을 향하면 안내 문구를 띄우고 스캔을 억제한다.
+  // 3) 폰 기울기 확인: '📸 바로 촬영'(카메라)일 때만 카메라가 바닥(아래)을 향하면 안내 문구를 띄우고 스캔을 억제한다.
+  //    '🖼️ 사진 불러오기'로 저장된·웹 사진을 분석할 때는 폰을 눕혀 들고 있어도 절대 차단하지 않는다(tiltCheckActive=false).
   //    별도 권한 요청 팝업은 띄우지 않는다 (팝업 없이 deviceorientation 이벤트가 오는 환경에서만 동작).
   let phoneFacingFloor = false;
+  let tiltCheckActive = true;
   const floorNoticeEl = document.getElementById("floorNotice");
+  function updateFloorNotice() {
+    floorNoticeEl.style.display = (tiltCheckActive && phoneFacingFloor) ? "flex" : "none";
+  }
   window.addEventListener("deviceorientation", e => {
     if (!e || typeof e.beta !== "number" || !isFinite(e.beta)) return;
     const b = e.beta;
@@ -1030,7 +1241,7 @@
     const down = Math.abs(g) <= 35 && (Math.abs(b) <= 35 || Math.abs(b) >= 145);
     if (down === phoneFacingFloor) return;
     phoneFacingFloor = down;
-    floorNoticeEl.style.display = down ? "flex" : "none";
+    updateFloorNotice();
   });
 
   // 사진 영역 전용 핀치 줌·드래그 이동
