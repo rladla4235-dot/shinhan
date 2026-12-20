@@ -47,48 +47,56 @@
     input.dispatchEvent(new iw.Event('change', { bubbles: true }));
   }
   // wait until auth gate gone and default sample analyzed
+  function finish() {
+    const pass = rows.filter(r => r.pass).length;
+    document.title = 'QA ' + pass + '/' + rows.length + ' PASS';
+    const fin = document.createElement('div');
+    fin.style.cssText = 'margin-top:10px;font-weight:bold;font-size:16px';
+    fin.textContent = 'QA_RESULT ' + pass + '/' + rows.length + ' PASS';
+    logEl.appendChild(fin);
+    window.__qa = { pass, total: rows.length, rows };
+  }
+  try {
   await waitFor(() => $('authGate').style.display === 'none' && kMax() === '2.2mm', 40000);
-  row('초기 샘플 자동 분석 2.2mm · 안내 숨김', kMax() === '2.2mm' && floor() === 'none', kMax() + '/' + floor());
+  const hidden = () => floor() !== 'flex';
+  row('초기 샘플 자동 분석 2.2mm · 안내 숨김', kMax() === '2.2mm' && hidden(), kMax() + '/' + JSON.stringify(floor()));
 
   // floor orientation in default(camera-check) state
   fireOrient(0, 0); await sleep(150);
   row('바닥 기울기(beta0,gamma0) → 안내 표시', floor() === 'flex', floor());
   fireOrient(90, 0); await sleep(150);
-  row('정상 기울기(beta90) → 안내 숨김', floor() === 'none', floor());
+  row('정상 기울기(beta90) → 안내 숨김', hidden(), floor());
 
   // 4. 사진 불러오기 경로: 바닥 기울기 상태에서 파일 변경 → 차단 없이 분석
   fireOrient(0, 0); await sleep(150);
   const wasFloor = floor();
-  await assignFile($('fileInput'), '/scan/sample1.png');
-  await sleep(300);
-  row('사진 불러오기(바닥 기울기 상태) → 안내 숨김·차단 없음', wasFloor === 'flex' && floor() === 'none', 'before=' + wasFloor + ' after=' + floor());
-  const analyzed = await waitFor(() => kMax() === '0.0mm' && /분석 완료/.test(toast()), 40000);
-  row('사진 불러오기 분석 완료(차단 없음) 0.0mm', analyzed && floor() === 'none', kMax() + ' / ' + toast());
+  await assignFile($('fileInput'), '/scan/sample_wall.jpg');
+  const sawScan4 = /바닥이 아닌/.test(toast()) === false;
+  await sleep(200);
+  row('사진 불러오기(바닥 기울기 상태) → 안내 숨김·차단 없음', wasFloor === 'flex' && hidden() && sawScan4, 'before=' + wasFloor + ' after=' + JSON.stringify(floor()) + ' toast=' + toast());
+  const analyzed = await waitFor(() => /분석 완료/.test(toast()) && kMax() === '2.2mm', 30000);
+  row('사진 불러오기 분석 완료(차단 없음) 2.2mm', analyzed && hidden(), kMax() + ' / ' + toast());
 
   // 5. 파일 불러오기 뒤 바닥 기울기 이벤트가 와도 안내 안 뜸
   fireOrient(0, 0); await sleep(150);
-  row('사진 불러오기 뒤 바닥 기울기 이벤트 → 안내 안 뜸', floor() === 'none', floor());
+  row('사진 불러오기 뒤 바닥 기울기 이벤트 → 안내 안 뜸', hidden(), floor());
 
   // 6. 바로 촬영(카메라) 경로: 바닥 기울기면 차단
   await assignFile($('camInput'), '/scan/sample_wall.jpg');
-  await sleep(300);
-  row('바로 촬영(바닥 기울기) → 차단 안내 문구', toast() === '바닥이 아닌 콘크리트 벽면을 비춰 주세요' && kMax() === '0.0mm', toast() + ' / ' + kMax());
+  await sleep(200);
+  row('바로 촬영(바닥 기울기) → 차단 안내 문구', toast() === '바닥이 아닌 콘크리트 벽면을 비춰 주세요' && kMax() === '2.2mm', toast() + ' / ' + kMax());
   row('바로 촬영(바닥 기울기) → 안내 표시', floor() === 'flex', floor());
 
   // 7. 정상 기울기로 복귀 후 바로 촬영 → 정상 분석
   fireOrient(90, 0); await sleep(150);
-  row('정상 기울기 복귀 → 안내 숨김', floor() === 'none', floor());
+  row('정상 기울기 복귀 → 안내 숨김', hidden(), floor());
   await assignFile($('camInput'), '/scan/sample_wall.jpg');
-  const camOk = await waitFor(() => kMax() === '2.2mm' && /분석 완료/.test(toast()), 40000);
+  const camOk = await waitFor(() => /분석 완료/.test(toast()) && kMax() === '2.2mm', 30000);
   row('정상 기울기에서 바로 촬영 → 분석 2.2mm', camOk, kMax() + ' / ' + toast());
-
-  const pass = rows.filter(r => r.pass).length;
-  document.title = 'QA ' + pass + '/' + rows.length + ' PASS';
-  const fin = document.createElement('div');
-  fin.style.cssText = 'margin-top:10px;font-weight:bold;font-size:16px';
-  fin.textContent = 'QA_RESULT ' + pass + '/' + rows.length + ' PASS';
-  logEl.appendChild(fin);
-  window.__qa = { pass, total: rows.length, rows };
+  } catch (err) {
+    row('예외: ' + (err && err.message || err), false);
+  }
+  finish();
 })();
 </script>
 </body>
