@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>scan tilt test</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #111; color: #fff; font-family: sans-serif; }
+  #status { padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.5; background: #0b1426; white-space: pre-wrap; min-height: 150px; }
+  iframe { display: block; width: 100%; height: 620px; border: 0; background: #000; }
+</style>
+</head>
+<body>
+<div id="status">starting...</div>
+<iframe id="f"></iframe>
+<script>
+(async () => {
+  const statusEl = document.getElementById("status");
+  const lines = [];
+  function log(ok, msg) { lines.push((ok ? "PASS" : "FAIL") + " · " + msg); statusEl.textContent = lines.join("\n"); }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fr = document.getElementById("f");
+  const loaded = new Promise(r => fr.addEventListener("load", r, { once: true }));
+  fr.src = "./index.html?tilt_test=1";
+  await loaded;
+  const w = fr.contentWindow, d = fr.contentDocument;
+  const notice = () => d.getElementById("floorNotice");
+  const noticed = () => w.getComputedStyle(notice()).display === "flex";
+  const kMax = () => d.getElementById("kMax").textContent;
+  const toast = () => d.getElementById("toast").textContent;
+  function fire(beta, gamma) {
+    let ev;
+    try { ev = new w.DeviceOrientationEvent("deviceorientation", { alpha: 0, beta, gamma }); }
+    catch (e) { ev = new w.Event("deviceorientation"); Object.defineProperty(ev, "beta", { value: beta }); Object.defineProperty(ev, "gamma", { value: gamma }); }
+    w.dispatchEvent(ev);
+  }
+  async function pickFile(name, which) {
+    const blob = await fetch(name).then(r => r.blob());
+    const file = new File([blob], name, { type: "image/jpeg" });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    const inp = d.getElementById(which);   // fileInput = 사진 불러오기, camInput = 바로 촬영
+    inp.files = dt.files;
+    inp.dispatchEvent(new w.Event("change", { bubbles: true }));
+  }
+  async function waitKMax(expected, ms) {
+    let waited = 0;
+    while (kMax() !== expected && waited < ms) { await sleep(300); waited += 300; }
+    return kMax() === expected;
+  }
+  // 1) 초기 샘플 분석 완료 대기 (sample_wall → 2.2mm)
+  await waitKMax("2.2mm", 20000);
+  log(kMax() === "2.2mm", "1. 초기 샘플(sample_wall) 자동 분석 → " + kMax());
+  log(noticed() === false, "2. 초기 상태 안내 숨김");
+
+  // 2) 카메라 모드 기본 상태에서 바닥 기울기(beta 0, gamma 0) → 안내 표시
+  fire(0, 0); await sleep(120);
+  log(noticed() === true, "3. 바닥 기울기(beta 0, gamma 0) → 안내 표시");
+  log(notice().textContent === "바닥이 아닌 콘크리트 벽면을 비춰 주세요", "4. 안내 문구 정확");
+  fire(180, 0); await sleep(120);
+  log(noticed() === true, "5. 뒤집어 바닥(beta 180, gamma 0) → 안내 표시");
+  fire(0, 0); await sleep(120);
+
+  // 3) 바닥 기울기 상태에서 '🖼️ 사진 불러오기'(fileInput) → 절대 차단하지 않음, 정상 분석
+  await pickFile("./__test_newcrack.jpg", "fileInput");
+  await sleep(300);
+  log(noticed() === false, "6. 사진 불러오기 중 바닥 기울기 안내 숨김");
+  await waitKMax("13.2mm", 20000);
+  log(kMax() === "13.2mm", "7. 바닥 기울기 상태에서 사진 불러오기 → 정상 분석 " + kMax() + " (새 웹 균열 사진)");
+  fire(0, 0); await sleep(120);
+  log(noticed() === false, "8. 사진 불러오기 뒤 바닥 기울기 이벤트가 와도 안내 안 뜸");
+
+  // 4) 바닥 기울기 상태에서 '📸 바로 촬영'(camInput) → 차단 + 안내
+  await pickFile("./__test_tile.jpg", "camInput");
+  await sleep(300);
+  const t1 = toast();
+  log(noticed() === true, "9. 바로 촬영(카메라)은 바닥 기울기에서 안내 표시");
+  log(t1 === "바닥이 아닌 콘크리트 벽면을 비춰 주세요", "10. 바로 촬영 차단 toast 정확: " + t1);
+  await sleep(1500);
+  log(kMax() === "13.2mm", "11. 바로 촬영 차단되어 결과 유지 " + kMax());
+
+  // 5) 정상 기울기 복귀 → 안내 숨김, 바로 촬영 허용(타일 → 0.0mm)
+  fire(90, 0); await sleep(120);
+  log(noticed() === false, "12. 정상 기울기(beta 90) 복귀 → 안내 숨김");
+  await pickFile("./__test_tile.jpg", "camInput");
+  await waitKMax("0.0mm", 15000);
+  log(kMax() === "0.0mm", "13. 정상 기울기에서 바로 촬영(타일) → 스캔 진행 " + kMax());
+
+  // 6) 다시 카메라 + 바닥 → 안내 표시
+  fire(0, 0); await sleep(120);
+  log(noticed() === true, "14. 카메라 모드에서 다시 바닥 기울기 → 안내 표시");
+  fire(90, 0); await sleep(120);
+  log(noticed() === false, "15. 최종 정상 기울기 → 안내 숨김");
+
+  document.title = "DONE " + lines.filter(l => l.startsWith("PASS")).length + "/" + lines.length;
+  statusEl.textContent = lines.join("\n") + "\n\n[TEST DONE] " + lines.filter(l => l.startsWith("PASS")).length + "/" + lines.length;
+})();
+</script>
+</body>
+</html>
