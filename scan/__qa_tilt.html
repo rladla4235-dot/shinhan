@@ -26,7 +26,7 @@
     while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch (e) {} await sleep(step); }
     return false;
   }
-  await new Promise(r => { if (fr.contentDocument && fr.contentDocument.readyState === 'complete') r(); else fr.onload = r; });
+  await waitFor(() => { const d = fr.contentDocument; return d && d.readyState === 'complete' && d.getElementById('authGate') && d.getElementById('kMax'); }, 40000);
   const iw = fr.contentWindow, idoc = fr.contentDocument;
   const $ = id => idoc.getElementById(id);
   const activeEl = () => (idoc.activeElement && idoc.activeElement.id) || '';
