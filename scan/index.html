@@ -677,6 +677,131 @@
   const DARK_CON_MIN = 40;      // 실제 어두운 균열 픽셀의 평균 대비 최소값
   const DARK_FRAC_MIN = 0.2;    // 전체 점 중 실제 어두운 균열 픽셀 비율 최소값
 
+  // 벽면 장면 검증 기준 (2026-12-21): 콘크리트 외벽만 담긴 고른 화면일 때만 균열 검출을 허용한다.
+  // 하늘·나무·차량·가구·창틀 등 잡다한 물건이 섞인 복합 화면은 이 검증에서 걸러진다.
+  const WALL_ROI_MIN_RATIO = 0.70;         // ROI 안 isWallPixel 통과 벽면 픽셀 비율 최소
+  const WALL_HUE_SPREAD_MAX = 12;           // 비균열 벽면의 색상(Hue) 퍼짐 최대(도) — 알록달록한 장면 차단
+  const WALL_EDGE_FRAC_MAX = 0.16;          // 비균열 벽면에서 밝기 차 18 이상인 경계 비율 최대 — 복잡한 질감 차단
+  const WALL_BLK_DIFF_MEAN_MAX = 12;        // 이웃 16px 블록 평균 색 차이 최대
+  const WALL_BLK_DIFF_BIG_FRAC_MAX = 0.15;  // 색 차이 18 이상인 이웃 블록 쌍 비율 최대
+
+  // 스캔 ROI의 벽면 비율과 비균열 벽면의 색상·질감 균일도를 확인한다.
+  // - 벽면 비율: ROI 안에서 isWallPixel(현재 isConcrete)을 통과한 픽셀 비율 >= 70%
+  // - 비균열 벽면: isConcrete && 밝기 60~240(깊은 균열 틈·흰 하늘 제외)
+  // - 색상 균일도: 채도 20 이상인 비균열 벽면 픽셀들의 원형 Hue 퍼짐(도)
+  // - 질감 균일도: 16px 블록 평균 색의 이웃 블록 차이, 밝기 경계(차 18 이상) 비율
+  function evaluateWallScene(gray, data, isConcrete, w, h, roiX1, roiX2, roiY1, roiY2) {
+    const rw = roiX2 - roiX1, rh = roiY2 - roiY1;
+    const qual = new Uint8Array(w * h);
+    let total = 0, wallCnt = 0, qualCnt = 0;
+    let hueCos = 0, hueSin = 0, hueN = 0;
+    for (let y = roiY1; y < roiY2; y++) {
+      for (let x = roiX1; x < roiX2; x++) {
+        const i = y * w + x;
+        total++;
+        if (isConcrete[i]) wallCnt++;
+        const v = gray[i];
+        if (!isConcrete[i] || v < 60 || v > 240) continue;
+        qual[i] = 1;
+        qualCnt++;
+        const p = i * 4;
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const sat = mx - mn;
+        if (sat >= 20) {
+          let hue;
+          if (mx === r) hue = ((g - b) / sat) % 6;
+          else if (mx === g) hue = (b - r) / sat + 2;
+          else hue = (r - g) / sat + 4;
+          hue *= 60;
+          if (hue < 0) hue += 360;
+          const rad = hue * Math.PI / 180;
+          hueCos += Math.cos(rad); hueSin += Math.sin(rad); hueN++;
+        }
+      }
+    }
+    const wallRatio = total ? wallCnt / total : 0;
+    let hueSpread = 0;
+    if (hueN >= 50) {
+      const R = Math.min(1, Math.hypot(hueCos, hueSin) / hueN);
+      hueSpread = Math.sqrt(-2 * Math.log(Math.max(R, 1e-9))) * 180 / Math.PI;
+    }
+    // 밝기 경계 비율 (가로·세로로 이웃한 비균열 벽면 픽셀 쌍)
+    let ePairs = 0, eHits = 0;
+    for (let y = roiY1; y < roiY2; y++) {
+      for (let x = roiX1; x < roiX2 - 1; x++) {
+        const i = y * w + x;
+        if (qual[i] && qual[i + 1]) { ePairs++; if (Math.abs(gray[i + 1] - gray[i]) >= 18) eHits++; }
+      }
+    }
+    for (let y = roiY1; y < roiY2 - 1; y++) {
+      for (let x = roiX1; x < roiX2; x++) {
+        const i = y * w + x;
+        if (qual[i] && qual[i + w]) { ePairs++; if (Math.abs(gray[i + w] - gray[i]) >= 18) eHits++; }
+      }
+    }
+    const edgeFrac = ePairs ? eHits / ePairs : 0;
+    // 16px 블록별 비균열 벽면 평균 색 → 이웃 블록과의 색 차이
+    const BS = 16, bnX = Math.floor(rw / BS), bnY = Math.floor(rh / BS);
+    const blkR = new Float32Array(bnX * bnY), blkG = new Float32Array(bnX * bnY), blkB = new Float32Array(bnX * bnY);
+    const blkN = new Int32Array(bnX * bnY);
+    for (let by = 0; by < bnY; by++) {
+      const y0 = roiY1 + by * BS;
+      for (let bx = 0; bx < bnX; bx++) {
+        const x0 = roiX1 + bx * BS;
+        let sr = 0, sg = 0, sb = 0, n = 0;
+        for (let yy = y0; yy < y0 + BS; yy++) {
+          for (let xx = x0; xx < x0 + BS; xx++) {
+            const i = yy * w + xx;
+            if (!qual[i]) continue;
+            const p = i * 4;
+            sr += data[p]; sg += data[p + 1]; sb += data[p + 2]; n++;
+          }
+        }
+        const bi = by * bnX + bx;
+        blkN[bi] = n;
+        if (n > 0) { blkR[bi] = sr / n; blkG[bi] = sg / n; blkB[bi] = sb / n; }
+      }
+    }
+    const minBlkN = BS * BS * 0.5;
+    let dPairs = 0, dSum = 0, dBig = 0;
+    for (let by = 0; by < bnY; by++) {
+      for (let bx = 0; bx < bnX; bx++) {
+        const bi = by * bnX + bx;
+        if (blkN[bi] < minBlkN) continue;
+        const nb1 = bx + 1 < bnX ? bi + 1 : -1;
+        const nb2 = by + 1 < bnY ? bi + bnX : -1;
+        for (let k = 0; k < 2; k++) {
+          const nb = k === 0 ? nb1 : nb2;
+          if (nb < 0 || blkN[nb] < minBlkN) continue;
+          const diff = (Math.abs(blkR[bi] - blkR[nb]) + Math.abs(blkG[bi] - blkG[nb]) + Math.abs(blkB[bi] - blkB[nb])) / 3;
+          dPairs++; dSum += diff;
+          if (diff >= 18) dBig++;
+        }
+      }
+    }
+    const blkDiffMean = dPairs ? dSum / dPairs : 0;
+    const blkBigFrac = dPairs ? dBig / dPairs : 0;
+    const ok = wallRatio >= WALL_ROI_MIN_RATIO && hueSpread <= WALL_HUE_SPREAD_MAX &&
+      edgeFrac <= WALL_EDGE_FRAC_MAX && blkDiffMean <= WALL_BLK_DIFF_MEAN_MAX && blkBigFrac <= WALL_BLK_DIFF_BIG_FRAC_MAX;
+    return { ok, wallRatio, hueSpread, edgeFrac, blkDiffMean, blkBigFrac, qualCnt };
+  }
+
+  // 스캔 ROI 바깥 어둡게 + ROI 점선 테두리
+  function drawRoiOverlay(c, w, h, roiX1, roiY1, roiX2, roiY2) {
+    c.fillStyle = "rgba(7, 13, 25, 0.28)";
+    c.fillRect(0, 0, w, roiY1);
+    c.fillRect(0, roiY2, w, h - roiY2);
+    c.fillRect(0, roiY1, roiX1, roiY2 - roiY1);
+    c.fillRect(roiX2, roiY1, w - roiX2, roiY2 - roiY1);
+    c.save();
+    c.strokeStyle = "rgba(56, 189, 248, 0.75)";
+    c.lineWidth = 2;
+    c.setLineDash([6, 4]);
+    c.strokeRect(roiX1, roiY1, roiX2 - roiX1, roiY2 - roiY1);
+    c.restore();
+  }
+
   function buildGrayIntegral(gray, w, h) {
     const sw = w + 1;
     const S = new Float64Array(sw * (h + 1));
@@ -911,6 +1036,16 @@
     const roiX2 = Math.round(w * 0.88);
     const roiY1 = Math.round(h * 0.12);
     const roiY2 = Math.round(h * 0.88);
+
+    // 벽면 장면 검증: ROI 벽면 비율 70% 이상 + 비균열 벽면 색상·질감 균일도 통과 시에만 검출 진행
+    const wallScene = evaluateWallScene(grayMap, data, isConcrete, w, h, roiX1, roiX2, roiY1, roiY2);
+    if (!wallScene.ok) {
+      drawRoiOverlay(ctx, w, h, roiX1, roiY1, roiX2, roiY2);
+      document.getElementById("kMax").textContent = "0.0mm";
+      showToast("콘크리트 외벽면이 충분히 보이지 않아 분석을 건너뜁니다");
+      if (autoZoom2x) setZoom(2);
+      return;
+    }
 
     // 바닥·타일 오인식 제외 마스크 (타일 줄눈 격자 + 아스팔트 바닥 질감)
     const excludeMask = buildSurfaceExcludeMask(grayMap, w, h, isConcrete, roiX1, roiX2, roiY1, roiY2);
@@ -1154,17 +1289,7 @@
       rawList.sort((a, b) => b.span - a.span);
       const topCracks = rawList.slice(0, 5);
 
-      ctx.fillStyle = "rgba(7, 13, 25, 0.28)";
-      ctx.fillRect(0, 0, w, roiY1);
-      ctx.fillRect(0, roiY2, w, h - roiY2);
-      ctx.fillRect(0, roiY1, roiX1, roiY2 - roiY1);
-      ctx.fillRect(roiX2, roiY1, w - roiX2, roiY2 - roiY1);
-      ctx.save();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.strokeRect(roiX1, roiY1, roiX2 - roiX1, roiY2 - roiY1);
-      ctx.restore();
+      drawRoiOverlay(ctx, w, h, roiX1, roiY1, roiX2, roiY2);
 
       const allPts = [];
       topCracks.forEach(c => {
