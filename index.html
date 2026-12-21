@@ -439,6 +439,32 @@
       flex: 0 0 auto;
     }
 
+    .btn-doc {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 50px;
+      padding: 0 20px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.38), 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-doc:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.5), 0 2px 6px rgba(0, 0, 0, 0.24);
+    }
+
+    .btn-doc svg {
+      flex: 0 0 auto;
+    }
+
     .btn-apply {
       display: inline-flex;
       align-items: center;
@@ -1479,7 +1505,7 @@
           <div class="hero-actions">
             <a href="tel:042-487-7704" class="btn-primary">📞 대표전화 042-487-7704</a>
             <a href="/apply/" class="btn-apply">📋 무료 현장진단 접수</a>
-            <a href="/shinhan-jimyungwon-2026.pdf" class="btn-ghost" target="_blank" rel="noopener">
+            <a href="/shinhan-jimyungwon-2026.pdf" class="btn-doc" target="_blank" rel="noopener">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h3"/></svg>
               공사도급지명원 (PDF)
             </a>
