@@ -1461,6 +1461,317 @@
       border-radius: 8px;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
     }
+
+    /* Real Project Cases (Before / After) — 특허증 섹션과 같은 반듯한 카드 프레임 */
+    .case-band {
+      padding: 64px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .case-title-accent {
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 8px;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 0.43em;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1.5px solid rgba(212, 107, 30, 0.42);
+      border-radius: 999px;
+      padding: 3px 11px 4px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 760px) {
+      .case-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid rgba(20, 34, 48, 0.18);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(11, 20, 30, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .case-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .case-head-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .case-no {
+      flex-shrink: 0;
+      font-family: "Barlow Condensed", "Pretendard", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f4b27c;
+      white-space: nowrap;
+    }
+
+    .case-cat {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .case-site {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      white-space: nowrap;
+    }
+
+    .case-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .case-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .case-pane {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e7ebef;
+      cursor: zoom-in;
+      font: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .case-pane img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.28s ease;
+    }
+
+    .case-pane:hover img {
+      transform: scale(1.04);
+    }
+
+    .case-pane:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .case-flag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .flag-before {
+      background: rgba(86, 97, 110, 0.93);
+    }
+
+    .flag-after {
+      background: rgba(212, 107, 30, 0.95);
+    }
+
+    .case-zoom-pill {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(11, 20, 30, 0.72);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+
+    .case-desc {
+      padding-left: 10px;
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .case-card {
+      cursor: default;
+    }
+
+    @media (max-width: 560px) {
+      .case-band { padding: 48px 0; }
+      .case-title-accent { margin-left: 6px; padding: 2px 9px 3px; }
+      .case-head { padding: 9px 12px; gap: 6px; }
+      .case-head-main { gap: 6px; }
+      .case-no { font-size: 11px; letter-spacing: 0.1em; }
+      .case-cat { font-size: 13.5px; }
+      .case-site { font-size: 10.5px; }
+      .case-body { padding: 10px; gap: 9px; }
+      .case-compare { padding: 4px; gap: 3px; border-radius: 10px; }
+      .case-pane { border-radius: 6px; }
+      .case-flag { top: 5px; left: 5px; padding: 2px 6px; font-size: 10px; border-radius: 5px; }
+      .case-zoom-pill { display: none; }
+      .case-desc { font-size: 12.5px; padding-left: 8px; }
+    }
+
+    .case-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(8, 14, 21, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .case-modal.open {
+      display: flex;
+    }
+
+    .case-modal-box {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 1080px;
+      width: 100%;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .case-modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .case-modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .case-modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px 0;
+    }
+
+    .case-modal-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .case-modal-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .case-modal-body {
+      padding: 12px 16px;
+      background: #0e151d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .case-modal-body img {
+      max-width: 100%;
+      max-height: 64vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .case-modal-caption {
+      padding: 10px 16px 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    @media (max-width: 560px) {
+      .case-modal { padding: 10px; }
+      .case-modal-head { padding: 10px 12px; }
+      .case-modal-title { font-size: 13.5px; }
+      .case-modal-tabs { padding: 8px 12px 0; }
+      .case-modal-body { padding: 10px 12px; }
+      .case-modal-body img { max-height: 58vh; }
+      .case-modal-caption { padding: 8px 12px 12px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -1754,6 +2065,135 @@
         <div class="patent-modal-body">
           <img id="patentModalImg" src="" alt="특허증 원본" />
         </div>
+      </div>
+    </div>
+
+    <section id="cases" class="case-band">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">REAL PROJECTS · BEFORE &amp; AFTER</div>
+          <h2 class="section-title">실제 시공사례<span class="case-title-accent">시공 전 · 후</span></h2>
+          <p class="section-sub">직접 시공한 현장의 실제 사진입니다. 공종별 대표 사진을 좌(시공 전)·우(시공 후)로 반듯하게 정리했습니다. 사진을 누르면 크게 보실 수 있습니다.</p>
+        </div>
+
+        <div class="case-grid" id="caseGrid">
+          <article class="case-card" data-case="repaint">
+            <div class="case-head">
+              <div class="case-head-main">
+                <span class="case-no">CASE 01</span>
+                <span class="case-cat">외벽 재도장</span>
+              </div>
+              <span class="case-site">한밭가든아파트</span>
+            </div>
+            <div class="case-body">
+              <div class="case-compare">
+                <button type="button" class="case-pane" onclick="openCaseModal('repaint', 'before')" aria-label="한밭가든아파트 외벽 재도장 시공 전 사진 크게 보기">
+                  <img src="images/cases/repaint-before.webp" width="1200" height="900" alt="한밭가든아파트 106동 외벽 재도장 시공 전 모습" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-before">시공 전</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+                <button type="button" class="case-pane" onclick="openCaseModal('repaint', 'after')" aria-label="한밭가든아파트 외벽 재도장 시공 후 사진 크게 보기">
+                  <img src="images/cases/repaint-after.webp" width="1200" height="900" alt="한밭가든아파트 101동과 단지 외벽 재도장 완공 모습" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-after">시공 후</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+              </div>
+              <p class="case-desc">노후 외벽(106동) 시공 전 → 단지 전체 재도장 완공(101동)</p>
+            </div>
+          </article>
+
+          <article class="case-card" data-case="epoxy">
+            <div class="case-head">
+              <div class="case-head-main">
+                <span class="case-no">CASE 02</span>
+                <span class="case-cat">지하주차장 에폭시</span>
+              </div>
+              <span class="case-site">첫마을5단지</span>
+            </div>
+            <div class="case-body">
+              <div class="case-compare">
+                <button type="button" class="case-pane" onclick="openCaseModal('epoxy', 'before')" aria-label="첫마을5단지 지하주차장 에폭시 시공 전 사진 크게 보기">
+                  <img src="images/cases/epoxy-before.webp" width="1200" height="900" alt="첫마을5단지 지하주차장 에폭시 시공 전 바닥 균열과 박리" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-before">시공 전</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+                <button type="button" class="case-pane" onclick="openCaseModal('epoxy', 'after')" aria-label="첫마을5단지 지하주차장 에폭시 시공 후 사진 크게 보기">
+                  <img src="images/cases/epoxy-after.webp" width="1200" height="900" alt="첫마을5단지 지하주차장 컬러 에폭시 완공 모습" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-after">시공 후</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+              </div>
+              <p class="case-desc">바닥 균열·박리(시공 전) → 구역별 컬러 에폭시 완공(시공 후)</p>
+            </div>
+          </article>
+
+          <article class="case-card" data-case="waterproof">
+            <div class="case-head">
+              <div class="case-head-main">
+                <span class="case-no">CASE 03</span>
+                <span class="case-cat">옥상 우레탄 방수</span>
+              </div>
+              <span class="case-site">동일 위치 전·후</span>
+            </div>
+            <div class="case-body">
+              <div class="case-compare">
+                <button type="button" class="case-pane" onclick="openCaseModal('waterproof', 'before')" aria-label="아파트 옥상 우레탄 방수 시공 전 사진 크게 보기">
+                  <img src="images/cases/waterproof-before.webp" width="1200" height="900" alt="아파트 옥상 우레탄 방수 시공 전 노후 바닥" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-before">시공 전</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+                <button type="button" class="case-pane" onclick="openCaseModal('waterproof', 'after')" aria-label="아파트 옥상 우레탄 방수 시공 후 사진 크게 보기">
+                  <img src="images/cases/waterproof-after.webp" width="1200" height="900" alt="아파트 옥상 우레탄 방수 시공 후 방수층 완공 모습" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-after">시공 후</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+              </div>
+              <p class="case-desc">같은 위치·같은 방향에서 촬영한 시공 전 ↔ 시공 후</p>
+            </div>
+          </article>
+
+          <article class="case-card" data-case="crack">
+            <div class="case-head">
+              <div class="case-head-main">
+                <span class="case-no">CASE 04</span>
+                <span class="case-cat">외벽 균열·누수 보수</span>
+              </div>
+              <span class="case-site">세종첫마을5단지</span>
+            </div>
+            <div class="case-body">
+              <div class="case-compare">
+                <button type="button" class="case-pane" onclick="openCaseModal('crack', 'before')" aria-label="세종첫마을5단지 외벽 균열·누수 보수 시공 전 사진 크게 보기">
+                  <img src="images/cases/crack-before.webp" width="1200" height="900" alt="세종첫마을5단지 516동 1303호 안방누수 외벽 균열 시공 전" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-before">시공 전</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+                <button type="button" class="case-pane" onclick="openCaseModal('crack', 'after')" aria-label="세종첫마을5단지 외벽 균열·누수 보수 시공 후 사진 크게 보기">
+                  <img src="images/cases/crack-after.webp" width="1200" height="900" alt="세종첫마을5단지 516동 1303호 안방누수 외벽 균열 보수 완료" loading="lazy" decoding="async" />
+                  <span class="case-flag flag-after">시공 후</span>
+                  <span class="case-zoom-pill">확대</span>
+                </button>
+              </div>
+              <p class="case-desc">516동 1303호 안방누수 부위 균열 보수 (2026.10.06)</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="case-modal" id="caseModal" onclick="if(event.target===this) closeCaseModal()" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle">
+      <div class="case-modal-box">
+        <div class="case-modal-head">
+          <div class="case-modal-title" id="caseModalTitle">시공사례 상세보기</div>
+          <button type="button" class="patent-modal-close" onclick="closeCaseModal()" aria-label="닫기">×</button>
+        </div>
+        <div class="case-modal-tabs" id="caseModalTabs">
+          <button type="button" class="case-modal-tab" data-stage="before" onclick="setCaseStage('before')">시공 전</button>
+          <button type="button" class="case-modal-tab" data-stage="after" onclick="setCaseStage('after')">시공 후</button>
+        </div>
+        <div class="case-modal-body">
+          <img id="caseModalImg" src="" alt="" />
+        </div>
+        <div class="case-modal-caption" id="caseModalCaption"></div>
       </div>
     </div>
 
@@ -2221,6 +2661,78 @@
     function closePatentModal() {
       document.getElementById('patentModal').classList.remove('open');
     }
+
+    const CASE_PHOTOS = {
+      repaint: {
+        title: '한밭가든아파트 외벽 재도장',
+        caption: '노후 외벽(106동) 시공 전 → 단지 전체 재도장 완공(101동)',
+        before: 'images/cases/repaint-before.webp',
+        after: 'images/cases/repaint-after.webp',
+        beforeAlt: '한밭가든아파트 106동 외벽 재도장 시공 전 모습',
+        afterAlt: '한밭가든아파트 101동과 단지 외벽 재도장 완공 모습'
+      },
+      epoxy: {
+        title: '첫마을5단지 지하주차장 에폭시 도장',
+        caption: '바닥 균열·박리(시공 전) → 구역별 컬러 에폭시 완공(시공 후)',
+        before: 'images/cases/epoxy-before.webp',
+        after: 'images/cases/epoxy-after.webp',
+        beforeAlt: '첫마을5단지 지하주차장 에폭시 시공 전 바닥 균열과 박리',
+        afterAlt: '첫마을5단지 지하주차장 컬러 에폭시 완공 모습'
+      },
+      waterproof: {
+        title: '아파트 옥상 우레탄 방수 (동일 위치 전·후)',
+        caption: '같은 위치·같은 방향에서 촬영한 시공 전 ↔ 시공 후',
+        before: 'images/cases/waterproof-before.webp',
+        after: 'images/cases/waterproof-after.webp',
+        beforeAlt: '아파트 옥상 우레탄 방수 시공 전 노후 바닥',
+        afterAlt: '아파트 옥상 우레탄 방수 시공 후 방수층 완공 모습'
+      },
+      crack: {
+        title: '세종첫마을5단지 외벽 균열·누수 보수',
+        caption: '516동 1303호 안방누수 부위 균열 보수 (2026.10.06)',
+        before: 'images/cases/crack-before.webp',
+        after: 'images/cases/crack-after.webp',
+        beforeAlt: '세종첫마을5단지 516동 1303호 안방누수 외벽 균열 시공 전',
+        afterAlt: '세종첫마을5단지 516동 1303호 안방누수 외벽 균열 보수 완료'
+      }
+    };
+    let currentCaseKey = 'repaint';
+    let currentCaseStage = 'before';
+
+    function openCaseModal(key, stage) {
+      if (!CASE_PHOTOS[key]) return;
+      currentCaseKey = key;
+      document.getElementById('caseModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setCaseStage(stage === 'after' ? 'after' : 'before');
+    }
+
+    function setCaseStage(stage) {
+      const c = CASE_PHOTOS[currentCaseKey];
+      if (!c) return;
+      currentCaseStage = stage;
+      const img = document.getElementById('caseModalImg');
+      img.src = stage === 'before' ? c.before : c.after;
+      img.alt = stage === 'before' ? c.beforeAlt : c.afterAlt;
+      document.getElementById('caseModalTitle').textContent =
+        (stage === 'before' ? '시공 전' : '시공 후') + ' · ' + c.title;
+      document.getElementById('caseModalCaption').textContent = c.caption;
+      document.querySelectorAll('.case-modal-tab').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-stage') === stage);
+      });
+    }
+
+    function closeCaseModal() {
+      document.getElementById('caseModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const m = document.getElementById('caseModal');
+        if (m && m.classList.contains('open')) closeCaseModal();
+      }
+    });
 
     renderPatents('all');
 
