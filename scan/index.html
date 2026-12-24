@@ -203,6 +203,15 @@
     }
     .kpi strong { display: block; font-size: 19px; font-weight: 800; color: #fff; }
     .kpi span { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-note {
+      margin: -4px 2px 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: center;
+      word-break: keep-all;
+    }
 
     .list-title {
       font-size: 13px;
@@ -268,22 +277,27 @@
     }
     .print-only-meta strong { font-size: 16px; color: #0f172a; display: block; }
 
+    /* 토스트는 캔버스 영역 안쪽 하단에 띄워 아래 '최대 폭' 숫자 카드를 가리지 않는다 */
     .toast {
-      position: fixed;
-      bottom: 24px;
+      position: absolute;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
       border: 1px solid var(--accent);
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 99px;
+      padding: 9px 16px;
+      border-radius: 14px;
       font-size: 13px;
       font-weight: 800;
-      z-index: 99;
+      line-height: 1.35;
+      text-align: center;
+      z-index: 30;
       display: none;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      white-space: nowrap;
+      max-width: calc(100% - 16px);
+      word-break: keep-all;
+      pointer-events: none;
     }
 
     @media print {
@@ -298,6 +312,7 @@
       .canvas-wrap { background: #fff !important; border: 1px solid #cbd5e1; }
       #scanCanvas { transform: none !important; max-height: 460px; object-fit: contain; }
       .kpi, .c-row { background: #f8fafc !important; color: #000 !important; border-color: #cbd5e1 !important; }
+      .kpi-note { color: #334155 !important; }
       .kpi strong { color: #0f172a !important; }
       .crack-list { max-height: none; overflow: visible; }
       .footer-box { color: #334155 !important; }
@@ -342,6 +357,7 @@
         </div>
         <div class="floor-notice" id="floorNotice">바닥이 아닌 콘크리트 벽면을 비춰 주세요</div>
         <canvas id="scanCanvas"></canvas>
+        <div class="toast" id="toast"></div>
       </div>
     </section>
 
@@ -349,6 +365,7 @@
       <div class="kpi-grid">
         <div class="kpi"><strong id="kMax">0.0mm</strong><span>최대 폭</span></div>
       </div>
+      <div class="kpi-note" id="kNote" style="display:none;"></div>
 
       <div class="footer-box">
         <span>신한건설산업주식회사</span>
@@ -356,8 +373,6 @@
       </div>
     </aside>
   </main>
-
-  <div class="toast" id="toast"></div>
 
   <div id="authGate" style="position:fixed;inset:0;z-index:999;background:rgba(7,13,25,0.98);display:flex;align-items:center;justify-content:center;padding:18px;">
     <div style="background:#0f172a;border:1px solid #253659;border-radius:16px;padding:26px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
@@ -386,6 +401,16 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
   }
+
+  // '최대 폭' 숫자 카드 아래 원인·다음 행동 안내 (0.0mm일 때 무엇을 하면 되는지)
+  function setKpiNote(msg) {
+    const el = document.getElementById("kNote");
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.style.display = "block"; }
+    else { el.textContent = ""; el.style.display = "none"; }
+  }
+  const NOTE_NOT_FOUND = "뚜렷한 균열이 검출되지 않았습니다 · 30~50cm 근접·정면 촬영 권장";
+  const NOTE_NOT_WALL = "콘크리트 외벽면이 충분히 보이지 않습니다 · 벽면을 정면으로 비춰 주세요";
 
   let ortSession = null;
   let ortLoading = null;
@@ -815,14 +840,35 @@
     return S;
   }
 
-  // 31x31(반지름 15) 주변 벽면 평균 밝기보다 이 픽셀이 얼마나 어두운지 (명암 대비)
-  function localContrast(gray, S, w, h, x, y) {
-    const sw = w + 1, R = 15;
+  // (2R+1)x(2R+1) 주변 벽면 평균 밝기보다 이 픽셀이 얼마나 어두운지 (명암 대비)
+  function localContrastR(gray, S, w, h, x, y, R) {
+    const sw = w + 1;
     const ya = y - R < 0 ? 0 : y - R, yb = y + R >= h ? h - 1 : y + R;
     const xa = x - R < 0 ? 0 : x - R, xb = x + R >= w ? w - 1 : x + R;
     const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
     return sum / ((yb - ya + 1) * (xb - xa + 1)) - gray[y * w + x];
   }
+
+  // 31x31(반지름 15) 주변 벽면 평균 밝기 기준 근거리 명암 대비
+  function localContrast(gray, S, w, h, x, y) {
+    return localContrastR(gray, S, w, h, x, y, 15);
+  }
+
+  // 저대비 균열 보강 기준 (2026-12-24):
+  // 균열 주변에 누수 얼룩·명암 변화가 넓게 깔리면 31x31 근거리 평균이 함께 어두워져
+  // 근거리 대비(FRAG_CON_MEAN=32)가 20 내외로 낮아진다. 이때 61x61(반지름 30) 넓은 배경과
+  // 비교하면 뚜렷하게 어두운 균열 선이 드러난다. 다만 아무 희미한 선이나 잡지 않도록
+  // 넓은 배경 대비가 충분히 크고(평균 26↑, 뚜렷한 점 50%↑), 길게 이어지고(150mm↑, 직선 연속성 55%↑),
+  // 실제로 어두운 핵심 픽셀(밝기 120 이하)이 절반 이상일 때만 저대비 균열로 인정한다.
+  const FAR_CON_R = 30;
+  const FAR_CON_MEAN = 26;
+  const FAR_CON_STRONG = 28;
+  const FAR_STRONG_FRAC = 0.5;
+  const LOWCON_MIN_LEN_MM = 150;
+  const LOWCON_DARK_GRAY = 120;
+  const LOWCON_DARK_FRAC = 0.5;
+  const LOWCON_DARK_CON = 30;
+  const LOWCON_LINE_COV = 0.55;  // 긴 축(가로/세로)을 따라 균열 점이 차지한 칸 비율 최소 (한 줄로 이어진 균열 확인)
 
   // 조각(타일 검출 컴포넌트·학습모델 후보 덩어리)이 사람 눈에 뚜렷한지 판정
   function isClearFragment(pts, gray, S, w, h) {
@@ -1009,6 +1055,7 @@
 
   async function analyzeImage(img, autoZoom2x = false) {
     if (tiltCheckActive && phoneFacingFloor) return;
+    setKpiNote("");
     const maxW = 900;
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
@@ -1042,6 +1089,7 @@
     if (!wallScene.ok) {
       drawRoiOverlay(ctx, w, h, roiX1, roiY1, roiX2, roiY2);
       document.getElementById("kMax").textContent = "0.0mm";
+      setKpiNote(NOTE_NOT_WALL);
       showToast("콘크리트 외벽면이 충분히 보이지 않아 분석을 건너뜁니다");
       if (autoZoom2x) setZoom(2);
       return;
@@ -1052,6 +1100,8 @@
 
     // 최대 균열 폭 측정용 어두운 영역 (주변 벽면 밝기의 62%, 최대 135보다 어두운 픽셀)
     const widthDark = buildWidthDark(grayMap, w, h);
+    // 저대비 균열 전용: 61x61 넓은 배경의 70%(최대 135)보다 어두운 픽셀 (근거리 평균이 균열 주변 얼룩에 끌려 내려가는 것을 보정)
+    const widthDarkFar = buildWidthDarkFar(grayMap, w, h);
 
     const cracks = [];
     const crackMask = new Uint8Array(w * h);
@@ -1166,8 +1216,25 @@
           let darkCnt = 0;
           for (const p of pts) if (grayMap[p[1] * w + p[0]] <= 110) darkCnt++;
           const darkRatio = darkCnt / pts.length;
-          const keep = darkRatio >= 0.15 && (density < 0.16 || (elong >= 2.5 && darkRatio >= 0.3))
-            && isClearFragment(pts, grayMap, grayS, w, h);
+          // 굵은 균열은 가장자리 픽셀이 중간 밝기라 어두운 픽셀 비율이 0.26 안팎까지 내려간다.
+          // 길쭉한 모양(elong>=2.5)이면 어두운 비율 0.2까지 허용한다 (2026-12-24).
+          const shapeOk = density < 0.16 || (elong >= 2.5 && darkRatio >= 0.2);
+          let keep = darkRatio >= 0.15 && shapeOk && isClearFragment(pts, grayMap, grayS, w, h);
+          if (!keep && darkRatio >= 0.15) {
+            // 저대비 균열 보강 (2026-12-24): 누수 얼룩 등으로 근거리 대비가 낮아도
+            // 61x61 넓은 배경 대비가 뚜렷하고 어두운 핵심 픽셀이 절반 이상인 길쭉한 조각은 균열 후보로 남긴다.
+            // 최종 인정은 renderCracks의 저대비 전용 게이트(길이 150mm↑ 등)가 다시 판정한다.
+            let d120 = 0, farSum = 0, farStrong = 0, farDarkSum = 0;
+            for (const p of pts) {
+              const gv = grayMap[p[1] * w + p[0]];
+              const fv = localContrastR(grayMap, grayS, w, h, p[0], p[1], FAR_CON_R);
+              farSum += fv; if (fv >= FAR_CON_STRONG) farStrong++;
+              if (gv <= LOWCON_DARK_GRAY) { d120++; farDarkSum += fv; }
+            }
+            const farShapeOk = density < 0.16 || (elong >= 2.5 && darkRatio >= 0.3);
+            if (farShapeOk && (farSum / pts.length) >= FAR_CON_MEAN && (farStrong / pts.length) >= FAR_STRONG_FRAC &&
+                (d120 / pts.length) >= LOWCON_DARK_FRAC && (farDarkSum / Math.max(1, d120)) >= LOWCON_DARK_CON) keep = true;
+          }
           if (keep) cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
       }
@@ -1230,6 +1297,32 @@
           const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
           const bg = sum / ((yb - ya + 1) * (xb - xa + 1));
           const th = Math.min(bg * 0.62, 135);
+          if (gray[y * w + x] < th) dark[y * w + x] = 1;
+        }
+      }
+      return dark;
+    }
+
+    // 저대비 균열용 넓은 배경(61x61 반지름 30) 기준 어두운 영역
+    function buildWidthDarkFar(gray, w, h) {
+      const R = FAR_CON_R;
+      const sw = w + 1;
+      const S = new Float64Array(sw * (h + 1));
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        for (let x = 0; x < w; x++) {
+          rowSum += gray[y * w + x];
+          S[(y + 1) * sw + (x + 1)] = S[y * sw + (x + 1)] + rowSum;
+        }
+      }
+      const dark = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const ya = Math.max(0, y - R), yb = Math.min(h - 1, y + R);
+        for (let x = 0; x < w; x++) {
+          const xa = Math.max(0, x - R), xb = Math.min(w - 1, x + R);
+          const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
+          const bg = sum / ((yb - ya + 1) * (xb - xa + 1));
+          const th = Math.min(bg * 0.70, 135);
           if (gray[y * w + x] < th) dark[y * w + x] = 1;
         }
       }
@@ -1299,18 +1392,23 @@
       // 통합된 균열 전체에서 제일 넓은 지점과 최대 폭(mm) — 길이(m)는 표기하지 않는다.
       const widest = allPts.length ? measureWidest(allPts, widthDark, w, h) : null;
       const widthRaw = widest ? widest.t * 500 / w : 0;
-      const widthMm = +widthRaw.toFixed(1);
 
       // 최종 검증: 최대 폭 0.3mm 이상 + 일정 길이 + 뚜렷한 명암 대비(실제 어두운 균열 픽셀 포함).
       // 하나라도 못 넘으면 잔실금·희미한 노이즈로 보고 0.0mm 처리(빨간 선·라벨 미표시).
       let conSum = 0, strongCnt = 0, darkCnt = 0, darkConSum = 0;
+      let farSum = 0, farStrongCnt = 0, d120Cnt = 0, farDarkConSum = 0;
       let pMinX = w, pMinY = h, pMaxX = 0, pMaxY = 0;
       for (let i = 0; i < allPts.length; i++) {
         const px = allPts[i][0], py = allPts[i][1];
         const cVal = localContrast(grayMap, grayS, w, h, px, py);
         conSum += cVal;
         if (cVal >= FRAG_CON_STRONG) strongCnt++;
-        if (grayMap[py * w + px] <= DARK_PIXEL_MAX) { darkCnt++; darkConSum += cVal; }
+        const gv = grayMap[py * w + px];
+        if (gv <= DARK_PIXEL_MAX) { darkCnt++; darkConSum += cVal; }
+        const fVal = localContrastR(grayMap, grayS, w, h, px, py, FAR_CON_R);
+        farSum += fVal;
+        if (fVal >= FAR_CON_STRONG) farStrongCnt++;
+        if (gv <= LOWCON_DARK_GRAY) { d120Cnt++; farDarkConSum += fVal; }
         if (px < pMinX) pMinX = px; if (px > pMaxX) pMaxX = px;
         if (py < pMinY) pMinY = py; if (py > pMaxY) pMaxY = py;
       }
@@ -1319,15 +1417,49 @@
       const strongFrac = strongCnt / nPts;
       const darkFrac = darkCnt / nPts;
       const darkCon = darkCnt ? darkConSum / darkCnt : 0;
+      const farConMean = farSum / nPts;
+      const farStrongFrac = farStrongCnt / nPts;
+      const d120Frac = d120Cnt / nPts;
+      const farDarkCon = d120Cnt ? farDarkConSum / d120Cnt : 0;
       const lenMm = allPts.length ? Math.hypot(pMaxX - pMinX + 1, pMaxY - pMinY + 1) * 500 / w : 0;
-      const accepted = allPts.length > 0 && widthRaw >= MIN_WIDTH_MM && lenMm >= MIN_LEN_MM &&
+
+      // 기존(근거리 대비) 게이트 — 기존 검출 기준은 그대로 둔다.
+      const nearAccepted = allPts.length > 0 && widthRaw >= MIN_WIDTH_MM && lenMm >= MIN_LEN_MM &&
         conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC && darkFrac >= DARK_FRAC_MIN && darkCon >= DARK_CON_MIN;
+      // 저대비 균열 전용 게이트: 근거리 대비가 낮은 대신 61x61 넓은 배경 대비가 뚜렷하고,
+      // 길게(150mm↑) 이어지며 어두운 핵심 픽셀(밝기 120 이하)이 절반 이상일 때만 인정한다.
+      const widestFar = (!nearAccepted && allPts.length) ? measureWidest(allPts, widthDarkFar, w, h) : null;
+      const widthRawFar = widestFar ? widestFar.t * 500 / w : 0;
+      // 연속성(직선 형태 비율): 긴 축을 따라 균열 점이 차지한 칸 비율. 흩어진 점·반점은 여기서 걸러진다.
+      let lineCov = 0;
+      if (allPts.length) {
+        const bwr = pMaxX - pMinX + 1, bhr = pMaxY - pMinY + 1;
+        if (bwr >= bhr) {
+          const hit = new Uint8Array(bwr);
+          for (let i = 0; i < allPts.length; i++) hit[allPts[i][0] - pMinX] = 1;
+          let c = 0; for (let j = 0; j < bwr; j++) c += hit[j];
+          lineCov = c / bwr;
+        } else {
+          const hit = new Uint8Array(bhr);
+          for (let i = 0; i < allPts.length; i++) hit[allPts[i][1] - pMinY] = 1;
+          let c = 0; for (let j = 0; j < bhr; j++) c += hit[j];
+          lineCov = c / bhr;
+        }
+      }
+      const farAccepted = !nearAccepted && allPts.length > 0 && widthRawFar >= MIN_WIDTH_MM && lenMm >= LOWCON_MIN_LEN_MM &&
+        farConMean >= FAR_CON_MEAN && farStrongFrac >= FAR_STRONG_FRAC && d120Frac >= LOWCON_DARK_FRAC && farDarkCon >= LOWCON_DARK_CON &&
+        lineCov >= LOWCON_LINE_COV;
+      const accepted = nearAccepted || farAccepted;
+      const finalWidest = nearAccepted ? widest : (farAccepted ? widestFar : null);
+      const widthMm = +((farAccepted ? widthRawFar : widthRaw).toFixed(1));
 
       if (!accepted) {
         document.getElementById("kMax").textContent = "0.0mm";
+        setKpiNote(NOTE_NOT_FOUND);
         showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
         return;
       }
+      setKpiNote("");
 
       ctx.fillStyle = "#ef4444";
       allPts.forEach(([px, py]) => {
@@ -1336,10 +1468,10 @@
 
       document.getElementById("kMax").textContent = `${widthMm.toFixed(1)}mm`;
 
-      if (widest && widthMm > 0) {
-        const cx = widest.cx, cy = widest.cy;
+      if (finalWidest && widthMm > 0) {
+        const cx = finalWidest.cx, cy = finalWidest.cy;
         const fs = Math.max(13, Math.round(w / 42));
-        const ringR = Math.max(13, w / 60, widest.t * 0.75 + 6);
+        const ringR = Math.max(13, w / 60, finalWidest.t * 0.75 + 6);
         // 제일 넓은 지점 강조 원 (흰 테두리 + 빨간 링)
         ctx.save();
         ctx.beginPath(); ctx.arc(cx, cy, ringR + 2.5, 0, Math.PI * 2);
@@ -1411,6 +1543,34 @@
         }], "4천장 학습모델 통합");
       }
     } catch (e) {}
+  }
+
+  // 첫 화면 자동 분석용 샘플: 실제 검출 검증을 통과한 콘크리트 외벽 균열 사진 5장.
+  // 앱을 열 때마다(새로고침 포함) 무작위로 1장을 골라 자동 분석하고, 직전에 보여 준 사진은 연달아 나오지 않게 한다.
+  const RANDOM_SAMPLES = [
+    "samples/wall_crack_1.jpg",
+    "samples/wall_crack_2.jpg",
+    "samples/wall_crack_3.jpg",
+    "samples/wall_crack_4.jpg",
+    "samples/wall_crack_5.jpg"
+  ];
+  const LAST_SAMPLE_KEY = "shinhan_scan_sample_last";
+  function pickRandomSample() {
+    const n = RANDOM_SAMPLES.length;
+    if (!n) return "";
+    let last = -1;
+    try { last = parseInt(localStorage.getItem(LAST_SAMPLE_KEY), 10); } catch (e) {}
+    if (!(last >= 0 && last < n)) last = -1;
+    let idx = Math.floor(Math.random() * (last >= 0 ? n - 1 : n));
+    if (last >= 0 && idx >= last) idx++;
+    try { localStorage.setItem(LAST_SAMPLE_KEY, String(idx)); } catch (e) {}
+    return RANDOM_SAMPLES[idx];
+  }
+  function loadRandomSample() {
+    const name = pickRandomSample();
+    if (!name) { showToast("샘플 이미지를 불러오지 못했습니다."); return; }
+    // 같은 주소라도 사진이 바뀌면 캐시를 타지 않도록 매번 다른 쿼리를 붙인다
+    loadSrc(name + "?r=" + Date.now());
   }
 
   function loadSrc(src, autoZoom2x = false) {
@@ -1604,7 +1764,7 @@
           saveLocalDeviceAuth({ token, deviceId: info.deviceId });
           if (urlToken) history.replaceState(null, "", location.pathname);
           authGate.style.display = "none";
-          loadSrc("sample_wall.jpg?v=1");
+          loadRandomSample();
         } else {
           blockScreen("이미 다른 기기에 등록된 전용 링크입니다.<br/>기기 변경 시 관리자에게 재발급을 요청해 주세요.");
         }
@@ -1631,7 +1791,7 @@
       saveLocalDeviceAuth({ token, deviceId: newDevId });
       if (urlToken) history.replaceState(null, "", location.pathname);
       authGate.style.display = "none";
-      loadSrc("sample_wall.jpg?v=1");
+      loadRandomSample();
     } catch (e) {
       blockScreen("접속 확인 중 네트워크 오류가 발생했습니다.<br/>잠시 후 다시 열어 주세요.");
     }
