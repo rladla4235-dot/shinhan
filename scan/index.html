@@ -683,7 +683,116 @@
         if (hit) mask[i] = 1;
       }
     }
+    // 2026-12-25: 굵고 뚜렷한 어두운 균열선(길쭉한 검은 선분)은 바닥 질감 오인식에서 보호한다.
+    // 거친 콘크리트 면(기둥·노출골재)을 지나는 균열이 아스팔트 마스크에 통째로 덮여 중간에 끊기던 문제 수정.
+    for (let i = 0; i < n; i++) if (lineMask[i]) mask[i] = 0;
     return mask;
+  }
+
+  // 2026-12-25: 모서리·구조 경계(단차, step edge) vs 실제 균열 골(valley) 구분
+  // 건물 모서리·기둥 경계·창틀·턱·그림자 경계는 한쪽 면이 밝고 다른쪽 면이 어두운 '단차'이고,
+  // 콘크리트 균열은 양쪽 벽면 밝기가 비슷한 가운데만 좁고 어둡게 파인 '골'이다.
+  // 각 픽셀의 구조 텐서로 선의 법선 방향(θ)을 구한 뒤, 그 법선을 따라 양쪽 벽면 밝기(a,b)를 보고
+  // 둘 다 p보다 밝고(min(a,b)-c >= 14) 두 벽면 밝기 차가 작을 때만(|a-b| <= max(12, 0.55*v)) 골로 판정한다.
+  // (선 방향을 따라 재면 모서리·세로 줄눈 같은 가는 직선의 밝기 요동도 골로 잘못 잡히므로 반드시 법선 방향으로만 잰다.)
+  const VALLEY_V_MIN = 14;
+  const VALLEY_RADII = [4, 7, 11, 16, 22, 28];   // 넓은 박리·패임 구간도 양쪽 벽면을 만날 수 있게 큰 반지름 포함
+  const VALLEY_FRAC_MIN = 0.50;   // 조각 점 중 '골' 픽셀 비율 최소 — 이보다 낮으면 모서리·단차(구조 경계) 조각으로 보고 제외
+  const VALLEY_LOCAL_R = 5;       // 인정된 점 주변의 골 밀도 검사 반지름(11x11)
+  const VALLEY_LOCAL_MIN = 0.40;  // 주변 점 중 골 픽셀 비율 최소 — 모서리로 이어지는 끝부분의 오검출을 덜어낸다
+  function buildValleyMask(gray, w, h, roiX1, roiX2, roiY1, roiY2) {
+    const n = w * h;
+    // 1) 3x3 스무딩 → 소벨 기울기 → 구조 텐서 성분을 적분 영상으로 5x5 평균
+    const gs = new Float32Array(n);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        gs[i] = (gray[i - w - 1] + 2 * gray[i - w] + gray[i - w + 1] + 2 * gray[i - 1] + 4 * gray[i] + 2 * gray[i + 1] + gray[i + w - 1] + 2 * gray[i + w] + gray[i + w + 1]) / 16;
+      }
+    }
+    const sw = w + 1;
+    const Sxx = new Float64Array(sw * (h + 1)), Syy = new Float64Array(sw * (h + 1)), Sxy = new Float64Array(sw * (h + 1));
+    for (let y = 1; y < h - 1; y++) {
+      let rxx = 0, ryy = 0, rxy = 0;
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const gx = (gs[i - w + 1] + 2 * gs[i + 1] + gs[i + w + 1]) - (gs[i - w - 1] + 2 * gs[i - 1] + gs[i + w - 1]);
+        const gy = (gs[i + w - 1] + 2 * gs[i + w] + gs[i + w + 1]) - (gs[i - w - 1] + 2 * gs[i - w] + gs[i - w + 1]);
+        const ax = gx * gx, ay = gy * gy, axy = gx * gy;
+        rxx += ax; ryy += ay; rxy += axy;
+        Sxx[(y + 1) * sw + (x + 1)] = Sxx[y * sw + (x + 1)] + rxx;
+        Syy[(y + 1) * sw + (x + 1)] = Syy[y * sw + (x + 1)] + ryy;
+        Sxy[(y + 1) * sw + (x + 1)] = Sxy[y * sw + (x + 1)] + rxy;
+      }
+      // 마지막 두 열(1px 테두리)은 적분값을 그대로 이어 준다
+      for (let x = w - 1; x <= w; x++) {
+        Sxx[(y + 1) * sw + x] = Sxx[y * sw + x] + rxx;
+        Syy[(y + 1) * sw + x] = Syy[y * sw + x] + ryy;
+        Sxy[(y + 1) * sw + x] = Sxy[y * sw + x] + rxy;
+      }
+    }
+    const T = 2;
+    function boxMean(S, x, y) {
+      const xa = x - T < 0 ? 0 : x - T, xb = x + T >= w ? w - 1 : x + T;
+      const ya = y - T < 0 ? 0 : y - T, yb = y + T >= h ? h - 1 : y + T;
+      const sum = S[(yb + 1) * sw + (xb + 1)] - S[ya * sw + (xb + 1)] - S[(yb + 1) * sw + xa] + S[ya * sw + xa];
+      return sum / ((yb - ya + 1) * (xb - xa + 1));
+    }
+    const mask = new Uint8Array(n);
+    for (let y = roiY1; y < roiY2; y++) {
+      for (let x = roiX1; x < roiX2; x++) {
+        const i = y * w + x;
+        const c = gray[i];
+        const Jxx = boxMean(Sxx, x, y), Jyy = boxMean(Syy, x, y), Jxy = boxMean(Sxy, x, y);
+        const theta = 0.5 * Math.atan2(2 * Jxy, Jxx - Jyy);   // 주 기울기 방향 = 선의 법선
+        const cs = Math.cos(theta), sn = Math.sin(theta);
+        let ok = false;
+        for (let ri = 0; ri < VALLEY_RADII.length; ri++) {
+          const r = VALLEY_RADII[ri];
+          const dx = Math.round(cs * r), dy = Math.round(sn * r);
+          if (dx === 0 && dy === 0) continue;
+          const xa = x + dx, ya = y + dy, xb = x - dx, yb = y - dy;
+          if (xa < 0 || xa >= w || ya < 0 || ya >= h || xb < 0 || xb >= w || yb < 0 || yb >= h) continue;
+          const ga = gray[ya * w + xa], gb = gray[yb * w + xb];
+          const v = (ga < gb ? ga : gb) - c;
+          if (v < VALLEY_V_MIN) continue;
+          if (Math.abs(ga - gb) > Math.max(12, v * 0.55)) continue;
+          ok = true; break;
+        }
+        if (ok) mask[i] = 1;
+      }
+    }
+    return mask;
+  }
+  function valleyFracOf(pts, valleyMask, w) {
+    if (!pts || !pts.length) return 0;
+    let v = 0;
+    for (let i = 0; i < pts.length; i++) if (valleyMask[pts[i][1] * w + pts[i][0]]) v++;
+    return v / pts.length;
+  }
+  // 인정된 균열 점 중 주변(11x11)에 '골' 픽셀이 거의 없는 구간(모서리·단차 조각의 끝부분)을 덜어낸다 (2026-12-25).
+  function filterValleyPoints(pts, valleyMask, w, h) {
+    if (!pts || !pts.length) return pts;
+    const uniq = new Map();
+    for (let i = 0; i < pts.length; i++) uniq.set(pts[i][1] * w + pts[i][0], pts[i]);
+    const S = new Set(uniq.keys());
+    const R = VALLEY_LOCAL_R;
+    const out = [];
+    uniq.forEach((p, key) => {
+      const x = p[0], y = p[1];
+      const ya = Math.max(0, y - R), yb = Math.min(h - 1, y + R);
+      const xa = Math.max(0, x - R), xb = Math.min(w - 1, x + R);
+      let tot = 0, val = 0;
+      for (let yy = ya; yy <= yb; yy++) {
+        const row = yy * w;
+        for (let xx = xa; xx <= xb; xx++) {
+          const k = row + xx;
+          if (S.has(k)) { tot++; if (valleyMask[k]) val++; }
+        }
+      }
+      if (tot > 0 && val / tot >= VALLEY_LOCAL_MIN) out.push([x, y]);
+    });
+    return out;
   }
 
   function buildSurfaceExcludeMask(gray, w, h, isConcrete, roiX1, roiX2, roiY1, roiY2) {
@@ -921,7 +1030,7 @@
     return Array.from(groups.values());
   }
 
-  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS) {
+  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask) {
     const sess = await getOrtSession();
     if (!sess) return null;
     const S = 640;
@@ -1039,6 +1148,7 @@
             const cSpan = Math.hypot(cMaxX - cMinX + 1, cMaxY - cMinY + 1);
             if (cSpan < 28) continue;
             if (!isClearFragment(cluster, grayMap, grayS, w, h)) continue;
+            if (valleyFracOf(cluster, valleyMask, w) < VALLEY_FRAC_MIN) continue;   // 모서리·단차(구조 경계) 제외 (2026-12-25)
             items.push({ pts: cluster, minX: cMinX, minY: cMinY, maxX: cMaxX, maxY: cMaxY, span: cSpan });
           }
         }
@@ -1100,6 +1210,8 @@
 
     // 바닥·타일 오인식 제외 마스크 (타일 줄눈 격자 + 아스팔트 바닥 질감)
     const excludeMask = buildSurfaceExcludeMask(grayMap, w, h, isConcrete, roiX1, roiX2, roiY1, roiY2);
+    // 2026-12-25: 모서리·기둥 경계·창틀·구조 이음선(단차) 제외용 골(valley) 마스크
+    const valleyMask = buildValleyMask(grayMap, w, h, roiX1, roiX2, roiY1, roiY2);
 
     // 최대 균열 폭 측정용 어두운 영역 (주변 벽면 밝기의 62%, 최대 135보다 어두운 픽셀)
     const widthDark = buildWidthDark(grayMap, w, h);
@@ -1222,8 +1334,9 @@
           // 굵은 균열은 가장자리 픽셀이 중간 밝기라 어두운 픽셀 비율이 0.26 안팎까지 내려간다.
           // 길쭉한 모양(elong>=2.5)이면 어두운 비율 0.2까지 허용한다 (2026-12-24).
           const shapeOk = density < 0.16 || (elong >= 2.5 && darkRatio >= 0.2);
-          let keep = darkRatio >= 0.15 && shapeOk && isClearFragment(pts, grayMap, grayS, w, h);
-          if (!keep && darkRatio >= 0.15) {
+          const valleyOk = valleyFracOf(pts, valleyMask, w) >= VALLEY_FRAC_MIN;   // 모서리·단차(구조 경계) 제외 (2026-12-25)
+          let keep = darkRatio >= 0.15 && shapeOk && valleyOk && isClearFragment(pts, grayMap, grayS, w, h);
+          if (!keep && darkRatio >= 0.15 && valleyOk) {
             // 저대비 균열 보강 (2026-12-24): 누수 얼룩 등으로 근거리 대비가 낮아도
             // 61x61 넓은 배경 대비가 뚜렷하고 어두운 핵심 픽셀이 절반 이상인 길쭉한 조각은 균열 후보로 남긴다.
             // 최종 인정은 renderCracks의 저대비 전용 게이트(길이 150mm↑ 등)가 다시 판정한다.
@@ -1236,7 +1349,7 @@
             }
             const farShapeOk = density < 0.16 || (elong >= 2.5 && darkRatio >= 0.3);
             if (farShapeOk && (farSum / pts.length) >= FAR_CON_MEAN && (farStrong / pts.length) >= FAR_STRONG_FRAC &&
-                (d120 / pts.length) >= LOWCON_DARK_FRAC && (farDarkSum / Math.max(1, d120)) >= LOWCON_DARK_CON) keep = true;
+                (d120 / pts.length) >= LOWCON_DARK_FRAC && (farDarkSum / Math.max(1, d120)) >= LOWCON_DARK_CON && valleyOk) keep = true;
           }
           if (keep) cracks.push({ pts, minX, minY, maxX, maxY, span });
         }
@@ -1345,12 +1458,11 @@
         if (!seen.has(key)) { seen.add(key); cand.push([x, y]); }
       }
       if (!cand.length) return null;
-      const MAXS = 700;
-      const step = cand.length > MAXS ? cand.length / MAXS : 1;
-      const total = Math.min(cand.length, MAXS);
+      // 2026-12-25: 점을 표본(700개)으로 추리면 샘플링 순서에 따라 최대 폭 값이 달라지므로(같은 균열인데 값이 바뀜)
+      // 검출된 균열 점을 전부 검사해 최대 폭을 결정적으로 구한다.
       let best = null;
-      for (let i = 0; i < total; i++) {
-        const pt = cand[Math.floor(i * step)];
+      for (let i = 0; i < cand.length; i++) {
+        const pt = cand[i];
         const x = pt[0], y = pt[1];
         if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
         if (!dark[y * w + x]) continue;
@@ -1385,7 +1497,12 @@
     //  - 가까운 두 균열 조각 끝점 사이를 '주변 벽면 대비 어두운 균열 픽셀'만 지나는 최단 경로로만 잇는다(직선 억지 연결 금지).
     //  - 전체 균열의 양 끝점은 같은 방식으로 어두운 균열 결을 따라 조금 더 뻗어, 사진 속 균열이 이어진 구간을 한 줄로 보여 준다.
     //  - 중간에 밝은 벽면이 끼어 있거나 경로가 크게 돌아가면(평균 대비 낮음·우회 과다) 잇지 않는다.
-    const BRIDGE_MAX_GAP = 130;       // 이 거리(px) 이하로 끊긴 조각만 잇는다
+    const BRIDGE_MAX_GAP = 260;       // 이 거리(px) 이하로 끊긴 조각만 잇는다 (2026-12-25: 130→260, 먼 구간은 더 엄격한 기준으로)
+    const BRIDGE_LONG_GAP = 130;      // 이보다 먼 구간(긴 끊김)은 우회·대비 기준을 강화해 실제 균열 골일 때만 잇는다
+    const BRIDGE_LONG_DETOUR_MAX = 1.7;   // 긴 구간 경로 길이 허용 배수
+    const BRIDGE_LONG_MAX_LEN = 320;  // 긴 구간 경로 길이 상한(px)
+    const BRIDGE_LONG_MEAN_CON = 26;  // 긴 구간 경로 평균 대비 최소
+    const BRIDGE_LONG_STRONG_FRAC = 0.75; // 긴 구간 '어두운 결' 픽셀 비율 최소
     const BRIDGE_MIN_CON = 15;        // 연결 경로 픽셀의 최소 넓은 배경 대비(61x61) — 이보다 밝으면 균열 결이 아닌 벽면
     const BRIDGE_GRAY_MAX = 135;      // 연결 경로 픽셀 최대 밝기
     const BRIDGE_REF_CON = 28;        // 이만큼(이상) 어두우면 한 걸음 비용 1(가장 선호)
@@ -1408,7 +1525,7 @@
           const i = y * w + x;
           const c = localContrastR(grayMap, grayS, w, h, x, y, FAR_CON_R);
           farConMap[i] = c;
-          if (isConcrete[i] && !excludeMask[i] && grayMap[i] <= BRIDGE_GRAY_MAX && c >= BRIDGE_MIN_CON) bridgeOkMap[i] = 1;
+          if (isConcrete[i] && !excludeMask[i] && valleyMask[i] && grayMap[i] <= BRIDGE_GRAY_MAX && c >= BRIDGE_MIN_CON) bridgeOkMap[i] = 1;
         }
       }
     }
@@ -1529,9 +1646,11 @@
       return [{ pt: [Math.round(ax / an), Math.round(ay / an)] }, { pt: [Math.round(bx / bn), Math.round(by / bn)] }];
     }
     // 인정된 균열 조각들 사이의 빈 구간과 양 끝을 실제 어두운 균열 결을 따라 이어 그릴 점 목록을 만든다.
+    // 2026-12-25: 이어지지 않는 고립 조각(창틀·턱 같은 직선 구조 경계선)은 주 균열 묶음에서 제외한다.
+    // 반환: { pts: 브리지 점 목록, keptIdx: 주 균열 묶음에 속한 조각 인덱스, flist: 조각 목록 }
     function buildBridgePoints(frags) {
       const flist = (frags || []).filter(f => f && f.pts && f.pts.length >= 20);
-      if (!flist.length) return [];
+      if (!flist.length) return { pts: [], keptIdx: [], flist: [] };
       ensureBridgeMaps();
       const out = [];
       const sub = flist.map(f => {
@@ -1568,14 +1687,26 @@
         if (res.goalHit < 0) continue;
         const path = darkPathTo(res.goalHit);
         const st = pathStats(path);
-        if (!st || st.L > Math.max(14, pr.d * BRIDGE_DETOUR_MAX) || st.L > BRIDGE_MAX_GAP * 1.5) continue;
-        if (st.mean < BRIDGE_MEAN_CON || st.strongFrac < BRIDGE_STRONG_FRAC) continue;
+        const longGap = pr.d > BRIDGE_LONG_GAP;
+        const maxLen = longGap ? Math.min(BRIDGE_LONG_MAX_LEN, Math.max(14, pr.d * BRIDGE_LONG_DETOUR_MAX)) : Math.min(BRIDGE_MAX_GAP * 1.5, Math.max(14, pr.d * BRIDGE_DETOUR_MAX));
+        if (!st || st.L > maxLen) continue;
+        if (st.mean < (longGap ? BRIDGE_LONG_MEAN_CON : BRIDGE_MEAN_CON) || st.strongFrac < (longGap ? BRIDGE_LONG_STRONG_FRAC : BRIDGE_STRONG_FRAC)) continue;
         for (const p of path) out.push(p);
         parent[find(pr.i)] = find(pr.j);
       }
-      // 2) 전체 균열의 양 끝점에서 어두운 균열 결을 따라 조금 더 뻗기
+      // 1-b) 이어지지 않는 고립 조각 제외: 점이 가장 많은 연결 묶음(주 균열)만 남긴다
+      const groupSize = new Map();
+      for (let i = 0; i < flist.length; i++) {
+        const r = find(i);
+        groupSize.set(r, (groupSize.get(r) || 0) + flist[i].pts.length);
+      }
+      let mainRoot = -1, bestSize = -1;
+      groupSize.forEach((sz, r) => { if (sz > bestSize) { bestSize = sz; mainRoot = r; } });
+      const keptIdx = [];
+      for (let i = 0; i < flist.length; i++) if (find(i) === mainRoot) keptIdx.push(i);
+      // 2) 전체 균열의 양 끝점에서 어두운 균열 결을 따라 조금 더 뻗기 (주 균열 묶음 조각만)
       const ends = [];
-      flist.forEach(f => { const fe = fragmentEnds(f); if (fe) for (const e of fe) ends.push(e); });
+      keptIdx.forEach(i => { const fe = fragmentEnds(flist[i]); if (fe) for (const e of fe) ends.push(e); });
       if (ends.length >= 2) {
         let farD = -1, eA = ends[0], eB = ends[1];
         for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
@@ -1614,7 +1745,7 @@
           }
         }
       }
-      return out;
+      return { pts: out, keptIdx, flist };
     }
 
     function renderCracks(rawList, tag, bridgeFrags) {
@@ -1623,10 +1754,18 @@
 
       drawRoiOverlay(ctx, w, h, roiX1, roiY1, roiX2, roiY2);
 
-      const allPts = [];
-      topCracks.forEach(c => {
-        c.pts.forEach(([px, py]) => { allPts.push([px, py]); });
+      // 2026-12-25: 인정된 조각의 연결 관계를 먼저 분석해, 이어지지 않는 고립 구조선(창틀·턱 등)은 인정 판정에서도 뺀다.
+      let bRes = null;
+      try { bRes = buildBridgePoints(bridgeFrags || topCracks); } catch (e) { bRes = null; }
+      const srcFrags = (bRes && bRes.flist && bRes.flist.length && bRes.keptIdx.length)
+        ? bRes.keptIdx.map(i => bRes.flist[i]) : topCracks;
+
+      const rawPts = [];
+      srcFrags.forEach(c => {
+        c.pts.forEach(([px, py]) => { rawPts.push([px, py]); });
       });
+      // 2026-12-25: 골(균열) 밀도가 낮은 모서리·단차 끝부분 점은 빼고 면적·폭을 계산한다.
+      const allPts = filterValleyPoints(rawPts, valleyMask, w, h);
 
       // 통합된 균열 전체에서 제일 넓은 지점과 최대 폭(mm) — 길이(m)는 표기하지 않는다.
       const widest = allPts.length ? measureWidest(allPts, widthDark, w, h) : null;
@@ -1702,8 +1841,7 @@
 
       // 인정된 균열에만: 끊긴 조각 사이·양 끝을 실제 어두운 균열 결을 따라 이어 그린다.
       // (인정 기준 계산에 쓰는 allPts에는 넣지 않아 기존 검출 기준·최대 폭 값은 그대로다)
-      let bridgePts = [];
-      try { bridgePts = buildBridgePoints(bridgeFrags || topCracks); } catch (e) { bridgePts = []; }
+      const bridgePts = (bRes && bRes.pts) ? bRes.pts : [];
 
       ctx.fillStyle = "#ef4444";
       allPts.forEach(([px, py]) => {
@@ -1792,7 +1930,7 @@
 
     try {
       const modelCracks = await Promise.race([
-        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS),
+        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask),
         new Promise(res => setTimeout(() => res(null), 45000))
       ]);
       if (tiltCheckActive && phoneFacingFloor) return;
