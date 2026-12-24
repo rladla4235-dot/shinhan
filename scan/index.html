@@ -109,11 +109,12 @@
       .brand h1 { font-size: 14px; }
       .actions { gap: 6px; }
       .btn { padding: 7px 4px; font-size: 12px; white-space: nowrap; }
-      /* 모바일: 사진 캔버스 컨테이너가 헤더와 결과 카드 사이의 남은 공간을 모두 채우고, 사진은 비율 유지(object-fit: contain)로 최대한 크게 */
+      /* 모바일: 사진 캔버스 컨테이너가 헤더와 결과 카드 사이의 남은 공간을 모두 채우고, 사진은 화면을 가득 채운다(object-fit: cover — 위·아래 검은 여백 없음).
+         가로 사진의 잘린 좌우는 object-position(강조 원 자동 정렬)과 손가락 드래그로 훑어본다. */
       .wrap { flex: 1; min-height: 0; width: 100%; padding: 4px 6px; gap: 4px; display: flex; flex-direction: column; justify-content: flex-start; }
       #scanPanel { flex: 1 1 auto; min-height: 0; width: 100%; padding: 0; display: flex; flex-direction: column; background: transparent; border: none; border-radius: 0; }
       #scanPanel .canvas-wrap { flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: auto; }
-      #scanPanel #scanCanvas { width: 100%; height: 100%; object-fit: contain; }
+      #scanPanel #scanCanvas { width: 100%; height: 100%; object-fit: cover; object-position: var(--scan-objx, 50%) var(--scan-objy, 50%); }
       aside.panel { width: 100%; padding: 5px 10px 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; }
       .kpi-grid { margin-bottom: 0; gap: 0; }
       .kpi { display: flex; align-items: baseline; justify-content: center; gap: 5px; padding: 0; background: transparent; border: none; border-radius: 0; }
@@ -317,6 +318,7 @@
       .site-input { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1; }
       .canvas-wrap { background: #fff !important; border: 1px solid #cbd5e1; }
       #scanCanvas { transform: none !important; max-height: 460px; object-fit: contain; }
+      #scanPanel #scanCanvas { object-fit: contain !important; object-position: 50% 50% !important; }
       .kpi, .c-row { background: #f8fafc !important; color: #000 !important; border-color: #cbd5e1 !important; }
       .kpi-note { color: #334155 !important; }
       .kpi strong { color: #0f172a !important; }
@@ -1180,6 +1182,8 @@
 
     canvas.width = w;
     canvas.height = h;
+    // 2026-12-25: 새 사진을 열면 이전 사진의 자동 프레이밍·이동을 사진 가운데로 초기화한다 (배율은 loadSrc가 정한 값 유지).
+    resetView();
     // 모바일 스캔 영역을 사진 가로세로 비율에 맞춘다 (위·아래 과한 빈 여백 제거, 폰 화면에 꽉 차게)
     document.getElementById("canvasWrap").style.setProperty("--scan-ar", w + " / " + h);
     ctx.drawImage(img, 0, 0, w, h);
@@ -1841,6 +1845,7 @@
       if (!accepted) {
         document.getElementById("kMax").textContent = "0.0mm";
         setKpiNote(NOTE_NOT_FOUND);
+        frameOnPoint(w / 2, h / 2);   // 2026-12-25: 검출 없음(0.0mm)이면 프레이밍을 사진 가운데로
         showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
         return;
       }
@@ -1862,6 +1867,10 @@
 
       if (finalWidest && widthMm > 0) {
         const cx = finalWidest.cx, cy = finalWidest.cy;
+        // 2026-12-25: 모바일 cover 표시에서는 가로 사진 좌우가 잘려 보이므로,
+        // 강조 원(주 균열 최대 폭 지점)이 화면 한가운데 보이도록 object-position을 자동 정렬한다.
+        frameOnPoint(cx, cy);
+        const geo = getViewGeom();
         const fs = Math.max(13, Math.round(w / 42));
         const ringR = Math.max(13, w / 60, finalWidest.t * 0.75 + 6);
         // 제일 넓은 지점 강조 원 (흰 테두리 + 빨간 링)
@@ -1879,27 +1888,47 @@
         // 현재 배율·이동 상태에서 줌 버튼이 차지하는 캔버스 좌표 영역을 구해 라벨이 그 영역을 피하도록 배치한다.
         let zrCanvas = null;
         const zcEl = document.querySelector(".zoom-ctrl");
-        if (zcEl && canvas.offsetWidth > 0 && canvas.offsetHeight > 0 && zcEl.offsetWidth > 0) {
+        if (zcEl && geo.cw > 0 && geo.ch > 0 && zcEl.offsetWidth > 0) {
           // 배율 CSS 전환 중에도 위치가 흔들리지 않도록 getBoundingClientRect 대신 레이아웃 치수 + 현재 배율(zScale·zPan)로 계산한다.
-          const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
+          const cw = geo.cw, ch = geo.ch;
           const Cx = canvas.offsetLeft + cw / 2, Cy = canvas.offsetTop + ch / 2;
-          // 2026-12-25: 모바일에서 캔버스가 object-fit: contain 으로 보이면 실제 그림 영역이 요소 안에서 가운데 정렬·축소된다.
-          // 그 표시 배율(dispSc)과 좌우·상하 여백(offX·offY)을 반영해 줌 버튼 위치를 캔버스 좌표로 정확히 바꾼다.
-          const dispSc = Math.min(cw / w, ch / h) || 1;
-          const offX = (cw - w * dispSc) / 2, offY = (ch - h * dispSc) / 2;
-          const toCx = sx => (((sx - Cx - zPanX) / zScale + cw / 2) - offX) / dispSc;
-          const toCy = sy => (((sy - Cy - zPanY) / zScale + ch / 2) - offY) / dispSc;
+          // 2026-12-25: object-fit(cover/contain)·object-position(자동 프레이밍)·현재 줌·팬을 반영해
+          // 줌 버튼 위치를 캔버스(비트맵) 좌표로 정확히 바꾼다.
+          const toCx = sx => (((sx - Cx - zPanX) / zScale + cw / 2) - geo.ox) / geo.s0;
+          const toCy = sy => (((sy - Cy - zPanY) / zScale + ch / 2) - geo.oy) / geo.s0;
           zrCanvas = {
             x1: toCx(zcEl.offsetLeft) - 6, y1: toCy(zcEl.offsetTop) - 6,
             x2: toCx(zcEl.offsetLeft + zcEl.offsetWidth) + 6, y2: toCy(zcEl.offsetTop + zcEl.offsetHeight) + 6
           };
         }
         const hitsZoom = (x, y) => zrCanvas && !(x + boxW <= zrCanvas.x1 || x >= zrCanvas.x2 || y + boxH <= zrCanvas.y1 || y >= zrCanvas.y2);
-        // 2026-12-25: 라벨은 캔버스 좌·우 최소 12px, 위·아래 8px 안쪽으로 자동 클램핑하고,
-        // 강조 원이 화면 오른쪽 절반에 있으면 왼쪽 배치를 먼저 고른다(오른쪽 끝 잘림 방지).
-        const PADX = 12, PADY = 8;
-        const clampBx = v => Math.max(PADX, Math.min(Math.max(PADX, w - boxW - PADX), v));
-        const clampBy = v => Math.max(PADY, Math.min(Math.max(PADY, h - boxH - PADY), v));
+        // 2026-12-25: cover 로 보이는 영역은 캔버스 전체가 아니라 화면에 실제로 보이는 부분뿐이다.
+        // 라벨 배치 기준 창 = 1.0x에서 화면에 보이는 비트맵 영역(자동 프레이밍 중심, 사진 밖 제외).
+        // 모바일 cover는 2.0x 창(중심 기준 절반)에도 라벨이 들어가면 그 좁은 창을 기준으로 삼아 2.0x에서도 안 잘리게 한다.
+        const hw1 = geo.cw / (2 * geo.s0), hh1 = geo.ch / (2 * geo.s0);
+        const limV = (v, half, full) => Math.max(Math.min(half, full / 2), Math.min(Math.max(full - half, full / 2), v));
+        const cx1 = limV(frameCx, hw1, w), cy1 = limV(frameCy, hh1, h);
+        let sx1 = Math.max(0, cx1 - hw1), sx2 = Math.min(w, cx1 + hw1);
+        let sy1 = Math.max(0, cy1 - hh1), sy2 = Math.min(h, cy1 + hh1);
+        if (geo.fit === "cover") {
+          // 2.0x 창: 업로드 직후(강조 원 중심)와 1.0x에서 ＋를 누른 뒤(1.0x 중심 유지) 두 경우가 모두 들어가는 교집합
+          const hw2 = hw1 / 2, hh2 = hh1 / 2;
+          const cxA = limV(frameCx, hw2, w), cxB = limV(cx1, hw2, w);
+          const cyA = limV(frameCy, hh2, h), cyB = limV(cy1, hh2, h);
+          const ix1 = Math.max(0, cxA - hw2, cxB - hw2), ix2 = Math.min(w, cxA + hw2, cxB + hw2);
+          const iy1 = Math.max(0, cyA - hh2, cyB - hh2), iy2 = Math.min(h, cyA + hh2, cyB + hh2);
+          if (ix2 - ix1 >= boxW + 24) { sx1 = ix1; sx2 = ix2; }
+          if (iy2 - iy1 >= boxH + 16) { sy1 = iy1; sy2 = iy2; }
+        }
+        // 보이는 창이 라벨보다 좁으면 여백을 줄이고(최소 0), 그보다도 좁으면 보이는 창 가운데에 둔다.
+        const PADX = Math.min(12, Math.max(0, (sx2 - sx1 - boxW) / 2));
+        const PADY = Math.min(8, Math.max(0, (sy2 - sy1 - boxH) / 2));
+        const clampBx = v => (sx2 - sx1 >= boxW)
+          ? Math.max(sx1 + PADX, Math.min(sx2 - PADX - boxW, v))
+          : (sx1 + sx2) / 2 - boxW / 2;
+        const clampBy = v => (sy2 - sy1 >= boxH)
+          ? Math.max(sy1 + PADY, Math.min(sy2 - PADY - boxH, v))
+          : (sy1 + sy2) / 2 - boxH / 2;
         const rightC = [clampBx(cx + ringR + 18), clampBy(cy - boxH / 2)];
         const leftC = [clampBx(cx - ringR - 18 - boxW), clampBy(cy - boxH / 2)];
         const belowC = [clampBx(cx - boxW / 2), clampBy(cy + ringR + 14)];
@@ -1910,17 +1939,20 @@
           [clampBx(cx + ringR + 12), clampBy(cy - ringR - 10 - boxH)],
           [clampBx(cx - ringR - 12 - boxW), clampBy(cy - ringR - 10 - boxH)]
         ];
-        const preferLeft = cx > w * 0.5;
+        const preferLeft = cx > (sx1 + sx2) / 2;
         const labelCands = preferLeft ? [leftC, rightC, belowC, aboveC, ...diagC]
                                       : [rightC, leftC, belowC, aboveC, ...diagC];
         const hitsRing = (x, y) => !(x + boxW < cx - ringR - 4 || x > cx + ringR + 4 || y + boxH < cy - ringR - 4 || y > cy + ringR + 4);
         let bx = labelCands[0][0], by = labelCands[0][1];
+        let labelPlaced = false;
         for (const cnd of labelCands) {
-          if (!hitsZoom(cnd[0], cnd[1]) && !hitsRing(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; break; }
+          if (!hitsZoom(cnd[0], cnd[1]) && !hitsRing(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; labelPlaced = true; break; }
         }
         // 강조 원과 겹치지 않는 자리가 없으면 줌 버튼만이라도 피한다
-        for (const cnd of labelCands) {
-          if (!hitsZoom(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; break; }
+        if (!labelPlaced) {
+          for (const cnd of labelCands) {
+            if (!hitsZoom(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; break; }
+          }
         }
         // 지시선 (강조 원 → 라벨 박스에서 원과 가장 가까운 지점)
         const lx = Math.max(bx, Math.min(bx + boxW, cx));
@@ -2096,19 +2128,84 @@
   const canvasWrap = document.getElementById("canvasWrap");
   const zValEl = document.getElementById("zVal");
   let zScale = 1, zPanX = 0, zPanY = 0;
-  function applyZoom() {
-    if (zScale <= 1) { zScale = 1; zPanX = 0; zPanY = 0; }
+
+  // 2026-12-25: 모바일 cover 표시 — object-position을 %(0~1)로 두고, 화면에 실제로 보이는 비트맵 영역을 계산한다.
+  // objFracX/Y: 0=사진 왼쪽(위) 끝, 1=오른쪽(아래) 끝, 0.5=가운데. 자동 프레이밍이 강조 원 위치로 맞춘다.
+  let objFracX = 0.5, objFracY = 0.5;
+  // 뷰 중심(비트맵 좌표). 확대·축소는 이 점을 화면 가운데에 고정한 채 배율만 바꾸고, 드래그는 이 점을 옮긴다.
+  let viewCx = 0, viewCy = 0;
+  let frameCx = 0, frameCy = 0;   // 자동 프레이밍(강조 원) 위치 — 1.0x로 돌아올 때의 중심
+  function applyObjectPos() {
+    canvas.style.setProperty("--scan-objx", (objFracX * 100).toFixed(4) + "%");
+    canvas.style.setProperty("--scan-objy", (objFracY * 100).toFixed(4) + "%");
+  }
+  function getViewGeom() {
+    const w = canvas.width, h = canvas.height;
+    const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
+    let fit = "fill";
+    try { fit = getComputedStyle(canvas).objectFit || "fill"; } catch (e) {}
+    const sContain = (w > 0 && h > 0) ? Math.min(cw / w, ch / h) : 1;
+    const s0 = fit === "cover" ? (Math.max(cw / w, ch / h) || 1) : (sContain || 1);
+    const dw = w * s0, dh = h * s0;
+    const ox = (cw - dw) * objFracX, oy = (ch - dh) * objFracY;
+    const z = zScale || 1;
+    // 화면에 보이는 비트맵 영역 = 뷰 중심(자동 프레이밍·드래그로 정해진 점) 기준 창
+    const hw = cw / (2 * z * s0), hh = ch / (2 * z * s0);
+    const vis = {
+      x1: Math.max(0, Math.min(w, viewCx - hw)),
+      x2: Math.max(0, Math.min(w, viewCx + hw)),
+      y1: Math.max(0, Math.min(h, viewCy - hh)),
+      y2: Math.max(0, Math.min(h, viewCy + hh))
+    };
+    return { w, h, cw, ch, fit, s0, dw, dh, ox, oy, hw, hh, vis };
+  }
+  // 뷰 중심(viewCx·viewCy)과 배율을 실제 표시로 반영한다.
+  // 모바일 cover: object-position으로 사진을 상자 안에서 미는 것으로 먼저 맞추고, 상자 밖으로 나가야 하는
+  // 나머지 이동만 transform translate로 옮긴다(상자가 컨테이너를 벗어나 빈 곳이 보이지 않는 범위 안에서만).
+  function applyView() {
+    const g = getViewGeom();
+    if (!g.w || !g.h || g.cw <= 0 || g.ch <= 0) return;
+    if (zScale <= 1) zScale = 1;
+    // 사진 밖 배경이 보이지 않도록 뷰 중심을 사진 안으로 클램핑
+    const minX = Math.min(g.hw, g.w / 2), maxX = Math.max(g.w - g.hw, g.w / 2);
+    const minY = Math.min(g.hh, g.h / 2), maxY = Math.max(g.h - g.hh, g.h / 2);
+    viewCx = Math.max(minX, Math.min(maxX, viewCx));
+    viewCy = Math.max(minY, Math.min(maxY, viewCy));
+    // object-position (0~1): 사진 중심이 되도록 맞출 수 있는 만큼 맞춘다
+    objFracX = (g.dw > g.cw + 0.5) ? Math.max(0, Math.min(1, (g.cw / 2 - viewCx * g.s0) / (g.cw - g.dw))) : 0.5;
+    objFracY = (g.dh > g.ch + 0.5) ? Math.max(0, Math.min(1, (g.ch / 2 - viewCy * g.s0) / (g.ch - g.dh))) : 0.5;
+    applyObjectPos();
+    const ox = (g.cw - g.dw) * objFracX, oy = (g.ch - g.dh) * objFracY;
+    const maxPanX = g.cw * (zScale - 1) / 2, maxPanY = g.ch * (zScale - 1) / 2;
+    zPanX = Math.max(-maxPanX, Math.min(maxPanX, zScale * (g.cw / 2 - (ox + viewCx * g.s0)) || 0));
+    zPanY = Math.max(-maxPanY, Math.min(maxPanY, zScale * (g.ch / 2 - (oy + viewCy * g.s0)) || 0));
     canvas.style.transform = `translate(${zPanX}px, ${zPanY}px) scale(${zScale})`;
     zValEl.textContent = zScale.toFixed(1) + "x";
   }
+  // 강조 원(주 균열) 중심을 화면 가운데에 맞춘다(자동 프레이밍).
+  function frameOnPoint(fx, fy) {
+    frameCx = fx; frameCy = fy;
+    viewCx = fx; viewCy = fy;
+    applyView();
+  }
+  // 새 사진: 이전 사진의 프레이밍·이동을 초기화하고 사진 가운데로 (배율은 loadSrc가 정한 값 유지)
+  function resetView() {
+    viewCx = canvas.width / 2; viewCy = canvas.height / 2;
+    frameCx = viewCx; frameCy = viewCy;
+    applyView();
+  }
   function setZoom(ns) {
     zScale = Math.min(5, Math.max(1, ns));
-    applyZoom();
+    applyView();
   }
   document.getElementById("zIn").onclick = () => setZoom(zScale + 0.5);
   document.getElementById("zOut").onclick = () => setZoom(zScale - 0.5);
-  zValEl.onclick = () => setZoom(1);
+  zValEl.onclick = () => { zScale = 1; viewCx = frameCx; viewCy = frameCy; applyView(); };   // 1.0x = 자동 프레이밍(강조 원) 중심
 
+  function canPanNow() {
+    const g = getViewGeom();
+    return g.dw > g.cw + 0.5 || g.dh > g.ch + 0.5 || zScale > 1;
+  }
   let pinchDist0 = 0, pinchScale0 = 1, drag0 = null;
   function tDist(t1, t2) { return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY); }
   canvasWrap.addEventListener("touchstart", e => {
@@ -2118,8 +2215,10 @@
       pinchDist0 = tDist(e.touches[0], e.touches[1]);
       pinchScale0 = zScale;
       drag0 = null;
-    } else if (e.touches.length === 1 && zScale > 1) {
-      drag0 = { x: e.touches[0].clientX - zPanX, y: e.touches[0].clientY - zPanY };
+    } else if (e.touches.length === 1 && canPanNow()) {
+      // 2026-12-25: cover 표시에서는 1.0x에서도 좌우(또는 위아래)로 잘린 부분을 손가락으로 훑어볼 수 있게 드래그 이동을 허용한다.
+      const g = getViewGeom();
+      drag0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, cx: viewCx, cy: viewCy, k: (zScale * g.s0) || 1 };
     }
   }, { passive: false });
 
@@ -2129,11 +2228,11 @@
       e.preventDefault();
       const d = tDist(e.touches[0], e.touches[1]);
       setZoom(pinchScale0 * (d / pinchDist0));
-    } else if (e.touches.length === 1 && drag0 && zScale > 1) {
+    } else if (e.touches.length === 1 && drag0) {
       e.preventDefault();
-      zPanX = e.touches[0].clientX - drag0.x;
-      zPanY = e.touches[0].clientY - drag0.y;
-      applyZoom();
+      viewCx = drag0.cx - (e.touches[0].clientX - drag0.x) / drag0.k;
+      viewCy = drag0.cy - (e.touches[0].clientY - drag0.y) / drag0.k;
+      applyView();
     }
   }, { passive: false });
 
@@ -2151,7 +2250,7 @@
     if (e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest("#canvasWrap"))) e.preventDefault();
   }, { passive: false });
   document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
-  window.addEventListener("resize", () => { if (zScale <= 1) applyZoom(); });
+  window.addEventListener("resize", () => { applyView(); });
 
   // 1회용 기기 잠금 링크 인증 (입력 없음, 1기기 고정)
   const authGate = document.getElementById("authGate");
