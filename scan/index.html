@@ -1381,7 +1381,243 @@
       return best;
     }
 
-    function renderCracks(rawList, tag) {
+    // 2026-12-24: 끊긴 균열선 자연 연결(조건부 브리징)
+    //  - 가까운 두 균열 조각 끝점 사이를 '주변 벽면 대비 어두운 균열 픽셀'만 지나는 최단 경로로만 잇는다(직선 억지 연결 금지).
+    //  - 전체 균열의 양 끝점은 같은 방식으로 어두운 균열 결을 따라 조금 더 뻗어, 사진 속 균열이 이어진 구간을 한 줄로 보여 준다.
+    //  - 중간에 밝은 벽면이 끼어 있거나 경로가 크게 돌아가면(평균 대비 낮음·우회 과다) 잇지 않는다.
+    const BRIDGE_MAX_GAP = 130;       // 이 거리(px) 이하로 끊긴 조각만 잇는다
+    const BRIDGE_MIN_CON = 15;        // 연결 경로 픽셀의 최소 넓은 배경 대비(61x61) — 이보다 밝으면 균열 결이 아닌 벽면
+    const BRIDGE_GRAY_MAX = 135;      // 연결 경로 픽셀 최대 밝기
+    const BRIDGE_REF_CON = 28;        // 이만큼(이상) 어두우면 한 걸음 비용 1(가장 선호)
+    const BRIDGE_CON_W = 0.8;         // 대비가 낮은 픽셀일수록 경로 비용을 올린다
+    const BRIDGE_MEAN_CON = 22;       // 경로 평균 대비 최소
+    const BRIDGE_STRONG_CON = 20;     // 경로 위 '어두운 결' 픽셀 기준
+    const BRIDGE_STRONG_FRAC = 0.6;   // 어두운 결 픽셀 비율 최소
+    const BRIDGE_DETOUR_MAX = 2.2;    // 경로 길이가 두 끝점 거리의 이 배수를 넘으면 우회로 보고 잇지 않는다
+    const EXT_MAX_LEN = 135;          // 양 끝점에서 균열 결을 따라 더 뻗는 최대 길이(px)
+    const EXT_MIN_PROGRESS = 16;      // 이보다 짧게밖에 못 뻗으면 연장하지 않는다
+    let farConMap = null, bridgeOkMap = null;
+    const bDist = new Float64Array(w * h), bPrev = new Int32Array(w * h), bStamp = new Int32Array(w * h);
+    let bStampCur = 0;
+    function ensureBridgeMaps() {
+      if (farConMap) return;
+      farConMap = new Float32Array(w * h);
+      bridgeOkMap = new Uint8Array(w * h);
+      for (let y = roiY1; y < roiY2; y++) {
+        for (let x = roiX1; x < roiX2; x++) {
+          const i = y * w + x;
+          const c = localContrastR(grayMap, grayS, w, h, x, y, FAR_CON_R);
+          farConMap[i] = c;
+          if (isConcrete[i] && !excludeMask[i] && grayMap[i] <= BRIDGE_GRAY_MAX && c >= BRIDGE_MIN_CON) bridgeOkMap[i] = 1;
+        }
+      }
+    }
+    function bridgeHeapPush(hp, cost, idx) {
+      hp.push([cost, idx]);
+      let n = hp.length - 1;
+      while (n > 0) {
+        const p = (n - 1) >> 1;
+        if (hp[p][0] <= hp[n][0]) break;
+        const t = hp[p]; hp[p] = hp[n]; hp[n] = t; n = p;
+      }
+    }
+    function bridgeHeapPop(hp) {
+      const top = hp[0], last = hp.pop();
+      if (hp.length) {
+        hp[0] = last;
+        let n = 0;
+        for (;;) {
+          const l = n * 2 + 1, r = l + 1;
+          let m = n;
+          if (l < hp.length && hp[l][0] < hp[m][0]) m = l;
+          if (r < hp.length && hp[r][0] < hp[m][0]) m = r;
+          if (m === n) break;
+          const t = hp[m]; hp[m] = hp[n]; hp[n] = t; n = m;
+        }
+      }
+      return top;
+    }
+    // 어두운 균열 결 픽셀(bridgeOkMap)만 지나는 최단 경로 탐색. goalSet이 null이면 반경 maxR 안을 모두 훑는다.
+    function darkPathSearch(starts, box, goalSet, maxR) {
+      bStampCur++;
+      const stamp = bStampCur;
+      const heap = [];
+      for (let s = 0; s < starts.length; s++) {
+        const i = starts[s];
+        if (bStamp[i] === stamp) continue;
+        bStamp[i] = stamp; bDist[i] = 0; bPrev[i] = -1;
+        bridgeHeapPush(heap, 0, i);
+      }
+      let goalHit = -1;
+      let popped = null;
+      while (heap.length) {
+        const top = bridgeHeapPop(heap);
+        const c0 = top[0], idx = top[1];
+        if (c0 > bDist[idx]) continue;
+        if (goalSet) { if (goalSet.has(idx)) { goalHit = idx; break; } }
+        else { if (!popped) popped = []; popped.push(idx); }
+        const x = idx % w, y = (idx / w) | 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx, ny = y + dy;
+            if (nx < box[0] || nx > box[2] || ny < box[1] || ny > box[3]) continue;
+            if (maxR) { const rx = nx - box[4], ry = ny - box[5]; if (rx * rx + ry * ry > maxR * maxR) continue; }
+            const ni = ny * w + nx;
+            if (!bridgeOkMap[ni]) continue;
+            const step = (dx && dy) ? 1.41421356 : 1;
+            const nd = c0 + step * (1 + Math.max(0, BRIDGE_REF_CON - farConMap[ni]) * BRIDGE_CON_W);
+            if (bStamp[ni] !== stamp || nd < bDist[ni]) {
+              bStamp[ni] = stamp; bDist[ni] = nd; bPrev[ni] = idx;
+              bridgeHeapPush(heap, nd, ni);
+            }
+          }
+        }
+      }
+      return { goalHit, popped, stamp };
+    }
+    function darkPathTo(endIdx) {
+      const path = [];
+      let cur = endIdx;
+      while (cur >= 0 && path.length < 2500) { path.push([cur % w, (cur / w) | 0]); cur = bPrev[cur]; }
+      path.reverse();
+      return path;
+    }
+    function pathStats(path) {
+      if (path.length < 2) return null;
+      let L = 0, sum = 0, strong = 0;
+      for (let i = 0; i < path.length; i++) {
+        const i2 = path[i][1] * w + path[i][0];
+        sum += farConMap[i2];
+        if (farConMap[i2] >= BRIDGE_STRONG_CON) strong++;
+        if (i > 0) L += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+      }
+      return { L, mean: sum / path.length, strongFrac: strong / path.length };
+    }
+    function allowedNear(pt, r) {
+      const out = [];
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          const x = pt[0] + dx, y = pt[1] + dy;
+          if (x < roiX1 || x >= roiX2 || y < roiY1 || y >= roiY2) continue;
+          if (bridgeOkMap[y * w + x]) out.push(y * w + x);
+        }
+      }
+      return out;
+    }
+    // 조각의 주축을 따라 양 끝점과 바깥 방향을 구한다.
+    function fragmentEnds(frag) {
+      const pts = frag.pts;
+      let mx = 0, my = 0;
+      for (const p of pts) { mx += p[0]; my += p[1]; }
+      mx /= pts.length; my /= pts.length;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const p of pts) { const dx = p[0] - mx, dy = p[1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+      const ux = Math.cos(ang), uy = Math.sin(ang);
+      let tmin = 1e9, tmax = -1e9;
+      for (const p of pts) { const t = (p[0] - mx) * ux + (p[1] - my) * uy; if (t < tmin) tmin = t; if (t > tmax) tmax = t; }
+      const len = tmax - tmin;
+      if (len < 12) return null;
+      const marg = Math.max(2, len * 0.08);
+      let ax = 0, ay = 0, an = 0, bx = 0, by = 0, bn = 0;
+      for (const p of pts) {
+        const t = (p[0] - mx) * ux + (p[1] - my) * uy;
+        if (t <= tmin + marg) { ax += p[0]; ay += p[1]; an++; }
+        if (t >= tmax - marg) { bx += p[0]; by += p[1]; bn++; }
+      }
+      return [{ pt: [Math.round(ax / an), Math.round(ay / an)] }, { pt: [Math.round(bx / bn), Math.round(by / bn)] }];
+    }
+    // 인정된 균열 조각들 사이의 빈 구간과 양 끝을 실제 어두운 균열 결을 따라 이어 그릴 점 목록을 만든다.
+    function buildBridgePoints(frags) {
+      const flist = (frags || []).filter(f => f && f.pts && f.pts.length >= 20);
+      if (!flist.length) return [];
+      ensureBridgeMaps();
+      const out = [];
+      const sub = flist.map(f => {
+        const s = []; const stepN = Math.max(1, (f.pts.length / 60) | 0);
+        for (let i = 0; i < f.pts.length; i += stepN) s.push(f.pts[i]);
+        return s;
+      });
+      // 1) 가까운 조각 끝점 사이 연결 — 가까운 쌍부터, 이미 이어진 조각끼리는 건너뛴다
+      const pairs = [];
+      for (let i = 0; i < flist.length; i++) {
+        for (let j = i + 1; j < flist.length; j++) {
+          let bestD = Infinity, pa = null, pb = null;
+          for (const a of sub[i]) for (const b of sub[j]) {
+            const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+            if (d < bestD) { bestD = d; pa = a; pb = b; }
+          }
+          if (bestD <= BRIDGE_MAX_GAP) pairs.push({ i, j, d: bestD, pa, pb });
+        }
+      }
+      pairs.sort((a, b) => a.d - b.d);
+      const parent = flist.map((_, i) => i);
+      const find = a => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+      for (const pr of pairs) {
+        if (find(pr.i) === find(pr.j)) continue;
+        if (pr.d < 4) { parent[find(pr.i)] = find(pr.j); continue; }
+        const starts = allowedNear(pr.pa, 3), goals = allowedNear(pr.pb, 3);
+        if (!starts.length || !goals.length) continue;
+        const pad = Math.min(40, 16 + pr.d * 0.2);
+        const box = [Math.max(roiX1, Math.round(Math.min(pr.pa[0], pr.pb[0]) - pad)),
+                     Math.max(roiY1, Math.round(Math.min(pr.pa[1], pr.pb[1]) - pad)),
+                     Math.min(roiX2 - 1, Math.round(Math.max(pr.pa[0], pr.pb[0]) + pad)),
+                     Math.min(roiY2 - 1, Math.round(Math.max(pr.pa[1], pr.pb[1]) + pad)), 0, 0];
+        const res = darkPathSearch(starts, box, new Set(goals), 0);
+        if (res.goalHit < 0) continue;
+        const path = darkPathTo(res.goalHit);
+        const st = pathStats(path);
+        if (!st || st.L > Math.max(14, pr.d * BRIDGE_DETOUR_MAX) || st.L > BRIDGE_MAX_GAP * 1.5) continue;
+        if (st.mean < BRIDGE_MEAN_CON || st.strongFrac < BRIDGE_STRONG_FRAC) continue;
+        for (const p of path) out.push(p);
+        parent[find(pr.i)] = find(pr.j);
+      }
+      // 2) 전체 균열의 양 끝점에서 어두운 균열 결을 따라 조금 더 뻗기
+      const ends = [];
+      flist.forEach(f => { const fe = fragmentEnds(f); if (fe) for (const e of fe) ends.push(e); });
+      if (ends.length >= 2) {
+        let farD = -1, eA = ends[0], eB = ends[1];
+        for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
+          const d = Math.hypot(ends[i].pt[0] - ends[j].pt[0], ends[i].pt[1] - ends[j].pt[1]);
+          if (d > farD) { farD = d; eA = ends[i]; eB = ends[j]; }
+        }
+        for (const pair of [[eA, eB], [eB, eA]]) {
+          const e = pair[0], other = pair[1];
+          const vx = e.pt[0] - other.pt[0], vy = e.pt[1] - other.pt[1];
+          const vn = Math.hypot(vx, vy) || 1;
+          const ux = vx / vn, uy = vy / vn;
+          const starts = allowedNear(e.pt, 3);
+          if (!starts.length) continue;
+          const box = [Math.max(roiX1, Math.round(e.pt[0] - EXT_MAX_LEN)), Math.max(roiY1, Math.round(e.pt[1] - EXT_MAX_LEN)),
+                       Math.min(roiX2 - 1, Math.round(e.pt[0] + EXT_MAX_LEN)), Math.min(roiY2 - 1, Math.round(e.pt[1] + EXT_MAX_LEN)), e.pt[0], e.pt[1]];
+          const res = darkPathSearch(starts, box, null, EXT_MAX_LEN);
+          if (!res.popped || !res.popped.length) continue;
+          const cand = [];
+          for (const idx of res.popped) {
+            const x = idx % w, y = (idx / w) | 0;
+            const dx = x - e.pt[0], dy = y - e.pt[1];
+            const prog = dx * ux + dy * uy;
+            if (prog < EXT_MIN_PROGRESS) continue;
+            const perp = Math.abs(-dx * uy + dy * ux);
+            if (perp > prog * 0.35 + 8) continue;
+            cand.push([prog, perp, idx]);
+          }
+          cand.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+          for (let k = 0; k < cand.length && k < 200; k++) {
+            const path = darkPathTo(cand[k][2]);
+            const st = pathStats(path);
+            if (!st || st.L > EXT_MAX_LEN || st.L > cand[k][0] + 32) continue;
+            if (st.mean < BRIDGE_MEAN_CON || st.strongFrac < BRIDGE_STRONG_FRAC) continue;
+            for (const p of path) out.push(p);
+            break;
+          }
+        }
+      }
+      return out;
+    }
+
+    function renderCracks(rawList, tag, bridgeFrags) {
       rawList.sort((a, b) => b.span - a.span);
       const topCracks = rawList.slice(0, 5);
 
@@ -1464,10 +1700,18 @@
       }
       setKpiNote("");
 
+      // 인정된 균열에만: 끊긴 조각 사이·양 끝을 실제 어두운 균열 결을 따라 이어 그린다.
+      // (인정 기준 계산에 쓰는 allPts에는 넣지 않아 기존 검출 기준·최대 폭 값은 그대로다)
+      let bridgePts = [];
+      try { bridgePts = buildBridgePoints(bridgeFrags || topCracks); } catch (e) { bridgePts = []; }
+
       ctx.fillStyle = "#ef4444";
       allPts.forEach(([px, py]) => {
         ctx.fillRect(px - 2, py - 2, 4, 4);
       });
+      for (let bi = 0; bi < bridgePts.length; bi++) {
+        ctx.fillRect(bridgePts[bi][0] - 2, bridgePts[bi][1] - 2, 4, 4);
+      }
 
       document.getElementById("kMax").textContent = `${widthMm.toFixed(1)}mm`;
 
@@ -1486,14 +1730,42 @@
         ctx.font = `bold ${fs}px sans-serif`;
         const boxW = Math.ceil(ctx.measureText(label).width) + 16;
         const boxH = fs + 10;
-        let side = 1;
-        let bx = cx + ringR + 18;
-        if (bx + boxW > w - 4) { bx = cx - ringR - 18 - boxW; side = -1; }
-        bx = Math.max(4, Math.min(w - boxW - 4, bx));
-        const by = Math.max(6, Math.min(h - boxH - 6, cy - boxH / 2));
-        // 지시선 (강조 원 → 라벨)
-        const lx = side > 0 ? bx : bx + boxW;
-        const ly = by + boxH / 2;
+        // 상단 우측 줌 버튼(- 2.0x +)은 캔버스 위에 겹쳐 있는 HTML 버튼이라, 라벨이 그 밑에 깔리면 글자가 가려진다.
+        // 현재 배율·이동 상태에서 줌 버튼이 차지하는 캔버스 좌표 영역을 구해 라벨이 그 영역을 피하도록 배치한다.
+        let zrCanvas = null;
+        const zcEl = document.querySelector(".zoom-ctrl");
+        if (zcEl && canvas.offsetWidth > 0 && canvas.offsetHeight > 0 && zcEl.offsetWidth > 0) {
+          // 배율 CSS 전환 중에도 위치가 흔들리지 않도록 getBoundingClientRect 대신 레이아웃 치수 + 현재 배율(zScale·zPan)로 계산한다.
+          const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
+          const Cx = canvas.offsetLeft + cw / 2, Cy = canvas.offsetTop + ch / 2;
+          const toCx = sx => ((sx - Cx - zPanX) / zScale + cw / 2) * w / cw;
+          const toCy = sy => ((sy - Cy - zPanY) / zScale + ch / 2) * h / ch;
+          zrCanvas = {
+            x1: toCx(zcEl.offsetLeft) - 6, y1: toCy(zcEl.offsetTop) - 6,
+            x2: toCx(zcEl.offsetLeft + zcEl.offsetWidth) + 6, y2: toCy(zcEl.offsetTop + zcEl.offsetHeight) + 6
+          };
+        }
+        const hitsZoom = (x, y) => zrCanvas && !(x + boxW <= zrCanvas.x1 || x >= zrCanvas.x2 || y + boxH <= zrCanvas.y1 || y >= zrCanvas.y2);
+        const clampBx = v => Math.max(4, Math.min(w - boxW - 4, v));
+        const clampBy = v => Math.max(6, Math.min(h - boxH - 6, v));
+        // 1) 오른쪽 → 2) 왼쪽 → 3) 아래 → 4) 위 → 5) 대각(오른아래·왼아래·오른위·왼위) 순서로 줌 버튼과 겹치지 않는 자리를 고른다.
+        const labelCands = [
+          [clampBx(cx + ringR + 18), clampBy(cy - boxH / 2)],
+          [clampBx(cx - ringR - 18 - boxW), clampBy(cy - boxH / 2)],
+          [clampBx(cx - boxW / 2), clampBy(cy + ringR + 14)],
+          [clampBx(cx - boxW / 2), clampBy(cy - ringR - 14 - boxH)],
+          [clampBx(cx + ringR + 12), clampBy(cy + ringR + 10)],
+          [clampBx(cx - ringR - 12 - boxW), clampBy(cy + ringR + 10)],
+          [clampBx(cx + ringR + 12), clampBy(cy - ringR - 10 - boxH)],
+          [clampBx(cx - ringR - 12 - boxW), clampBy(cy - ringR - 10 - boxH)]
+        ];
+        let bx = labelCands[0][0], by = labelCands[0][1];
+        for (const cnd of labelCands) {
+          if (!hitsZoom(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; break; }
+        }
+        // 지시선 (강조 원 → 라벨 박스에서 원과 가장 가까운 지점)
+        const lx = Math.max(bx, Math.min(bx + boxW, cx));
+        const ly = Math.max(by, Math.min(by + boxH, cy));
         const vx = lx - cx, vy = ly - cy;
         const vlen = Math.hypot(vx, vy) || 1;
         const ax = cx + (vx / vlen) * ringR, ay = cy + (vy / vlen) * ringR;
@@ -1515,7 +1787,7 @@
       showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
     }
 
-    renderCracks(mergedCracks);
+    renderCracks(mergedCracks, undefined, cracks);
     if (autoZoom2x) setZoom(2);
 
     try {
@@ -1543,7 +1815,7 @@
           maxX: gMaxX,
           maxY: gMaxY,
           span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
-        }], "4천장 학습모델 통합");
+        }], "4천장 학습모델 통합", combined);
       }
     } catch (e) {}
   }
