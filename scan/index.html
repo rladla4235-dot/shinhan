@@ -1879,10 +1879,25 @@
         const ringR = Math.max(13, w / 60, finalWidest.t * 0.75 + 6);
         // 제일 넓은 지점 강조 원 (흰 테두리 + 빨간 링)
         ctx.save();
-        ctx.beginPath(); ctx.arc(cx, cy, ringR + 2.5, 0, Math.PI * 2);
-        ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, ringR + 2.25, 0, Math.PI * 2);
+        ctx.lineWidth = 4.5; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
         ctx.lineWidth = 3; ctx.strokeStyle = "#ef4444"; ctx.stroke();
+        // 2026-12-26: 흰 테두리가 원을 지나는 균열선을 2~4px 끊어 보이게 하던 문제 해소 —
+        // 원 테두리 띠에 걸친 인정 균열 점을 링 위에 같은 빨간색으로 다시 그어, 균열이 원을 지나도 한 줄로 이어지게 한다.
+        // (원의 흰 테두리·빨간 링은 균열이 지나지 않는 둘레에서 그대로 보여 원 자체 가독성은 유지)
+        {
+          const bandIn = (ringR - 1.5) * (ringR - 1.5), bandOut = (ringR + 6.5) * (ringR + 6.5);
+          ctx.fillStyle = "#ef4444";
+          const redrawBand = pts => {
+            for (let i = 0; i < pts.length; i++) {
+              const dx = pts[i][0] - cx, dy = pts[i][1] - cy, d2 = dx * dx + dy * dy;
+              if (d2 >= bandIn && d2 <= bandOut) ctx.fillRect(pts[i][0] - 2, pts[i][1] - 2, 4, 4);
+            }
+          };
+          redrawBand(allPts);
+          if (bridgePts.length) redrawBand(bridgePts);
+        }
 
         const label = `최대 폭 ${widthMm.toFixed(1)}mm`;
         ctx.font = `bold ${fs}px sans-serif`;
@@ -1890,8 +1905,13 @@
         const boxH = fs + 10;
         // 상단 우측 줌 버튼(- 2.0x +)은 캔버스 위에 겹쳐 있는 HTML 버튼이라, 라벨이 그 밑에 깔리면 글자가 가려진다.
         // 현재 배율·이동 상태에서 줌 버튼이 차지하는 캔버스 좌표 영역을 구해 라벨이 그 영역을 피하도록 배치한다.
-        let zrCanvas = null;
+        let zrCanvas = null, zr1xCanvas = null, zr2Canvas = null;
         const zcEl = document.querySelector(".zoom-ctrl");
+        // 2026-12-25: cover 로 보이는 영역은 캔버스 전체가 아니라 화면에 실제로 보이는 부분뿐이다.
+        // 라벨 배치 기준 창 = 1.0x에서 화면에 보이는 비트맵 영역(자동 프레이밍 중심, 사진 밖 제외).
+        const hw1 = geo.cw / (2 * geo.s0), hh1 = geo.ch / (2 * geo.s0);
+        const limV = (v, half, full) => Math.max(Math.min(half, full / 2), Math.min(Math.max(full - half, full / 2), v));
+        const cx1 = limV(frameCx, hw1, w), cy1 = limV(frameCy, hh1, h);
         if (zcEl && geo.cw > 0 && geo.ch > 0 && zcEl.offsetWidth > 0) {
           // 배율 CSS 전환 중에도 위치가 흔들리지 않도록 getBoundingClientRect 대신 레이아웃 치수 + 현재 배율(zScale·zPan)로 계산한다.
           const cw = geo.cw, ch = geo.ch;
@@ -1904,60 +1924,144 @@
             x1: toCx(zcEl.offsetLeft) - 6, y1: toCy(zcEl.offsetTop) - 6,
             x2: toCx(zcEl.offsetLeft + zcEl.offsetWidth) + 6, y2: toCy(zcEl.offsetTop + zcEl.offsetHeight) + 6
           };
+          // 2026-12-26: 업로드 직후 2.0x에서 그려도 1.0x로 돌아왔을 때의 줌 버튼 자리(1.0x는 자동 프레이밍 중심·팬 없음)도 함께 피한다.
+          const toCx1 = sx => cx1 + (sx - Cx) / geo.s0;
+          const toCy1 = sy => cy1 + (sy - Cy) / geo.s0;
+          zr1xCanvas = {
+            x1: toCx1(zcEl.offsetLeft) - 6, y1: toCy1(zcEl.offsetTop) - 6,
+            x2: toCx1(zcEl.offsetLeft + zcEl.offsetWidth) + 6, y2: toCy1(zcEl.offsetTop + zcEl.offsetHeight) + 6
+          };
+          // 1.0x에서 ＋를 한 번 눌렀을 때(2.0x, 1.0x 중심 유지)의 줌 버튼 자리도 피한다.
+          const toCx2 = sx => cx1 + (sx - Cx) / (2 * geo.s0);
+          const toCy2 = sy => cy1 + (sy - Cy) / (2 * geo.s0);
+          zr2Canvas = {
+            x1: toCx2(zcEl.offsetLeft) - 6, y1: toCy2(zcEl.offsetTop) - 6,
+            x2: toCx2(zcEl.offsetLeft + zcEl.offsetWidth) + 6, y2: toCy2(zcEl.offsetTop + zcEl.offsetHeight) + 6
+          };
         }
-        const hitsZoom = (x, y) => zrCanvas && !(x + boxW <= zrCanvas.x1 || x >= zrCanvas.x2 || y + boxH <= zrCanvas.y1 || y >= zrCanvas.y2);
-        // 2026-12-25: cover 로 보이는 영역은 캔버스 전체가 아니라 화면에 실제로 보이는 부분뿐이다.
-        // 라벨 배치 기준 창 = 1.0x에서 화면에 보이는 비트맵 영역(자동 프레이밍 중심, 사진 밖 제외).
-        // 모바일 cover는 2.0x 창(중심 기준 절반)에도 라벨이 들어가면 그 좁은 창을 기준으로 삼아 2.0x에서도 안 잘리게 한다.
-        const hw1 = geo.cw / (2 * geo.s0), hh1 = geo.ch / (2 * geo.s0);
-        const limV = (v, half, full) => Math.max(Math.min(half, full / 2), Math.min(Math.max(full - half, full / 2), v));
-        const cx1 = limV(frameCx, hw1, w), cy1 = limV(frameCy, hh1, h);
-        let sx1 = Math.max(0, cx1 - hw1), sx2 = Math.min(w, cx1 + hw1);
-        let sy1 = Math.max(0, cy1 - hh1), sy2 = Math.min(h, cy1 + hh1);
+        const hitsRect = (zr, x, y) => !!zr && !(x + boxW <= zr.x1 || x >= zr.x2 || y + boxH <= zr.y1 || y >= zr.y2);
+        // 업로드 직후(2.0x로 그림)엔 현재 2.0x 창·1.0x 창만 피한다(1.0x→＋ 2.0x 상태는 그때 라벨이 잘리더라도 균열을 가리지 않는 쪽을 우선).
+        // 1.0x로 그린 랜덤 샘플은 ＋를 누를 때의 2.0x 창(zr2Canvas)도 피한다.
+        const hitsZoom = (x, y) => hitsRect(zrCanvas, x, y) || hitsRect(zr1xCanvas, x, y) || (zScale <= 1 && hitsRect(zr2Canvas, x, y));
+        // 1.0x에서 화면에 보이는 비트맵 창(자동 프레이밍 중심, 사진 밖 제외)
+        const fx1 = Math.max(0, cx1 - hw1), fx2 = Math.min(w, cx1 + hw1);
+        const fy1 = Math.max(0, cy1 - hh1), fy2 = Math.min(h, cy1 + hh1);
+        let sx1 = fx1, sx2 = fx2, sy1 = fy1, sy2 = fy2;
+        // 2.0x 창 두 경우: 업로드 직후(강조 원 중심) ux/uy, 1.0x에서 ＋를 누른 뒤(1.0x 중심 유지) vx/vy, 둘의 교집합 ix/iy
+        let ux1 = 0, ux2 = w, uy1 = 0, uy2 = h, vx1 = 0, vx2 = w, vy1 = 0, vy2 = h, ix1 = 0, ix2 = w, iy1 = 0, iy2 = h;
         if (geo.fit === "cover") {
-          // 2.0x 창: 업로드 직후(강조 원 중심)와 1.0x에서 ＋를 누른 뒤(1.0x 중심 유지) 두 경우가 모두 들어가는 교집합
           const hw2 = hw1 / 2, hh2 = hh1 / 2;
           const cxA = limV(frameCx, hw2, w), cxB = limV(cx1, hw2, w);
           const cyA = limV(frameCy, hh2, h), cyB = limV(cy1, hh2, h);
-          const ix1 = Math.max(0, cxA - hw2, cxB - hw2), ix2 = Math.min(w, cxA + hw2, cxB + hw2);
-          const iy1 = Math.max(0, cyA - hh2, cyB - hh2), iy2 = Math.min(h, cyA + hh2, cyB + hh2);
-          if (ix2 - ix1 >= boxW + 24) { sx1 = ix1; sx2 = ix2; }
+          ux1 = Math.max(0, cxA - hw2); ux2 = Math.min(w, cxA + hw2);
+          uy1 = Math.max(0, cyA - hh2); uy2 = Math.min(h, cyA + hh2);
+          vx1 = Math.max(0, cxB - hw2); vx2 = Math.min(w, cxB + hw2);
+          vy1 = Math.max(0, cyB - hh2); vy2 = Math.min(h, cyB + hh2);
+          ix1 = Math.max(ux1, vx1); ix2 = Math.min(ux2, vx2);
+          iy1 = Math.max(uy1, vy1); iy2 = Math.min(uy2, vy2);
+        }
+        const hitsRing = (x, y) => !(x + boxW < cx - ringR - 4 || x > cx + ringR + 4 || y + boxH < cy - ringR - 4 || y > cy + ringR + 4);
+        // 2026-12-26: 후보 자리 점수 — 인정된 빨간 균열 점(allPts·연결점)을 덮는 개수가 적을수록 우선한다.
+        // (세로 균열에서 '최대 폭' 라벨이 균열선 위에 얹혀 가리던 문제 해소. 강조 원·줌 버튼 회피는 그대로)
+        const crackPts = bridgePts.length ? allPts.concat(bridgePts) : allPts;
+        const crackCover = (x, y) => {
+          let n = 0;
+          const xa = x - 2, xb = x + boxW + 2, ya = y - 2, yb = y + boxH + 2;
+          for (let i = 0; i < crackPts.length; i++) {
+            const px = crackPts[i][0], py = crackPts[i][1];
+            if (px >= xa && px <= xb && py >= ya && py <= yb) n++;
+          }
+          return n;
+        };
+        // 2.0x 창 안에 온전히 들어가는 자리인지 — 0: 두 2.0x 창 모두, 1: 지금 배율에서 ＋를 눌렀을 때 보이는 2.0x 창, 2: 그 밖
+        const inRect = (x, y, a, b, c, d) => x >= a - 0.5 && x + boxW <= b + 0.5 && y >= c - 0.5 && y + boxH <= d + 0.5;
+        const fitTier = (x, y) => {
+          if (geo.fit !== "cover") return 0;
+          if (inRect(x, y, ix1, ix2, iy1, iy2)) return 0;
+          // 업로드 직후(2.0x로 그림)엔 강조 원 중심 2.0x 창, 1.0x로 그린(랜덤 샘플) 경우엔 1.0x에서 ＋를 눌렀을 때의 2.0x 창
+          if (zScale > 1) { if (inRect(x, y, ux1, ux2, uy1, uy2)) return 1; }
+          else if (inRect(x, y, vx1, vx2, vy1, vy2)) return 1;
+          return 2;
+        };
+        // 2026-12-26: 지시선(강조 원 → 라벨 박스)이 균열선 위를 지나가면 균열이 끊기거나 덧칠된 것처럼 보이므로,
+        // 지시선이 지나는 인정 균열 점 수도 점수에 넣는다(지시선 경로에 균열이 없는 자리를 우선).
+        const leaderCross = (x, y) => {
+          const lx = Math.max(x, Math.min(x + boxW, cx)), ly = Math.max(y, Math.min(y + boxH, cy));
+          const vx = lx - cx, vy = ly - cy, vlen = Math.hypot(vx, vy) || 1;
+          const ax = cx + (vx / vlen) * ringR, ay = cy + (vy / vlen) * ringR;
+          const sx = lx - ax, sy = ly - ay, sl2 = sx * sx + sy * sy;
+          if (sl2 < 1) return 0;
+          let n = 0;
+          const rrIn = (ringR + 4) * (ringR + 4);
+          for (let i = 0; i < crackPts.length; i++) {
+            const px = crackPts[i][0], py = crackPts[i][1];
+            const ddx = px - cx, ddy = py - cy;
+            if (ddx * ddx + ddy * ddy <= rrIn) continue;   // 강조 원 안·테두리 바로 옆은 원이 이미 가리는 자리라 제외
+            const tt = Math.max(0, Math.min(1, ((px - ax) * sx + (py - ay) * sy) / sl2));
+            const dx = px - (ax + sx * tt), dy = py - (ay + sy * tt);
+            if (dx * dx + dy * dy <= 16) n++;
+          }
+          return n;
+        };
+        // 주어진 창 안에서 후보 8자리를 만들어 점수가 가장 낮은 자리를 고른다(줌 버튼과 겹치는 자리는 제외 → 겹침 0건 유지).
+        const pickLabel = (wx1, wx2, wy1, wy2) => {
+          // 보이는 창이 라벨보다 좁으면 여백을 줄이고(최소 0), 그보다도 좁으면 보이는 창 가운데에 둔다.
+          const PADX = Math.min(12, Math.max(0, (wx2 - wx1 - boxW) / 2));
+          const PADY = Math.min(8, Math.max(0, (wy2 - wy1 - boxH) / 2));
+          const cBx = v => (wx2 - wx1 >= boxW)
+            ? Math.max(wx1 + PADX, Math.min(wx2 - PADX - boxW, v))
+            : (wx1 + wx2) / 2 - boxW / 2;
+          const cBy = v => (wy2 - wy1 >= boxH)
+            ? Math.max(wy1 + PADY, Math.min(wy2 - PADY - boxH, v))
+            : (wy1 + wy2) / 2 - boxH / 2;
+          const rightC = [cBx(cx + ringR + 18), cBy(cy - boxH / 2)];
+          const leftC = [cBx(cx - ringR - 18 - boxW), cBy(cy - boxH / 2)];
+          const belowC = [cBx(cx - boxW / 2), cBy(cy + ringR + 14)];
+          const aboveC = [cBx(cx - boxW / 2), cBy(cy - ringR - 14 - boxH)];
+          const diagC = [
+            [cBx(cx + ringR + 12), cBy(cy + ringR + 10)],
+            [cBx(cx - ringR - 12 - boxW), cBy(cy + ringR + 10)],
+            [cBx(cx + ringR + 12), cBy(cy - ringR - 10 - boxH)],
+            [cBx(cx - ringR - 12 - boxW), cBy(cy - ringR - 10 - boxH)]
+          ];
+          const preferLeft = cx > (wx1 + wx2) / 2;
+          // 2026-12-26: 창 맨 위·아래(강조 원 가로 중심)도 후보에 넣어, 균열이 대각선으로 지나는 사진에서도 안 가려지는 자리를 찾는다.
+          const topC = [cBx(cx - boxW / 2), cBy(wy1)];
+          const bottomC = [cBx(cx - boxW / 2), cBy(wy2)];
+          const cands = preferLeft ? [leftC, rightC, belowC, aboveC, ...diagC, topC, bottomC]
+                                   : [rightC, leftC, belowC, aboveC, ...diagC, topC, bottomC];
+          let best = null;
+          for (let ci = 0; ci < cands.length; ci++) {
+            const x = cands[ci][0], y = cands[ci][1];
+            if (hitsZoom(x, y)) continue;   // 줌 버튼과 겹침 0건 유지
+            const ringHit = hitsRing(x, y);
+            const cover = crackCover(x, y);
+            const cross = leaderCross(x, y);
+            const tier = fitTier(x, y);
+            // 우선순위: 강조 원 회피 > 균열점 덮음·지시선 통과 최소 > 2.0x 창 안(0/1/2) > 기존 후보 순서
+            const score = (ringHit ? 1e12 : 0) + (cover + cross) * 1e6 + tier * 6e6 + ci;
+            if (!best || score < best.score) best = { x, y, score, cover, cross, tier, ringHit };
+          }
+          if (!best) {   // 모든 후보가 줌 버튼과 겹치면 예전처럼 첫 후보 자리에 둔다
+            const c0 = cands[0];
+            best = { x: c0[0], y: c0[1], score: Infinity, cover: crackCover(c0[0], c0[1]), cross: 0, tier: fitTier(c0[0], c0[1]), ringHit: hitsRing(c0[0], c0[1]) };
+          }
+          return best;
+        };
+        // 1) 2.0x 창 교집합이 라벨 폭+여유의 1.15배 이상으로 넉넉하면 예전처럼 그 창 안으로 가둔다(1x·2x 모두 안 잘림 유지).
+        //    폭이 못 미치면(390px 폰·가로 사진: 184px < 195px) 클램프가 좌우 후보를 몰아 선택이 무력화되므로 2.0x 창 구속을 풀고
+        //    1.0x 보이는 창을 기준으로 배치한다.
+        if (geo.fit === "cover") {
+          if (ix2 - ix1 >= (boxW + 24) * 1.15) { sx1 = ix1; sx2 = ix2; }
           if (iy2 - iy1 >= boxH + 16) { sy1 = iy1; sy2 = iy2; }
         }
-        // 보이는 창이 라벨보다 좁으면 여백을 줄이고(최소 0), 그보다도 좁으면 보이는 창 가운데에 둔다.
-        const PADX = Math.min(12, Math.max(0, (sx2 - sx1 - boxW) / 2));
-        const PADY = Math.min(8, Math.max(0, (sy2 - sy1 - boxH) / 2));
-        const clampBx = v => (sx2 - sx1 >= boxW)
-          ? Math.max(sx1 + PADX, Math.min(sx2 - PADX - boxW, v))
-          : (sx1 + sx2) / 2 - boxW / 2;
-        const clampBy = v => (sy2 - sy1 >= boxH)
-          ? Math.max(sy1 + PADY, Math.min(sy2 - PADY - boxH, v))
-          : (sy1 + sy2) / 2 - boxH / 2;
-        const rightC = [clampBx(cx + ringR + 18), clampBy(cy - boxH / 2)];
-        const leftC = [clampBx(cx - ringR - 18 - boxW), clampBy(cy - boxH / 2)];
-        const belowC = [clampBx(cx - boxW / 2), clampBy(cy + ringR + 14)];
-        const aboveC = [clampBx(cx - boxW / 2), clampBy(cy - ringR - 14 - boxH)];
-        const diagC = [
-          [clampBx(cx + ringR + 12), clampBy(cy + ringR + 10)],
-          [clampBx(cx - ringR - 12 - boxW), clampBy(cy + ringR + 10)],
-          [clampBx(cx + ringR + 12), clampBy(cy - ringR - 10 - boxH)],
-          [clampBx(cx - ringR - 12 - boxW), clampBy(cy - ringR - 10 - boxH)]
-        ];
-        const preferLeft = cx > (sx1 + sx2) / 2;
-        const labelCands = preferLeft ? [leftC, rightC, belowC, aboveC, ...diagC]
-                                      : [rightC, leftC, belowC, aboveC, ...diagC];
-        const hitsRing = (x, y) => !(x + boxW < cx - ringR - 4 || x > cx + ringR + 4 || y + boxH < cy - ringR - 4 || y > cy + ringR + 4);
-        let bx = labelCands[0][0], by = labelCands[0][1];
-        let labelPlaced = false;
-        for (const cnd of labelCands) {
-          if (!hitsZoom(cnd[0], cnd[1]) && !hitsRing(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; labelPlaced = true; break; }
+        let pick = pickLabel(sx1, sx2, sy1, sy2);
+        // 2) 그 자리가 강조 원·균열을 피하지 못하거나 2.0x 창 밖이면, 1.0x 보이는 창 전체에서 다시 골라 더 나은 쪽을 쓴다.
+        if ((pick.ringHit || pick.cover > 0 || pick.cross > 0 || pick.tier > 0) && (sx1 > fx1 || sx2 < fx2 || sy1 > fy1 || sy2 < fy2)) {
+          const wide = pickLabel(fx1, fx2, fy1, fy2);
+          if (wide.score < pick.score) pick = wide;
         }
-        // 강조 원과 겹치지 않는 자리가 없으면 줌 버튼만이라도 피한다
-        if (!labelPlaced) {
-          for (const cnd of labelCands) {
-            if (!hitsZoom(cnd[0], cnd[1])) { bx = cnd[0]; by = cnd[1]; break; }
-          }
-        }
+        const bx = pick.x, by = pick.y;
         // 지시선 (강조 원 → 라벨 박스에서 원과 가장 가까운 지점)
         const lx = Math.max(bx, Math.min(bx + boxW, cx));
         const ly = Math.max(by, Math.min(by + boxH, cy));
