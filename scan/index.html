@@ -807,6 +807,77 @@
     return out;
   }
 
+  // 2026-12-28: 본선과 떨어져 고립된 초소형 잔점 가지치기 (예: wall_crack_3의 별도 잔점)
+  //  - 인정 균열점과 연결(브리지)점을 합쳐, 화면에 그리는 4x4 점이 서로 닿는 거리(가로·세로 4px 이내)로 연결 성분을 만든다.
+  //  - 점이 가장 많은 성분을 본선으로 보고, 그 밖의 성분 중 점 40개 이하·박스 한 변 24px 이하인 초소형 잔점이
+  //    본선에서 점 간 거리 6px 이상 떨어져 고립돼 있으면 표시·최대 폭 계산에서 뺀다.
+  //    (브리지로 이어진 조각이나 조금이라도 큰 조각은 건드리지 않는다 — 실제 균열이 지워지지 않게 보수적으로)
+  function pruneIsolatedSpecks(pts, bridgePts, w) {
+    if (!pts || pts.length < 60) return pts;
+    const bp = (bridgePts && bridgePts.length) ? bridgePts : [];
+    const all = bp.length ? pts.concat(bp) : pts;
+    const n = all.length;
+    const parent = new Int32Array(n);
+    for (let i = 0; i < n; i++) parent[i] = i;
+    const find = a => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+    const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; };
+    const cell = new Map();
+    for (let i = 0; i < n; i++) {
+      const cx = all[i][0] >> 2, cy = all[i][1] >> 2;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const arr = cell.get((cy + dy) * 4096 + (cx + dx));
+          if (!arr) continue;
+          for (let k = 0; k < arr.length; k++) {
+            const j = arr[k];
+            if (Math.abs(all[j][0] - all[i][0]) <= 4 && Math.abs(all[j][1] - all[i][1]) <= 4) union(i, j);
+          }
+        }
+      }
+      const key = cy * 4096 + cx;
+      const own = cell.get(key);
+      if (own) own.push(i); else cell.set(key, [i]);
+    }
+    const comps = new Map();
+    for (let i = 0; i < n; i++) {
+      const r = find(i);
+      let c = comps.get(r);
+      if (!c) { c = { cnt: 0, x0: w, y0: w, x1: 0, y1: 0, idx: [] }; comps.set(r, c); }
+      c.cnt++;
+      if (all[i][0] < c.x0) c.x0 = all[i][0];
+      if (all[i][0] > c.x1) c.x1 = all[i][0];
+      if (all[i][1] < c.y0) c.y0 = all[i][1];
+      if (all[i][1] > c.y1) c.y1 = all[i][1];
+      if (i < pts.length) c.idx.push(i);
+    }
+    if (comps.size < 2) return pts;
+    let main = null;
+    comps.forEach(c => { if (!main || c.cnt > main.cnt) main = c; });
+    const mainPts = [];
+    for (let i = 0; i < n; i++) if (comps.get(find(i)) === main) mainPts.push(all[i]);
+    const drop = new Set();
+    comps.forEach(c => {
+      if (c === main || !c.idx.length) return;
+      if (c.cnt > 40) return;
+      if ((c.x1 - c.x0) > 24 || (c.y1 - c.y0) > 24) return;
+      // 본선과의 최소 거리 — 6px 미만으로 붙어 있으면 균열선의 일부로 보고 남긴다
+      let minD2 = Infinity;
+      for (let a = 0; a < c.idx.length && minD2 >= 36; a++) {
+        const p = all[c.idx[a]];
+        for (let b = 0; b < mainPts.length; b++) {
+          const ddx = p[0] - mainPts[b][0], ddy = p[1] - mainPts[b][1];
+          const d2 = ddx * ddx + ddy * ddy;
+          if (d2 < minD2) minD2 = d2;
+        }
+      }
+      if (minD2 >= 36) c.idx.forEach(i => drop.add(i));
+    });
+    if (!drop.size) return pts;
+    const out = [];
+    for (let i = 0; i < pts.length; i++) if (!drop.has(i)) out.push(pts[i]);
+    return out;
+  }
+
   function buildSurfaceExcludeMask(gray, w, h, isConcrete, roiX1, roiX2, roiY1, roiY2) {
     const exclude = buildAsphaltMask(gray, w, h, roiX1, roiX2, roiY1, roiY2);
     const tile = buildTileGroutMask(gray, w, h, isConcrete, roiX1, roiX2, roiY1, roiY2);
@@ -1780,7 +1851,10 @@
         c.pts.forEach(([px, py]) => { rawPts.push([px, py]); });
       });
       // 2026-12-25: 골(균열) 밀도가 낮은 모서리·단차 끝부분 점은 빼고 면적·폭을 계산한다.
-      const allPts = filterValleyPoints(rawPts, valleyMask, w, h);
+      const filteredPts = filterValleyPoints(rawPts, valleyMask, w, h);
+      // 2026-12-28: 본선과 떨어져 고립된 초소형 잔점은 표시·최대 폭 계산에서 뺀다.
+      const bridgePts = (bRes && bRes.pts) ? bRes.pts : [];
+      const allPts = pruneIsolatedSpecks(filteredPts, bridgePts, w);
 
       // 통합된 균열 전체에서 제일 넓은 지점과 최대 폭(mm) — 길이(m)는 표기하지 않는다.
       const widest = allPts.length ? measureWidest(allPts, widthDark, w, h) : null;
@@ -1857,7 +1931,6 @@
 
       // 인정된 균열에만: 끊긴 조각 사이·양 끝을 실제 어두운 균열 결을 따라 이어 그린다.
       // (인정 기준 계산에 쓰는 allPts에는 넣지 않아 기존 검출 기준·최대 폭 값은 그대로다)
-      const bridgePts = (bRes && bRes.pts) ? bRes.pts : [];
 
       ctx.fillStyle = "#ef4444";
       allPts.forEach(([px, py]) => {
@@ -2003,6 +2076,23 @@
           }
           return n;
         };
+        // 2026-12-28: 라벨 박스와 균열(4x4 빨간 점) 사이 최소 여백(px). 점이 박스 안이면 0.
+        //  844 wall_crack_3처럼 라벨이 균열선에 딱 붙거나 덮는 자리를 피하도록, 여백 8px 미만 후보에 페널티를 준다.
+        const crackMargin = (x, y) => {
+          let m = 1e9;
+          const xa = x - 12, xb = x + boxW + 12, ya = y - 12, yb = y + boxH + 12;
+          for (let i = 0; i < crackPts.length; i++) {
+            const px = crackPts[i][0], py = crackPts[i][1];
+            if (px < xa || px > xb || py < ya || py > yb) continue;
+            const dx = px < x ? x - px : (px > x + boxW ? px - (x + boxW) : 0);
+            const dy = py < y ? y - py : (py > y + boxH ? py - (y + boxH) : 0);
+            const d = (dx || dy) ? Math.hypot(dx, dy) - 2 : 0;   // 점은 중심 ±2px(4x4)로 그려지므로 2px를 뺀다
+            if (d < m) m = d;
+            if (m <= 0) return 0;
+          }
+          return m < 0 ? 0 : m;
+        };
+        const MARGIN_MIN = 8;
         // 주어진 창 안에서 후보 8자리를 만들어 점수가 가장 낮은 자리를 고른다(줌 버튼과 겹치는 자리는 제외 → 겹침 0건 유지).
         const pickLabel = (wx1, wx2, wy1, wy2) => {
           // 보이는 창이 라벨보다 좁으면 여백을 줄이고(최소 0), 그보다도 좁으면 보이는 창 가운데에 둔다.
@@ -2014,15 +2104,16 @@
           const cBy = v => (wy2 - wy1 >= boxH)
             ? Math.max(wy1 + PADY, Math.min(wy2 - PADY - boxH, v))
             : (wy1 + wy2) / 2 - boxH / 2;
-          const rightC = [cBx(cx + ringR + 18), cBy(cy - boxH / 2)];
-          const leftC = [cBx(cx - ringR - 18 - boxW), cBy(cy - boxH / 2)];
-          const belowC = [cBx(cx - boxW / 2), cBy(cy + ringR + 14)];
-          const aboveC = [cBx(cx - boxW / 2), cBy(cy - ringR - 14 - boxH)];
+          // 2026-12-28: 라벨–강조 원 간격을 기존보다 +4~6px 넓혀(14→19, 18→23, 10/12→15/17) 작은 화면에서도 라벨 모서리가 원·균열에 스치지 않게 한다.
+          const rightC = [cBx(cx + ringR + 23), cBy(cy - boxH / 2)];
+          const leftC = [cBx(cx - ringR - 23 - boxW), cBy(cy - boxH / 2)];
+          const belowC = [cBx(cx - boxW / 2), cBy(cy + ringR + 19)];
+          const aboveC = [cBx(cx - boxW / 2), cBy(cy - ringR - 19 - boxH)];
           const diagC = [
-            [cBx(cx + ringR + 12), cBy(cy + ringR + 10)],
-            [cBx(cx - ringR - 12 - boxW), cBy(cy + ringR + 10)],
-            [cBx(cx + ringR + 12), cBy(cy - ringR - 10 - boxH)],
-            [cBx(cx - ringR - 12 - boxW), cBy(cy - ringR - 10 - boxH)]
+            [cBx(cx + ringR + 17), cBy(cy + ringR + 15)],
+            [cBx(cx - ringR - 17 - boxW), cBy(cy + ringR + 15)],
+            [cBx(cx + ringR + 17), cBy(cy - ringR - 15 - boxH)],
+            [cBx(cx - ringR - 17 - boxW), cBy(cy - ringR - 15 - boxH)]
           ];
           const preferLeft = cx > (wx1 + wx2) / 2;
           // 2026-12-26: 창 맨 위·아래(강조 원 가로 중심)도 후보에 넣어, 균열이 대각선으로 지나는 사진에서도 안 가려지는 자리를 찾는다.
@@ -2037,14 +2128,15 @@
             const ringHit = hitsRing(x, y);
             const cover = crackCover(x, y);
             const cross = leaderCross(x, y);
+            const margin = crackMargin(x, y);
             const tier = fitTier(x, y);
-            // 우선순위: 강조 원 회피 > 균열점 덮음·지시선 통과 최소 > 2.0x 창 안(0/1/2) > 기존 후보 순서
-            const score = (ringHit ? 1e12 : 0) + (cover + cross) * 1e6 + tier * 6e6 + ci;
-            if (!best || score < best.score) best = { x, y, score, cover, cross, tier, ringHit };
+            // 우선순위: 강조 원 회피 > 균열점 덮음·지시선 통과 최소 > 라벨–균열 최소 여백(8px) 확보 > 2.0x 창 안(0/1/2) > 기존 후보 순서
+            const score = (ringHit ? 1e12 : 0) + (cover + cross) * 1e6 + (margin < MARGIN_MIN ? 13e6 : 0) + tier * 6e6 + ci;
+            if (!best || score < best.score) best = { x, y, score, cover, cross, margin, tier, ringHit };
           }
           if (!best) {   // 모든 후보가 줌 버튼과 겹치면 예전처럼 첫 후보 자리에 둔다
             const c0 = cands[0];
-            best = { x: c0[0], y: c0[1], score: Infinity, cover: crackCover(c0[0], c0[1]), cross: 0, tier: fitTier(c0[0], c0[1]), ringHit: hitsRing(c0[0], c0[1]) };
+            best = { x: c0[0], y: c0[1], score: Infinity, cover: crackCover(c0[0], c0[1]), cross: 0, margin: crackMargin(c0[0], c0[1]), tier: fitTier(c0[0], c0[1]), ringHit: hitsRing(c0[0], c0[1]) };
           }
           return best;
         };
@@ -2057,7 +2149,7 @@
         }
         let pick = pickLabel(sx1, sx2, sy1, sy2);
         // 2) 그 자리가 강조 원·균열을 피하지 못하거나 2.0x 창 밖이면, 1.0x 보이는 창 전체에서 다시 골라 더 나은 쪽을 쓴다.
-        if ((pick.ringHit || pick.cover > 0 || pick.cross > 0 || pick.tier > 0) && (sx1 > fx1 || sx2 < fx2 || sy1 > fy1 || sy2 < fy2)) {
+        if ((pick.ringHit || pick.cover > 0 || pick.cross > 0 || pick.margin < MARGIN_MIN || pick.tier > 0) && (sx1 > fx1 || sx2 < fx2 || sy1 > fy1 || sy2 < fy2)) {
           const wide = pickLabel(fx1, fx2, fy1, fy2);
           if (wide.score < pick.score) pick = wide;
         }
