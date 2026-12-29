@@ -1,0 +1,51 @@
+/* 외벽스캔 v2 시험판 — 서비스워커 v10 (2026-12-29)
+ *  · 이전 버전(캐시 없는 passthrough)은 그대로 두고, 버전 표시 + network-first(HTTP 캐시 무시)로
+ *    새 배포가 폰에 바로 반영되게 한다. 실패 시 마지막으로 성공한 응답을 캐시에서 꺼낸다.
+ *  · v7: 초심플·사진 중심(Hero) 개편
+ *  · v8: 일반 균열(선) 길이 표시
+ *  · v9: 실시간 카메라 균열 오버레이
+ *  · v10: 승인 5명 번호 잠금 게이트(SHA-256 해시 · 서버측 1인 1기기) · 저장 바텀시트 '층/비고/유형' ·
+ *        ··· 더보기 시트 「☁️ 드라이브 보고서용 업로드」(반기/아파트/동/층/유형 자동 분류 + 순회점검_대장)
+ *        · 일반 「💾 저장」은 폰 갤러리 저장만(드라이브 전송 없음)
+ *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
+ */
+var WS_V2_SW_VERSION = '2026-12-29-v10';
+var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
+
+self.addEventListener('install', function () { self.skipWaiting(); });
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil((async function () {
+    try {
+      var keys = await caches.keys();
+      await Promise.all(keys.filter(function (k) { return k.indexOf('ws-v2-') === 0 && k !== WS_V2_CACHE; }).map(function (k) { return caches.delete(k); }));
+    } catch (e) {}
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: WS_V2_SW_VERSION });
+  }
+});
+
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+  var url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;   // CDN(onnxruntime) 등은 브라우저 기본 처리
+  event.respondWith(
+    fetch(req, { cache: 'no-store' }).then(function (res) {
+      if (res && res.ok && res.type === 'basic') {
+        var copy = res.clone();
+        caches.open(WS_V2_CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || Response.error(); });
+    })
+  );
+});
