@@ -1087,6 +1087,24 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     <p class="gate-sub">잠시만 기다려 주세요.</p>
   </div>
 </div>
+<!-- 2026-12-30 v15: 이미 인증된 기기는 앱 스크립트를 기다리지 않고 게이트를 바로 감춘다(깜빡임·대기 화면 없음) -->
+<script>
+(function () {
+  try {
+    var SLOT_RE = /^[0-9a-f]{24}$/, DEV_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    var a = null;
+    try { a = JSON.parse(localStorage.getItem('wsv2.gate.auth') || 'null'); } catch (e) {}
+    if (!(a && SLOT_RE.test(a.slot || '') && DEV_RE.test(a.dev || ''))) {
+      var m = (document.cookie || '').match(/(?:^|;\s*)wsv2\.gate\.auth=([^;]+)/);
+      if (m) { try { a = JSON.parse(decodeURIComponent(m[1])); } catch (e) { a = null; } }
+    }
+    if (a && SLOT_RE.test(a.slot || '') && DEV_RE.test(a.dev || '')) {
+      var g = document.getElementById('scanGate');
+      if (g) g.hidden = true;
+    }
+  } catch (e) {}
+})();
+</script>
 
 <!-- =====================================================================
      2026-12-29 v9: 「비교·진단」 탭·상단 탭 바 삭제 → 단일 「📷 스캔」 화면
@@ -7686,7 +7704,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261229-v14';
+  var SW_VERSION = '20261230-v15';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -8490,7 +8508,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   // ================================================================ 승인 5명 번호 잠금 (2026-12-29 v10)
   //  · 승인된 번호는 SHA-256 해시(sha256('shinhan2026:010'+뒤8자리).slice(0,24))로만 비교한다 — 평문 번호 없음.
   //  · 처음 연 기기가 그 번호에 묶인다(서버: Apps Script 스크립트 속성). 슬롯 #1만 2대(폰·PC), 나머지는 1대.
-  //  · 한 번 인증한 기기는 localStorage 에 저장돼 다시 묻지 않는다. (날짜 만료 잠금 없음)
+  //  · 한 번 인증한 기기는 localStorage 와 쿠키에 함께 저장돼 다시 묻지 않는다. (날짜 만료 잠금 없음)
+  //  · 2026-12-30 v15: localStorage 가 비워져도 쿠키에서 같은 기기 ID·인증을 복구하고,
+  //    이미 인증된 기기는 서버 확인을 기다리지 않고 바로 연다(일시적 네트워크 오류로 재로그인 요구 금지).
   var GATE_SLOTS = ['2bdb394fa319c919d0c2f874', '53952c900c0322bca57e2949', '9d1bab84c4e61a9f67065bd6', '4dc8c60bbc8ae0f08beffd62', '3df34d5d3b2c6159b0bec63d'];
   var GATE_DEV_KEY = 'wsv2.gate.dev', GATE_AUTH_KEY = 'wsv2.gate.auth';
   var GATE_N_KEY = 'wsv2.gate.n', GATE_UNTIL_KEY = 'wsv2.gate.until';
@@ -8536,20 +8556,66 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var h = ''; for (var i = 0; i < 16; i++) { h += ('0' + b[i].toString(16)).slice(-2); if (i === 3 || i === 5 || i === 7 || i === 9) h += '-'; }
     return h;
   }
+  // 2026-12-30 v15: localStorage 와 쿠키를 함께 쓰는 백업 저장소 (localStorage 가 비워져도 같은 기기로 복구)
+  function gateCookieGet(name) {
+    try {
+      var parts = document.cookie ? document.cookie.split(';') : [];
+      for (var i = 0; i < parts.length; i++) {
+        var kv = parts[i].replace(/^\s+/, '');
+        var eq = kv.indexOf('=');
+        if (eq < 0) continue;
+        if (kv.slice(0, eq) === name) {
+          var v = kv.slice(eq + 1);
+          try { return decodeURIComponent(v); } catch (e) { return v; }
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+  function gateCookieSet(name, val, maxAge) {
+    try { document.cookie = name + '=' + encodeURIComponent(val) + '; max-age=' + maxAge + '; path=/; SameSite=Lax'; } catch (e) {}
+  }
+  function gateCookieDel(name) {
+    try { document.cookie = name + '=; max-age=0; path=/; SameSite=Lax'; } catch (e) {}
+  }
   function gateDeviceId() {
     var id = '';
     try { id = localStorage.getItem(GATE_DEV_KEY) || ''; } catch (e) {}
+    if (!gateValidDev(id)) id = gateCookieGet(GATE_DEV_KEY);   // v15: localStorage 가 비면 쿠키에서 복구
     if (!gateValidDev(id)) id = gateGenUuid();
     try { localStorage.setItem(GATE_DEV_KEY, id); } catch (e) {}
-    try { document.cookie = GATE_DEV_KEY + '=' + encodeURIComponent(id) + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+    gateCookieSet(GATE_DEV_KEY, id, 31536000);
     return id;
   }
-  function gateReadAuth() {
-    try { var a = JSON.parse(localStorage.getItem(GATE_AUTH_KEY) || 'null'); if (a && a.slot && gateValidDev(a.dev)) return a; } catch (e) {}
+  function gateAuthOf(a) { return (a && typeof a === 'object' && typeof a.slot === 'string' && a.slot && gateValidDev(a.dev)) ? { slot: a.slot, dev: a.dev } : null; }
+  function gateParseAuth(raw) {
+    if (!raw) return null;
+    try { return gateAuthOf(JSON.parse(raw)); } catch (e) {}
     return null;
   }
-  function gateWriteAuth(a) { try { localStorage.setItem(GATE_AUTH_KEY, JSON.stringify(a)); } catch (e) {} }
-  function gateClearAuth() { try { localStorage.removeItem(GATE_AUTH_KEY); } catch (e) {} }
+  function gateReadAuth() {
+    var a = null, fromLs = false;
+    try { a = gateParseAuth(localStorage.getItem(GATE_AUTH_KEY)); if (a) fromLs = true; } catch (e) {}
+    if (!a) a = gateParseAuth(gateCookieGet(GATE_AUTH_KEY));
+    if (!a) return null;
+    // 2026-12-30 v15: 한쪽에만 있으면 다른 쪽에도 자동 미러링(기존 localStorage 사용자 포함)
+    if (!fromLs) { try { localStorage.setItem(GATE_AUTH_KEY, JSON.stringify(a)); } catch (e) {} }
+    gateCookieSet(GATE_AUTH_KEY, JSON.stringify(a), 31536000);
+    try { localStorage.setItem(GATE_DEV_KEY, a.dev); } catch (e) {}
+    gateCookieSet(GATE_DEV_KEY, a.dev, 31536000);
+    return a;
+  }
+  function gateWriteAuth(a) {
+    var raw = JSON.stringify({ slot: a.slot, dev: a.dev });
+    try { localStorage.setItem(GATE_AUTH_KEY, raw); } catch (e) {}
+    try { localStorage.setItem(GATE_DEV_KEY, a.dev); } catch (e) {}
+    gateCookieSet(GATE_AUTH_KEY, raw, 31536000);
+    gateCookieSet(GATE_DEV_KEY, a.dev, 31536000);
+  }
+  function gateClearAuth() {
+    try { localStorage.removeItem(GATE_AUTH_KEY); } catch (e) {}
+    gateCookieDel(GATE_AUTH_KEY);
+  }
   function gateShow() { var g = $('scanGate'); if (g) g.hidden = false; }
   function gateHide() { var g = $('scanGate'); if (g) g.hidden = true; }
   function gateCard(html) { var c = $('gateCard'); if (c) c.innerHTML = html; }
@@ -8699,14 +8765,20 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
   function gateInit() {
     var auth = gateReadAuth();
-    if (!auth) { gateShowForm(); return; }
-    gateChecking();
+    if (!auth || GATE_SLOTS.indexOf(auth.slot) < 0) {
+      if (auth) gateClearAuth();
+      gateShowForm();
+      return;
+    }
+    // 2026-12-30 v15: 이미 인증된 기기는 서버 응답을 기다리지 않고 바로 연다(대기·스피너·재로그인 화면 없음).
+    gateHide();
+    if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass();
+    // 그 뒤 백그라운드로 조용히 확인 — 네트워크 오류/타임아웃/busy 는 그대로 유지하고 재로그인 화면을 띄우지 않는다.
     gateServerCheck(auth.slot, auth.dev, function (err, res) {
-      if (err || !res) { gateShowForm('연결 확인에 실패했어요. 잠시 후 다시 시도해 주세요.', true); return; }
-      if (res.ok) { gateHide(); if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass(); return; }
-      if (res.reason === 'other_device') { gateBlocked(); return; }
-      gateClearAuth();
-      gateShowForm(res.error || '다시 인증해 주세요.');
+      if (err || !res) return;
+      if (res.ok) return;
+      if (res.reason === 'other_device') { gateClearAuth(); gateBlocked(); return; }
+      if (res.reason === 'unknown_number') { gateClearAuth(); gateShowForm(res.error || '승인되지 않은 번호입니다.'); return; }
     });
   }
 
