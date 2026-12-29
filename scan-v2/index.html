@@ -4846,7 +4846,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           settle(false); failAllPending('worker_error');
           updateScanInfo(); updateAutoSummary();
         };
-        computeWorker.postMessage({ type: 'init', onnxUrl: MODEL_ONNX_URL });
+        computeWorker.postMessage({ type: 'init', onnxUrl: MODEL_ONNX_URL ? new URL(MODEL_ONNX_URL, location.href).href : '' });
       } catch (e) {
         computeInitError = String((e && e.message) || e);
         computeOk = false;
