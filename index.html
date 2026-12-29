@@ -305,6 +305,40 @@
       color: #ffffff;
     }
 
+    /* 상단 스캔 버튼 (→ /scan-v2/) : PC·모바일 헤더 공통 · 한 손 탭 가능 */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .top-scan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(212, 107, 30, 0.35);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .top-scan:hover {
+      background: #bf5d15;
+      color: #ffffff;
+    }
+
     .top-call {
       display: inline-flex;
       align-items: center;
@@ -325,12 +359,19 @@
       .brand-name { font-size: 13.5px; }
       .brand-sub { font-size: 9px; letter-spacing: 0.08em; }
       .top-call { padding: 6px 9px; font-size: 11.5px; gap: 4px; }
+      .top-scan { min-height: 38px; padding: 0 12px; font-size: 12.5px; gap: 4px; }
     }
 
     @media (min-width: 960px) {
       .nav-links {
         display: flex;
       }
+    }
+
+    @media (min-width: 960px) and (max-width: 1119px) {
+      .topbar-right { gap: 10px; }
+      .nav-links { gap: 10px; font-size: 12.5px; }
+      .top-scan { min-height: 38px; padding: 0 11px; font-size: 12.5px; }
     }
 
     /* Hero */
@@ -1801,15 +1842,18 @@
         </span>
       </a>
 
-      <nav class="nav-links" aria-label="주요 메뉴">
-        <a href="#services">사업분야</a>
-        <a href="#crack-diagnosis">외벽 균열진단</a>
-        <a href="#methods">시공공법</a>
-        <a href="#patents">보유 특허공법</a>
-        <a href="#process">시공절차</a>
-        <a href="#faq">자주 묻는 질문</a>
-        <a href="#contact">견적·오시는 길</a>
-      </nav>
+      <div class="topbar-right">
+        <nav class="nav-links" aria-label="주요 메뉴">
+          <a href="#services">사업분야</a>
+          <a href="#crack-diagnosis">외벽 균열진단</a>
+          <a href="#methods">시공공법</a>
+          <a href="#patents">보유 특허공법</a>
+          <a href="#process">시공절차</a>
+          <a href="#faq">자주 묻는 질문</a>
+          <a href="#contact">견적·오시는 길</a>
+        </nav>
+        <a class="top-scan" href="/scan-v2/" aria-label="신한 외벽스캔 PRO v2 스캔 열기">🔍 스캔</a>
+      </div>
     </div>
   </header>
 
