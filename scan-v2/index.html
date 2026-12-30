@@ -1304,7 +1304,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         <span class="fb-company">신한건설산업주식회사 · <a href="tel:0424877704">📞 042-487-7704</a></span>
       </div>
       <!-- 2026-12-30 v22: 학습 데이터 출처 표기(CC BY 4.0) — 더보기 시트 안 작은 회색 1줄 -->
-      <p class="credit-line" id="creditLine">데이터 출처: AfriCrack · MDMCS/HRCDS · fcakyon · CTCD (CC BY 4.0)</p>
+      <p class="credit-line" id="creditLine">데이터 출처: AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE (CC BY 4.0)</p>
       <!-- 사용 문의 · 기기 변경 — 승인된 직원용(게이트 통과 뒤에만 보임). 외부 크롤링 방지를 위해 내용은 JS 로 채운다. -->
       <div class="contact-box" id="contactBox"></div>
       <!-- [설계 메모] Google Drive 업로드 설정 자리 (v10: URL·토큰은 app.js 기본값, localStorage로 덮어쓰기 가능) -->
@@ -2506,8 +2506,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
  *     v21: 정밀 스캔 최종 판정 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외(measureArchStraight) ·
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
- *     v23(2026-12-30): v3(3,034장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
+ *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
  *     기존 휴리스틱(#051 21.2%·A22-27 11%) 그대로 · 얇은 균열선(S-01) 제외 · 3.0mm·두께 숫자 금지·CC BY 4.0·WebGPU 그대로 ·
+ *     v25(2026-12-31): 상업 안전 v4 AI 모델(crack_ai_v4.onnx · 15,994장 학습) 탑재 — 구 crack_ai_v2/v3.onnx 는 백업으로 보존 ·
+ *     「15,994장 학습모델 통합」 · 출처 1줄에 NCCD-PF·BD3·Wang RC·DamSegment·J-STAGE 추가 · 3.0mm·두께 숫자 금지·주황 박리 면적·WebGPU 그대로 ·
  *     모서리/창틀/잔점 제외 · 라벨 겹침 방지·강조원 · 3×3/4배 타일 스캔 · v1 모델 ·
  *     최대 폭(mm) 측정 · 줌/핀치/드래그 · 보고서 인쇄 · 폰 기울기(바닥) 안내
  * v2 시험판에서만 덧붙인 연결점:
@@ -3282,7 +3284,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // ==========================================================================
-  // 2026-12-30 v23 → 2026-12-31 v24: v3(3,034장) AI 고확신 마스크 — 회색 콘크리트 박리·기둥 파임·철근노출도
+  // 2026-12-30 v23 → 2026-12-31 v24: v4(15,994장) AI 고확신 마스크 — 회색 콘크리트 박리·기둥 파임·철근노출도
   //   주황 면적(박리·철근노출 의심)으로 보강한다.
   //  · 기존 휴리스틱(붉은 녹·방청색 / 밝고 거친 박리면, detectSurfaceDefect)은 1바이트도 바꾸지 않고
   //    그대로 두며, 그 휴리스틱이 아무것도 못 잡은 사진에서만 AI 마스크의 '넓게 파인 면'을 추가 인정한다.
@@ -3966,7 +3968,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   // 2026-12-30 v20: 2단계 — 축소 전 '원본 해상도' 2×2 겹침 타일 SAHI 재분석
   //  · 1단계(빠른 전체 스캔)에서 아무것도 못 잡았을 때만 analyzeImage 가 부른다.
   //  · 원본 비트맵(orig, nw×nh)을 58%×58% 타일 4장(가로·세로 겹침 16%)으로 직접 잘라
-  //    640×640 입력으로 만들어 같은 v3(3,034장) 모델(scan-worker.js)로 추론한다.
+  //    640×640 입력으로 만들어 같은 v4(15,994장) 모델(scan-worker.js)로 추론한다.
   //  · 타일 좌표(640) → 원본 px → 900 분석 좌표계(w×h)로 정확히 역변환하고,
   //    겹침 영역 중복 검출은 상자 NMS(교집합/합집합 > 0.45)로 깔끔히 병합한다.
   // ==========================================================================
@@ -5388,7 +5390,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           maxX: gMaxX,
           maxY: gMaxY,
           span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
-        }], "3,034장 학습모델 통합", combined);
+        }], "15,994장 학습모델 통합", combined);
       } else if (__aiSurf1) {
         // 균열 모델 결과는 없지만 AI 박리·파임 면이 새로 잡힌 사진 — 기존 로컬 결과를 다시 그려 주황 오버레이를 얹는다
         ctx.drawImage(img, 0, 0, w, h);
@@ -6415,16 +6417,16 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
   var LIM_STRICT = { hue: 12, wall: 0.70, edge: 0.16, blk: 12, big: 0.15 };
   var LIM_RELAX = { hue: 45, wall: 0.50, edge: 0.22, blk: 20, big: 0.30 };
-  // v2 시험판 기본 AI 모델 = 2026-12-30 v22: 상업 안전 v3 모델 crack_ai_v3.onnx (3,034장 학습 · 3,272,308 B)
-  //   sha256 0cad4efec63368394a9128cd24c431f85e9bd591576bbe39019557cefca26827
-  //   · CC BY 4.0 공개 데이터 4종(AfriCrack · MDMCS/HRCDS · fcakyon · CTCD) + 자사 181장 = 고유 3,034장
-  //   · AI_MODEL 'v2' 는 v2 시험판 모델 경로(워커·세션 라우팅)의 내부 키 — 실제 탑재 파일은 crack_ai_v3.onnx
+  // v2 시험판 기본 AI 모델 = 2026-12-31 v25: 상업 안전 v4 모델 crack_ai_v4.onnx (15,994장 학습 데이터셋 · train 12,609장)
+  //   sha256 6ef41e13f5c2d7846c8c225f215d586fe06a2cdb37508f162431868bb9a4d56a
+  //   · CC BY 4.0 공개 데이터 9종(AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE) + 자사 181장 = 고유 15,994장
+  //   · AI_MODEL 'v2' 는 v2 시험판 모델 경로(워커·세션 라우팅)의 내부 키 — 실제 탑재 파일은 crack_ai_v4.onnx
   //   2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인의 모델 파일만 받는다.
   var AI_MODEL = 'v2';
   var MODEL_SCRIPT_URL = '';
-  // 2026-12-30 v22: /scan-v2/ (GitHub Pages) 에서는 같은 도메인의 crack_ai_v3.onnx 를 직접 받는다(구 crack_ai_v2.onnx 는 백업으로 남김)
-  var MODEL_ONNX_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v3.onnx' : '';
-  var MODEL_SHA256_EXPECTED = '0cad4efec63368394a9128cd24c431f85e9bd591576bbe39019557cefca26827';
+  // 2026-12-31 v25: /scan-v2/ (GitHub Pages) 에서는 같은 도메인의 crack_ai_v4.onnx 를 직접 받는다(구 crack_ai_v2/v3.onnx 는 백업으로 남김)
+  var MODEL_ONNX_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v4.onnx' : '';
+  var MODEL_SHA256_EXPECTED = '6ef41e13f5c2d7846c8c225f215d586fe06a2cdb37508f162431868bb9a4d56a';
   var v2ModelBytesPromise = null;
   var v2ModelFailed = false;
   var v2ModelLoadedAt = 0;
@@ -6475,7 +6477,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   window.__WS_MODEL_BYTES__ = loadV2ModelBytes;
 
   // ================================================================ 백그라운드 계산 워커 (2026-12-29)
-  // v3(3,034장) 모델(세션 생성 + 5크롭 추론)과 자동 AI 전처리(①~④)를 워커에서 돌린다.
+  // v4(15,994장) 모델(세션 생성 + 5크롭 추론)과 자동 AI 전처리(①~④)를 워커에서 돌린다.
   // (이전 버전은 분석 1장마다 메인 스레드가 10초 넘게 완전히 멈춰 — 그 동안 어떤 버튼도 눌리지 않았다)
   /* 2026-12-30 v17: 워커 소스(73KB)는 외부 파일 scan-worker.js 로 분리 — 내용은 v16과 동일 */
   var WORKER_SRC = null;
@@ -7439,7 +7441,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       } else parts.push('박리·철근(면) 의심 없음');
     }
     if (v2ModelFailed) parts.push('v2 모델 로드 실패(터치 스캔만)');
-    parts.push('프레임 보정 후 · 자동 보정 ①~④ · 모델 ' + (AI_MODEL === 'v2' ? 'v3(3,034장)' : 'v1'));
+    parts.push('프레임 보정 후 · 자동 보정 ①~④ · 모델 ' + (AI_MODEL === 'v2' ? 'v4(15,994장)' : 'v1'));
     el.textContent = parts.join(' · ');
     updateDefectSummary();
   }
@@ -8404,7 +8406,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //   ⑤ 박리 윤곽은 Chaikin 2회 곡선화 — 판정·면적 수치는 v18 그대로
   //   · 영상은 requestAnimationFrame(30fps) 그대로 두고, 정밀 분석 오버레이만 0.5초 주기
   //     (프레임 처리 40ms 초과 시 1초)로 돌려 발열·끊김을 줄인다.
-  //   · 무거운 v3(3,034장) AI 모델은 돌리지 않는다 — 실시간 표시는 '후보'일 뿐, 「정밀 측정」이 고해상도 정밀 분석.
+  //   · 무거운 v4(15,994장) AI 모델은 돌리지 않는다 — 실시간 표시는 '후보'일 뿐, 「정밀 측정」이 고해상도 정밀 분석.
   // ================================================================
   var LIVE_MAX_W = 400, LIVE_MAX_H = 480;
   var LIVE_INTERVAL = 500;        // ms — 정밀 분석 오버레이 주기(0.5초)
@@ -9329,7 +9331,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261231-v24';
+  var SW_VERSION = '20261231-v25';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -10733,7 +10735,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
     if (window.WSAI) window.WSAI.attach(function () {});
 
-    // v3(3,034장) 모델은 백그라운드 워커에서 미리 받아 세션까지 만들어 둔다(메인 스레드 정지 없음).
+    // v4(15,994장) 모델은 백그라운드 워커에서 미리 받아 세션까지 만들어 둔다(메인 스레드 정지 없음).
     // 워커를 못 쓰는 환경이면 예전처럼 메인 스레드에서 모델 바이트를 받아 둔다.
     ensureComputeWorker().then(function (ok) {
       if (!ok) loadV2ModelBytes();
