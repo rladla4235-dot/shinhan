@@ -7471,26 +7471,160 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   var torchOn = false;
 
   // ================================================================
-  // 2026-12-29 v9: 실시간 카메라 미리보기 — 셔터(정밀 측정)를 누르지 않고 카메라만 대고 있어도
-  //   저해상도(가로 ≤400 · 세로 ≤480) 프레임에서 '균열 후보(밝기 골/밸리)'를 빨간 선으로,
-  //   '박리·철근노출(면)'을 주황 점선 상자로 ~300ms 간격(requestAnimationFrame + throttle)으로
-  //   video 위 캔버스(#liveOverlay, pointer-events:none)에 그린다.
-  //   · 무거운 ep38 AI 모델은 돌리지 않는다(폰 버벅임·발열 방지) — 실시간 표시는 '후보'일 뿐.
-  //   · 「정밀 측정」을 누르면 실시간 루프를 멈추고 그 순간의 고해상도 프레임으로 기존 ep38 정밀 측정.
-  //   · 「닫기」 → 루프 취소 + 카메라 스트림 완전 해제 + 오버레이 지움.
+  // 2026-12-30 v19: 실시간 미리보기 '정밀' — v18 씨앗·박리 판정은 그대로 두고 후처리만 얹는다.
+  //   ① 박리·철근노출 영역(외곽 상자) 안의 빨간 균열 후보 억제 — 철근 방청페인트·거친 면 오탐 제거
+  //   ② v18 씨앗에 이어진 저대비 약한 골만 BFS 확장(국소 평균 14 기준 언샤프 0.40) — 씨앗이 없으면 새 선 없음
+  //   ③ 3×3 모폴로지 닫힘 2회 + Zhang-Suen 세선화(1px 골격) + 짧은 곁가지 제거
+  //   ④ 골격을 8방향 체인으로 이어 매끄러운 이중 스트로크(어두운 테두리 + 빨간 선)로 렌더
+  //   ⑤ 박리 윤곽은 Chaikin 2회 곡선화 — 판정·면적 수치는 v18 그대로
+  //   · 영상은 requestAnimationFrame(30fps) 그대로 두고, 정밀 분석 오버레이만 0.5초 주기
+  //     (프레임 처리 40ms 초과 시 1초)로 돌려 발열·끊김을 줄인다.
+  //   · 무거운 ep38 AI 모델은 돌리지 않는다 — 실시간 표시는 '후보'일 뿐, 「정밀 측정」이 고해상도 정밀 분석.
   // ================================================================
   var LIVE_MAX_W = 400, LIVE_MAX_H = 480;
-  var LIVE_INTERVAL = 300;      // ms
+  var LIVE_INTERVAL = 500;        // ms — 정밀 분석 오버레이 주기(0.5초)
+  var LIVE_INTERVAL_SLOW = 1000;  // ms — 프레임 처리 40ms 초과 시 안전 주기(1초)
+  var LIVE_SLOW_MS = 40;
   var LIVE_T1 = 12, LIVE_T2 = 12, LIVE_RAD = 8;
   var LIVE_ORI = [[4, 0], [0, 4], [4, 4], [4, -4], [7, 0], [0, 7], [7, 7], [7, -7]];
   var LIVE_MIN_DIAG_FRAC = 0.30, LIVE_MIN_AREA = 24, LIVE_MAX_FILL = 0.32, LIVE_MIN_V = 42, LIVE_MIN_D = 22, LIVE_STRAIGHT_V = 55;
   var live = {
-    on: false, raf: 0, lastAt: 0, startedAt: 0,
+    on: false, raf: 0, lastAt: 0, startedAt: 0, interval: LIVE_INTERVAL,
     lw: 0, lh: 0, work: null, wctx: null,
     gray: null, integ: null, dArr: null, bestV: null, mask: null, lab: null, stack: null, rgbBuf: null,
+    v19: null,
     frames: 0, lastMs: 0, avgMs: 0, maxMs: 0, lastFrameAt: 0,
-    crackComps: 0, crackPx: 0, surface: false, surfBbox: null
+    crackComps: 0, crackPx: 0, surface: false, surfBbox: null,
+    seedComps: 0, seedPx: 0, suppressedSeeds: 0, skelPx: 0, chainCount: 0, contourSmooth: false
   };
+
+  // v19 도우미 — 모두 저해상도 분석 프레임(lw×lh) 좌표 기준
+  function liveBoxMean(integ, W, lw, lh, xx, yy, rad) {
+    var xa = xx - rad; if (xa < 0) xa = 0;
+    var xb = xx + rad; if (xb >= lw) xb = lw - 1;
+    var ya = yy - rad; if (ya < 0) ya = 0;
+    var yb = yy + rad; if (yb >= lh) yb = lh - 1;
+    var s = integ[(yb + 1) * W + xb + 1] - integ[ya * W + xb + 1] - integ[(yb + 1) * W + xa] + integ[ya * W + xa];
+    return s / ((yb - ya + 1) * (xb - xa + 1));
+  }
+  function liveClose3(src, tmp, dil, w, h) {   // 3×3 팽창 1 + 침식 1 (모폴로지 닫힘 1회)
+    var x, y, p;
+    tmp.set(src);
+    for (y = 0; y < h; y++) {
+      var row = y * w;
+      for (x = 0; x < w; x++) {
+        p = row + x;
+        if (src[p]) continue;
+        if ((x > 0 && src[p - 1]) || (x < w - 1 && src[p + 1]) || (y > 0 && src[p - w]) || (y < h - 1 && src[p + w]) ||
+            (x > 0 && y > 0 && src[p - w - 1]) || (x < w - 1 && y > 0 && src[p - w + 1]) ||
+            (x > 0 && y < h - 1 && src[p + w - 1]) || (x < w - 1 && y < h - 1 && src[p + w + 1])) tmp[p] = 1;
+      }
+    }
+    dil.set(tmp);
+    tmp.fill(0);
+    for (y = 1; y < h - 1; y++) {
+      var row2 = y * w;
+      for (x = 1; x < w - 1; x++) {
+        p = row2 + x;
+        if (!dil[p]) continue;
+        if (dil[p - 1] && dil[p + 1] && dil[p - w] && dil[p + w] &&
+            dil[p - w - 1] && dil[p - w + 1] && dil[p + w - 1] && dil[p + w + 1]) tmp[p] = 1;
+      }
+    }
+    src.set(tmp);
+  }
+  function liveThinZS(src, dst, w, h) {   // Zhang-Suen 세선화 → 1px 골격
+    dst.set(src);
+    var changed = true, iter = 0, del = [];
+    while (changed && iter < 24) {
+      changed = false; iter++;
+      for (var step = 0; step < 2; step++) {
+        del.length = 0;
+        for (var y = 1; y < h - 1; y++) {
+          var row = y * w;
+          for (var x = 1; x < w - 1; x++) {
+            var p = row + x; if (!dst[p]) continue;
+            var p2 = dst[p - w], p3 = dst[p - w + 1], p4 = dst[p + 1], p5 = dst[p + w + 1];
+            var p6 = dst[p + w], p7 = dst[p + w - 1], p8 = dst[p - 1], p9 = dst[p - w - 1];
+            var Bn = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+            if (Bn < 2 || Bn > 6) continue;
+            var An = (p2 === 0 && p3 === 1 ? 1 : 0) + (p3 === 0 && p4 === 1 ? 1 : 0) + (p4 === 0 && p5 === 1 ? 1 : 0) +
+                     (p5 === 0 && p6 === 1 ? 1 : 0) + (p6 === 0 && p7 === 1 ? 1 : 0) + (p7 === 0 && p8 === 1 ? 1 : 0) +
+                     (p8 === 0 && p9 === 1 ? 1 : 0) + (p9 === 0 && p2 === 1 ? 1 : 0);
+            if (An !== 1) continue;
+            if (step === 0) { if (p2 * p4 * p6 !== 0 || p4 * p6 * p8 !== 0) continue; }
+            else { if (p2 * p4 * p8 !== 0 || p2 * p6 * p8 !== 0) continue; }
+            del.push(p);
+          }
+        }
+        if (del.length) { changed = true; for (var di = 0; di < del.length; di++) dst[del[di]] = 0; }
+      }
+    }
+  }
+  function liveTraceSkeleton(sk, deg, used, w, h) {   // 골격 → 8방향 체인 → 짧은 곁가지 제거
+    var x, y, k;
+    var DX = [-1, 0, 1, -1, 1, -1, 0, 1], DY = [-1, -1, -1, 0, 0, 1, 1, 1];
+    deg.fill(0); used.fill(0);
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+      var p = y * w + x; if (!sk[p]) continue;
+      var d = 0; for (k = 0; k < 8; k++) if (sk[p + DY[k] * w + DX[k]]) d++;
+      deg[p] = d;
+    }
+    var chains = [];
+    function walk(sx, sy) {
+      var cx = sx, cy = sy, pts = [[cx + 0.5, cy + 0.5]], prevdx = 0, prevdy = 0, guard = 0;
+      used[cy * w + cx] = 1;
+      while (guard++ < 4000) {
+        var best = -1, bestScore = -1e9;
+        for (k = 0; k < 8; k++) {
+          var nx = cx + DX[k], ny = cy + DY[k];
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          var np = ny * w + nx;
+          if (!sk[np] || used[np]) continue;
+          var score = (DX[k] === prevdx && DY[k] === prevdy) ? 3 : (DX[k] * prevdx + DY[k] * prevdy);
+          if (score > bestScore) { bestScore = score; best = k; }
+        }
+        if (best < 0) break;
+        prevdx = DX[best]; prevdy = DY[best];
+        cx += DX[best]; cy += DY[best];
+        used[cy * w + cx] = 1;
+        pts.push([cx + 0.5, cy + 0.5]);
+      }
+      if (pts.length >= 3) chains.push(pts);
+    }
+    // 끝점(deg==1) 우선 → 남은 픽셀(고리·분기 잔가지)
+    for (var pass = 0; pass < 2; pass++) {
+      for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+        var p2 = y * w + x; if (!sk[p2] || used[p2]) continue;
+        if (pass === 0 && deg[p2] !== 1) continue;
+        walk(x, y);
+      }
+    }
+    // 짧은 곁가지(스퍼) 제거 — 가장 긴 주 체인은 항상 유지, 나머지는 폭의 7% 이상만
+    if (chains.length > 1) {
+      var maxLen = 0, maxIdx = 0;
+      for (var i = 0; i < chains.length; i++) if (chains[i].length > maxLen) { maxLen = chains[i].length; maxIdx = i; }
+      var minKeep = Math.max(10, Math.round(w * 0.07));
+      var kept = [];
+      for (var ci = 0; ci < chains.length; ci++) if (ci === maxIdx || chains[ci].length >= minKeep) kept.push(chains[ci]);
+      chains = kept;
+    }
+    return chains;
+  }
+  function chaikinPoly(poly, passes) {   // 닫힌 폴리곤 윤곽 곡선화
+    var p = poly;
+    if (!p || p.length < 3) return p;
+    for (var pass = 0; pass < passes; pass++) {
+      var q = [], m = p.length;
+      for (var i = 0; i < m; i++) {
+        var a = p[i], b = p[(i + 1) % m];
+        q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+        q.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      }
+      p = q;
+    }
+    return p;
+  }
 
   function clearLiveOverlay() {
     var cv = $('liveOverlay');
@@ -7509,13 +7643,15 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     live.on = true; live.lastAt = 0;
     live.frames = 0; live.lastMs = 0; live.avgMs = 0; live.maxMs = 0;
     live.crackComps = 0; live.crackPx = 0; live.surface = false; live.surfBbox = null;
+    live.seedComps = 0; live.seedPx = 0; live.suppressedSeeds = 0; live.skelPx = 0; live.chainCount = 0; live.contourSmooth = false;
+    live.interval = LIVE_INTERVAL;
     live.startedAt = performance.now(); live.lastFrameAt = 0;
     live.raf = requestAnimationFrame(liveLoop);
   }
   function liveLoop(ts) {
     if (!live.on) return;
     live.raf = requestAnimationFrame(liveLoop);
-    if (live.lastAt && (ts - live.lastAt) < LIVE_INTERVAL) return;
+    if (live.lastAt && (ts - live.lastAt) < live.interval) return;
     var v = $('camVideo');
     if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
     live.lastAt = ts;
@@ -7526,15 +7662,17 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     live.frames++;
     live.avgMs = Math.round(((live.avgMs * (live.frames - 1)) + dt) / live.frames * 10) / 10;
     if (dt > live.maxMs) live.maxMs = Math.round(dt * 10) / 10;
+    // v19: 프레임 처리가 무거우면(40ms 초과) 다음 분석 간격을 1초로 늘려 영상 끊김·발열을 막는다
+    live.interval = dt > LIVE_SLOW_MS ? LIVE_INTERVAL_SLOW : LIVE_INTERVAL;
     live.lastFrameAt = Date.now();
   }
 
-  // 저해상도 한 프레임 → 균열 후보(밸리) 마스크 + 박리·철근노출(면) → #liveOverlay 에 그리기
+  // 저해상도 한 프레임 → v18 균열 씨앗·박리 판정 → v19 정밀 후처리(억제·확장·골격선·곡선 윤곽) → #liveOverlay 에 그리기
   function liveAnalyzeFrame(v) {
     var vw = v.videoWidth, vh = v.videoHeight;
     var k = Math.min(LIVE_MAX_W / vw, LIVE_MAX_H / vh, 1);
     var lw = Math.max(24, Math.round(vw * k)), lh = Math.max(24, Math.round(vh * k));
-    var n = lw * lh, x, y;
+    var n = lw * lh, x, y, i;
     if (!live.work || live.lw !== lw || live.lh !== lh) {
       live.lw = lw; live.lh = lh;
       live.work = document.createElement('canvas');
@@ -7548,10 +7686,16 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       live.lab = new Int32Array(n);
       live.stack = new Int32Array(n);
       live.rgbBuf = new Uint8Array(n * 3);
+      live.v19 = {   // v19 정밀 후처리 버퍼(크기별 1회 할당·재사용)
+        gE: new Float32Array(n), integE: new Float64Array((lw + 1) * (lh + 1)),
+        weak: new Uint8Array(n), out: new Uint8Array(n), queue: new Int32Array(n),
+        tmp: new Uint8Array(n), dil: new Uint8Array(n), skel: new Uint8Array(n),
+        deg: new Uint8Array(n), used: new Uint8Array(n)
+      };
     }
     live.wctx.drawImage(v, 0, 0, lw, lh);
     var data = live.wctx.getImageData(0, 0, lw, lh).data;
-    var gray = live.gray, rgb = live.rgbBuf, i, j;
+    var gray = live.gray, rgb = live.rgbBuf, j;
     for (i = 0, j = 0; i < n; i++, j += 4) {
       var r = data[j], g = data[j + 1], b = data[j + 2];
       gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -7641,8 +7785,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var keepLab = new Uint8Array(labels + 1);
     var minDiag = LIVE_MIN_DIAG_FRAC * lw;
     var keptPx = 0, keptComps = 0;
-    for (var ci = 0; ci < comps.length; ci++) {
-      var cp = comps[ci];
+    for (var ci0 = 0; ci0 < comps.length; ci0++) {
+      var cp = comps[ci0];
       var area2 = cp[0];
       if (area2 < LIVE_MIN_AREA) continue;
       var bw = cp[3] - cp[1] + 1, bh = cp[4] - cp[2] + 1;
@@ -7653,10 +7797,98 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       if (meanV < LIVE_MIN_V || meanD < LIVE_MIN_D) continue;
       if (bw >= 4 * bh && meanV < LIVE_STRAIGHT_V) continue;   // 가로로 곧은 줄눈·창틀 턱
       if (bh >= 4 * bw && meanV < LIVE_STRAIGHT_V) continue;   // 세로로 곧은 이음줄
-      keepLab[ci + 1] = 1; keptPx += area2; keptComps++;
+      keepLab[ci0 + 1] = 1; keptPx += area2; keptComps++;
     }
     // 4) 박리·철근노출(면) — 기존 휴리스틱(surface_defect.js)을 저해상도 프레임에 그대로
     var surf = (typeof detectSurfaceDefect === 'function') ? detectSurfaceDefect(rgb, lw, lh) : null;
+
+    // 4b) 2026-12-30 v19: 정밀 후처리 — 박리 내부 후보 억제 → 약한 골 확장 → 닫힘·세선화 → 매끄러운 골격선
+    var v19 = live.v19;
+    var chains = [], suppressedSeeds = 0, seedCount = 0, grownPx = 0, skelPx = 0;
+    if (surf && surf.detected && surf.contour && surf.contour.length) {
+      surf._v19polys = surf.contour.map(function (poly) { return chaikinPoly(poly, 2); });
+    }
+    var supBox = null;
+    if (surf && surf.detected && surf.cbox && surf.cbox.x2 > surf.cbox.x1) {
+      supBox = { x1: surf.cbox.x1 - 4, y1: surf.cbox.y1 - 4, x2: surf.cbox.x2 + 4, y2: surf.cbox.y2 + 4 };
+    } else if (surf && surf.detected && surf.bbox) {
+      supBox = surf.bbox;
+    }
+    var out = v19.out, weak = v19.weak;
+    out.fill(0); weak.fill(0);
+    for (y = 0; y < lh; y++) {
+      var srow = y * lw;
+      for (x = 0; x < lw; x++) {
+        var sp0 = srow + x;
+        if (!keepLab[lab[sp0]]) continue;
+        if (supBox && x >= supBox.x1 && x <= supBox.x2 && y >= supBox.y1 && y <= supBox.y2) { suppressedSeeds++; continue; }
+        out[sp0] = 1; seedCount++;
+      }
+    }
+    grownPx = seedCount;
+    if (seedCount > 0) {
+      // ② 저대비 보강(국소 평균 14 기준 언샤프 0.40) + 약한 골 마스크
+      var gE = v19.gE, integE = v19.integE;
+      for (y = 0; y < lh; y++) {
+        var geRow = y * lw;
+        for (x = 0; x < lw; x++) {
+          var gp = geRow + x, g0 = gray[gp];
+          var ev = g0 + 0.40 * (g0 - liveBoxMean(integ, W, lw, lh, x, y, 14));
+          gE[gp] = ev < 0 ? 0 : (ev > 255 ? 255 : ev);
+        }
+      }
+      for (x = 0; x <= lw; x++) integE[x] = 0;
+      for (y = 0; y < lh; y++) {
+        var rsE = 0, roE = (y + 1) * W, poE = y * W, goE = y * lw;
+        integE[roE] = 0;
+        for (x = 0; x < lw; x++) { rsE += gE[goE + x]; integE[roE + x + 1] = integE[poE + x + 1] + rsE; }
+      }
+      var Bv = Math.max(8, Math.round(Math.min(lw, lh) * 0.025));
+      for (y = Bv; y < lh - Bv; y++) {
+        var goW = y * lw;
+        for (x = Bv; x < lw - Bv; x++) {
+          var wp = goW + x;
+          if (out[wp]) { weak[wp] = 1; continue; }   // 씨앗은 무조건 포함
+          var dvE = liveBoxMean(integE, W, lw, lh, x, y, 8) - gE[wp];
+          if (dvE < 7.5) continue;
+          var cE = gE[wp], bvE = 0;
+          for (var oi2 = 0; oi2 < 8; oi2++) {
+            var dxE = LIVE_ORI[oi2][0], dyE = LIVE_ORI[oi2][1];
+            var aE = gE[wp - dyE * lw - dxE], b2E = gE[wp + dyE * lw + dxE];
+            var vvE = (aE < b2E ? aE : b2E) - cE;
+            if (vvE >= 8.5) {
+              var abE = aE > b2E ? aE - b2E : b2E - aE;
+              var limE = vvE * 0.60; if (limE < 11) limE = 11;
+              if (abE <= limE && vvE > bvE) bvE = vvE;
+            }
+          }
+          if (bvE > 0) weak[wp] = 1;
+        }
+      }
+      // 씨앗에서 이어진 약한 골만 8방향 BFS 확장 — 새 씨앗은 만들지 않는다
+      var q2 = v19.queue, qh = 0, qt = 0;
+      for (i = 0; i < n; i++) if (out[i]) q2[qt++] = i;
+      while (qh < qt) {
+        var pq = q2[qh++];
+        var qy2 = (pq / lw) | 0, qx2 = pq - qy2 * lw;
+        var ya2 = qy2 > 0 ? qy2 - 1 : 0, yb2 = qy2 < lh - 1 ? qy2 + 1 : lh - 1;
+        var xa2 = qx2 > 0 ? qx2 - 1 : 0, xb2 = qx2 < lw - 1 ? qx2 + 1 : lw - 1;
+        for (var ny2 = ya2; ny2 <= yb2; ny2++) {
+          var nr2 = ny2 * lw;
+          for (var nx2 = xa2; nx2 <= xb2; nx2++) {
+            var np2 = nr2 + nx2;
+            if (!out[np2] && weak[np2]) { out[np2] = 1; q2[qt++] = np2; grownPx++; }
+          }
+        }
+      }
+      // ③ 작은 틈 닫힘 2회 → ④ 1px 골격(Zhang-Suen) → 8방향 체인 + 짧은 곁가지 제거
+      liveClose3(out, v19.tmp, v19.dil, lw, lh);
+      liveClose3(out, v19.tmp, v19.dil, lw, lh);
+      liveThinZS(out, v19.skel, lw, lh);
+      var sk = v19.skel;
+      chains = liveTraceSkeleton(sk, v19.deg, v19.used, lw, lh);
+      for (i = 0; i < n; i++) if (sk[i]) skelPx++;
+    }
 
     // 5) #liveOverlay 에 그리기 — video(object-fit: cover)와 같은 좌표 매핑
     var cv = $('liveOverlay');
@@ -7673,28 +7905,17 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var dispW = vw * sc, dispH = vh * sc;
     var offX = rect.left + (rect.width - dispW) / 2, offY = rect.top + (rect.height - dispH) / 2;
     var sx = dispW / lw, sy = dispH / lh;
+    var sAvg = (sx + sy) / 2;
 
-    if (keptComps > 0) {
-      var hx = sx * 0.62, hy = sy * 0.62;
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.96)';
-      ctx.beginPath();
-      for (y = 0; y < lh; y++) {
-        var lrow = y * lw, Y = offY + (y + 0.5) * sy;
-        for (x = 0; x < lw; x++) {
-          if (keepLab[lab[lrow + x]]) ctx.rect(offX + (x + 0.5) * sx - hx, Y - hy, hx * 2, hy * 2);
-        }
-      }
-      ctx.fill();
-    }
+    // ⑤ 박리·철근노출 면 색칠 (Chaikin 2회 곡선화한 윤곽 — 판정·면적 수치는 v18 그대로)
+    var smoothPolys = (surf && surf._v19polys && surf._v19polys.length) ? surf._v19polys : null;
     if (surf && surf.detected && surf.bbox) {
-      var cb = (surf.cbox && surf.cbox.x2 > surf.cbox.x1) ? surf.cbox : surf.bbox;
+      var polys = smoothPolys || surf.contour;
       ctx.save();
-      ctx.setLineDash([]);
-      if (surf.contour && surf.contour.length) {
-        // 2026-12-29 v14: 직사각형 점선 대신 실제 깨진 모양 윤곽선 색칠 + 박리·철근노출 태그
+      if (polys && polys.length) {
         ctx.beginPath();
-        for (var pi = 0; pi < surf.contour.length; pi++) {
-          var poly = surf.contour[pi];
+        for (var pi = 0; pi < polys.length; pi++) {
+          var poly = polys[pi];
           if (!poly || poly.length < 3) continue;
           ctx.moveTo(offX + poly[0][0] * sx, offY + poly[0][1] * sy);
           for (var pk = 1; pk < poly.length; pk++) ctx.lineTo(offX + poly[pk][0] * sx, offY + poly[pk][1] * sy);
@@ -7702,16 +7923,55 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         }
         ctx.fillStyle = 'rgba(255, 122, 0, 0.16)';
         ctx.fill();
-        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(7, 13, 25, 0.55)'; ctx.stroke();
-        ctx.lineWidth = 3; ctx.strokeStyle = '#FF7A00'; ctx.stroke();
       } else {
         var bx = offX + surf.bbox.x1 * sx, by = offY + surf.bbox.y1 * sy;
         var bwv = (surf.bbox.x2 - surf.bbox.x1) * sx, bhv = (surf.bbox.y2 - surf.bbox.y1) * sy;
         ctx.fillStyle = 'rgba(255, 122, 0, 0.14)';
         ctx.fillRect(bx, by, bwv, bhv);
+      }
+      ctx.restore();
+    }
+    // ④ 균열 골격선 — 1px 골격 체인을 매끄러운 곡선(이차 베지어)으로, 어두운 테두리 + 빨간 선 이중 스트로크
+    if (chains.length) {
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (var chi = 0; chi < chains.length; chi++) {
+        var chn = chains[chi];
+        if (chn.length < 2) continue;
+        ctx.moveTo(offX + chn[0][0] * sx, offY + chn[0][1] * sy);
+        if (chn.length === 2) { ctx.lineTo(offX + chn[1][0] * sx, offY + chn[1][1] * sy); continue; }
+        for (var ck = 1; ck < chn.length - 1; ck++) {
+          var mx = (chn[ck][0] + chn[ck + 1][0]) / 2, my = (chn[ck][1] + chn[ck + 1][1]) / 2;
+          ctx.quadraticCurveTo(offX + chn[ck][0] * sx, offY + chn[ck][1] * sy, offX + mx * sx, offY + my * sy);
+        }
+        ctx.lineTo(offX + chn[chn.length - 1][0] * sx, offY + chn[chn.length - 1][1] * sy);
+      }
+      var wRed = Math.max(2.4, Math.min(3.4, 2.3 * sAvg));
+      ctx.lineWidth = wRed + 2.0; ctx.strokeStyle = 'rgba(70, 10, 10, 0.72)'; ctx.stroke();
+      ctx.lineWidth = wRed; ctx.strokeStyle = '#FF3B30'; ctx.stroke();
+      ctx.restore();
+    }
+    // 박리·철근노출 윤곽선 + 라벨
+    if (surf && surf.detected && surf.bbox) {
+      var cb = (surf.cbox && surf.cbox.x2 > surf.cbox.x1) ? surf.cbox : surf.bbox;
+      ctx.save();
+      ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (smoothPolys && smoothPolys.length) {
+        ctx.beginPath();
+        for (var si = 0; si < smoothPolys.length; si++) {
+          var sp2 = smoothPolys[si];
+          if (!sp2 || sp2.length < 3) continue;
+          ctx.moveTo(offX + sp2[0][0] * sx, offY + sp2[0][1] * sy);
+          for (var sk2 = 1; sk2 < sp2.length; sk2++) ctx.lineTo(offX + sp2[sk2][0] * sx, offY + sp2[sk2][1] * sy);
+          ctx.closePath();
+        }
+        ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(7, 13, 25, 0.55)'; ctx.stroke();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#FF7A00'; ctx.stroke();
+      } else {
+        var bx2 = offX + surf.bbox.x1 * sx, by2 = offY + surf.bbox.y1 * sy;
+        var bwv2 = (surf.bbox.x2 - surf.bbox.x1) * sx, bhv2 = (surf.bbox.y2 - surf.bbox.y1) * sy;
         ctx.lineWidth = 2.5; ctx.strokeStyle = '#FF7A00';
-        ctx.strokeRect(bx, by, bwv, bhv);
+        ctx.strokeRect(bx2, by2, bwv2, bhv2);
       }
       var bxT = offX + cb.x1 * sx, byT = offY + cb.y1 * sy;
       var lbl = '박리·철근노출';
@@ -7728,7 +7988,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       ctx.fillText(lbl, lx + 7, ly + lh2 / 2 + 0.5);
       ctx.restore();
     }
-    live.crackComps = keptComps; live.crackPx = keptPx;
+    live.crackComps = chains.length; live.crackPx = grownPx;
+    live.chainCount = chains.length; live.skelPx = skelPx;
+    live.seedComps = keptComps; live.seedPx = keptPx; live.suppressedSeeds = suppressedSeeds;
+    live.contourSmooth = !!smoothPolys;
     live.surface = !!(surf && surf.detected);
     live.surfBbox = (surf && surf.detected) ? (function () {
       var cbx = (surf.cbox && surf.cbox.x2 > surf.cbox.x1) ? surf.cbox : surf.bbox;
@@ -7992,7 +8255,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v18b';
+  var SW_VERSION = '20261230-v19';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -9517,9 +9780,11 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     bitmapToClient: bitmapToClient,
     get live() {
       return {
-        on: live.on, frames: live.frames, intervalMs: LIVE_INTERVAL,
+        on: live.on, frames: live.frames, intervalMs: live.interval,
         lastMs: live.lastMs, avgMs: live.avgMs, maxMs: live.maxMs,
         lw: live.lw, lh: live.lh, crackComps: live.crackComps, crackPx: live.crackPx,
+        seedComps: live.seedComps, seedPx: live.seedPx, suppressedSeeds: live.suppressedSeeds,
+        skelPx: live.skelPx, chainCount: live.chainCount, contourSmooth: live.contourSmooth,
         surface: live.surface, surfBbox: live.surfBbox || null,
         lastFrameAt: live.lastFrameAt, startedAt: live.startedAt
       };
