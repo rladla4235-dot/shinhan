@@ -1,4 +1,4 @@
-/* 외벽스캔 v2 시험판 — 서비스워커 v20 (2026-12-30)
+/* 외벽스캔 v2 시험판 — 서비스워커 v21 (2026-12-30)
  *  · 이전 버전(캐시 없는 passthrough)은 그대로 두고, 버전 표시 + network-first(HTTP 캐시 무시)로
  *    새 배포가 폰에 바로 반영되게 한다. 실패 시 마지막으로 성공한 응답을 캐시에서 꺼낸다.
  *  · v7: 초심플·사진 중심(Hero) 개편
@@ -24,9 +24,12 @@
  *        · v19: 실시간 미리보기 '정밀' — 박리·철근노출 내부 빨간 후보 억제 · 저대비 약한 골 확장 · 3×3 닫힘+Zhang-Suen 1px 골격선 · Chaikin 곡선 윤곽 · 분석 오버레이 0.5초 주기
  *        · v20: 2단계 원본 해상도 2×2 겹침 타일 SAHI 자동 재분석 · 실시간 미리보기 건축 직선/직각(창틀·문틀) 계단형 경계 억제
  *        ·      카메라 바닥 안내(camFloorNotice) 자세 변화 즉시 반영
+ *        · v21: AI 추론 백엔드 WebGPU 상시 기본(executionProviders ['webgpu','webgl','wasm'] → 실패·비정상 출력이면 wasm 자동 폴백)
+ *        ·      정밀 스캔 최종 판정에 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외 규칙 추가
+ *        ·      onnxruntime-web CDN 2순위(unpkg) 폴백 · 실제 활성 백엔드 콘솔·QA 훅(__WS_BACKEND__) 노출
  *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
  */
-var WS_V2_SW_VERSION = '2026-12-30-v20';
+var WS_V2_SW_VERSION = '2026-12-30-v21';
 var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
 
 self.addEventListener('install', function () { self.skipWaiting(); });

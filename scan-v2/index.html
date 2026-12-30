@@ -2500,6 +2500,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
  * ----------------------------------------------------------------------------
  * 원본: downloads/gh-shinhan/scan/index.html 의 <script> IIFE 그대로 (1글자도 안 바꿈)
  *   · 3.0mm 이상 기준(v20 확정 · 이전 0.3mm) · 벽면 70% 게이트 · 저대비 균열 보강 · 끊긴 균열선 연결 ·
+ *     v21: 정밀 스캔 최종 판정 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외(measureArchStraight) ·
  *     모서리/창틀/잔점 제외 · 라벨 겹침 방지·강조원 · 3×3/4배 타일 스캔 · v1 모델 ·
  *     최대 폭(mm) 측정 · 줌/핀치/드래그 · 보고서 인쇄 · 폰 기울기(바닥) 안내
  * v2 시험판에서만 덧붙인 연결점:
@@ -2552,6 +2553,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     return getOrtSessionLocal(k);
   }
+  function hostOrtBind() {
+    // 2026-12-30 v21: WebGPU 상시 기본 — executionProviders: ['webgpu','webgl','wasm'] 순서.
+    //  ort 1.31.1 은 지원하지 않는 EP/GPU 어댑터가 없는 기기를 만나면 경고만 남기고 조용히 다음 EP 로 내려간다.
+    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+    ort.env.wasm.numThreads = 1;
+    ort.env.logLevel = "error";
+  }
   function getOrtSessionLocal(k) {
     if (ortSessions[k]) return Promise.resolve(ortSessions[k]);
     if (typeof ort === "undefined") {
@@ -2562,15 +2570,28 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     if (!ortLoadings[k]) {
       ortLoadings[k] = (async () => {
         try {
-          ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
-          ort.env.wasm.numThreads = 1;
+          hostOrtBind();
           let msrc = (window.__WS_MODEL_URL__ ? window.__WS_MODEL_URL__(k) : "https://신한건설산업.com/scan/crack_ai.onnx");
           if (k === "v2" && window.__WS_MODEL_BYTES__) {
             const mb = await window.__WS_MODEL_BYTES__();
             if (!mb) throw new Error("v2 model unavailable");
             msrc = mb;
           }
-          ortSessions[k] = await ort.InferenceSession.create(msrc, { executionProviders: ["wasm"] });
+          // 워커를 못 쓸 때의 메인 스레드 폴백도 WebGPU 1순위 → 실패하면 wasm
+          var epsTry = [["webgpu", "webgl", "wasm"], ["webgl", "wasm"], ["wasm"]];
+          var sess = null, lastE = "";
+          for (var i = 0; i < epsTry.length && !sess; i++) {
+            try { sess = await ort.InferenceSession.create(msrc, { executionProviders: epsTry[i] }); }
+            catch (e) { lastE = String((e && e.message) || e); }
+          }
+          if (!sess) throw new Error(lastE || "session_create_failed");
+          ortSessions[k] = sess;
+          var gpuOk = (typeof navigator !== "undefined" && navigator.gpu) ? true : false;
+          var hasGpu = false;
+          try { if (gpuOk) hasGpu = !!(await navigator.gpu.requestAdapter()); } catch (e) {}
+          window.__WS_BACKEND__ = { requested: ["webgpu", "webgl", "wasm"], active: hasGpu ? "webgpu" : "wasm",
+            reason: hasGpu ? "" : "no_gpu_adapter", gpu: hasGpu, validated: false, source: "main" };
+          try { console.info("[scan-v2] 추론 백엔드(메인 스레드): " + window.__WS_BACKEND__.active); } catch (e) {}
           return ortSessions[k];
         } catch (e) {
           ortLoadings[k] = null;
@@ -4376,6 +4397,97 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     window.__wsDrawCrackLabel = __wsDrawCrackLabel;
 
+    // 2026-12-30 v21: '자로 잰 듯한 일직선'(창틀·문틀·배관·금속 줄·스프링 코일) 제외 — 정밀 스캔 최종 판정용
+    //  · v20 의 liveArchEdgeFilter 는 실시간 미리보기에만 있어서, 정밀 스캔에서 스프링(새시 장치)이
+    //    「균열(선) 최대 폭 5.0mm」로 오탐된 사례(형님 제보 2026-12-30 20:08)가 있었다.
+    //  · 후보 점 전체의 PCA 주축·수직 흔들림(rms)·중심선 흔들림(crms)·폭 변화(wCV)·주기적 줄무늬(occ/cntCV)를 잰다.
+    //   ① 자로 잰 듯한 직선(rms ≤ max(1.5, 0.8%×길이)) 이고 폭이 일정(wCV ≤ 0.30) → 구조 직선
+    //   ② 가로·세로 축에 거의 평행(≤ 8°) 이고 중심선이 일직선(crms ≤ 1.8%×길이) 또는 폭이 일정(wCV ≤ 0.30) → 창틀·배관·금속 줄
+    //   ③ 축에 평행하고 점이 주기적 줄무늬로 끊김(occ ≤ 0.6 · cntCV ≥ 1.2) → 스프링 코일·줄눈
+    //  · 실제 균열(S-01·S-03 등)은 폭 변화가 크고(wCV 0.47~0.79) 중심선이 굽어(crms 2.9%↑) 통과하지 않는다.
+    function measureArchStraight(pts) {
+      const n = pts.length;
+      const out = { reject: false, reason: '', n: n, L: 0, rms: 0, rmsRatio: 0, crms: 0, crmsRatio: 0, axisAlign: 0, wCV: 0, occ: 0, cntCV: 0 };
+      if (n < 40) return out;
+      let sx = 0, sy = 0;
+      for (let i = 0; i < n; i++) { sx += pts[i][0]; sy += pts[i][1]; }
+      const mx = sx / n, my = sy / n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let i = 0; i < n; i++) { const dx = pts[i][0] - mx, dy = pts[i][1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      sxx /= n; syy /= n; sxy /= n;
+      const tr = sxx + syy, det = sxx * syy - sxy * sxy;
+      const disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+      const l1 = tr / 2 + disc, l2 = Math.max(0, tr / 2 - disc);
+      let ux, uy;
+      if (Math.abs(sxy) > 1e-9) { ux = l1 - syy; uy = sxy; }
+      else { ux = sxx >= syy ? 1 : 0; uy = sxx >= syy ? 0 : 1; }
+      const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const rms = Math.sqrt(l2);
+      let tmin = 1e9, tmax = -1e9;
+      for (let i = 0; i < n; i++) { const t = (pts[i][0] - mx) * ux + (pts[i][1] - my) * uy; if (t < tmin) tmin = t; if (t > tmax) tmax = t; }
+      const L = tmax - tmin;
+      if (L < 60) { out.n = n; out.L = +L.toFixed(1); return out; }
+      let ang = Math.abs(Math.atan2(uy, ux) * 180 / Math.PI) % 180;
+      if (ang > 90) ang = 180 - ang;
+      const axisAlign = Math.min(ang, 90 - ang);
+      // 주축을 따라 40칸: 칸 안 수직 폭(최대−최소)의 변화 계수 wCV
+      const NB = 40;
+      const bmin = new Float64Array(NB).fill(1e9), bmax = new Float64Array(NB).fill(-1e9), bcnt = new Int32Array(NB);
+      // 중심선(crms): 주축을 따라 약 4px 칸의 평균 수직위치를 직선 회귀한 뒤의 잔차 rms
+      const CB = Math.max(12, Math.floor(L / 4));
+      const cs = new Float64Array(CB), ct = new Float64Array(CB), cc = new Int32Array(CB);
+      for (let i = 0; i < n; i++) {
+        const dx = pts[i][0] - mx, dy = pts[i][1] - my;
+        const t = dx * ux + dy * uy, s = -dx * uy + dy * ux;
+        let b = Math.floor((t - tmin) / L * NB); if (b < 0) b = 0; if (b >= NB) b = NB - 1;
+        if (s < bmin[b]) bmin[b] = s; if (s > bmax[b]) bmax[b] = s; bcnt[b]++;
+        let c = Math.floor((t - tmin) / L * CB); if (c < 0) c = 0; if (c >= CB) c = CB - 1;
+        cs[c] += s; ct[c] += t; cc[c]++;
+      }
+      let wsum = 0, wsum2 = 0, wn = 0;
+      for (let b = 0; b < NB; b++) { if (bcnt[b] > 3) { const wd = bmax[b] - bmin[b]; wsum += wd; wsum2 += wd * wd; wn++; } }
+      const wMean = wn ? wsum / wn : 0, wStd = wn ? Math.sqrt(Math.max(0, wsum2 / wn - wMean * wMean)) : 0;
+      const wCV = wMean > 0.5 ? wStd / wMean : 0;
+      // 직선 회귀 s = a·t + b (점 있는 칸만)
+      let sn = 0, st = 0, stt = 0, sts = 0;
+      for (let c = 0; c < CB; c++) { if (cc[c] >= 3) { const tm = ct[c] / cc[c], sm = cs[c] / cc[c]; sn++; st += tm; stt += tm * tm; sts += tm * sm; } }
+      let crms = 0;
+      if (sn >= 5) {
+        // 평균 s
+        let smean = 0; const sarr = []; const tarr = [];
+        for (let c = 0; c < CB; c++) { if (cc[c] >= 3) { sarr.push(cs[c] / cc[c]); tarr.push(ct[c] / cc[c]); smean += cs[c] / cc[c]; } }
+        smean /= sn;
+        const tmean = st / sn;
+        let num = 0, den = 0;
+        for (let k = 0; k < sn; k++) { num += (tarr[k] - tmean) * (sarr[k] - smean); den += (tarr[k] - tmean) * (tarr[k] - tmean); }
+        const a = den > 0 ? num / den : 0;
+        let ss = 0;
+        for (let k = 0; k < sn; k++) { const r = sarr[k] - (smean + a * (tarr[k] - tmean)); ss += r * r; }
+        crms = Math.sqrt(ss / sn);
+      }
+      // 1px 간격 점유·밀도 편차 (주기적 줄무늬: 스프링 코일)
+      const N1 = Math.max(1, Math.ceil(L));
+      const cnt = new Uint16Array(N1);
+      for (let i = 0; i < n; i++) {
+        const t = (pts[i][0] - mx) * ux + (pts[i][1] - my) * uy;
+        let b = Math.floor(t - tmin); if (b < 0) b = 0; if (b >= N1) b = N1 - 1;
+        cnt[b]++;
+      }
+      let occN = 0, csum = 0, csum2 = 0;
+      for (let b = 0; b < N1; b++) { if (cnt[b] > 0) occN++; csum += cnt[b]; csum2 += cnt[b] * cnt[b]; }
+      const occ = occN / N1;
+      const cmean = csum / N1;
+      const cntCV = cmean > 0 ? Math.sqrt(Math.max(0, csum2 / N1 - cmean * cmean)) / cmean : 0;
+      const rmsRatio = rms / L, crmsRatio = crms / L;
+      out.n = n; out.L = +L.toFixed(1); out.rms = +rms.toFixed(2); out.rmsRatio = +rmsRatio.toFixed(4);
+      out.crms = +crms.toFixed(2); out.crmsRatio = +crmsRatio.toFixed(4);
+      out.axisAlign = +axisAlign.toFixed(2); out.wCV = +wCV.toFixed(3); out.occ = +occ.toFixed(3); out.cntCV = +cntCV.toFixed(2);
+      if (wCV <= 0.30 && rmsRatio <= 0.008) { out.reject = true; out.reason = 'ruler_line'; }
+      else if (axisAlign <= 8 && (crmsRatio <= 0.018 || wCV <= 0.30)) { out.reject = true; out.reason = 'axis_line'; }
+      else if (axisAlign <= 10 && occ <= 0.6 && cntCV >= 1.2) { out.reject = true; out.reason = 'periodic_line'; }
+      return out;
+    }
+
     let __renderAccepted = false;
     function renderCracks(rawList, tag, bridgeFrags) {
       rawList.sort((a, b) => b.span - a.span);
@@ -4434,9 +4546,14 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       const farDarkCon = d120Cnt ? farDarkConSum / d120Cnt : 0;
       const lenMm = allPts.length ? Math.hypot(pMaxX - pMinX + 1, pMaxY - pMinY + 1) * 500 / w : 0;
 
+      // 2026-12-30 v21: 일직선(창틀·배관·금속 줄·스프링 코일) 제외 — 정밀 스캔 최종 판정
+      const archStraight = measureArchStraight(allPts);
+      window.__WS_LAST_STRAIGHT__ = archStraight;
+
       // 기존(근거리 대비) 게이트 — 기존 검출 기준은 그대로 둔다.
       const nearAccepted = allPts.length > 0 && widthRaw >= MIN_WIDTH_MM && lenMm >= MIN_LEN_MM &&
-        conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC && darkFrac >= DARK_FRAC_MIN && darkCon >= DARK_CON_MIN;
+        conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC && darkFrac >= DARK_FRAC_MIN && darkCon >= DARK_CON_MIN &&
+        !archStraight.reject;
       // 저대비 균열 전용 게이트: 근거리 대비가 낮은 대신 61x61 넓은 배경 대비가 뚜렷하고,
       // 길게(150mm↑) 이어지며 어두운 핵심 픽셀(밝기 120 이하)이 절반 이상일 때만 인정한다.
       const widestFar = (!nearAccepted && allPts.length) ? measureWidest(allPts, widthDarkFar, w, h) : null;
@@ -4459,7 +4576,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       }
       const farAccepted = !nearAccepted && allPts.length > 0 && widthRawFar >= MIN_WIDTH_MM && lenMm >= LOWCON_MIN_LEN_MM &&
         farConMean >= FAR_CON_MEAN && farStrongFrac >= FAR_STRONG_FRAC && d120Frac >= LOWCON_DARK_FRAC && farDarkCon >= LOWCON_DARK_CON &&
-        lineCov >= LOWCON_LINE_COV;
+        lineCov >= LOWCON_LINE_COV && !archStraight.reject;
+      // v21 검수용 후보 요약(좌표 배열은 보관하지 않는다)
+      window.__WS_LAST_CAND__ = { w: w, h: h, nPts: allPts.length, nBridge: bridgePts.length, minX: pMinX, minY: pMinY, maxX: pMaxX, maxY: pMaxY,
+        nearAccepted: nearAccepted, farAccepted: farAccepted, archStraight: archStraight,
+        widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, lineCov: lineCov,
+        conMean: conMean, strongFrac: strongFrac, darkFrac: darkFrac, darkCon: darkCon,
+        farConMean: farConMean, farStrongFrac: farStrongFrac, d120Frac: d120Frac, farDarkCon: farDarkCon };
       const accepted = nearAccepted || farAccepted;
       __renderAccepted = accepted;
       const finalWidest = nearAccepted ? widest : (farAccepted ? widestFar : null);
@@ -4475,7 +4598,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           nearAccepted: nearAccepted, farAccepted: farAccepted,
           diag: { widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, conMean: conMean, strongFrac: strongFrac,
             darkFrac: darkFrac, darkCon: darkCon, farConMean: farConMean, farStrongFrac: farStrongFrac,
-            d120Frac: d120Frac, farDarkCon: farDarkCon, lineCov: lineCov },
+            d120Frac: d120Frac, farDarkCon: farDarkCon, lineCov: lineCov, archStraight: archStraight },
           wallScene: wallScene
         });
         return;
@@ -4735,7 +4858,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         widest: finalWidest ? { cx: finalWidest.cx, cy: finalWidest.cy, t: finalWidest.t } : null,
         diag: { widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, conMean: conMean, strongFrac: strongFrac,
           darkFrac: darkFrac, darkCon: darkCon, farConMean: farConMean, farStrongFrac: farStrongFrac,
-          d120Frac: d120Frac, farDarkCon: farDarkCon, lineCov: lineCov },
+          d120Frac: d120Frac, farDarkCon: farDarkCon, lineCov: lineCov, archStraight: archStraight },
         wallScene: wallScene
       });
       showToast(tag ? `${tag} 콘크리트 외벽 균열 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
@@ -5878,17 +6001,22 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
   window.__WS_YIELD__ = yieldUI;
 
-  // 워커를 못 쓰는 환경(폴백)에서만 메인 스레드 ort 를 그때그때 불러온다
+  // 워커를 못 쓰는 환경(폴백)에서만 메인 스레드 ort 를 그때그때 불러온다 (v21: jsDelivr → unpkg 2순위)
   function ensureMainOrt() {
     if (typeof ort !== 'undefined') return Promise.resolve(true);
     if (mainOrtPromise) return mainOrtPromise;
     mainOrtPromise = new Promise(function (resolve) {
       try {
-        var s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js';
-        s.onload = function () { resolve(typeof ort !== 'undefined'); };
-        s.onerror = function () { mainOrtPromise = null; resolve(false); };
-        document.head.appendChild(s);
+        var urls = ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js', 'https://unpkg.com/onnxruntime-web@1.31.1/dist/ort.min.js'];
+        var idx = 0;
+        (function loadNext() {
+          if (idx >= urls.length) { mainOrtPromise = null; resolve(false); return; }
+          var s = document.createElement('script');
+          s.src = urls[idx++];
+          s.onload = function () { if (typeof ort !== 'undefined') resolve(true); else loadNext(); };
+          s.onerror = function () { loadNext(); };
+          document.head.appendChild(s);
+        })();
       } catch (e) { mainOrtPromise = null; resolve(false); }
     });
     return mainOrtPromise;
@@ -5898,6 +6026,35 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   function failAllPending(why) {
     Object.keys(prePending).forEach(function (k) { var p = prePending[k]; delete prePending[k]; try { p.reject(new Error(why)); } catch (e) {} });
     Object.keys(infPending).forEach(function (k) { var p = infPending[k]; delete infPending[k]; try { p.reject(new Error(why)); } catch (e) {} });
+  }
+
+  // ---------------------------------------------------------------- 2026-12-30 v21: 실제 추론 백엔드 상태
+  //  · 워커가 알려 주는 실제 활성 백엔드(webgpu / wasm)를 콘솔·QA 훅(window.__WS_BACKEND__)으로 노출
+  //  · WebGPU 결과가 비정상이던 기기는 localStorage 에 하루까지 기록해 다음 시작은 wasm 으로 바로 시작
+  var WS_EP_HINT_KEY = 'wsv2.ep.fallback';
+  window.__WS_BACKEND__ = null;
+  function epHintRead() {
+    try {
+      var raw = localStorage.getItem(WS_EP_HINT_KEY);
+      if (!raw) return '';
+      var o = JSON.parse(raw);
+      if (o && o.v === 'wasm' && (Date.now() - (o.at || 0)) < 86400000) return 'wasm';
+    } catch (e) {}
+    return '';
+  }
+  var __lastBackendSig = '';
+  function setBackendInfo(b) {
+    if (!b) return;
+    window.__WS_BACKEND__ = b;
+    var sig = String(b.active) + '|' + String(b.reason || '');
+    if (sig !== __lastBackendSig) {
+      __lastBackendSig = sig;
+      try { console.info('[scan-v2] 추론 백엔드: ' + b.active + (b.reason ? ' · ' + b.reason : '') + (b.gpu ? ' · GPU 어댑터 있음' : ' · GPU 어댑터 없음')); } catch (e) {}
+    }
+    try {
+      if (b.active !== 'webgpu' && /^webgpu_(invalid_output|init_)/.test(b.reason || '')) localStorage.setItem(WS_EP_HINT_KEY, JSON.stringify({ v: 'wasm', at: Date.now(), why: b.reason }));
+      else if (b.active === 'webgpu') localStorage.removeItem(WS_EP_HINT_KEY);
+    } catch (e) {}
   }
 
   function ensureComputeWorker() {
@@ -5912,6 +6069,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         computeWorker.onmessage = function (ev) {
           var m = ev.data || {};
           if (m.type === 'ready') { settle(true); updateScanInfo(); updateAutoSummary(); return; }
+          if (m.type === 'backend') { setBackendInfo(m.backend); return; }
           if (m.type === 'init-error') {
             computeInitError = m.error || 'init_error';
             settle(false); failAllPending('init_error');
@@ -5948,7 +6106,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           settle(false); failAllPending('worker_error');
           updateScanInfo(); updateAutoSummary();
         };
-        computeWorker.postMessage({ type: 'init', onnxUrl: MODEL_ONNX_URL ? new URL(MODEL_ONNX_URL, location.href).href : '' });
+        computeWorker.postMessage({ type: 'init', onnxUrl: MODEL_ONNX_URL ? new URL(MODEL_ONNX_URL, location.href).href : '', epHint: epHintRead() });
       } catch (e) {
         computeInitError = String((e && e.message) || e);
         computeOk = false;
@@ -8657,7 +8815,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v20';
+  var SW_VERSION = '20261230-v21';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -10192,6 +10350,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       };
     },
     get infer() { return window.__WS_INFER__.info(); },
+    // 2026-12-30 v21: 실제 활성 추론 백엔드(webgpu / wasm) + 폴백 사유 — 콘솔·QA 훅
+    get backend() { return window.__WS_BACKEND__ || null; },
     // 2026-12-29 v13: 각도계·수평계 실시간 상태 + 기울기(cos θ) 자동 보정 상태
     get angle() {
       var a = angleCorrection();

@@ -1557,55 +1557,202 @@
 'use strict';
 self.window = self;   // 모델 스크립트(__CRACK_AI_V2_GZIP_B64__)가 window 를 참조해도 되게
 
-var ORT_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+// 2026-12-30 v21: onnxruntime-web 라이브러리가 EP 자동 제외·노드 배정 경고를 console.error 로 찍는다.
+//  (예: [W:onnxruntime:, session_state.cc:1598 ...] Some nodes were not assigned to the preferred execution providers ...)
+//  앱 오류가 아닌 라이브러리 경고라서 콘솔 에러 집계와 섞이지 않게 [W:onnxruntime] 경고만 거른다. ([E:onnxruntime] 오류는 그대로 둔다)
+(function () {
+  try {
+    var orig = console.error ? console.error.bind(console) : null;
+    if (!orig) return;
+    console.error = function () {
+      try {
+        var s = '';
+        for (var i = 0; i < arguments.length; i++) s += ' ' + String(arguments[i]);
+        if (s.indexOf('onnxruntime:') >= 0 && s.indexOf('[E:') < 0) return;
+      } catch (e) {}
+      return orig.apply(console, arguments);
+    };
+  } catch (e) {}
+})();
+
+// 2026-12-30 v21: onnxruntime-web 1.31.1 기본 번들(ort.min.js)에 WebGPU(JSEP) + wasm 이 함께 들어 있다.
+//  · 1순위 CDN 은 지금까지와 같은 jsDelivr. 막힌 환경을 위해 2순위 unpkg (같은 1.31.1 빌드) 를 둔다.
+var ORT_BASES = ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/', 'https://unpkg.com/onnxruntime-web@1.31.1/dist/'];
+var ORT_BASE = ORT_BASES[0];
 var MODEL_SCRIPT_URL = '';   // 2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인 crack_ai_v2.onnx 만 받는다
 // 2026-12-29 v10: /scan-v2/ (GitHub Pages) 에서는 앱이 넘겨 준 같은 도메인 crack_ai_v2.onnx 를 직접 받는다
 var MODEL_ONNX_URL = '';
 
 var ortLoaded = false, ortError = '';
-try {
-  importScripts(ORT_BASE + 'ort.min.js');
-  ort.env.wasm.wasmPaths = ORT_BASE;
-  ort.env.wasm.numThreads = 1;   // 단일 스레드 wasm (SharedArrayBuffer 불필요)
-  ortLoaded = true;
-} catch (e) {
-  ortError = String((e && e.message) || e);
+for (var __bi = 0; __bi < ORT_BASES.length && !ortLoaded; __bi++) {
+  try {
+    importScripts(ORT_BASES[__bi] + 'ort.min.js');
+    if (typeof ort === 'undefined') throw new Error('ort_global_missing');
+    ORT_BASE = ORT_BASES[__bi];
+    ort.env.wasm.wasmPaths = ORT_BASE;
+    ort.env.wasm.numThreads = 1;   // 단일 스레드 wasm (SharedArrayBuffer 불필요)
+    ort.env.logLevel = 'error';    // v21: EP 자동 제외·노드 배정 경고는 console.error 로 찍혀 QA 콘솔 에러로 잡히므로 억제
+    ortLoaded = true;
+  } catch (e) {
+    ortError = String((e && e.message) || e);
+  }
 }
 
 function post(msg, transfer) {
   try { self.postMessage(msg, transfer || []); } catch (e) { self.postMessage(msg); }
 }
 
+// ---------------------------------------------------------------- 2026-12-30 v21: 추론 백엔드 — WebGPU 상시 기본
+//  · 세션 생성은 executionProviders: ['webgpu', 'webgl', 'wasm'] 순서(WebGPU 1순위 상시 기본 — 사용자 토글 없음).
+//    ort 1.31.1 은 지원하지 않는 EP('webgl' — 이 번들에 백엔드 없음)나 GPU 어댑터가 없는 기기를 만나면
+//    경고만 남기고 조용히 다음 EP 로 내려간다.
+//  · 그래도 WebGPU 세션 생성이 실패하거나 25초 안에 안 끝나면 ['webgl','wasm'] → ['wasm'] 순으로 자동 폴백(화면 멈춤 방지).
+//  · WebGPU 세션의 첫 추론 결과가 비정상(비유한값 · ±1e4 초과)이면 그 세션을 버리고 wasm 세션으로 다시 추론한다
+//    (소프트웨어 GPU 등 WebGPU 커널이 잘못된 값을 내는 기기 대비 — 이후 이 기기는 하루 동안 wasm 으로 바로 시작).
+//  · 실제 활성 백엔드(webgpu / wasm)는 console.info + postMessage({type:'backend'}) 로 노출한다.
+var EP_ORDER = ['webgpu', 'webgl', 'wasm'];
+var epInfo = { requested: EP_ORDER.slice(), active: '', reason: '', gpu: null, validated: false, attempts: [], base: '' };
+var preferWasm = false;    // 메인 스레드가 넘긴 힌트(최근 WebGPU 결과 비정상) 가 있으면 true
+var gpuAdapterOk = null;   // null=미확인
+
+async function probeGpuAdapter() {
+  if (gpuAdapterOk !== null) return gpuAdapterOk;
+  try {
+    if (typeof navigator === 'undefined' || !navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') { gpuAdapterOk = false; return false; }
+    var ad = await navigator.gpu.requestAdapter();
+    gpuAdapterOk = !!ad;
+  } catch (e) { gpuAdapterOk = false; }
+  return gpuAdapterOk;
+}
+
+function epSnapshot() {
+  return { requested: epInfo.requested.slice(), active: epInfo.active, reason: epInfo.reason, gpu: epInfo.gpu,
+    validated: epInfo.validated, calib: epInfo.calib || null, attempts: epInfo.attempts.slice(), base: epInfo.base || ORT_BASE, source: 'worker' };
+}
+
+function postBackend() {
+  try { console.info('[scan-v2] 추론 백엔드: ' + epInfo.active + (epInfo.reason ? ' · ' + epInfo.reason : '') + (epInfo.gpu ? ' · GPU 어댑터 있음' : ' · GPU 어댑터 없음')); } catch (e) {}
+  post({ type: 'backend', backend: epSnapshot() });
+}
+
+// 2026-12-30 v21: WebGPU 세션 자가 검증 — 고정 보정 입력 + wasm(CPU) 기준값
+//  · 같은 입력을 ort 1.31.1 wasm CPU 로 돌린 출력 표본(24+24개)을 기준으로 둔다.
+//  · WebGPU 세션 출력이 기준에서 25% 이상(또는 ±2 초과) 벗어나면 그 기기의 WebGPU 커널이 잘못 계산하는 것으로 보고
+//    그 세션을 버리고 wasm 세션으로 갈아탄다. (소프트웨어 GPU 등에서 실제로 확인된 사례 — 헤드리스 SwiftShader)
+var CALIB_IDX0 = [977, 13924, 26871, 39818, 52765, 65712, 78659, 91606, 104553, 117500, 130447, 143394, 156341, 169288, 182235, 195182, 208129, 221076, 234023, 246970, 259917, 272864, 285811, 298758];
+var CALIB_IDX1 = [211, 34422, 68633, 102844, 137055, 171266, 205477, 239688, 273899, 308110, 342321, 376532, 410743, 444954, 479165, 513376, 547587, 581798, 616009, 650220, 684431, 718642, 752853, 787064];
+var CALIB_REF0 = [143.621, 556.65, 25.3312, 0, 0.0252, -0.1658, 0.3328, 0.3815, -1.0846, 0.1539, -0.2394, -0.1825, -0.0406, -0.0339, -0.2035, -0.6207, -0.0963, 0.0387, 0.1252, 0.4549, -0.1156, -0.205, -0.4342, -0.1686];
+var CALIB_REF1 = [-0.0216, 1.5989, 1.2775, 1.5436, 0.7618, -0.0373, 0.0021, -0.257, 0.8042, 0.7474, -0.2035, 0.351, 1.4066, 0.6762, 0.2792, 1.2833, 0.6987, 1.2621, 1.5707, -0.1145, 0.0628, 0.2138, 1.3906, -0.2186];
+
+function makeCalibInput() {
+  // 결정적(난수 씨앗 고정 · 삼각함수 없이 사칙연산만) 합성 입력 [1,3,640,640]
+  var W = 640, H = 640, plane = W * H;
+  var a = new Float32Array(3 * plane);
+  var seed = 20261230;
+  for (var y = 0; y < H; y++) {
+    for (var x = 0; x < W; x++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      var n = (seed / 0x7fffffff) * 2 - 1;
+      var base = 0.5 + (x - 320) * 0.0004 + (y - 320) * 0.0002;
+      var v = base + n * 0.08;
+      var i = y * W + x;
+      a[i] = v - 0.01; a[plane + i] = v; a[2 * plane + i] = v + 0.01;
+    }
+  }
+  return a;
+}
+
+async function calibrateSession(sess) {
+  var input = makeCalibInput();
+  var feeds = {};
+  feeds[sess.inputNames[0]] = new ort.Tensor('float32', input, [1, 3, 640, 640]);
+  var out = await sess.run(feeds);
+  var d0 = out[sess.outputNames[0]].data, d1 = out[sess.outputNames[1]].data;
+  var miss = 0, n = 0;
+  for (var i = 0; i < CALIB_IDX0.length; i++) {
+    var v = d0[CALIB_IDX0[i]], r = CALIB_REF0[i]; n++;
+    if (!(v === v) || Math.abs(v - r) > Math.max(2.0, 0.25 * Math.abs(r))) miss++;
+  }
+  for (var j = 0; j < CALIB_IDX1.length; j++) {
+    var u = d1[CALIB_IDX1[j]], r1 = CALIB_REF1[j]; n++;
+    if (!(u === u) || Math.abs(u - r1) > Math.max(2.0, 0.25 * Math.abs(r1))) miss++;
+  }
+  return { ok: miss === 0, miss: miss, n: n };
+}
+
 // ---------------------------------------------------------------- 모델 세션 (ep38)
 var sessPromise = null;
+async function createOrtSession(u8) {
+  var gpu = await probeGpuAdapter();
+  epInfo.gpu = gpu; epInfo.base = ORT_BASE;
+  var plan;
+  if (preferWasm) { plan = [['wasm']]; epInfo.reason = epInfo.reason || 'hint_wasm'; }
+  else if (gpu) plan = [EP_ORDER.slice(), ['webgl', 'wasm'], ['wasm']];
+  else plan = [['webgl', 'wasm'], ['wasm']];
+  if (!gpu && !epInfo.reason) epInfo.reason = 'no_gpu_adapter';
+  var lastErr = '';
+  for (var i = 0; i < plan.length; i++) {
+    var eps = plan[i];
+    var t0 = performance.now();
+    try {
+      var p = ort.InferenceSession.create(u8, { executionProviders: eps });
+      if (eps[0] === 'webgpu') {
+        p = Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('webgpu_init_timeout')); }, 25000); })]);
+      }
+      var sess = await p;
+      var ms = Math.round(performance.now() - t0);
+      epInfo.attempts.push({ eps: eps.slice(), ok: true, ms: ms });
+      if (eps[0] === 'webgpu' && gpu) {
+        // WebGPU 세션 → 고정 보정 입력으로 출력 검증 (잘못 계산하는 기기는 여기서 걸러 wasm 으로 내려간다)
+        epInfo.active = 'webgpu';
+        var cal = null;
+        try { cal = await calibrateSession(sess); } catch (eCal) { cal = { ok: false, miss: -1, n: 0, err: String((eCal && eCal.message) || eCal) }; }
+        epInfo.calib = cal;
+        if (cal && cal.ok) { epInfo.validated = true; return sess; }
+        epInfo.active = 'wasm'; epInfo.reason = 'webgpu_invalid_output'; epInfo.validated = true; preferWasm = true;
+        try { await sess.release(); } catch (eRel) {}
+        continue;   // 다음 후보(['webgl','wasm'] → ['wasm']) 로
+      }
+      epInfo.active = 'wasm';
+      epInfo.validated = true;
+      return sess;
+    } catch (e) {
+      lastErr = String((e && e.message) || e);
+      epInfo.attempts.push({ eps: eps.slice(), ok: false, ms: Math.round(performance.now() - t0), err: lastErr.slice(0, 120) });
+      if (eps[0] === 'webgpu') epInfo.reason = 'webgpu_init_failed: ' + lastErr.slice(0, 80);
+    }
+  }
+  throw new Error('session_create_failed: ' + lastErr);
+}
+
 function getSession() {
   if (sessPromise) return sessPromise;
   sessPromise = (async function () {
     if (!ortLoaded) throw new Error('ort_load_failed:' + ortError);
+    var u8 = null;
     if (MODEL_ONNX_URL) {
       try {
         var r0 = await fetch(MODEL_ONNX_URL);
         if (r0 && r0.ok) {
           var ab0 = await r0.arrayBuffer();
-          if (ab0 && ab0.byteLength > 1000000) {
-            return await ort.InferenceSession.create(new Uint8Array(ab0), { executionProviders: ['wasm'] });
-          }
+          if (ab0 && ab0.byteLength > 1000000) u8 = new Uint8Array(ab0);
         }
       } catch (eOnnx) {}
     }
-    if (!MODEL_SCRIPT_URL) throw new Error('model_payload_missing');
-    importScripts(MODEL_SCRIPT_URL);
-    var b64 = self.__CRACK_AI_V2_GZIP_B64__ || (self.window && self.window.__CRACK_AI_V2_GZIP_B64__);
-    if (typeof b64 !== 'string' || b64.length < 1000) throw new Error('model_payload_missing');
-    if (typeof DecompressionStream === 'undefined') throw new Error('no_decompression_stream');
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    var ds = new DecompressionStream('gzip');
-    var buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
-    var u8 = new Uint8Array(buf);
-    var sess = await ort.InferenceSession.create(u8, { executionProviders: ['wasm'] });
-    return sess;
+    if (!u8) {
+      if (!MODEL_SCRIPT_URL) throw new Error('model_payload_missing');
+      importScripts(MODEL_SCRIPT_URL);
+      var b64 = self.__CRACK_AI_V2_GZIP_B64__ || (self.window && self.window.__CRACK_AI_V2_GZIP_B64__);
+      if (typeof b64 !== 'string' || b64.length < 1000) throw new Error('model_payload_missing');
+      if (typeof DecompressionStream === 'undefined') throw new Error('no_decompression_stream');
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var ds = new DecompressionStream('gzip');
+      var buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+      u8 = new Uint8Array(buf);
+    }
+    return await createOrtSession(u8);
   })();
   sessPromise.catch(function () { sessPromise = null; });
   return sessPromise;
@@ -1624,11 +1771,13 @@ self.onmessage = function (ev) {
 
   if (m.type === 'init') {
     if (m.onnxUrl) MODEL_ONNX_URL = String(m.onnxUrl);
+    if (m.epHint === 'wasm') preferWasm = true;   // 최근 WebGPU 결과가 비정상이던 기기 — 하루 동안 wasm 으로 바로 시작
     enqueue(async function () {
       try {
         var t0 = performance.now();
         await getSession();
         post({ type: 'ready', ms: Math.round(performance.now() - t0) });
+        postBackend();
       } catch (e) {
         post({ type: 'init-error', error: String((e && e.message) || e) });
       }
@@ -1647,11 +1796,12 @@ self.onmessage = function (ev) {
         var out = await sess.run(feeds);
         var det = out[sess.outputNames[0]];
         var proto = out[sess.outputNames[1]];
+        var ms = Math.round(performance.now() - t0);
         // wasm 메모리 버퍼를 그대로 넘기지 않도록 복사 후 소유권 이전(transfer)
         var d = det.data.slice();
         var p = proto.data.slice();
         post({
-          type: 'infer-result', id: m.id, ms: Math.round(performance.now() - t0),
+          type: 'infer-result', id: m.id, ms: ms,
           det: d, detDims: Array.prototype.slice.call(det.dims),
           proto: p, protoDims: Array.prototype.slice.call(proto.dims)
         }, [d.buffer, p.buffer]);
