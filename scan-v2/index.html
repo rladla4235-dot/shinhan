@@ -1088,8 +1088,60 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   </div>
 </div>
 <!-- 2026-12-30 v15: 이미 인증된 기기는 앱 스크립트를 기다리지 않고 게이트를 바로 감춘다(깜빡임·대기 화면 없음) -->
+<!-- 2026-12-30 v16: 형님 전용 마스터 키(?k= / #k=) — 해시가 일치하면 게이트를 그리기 전에 바로 감춘다(로그인·스피너 0회) -->
 <script>
 (function () {
+  try {
+    // 2026-12-30 v16: 형님(관리자) 전용 마스터 키 해시(평문 키는 코드에 없음). sha256('shinhan-owner:' + k) 앞 32자
+    var OWNER_KEY_HASH = '4400bc90cf2cafc7509d3063779f8505';
+    var okK = '';
+    try { okK = (new URLSearchParams(location.search).get('k') || '').trim(); } catch (e1) {}
+    if (!okK) {
+      var hm = (location.hash || '').match(/(?:^#|&)k=([^&]+)/);
+      if (hm) { try { okK = decodeURIComponent(hm[1]).trim(); } catch (e2) {} }
+    }
+    if (okK) {
+      // 동기 SHA-256 (게이트를 그리기 전에 판정해야 하므로 비동기 WebCrypto 대신 경량 구현 사용)
+      var __sha256hex = function (str) {
+        function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+        var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+        var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        var msg = new TextEncoder().encode(str);
+        var l = msg.length, pad = (56 - (l + 1) % 64 + 64) % 64, total = l + 1 + pad + 8;
+        var buf = new Uint8Array(total); buf.set(msg); buf[l] = 0x80;
+        var dv = new DataView(buf.buffer); var bits = l * 8;
+        dv.setUint32(total - 8, Math.floor(bits / 4294967296)); dv.setUint32(total - 4, bits >>> 0);
+        var w = new Uint32Array(64), i;
+        for (var off = 0; off < total; off += 64) {
+          for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+          for (i = 16; i < 64; i++) {
+            var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+            var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+          var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          for (i = 0; i < 64; i++) {
+            var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            var ch = (e & f) ^ ((~e) & g);
+            var t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+            var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            var maj = (a & b) ^ (a & c) ^ (b & c);
+            var t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+        }
+        var out = ''; for (i = 0; i < 8; i++) out += ('00000000' + H[i].toString(16)).slice(-8); return out;
+      };
+      if (__sha256hex('shinhan-owner:' + okK).slice(0, 32) === OWNER_KEY_HASH) {
+        window.__WS_OWNER_OK__ = true;
+        var gk = document.getElementById('scanGate');
+        if (gk) gk.hidden = true;
+        return;
+      }
+    }
+  } catch (e) {}
   try {
     var SLOT_RE = /^[0-9a-f]{24}$/, DEV_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     var a = null;
@@ -3302,7 +3354,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
             if (cSpan < 28) continue;
             if (!isClearFragment(cluster, grayMap, grayS, w, h)) continue;
             if (valleyFracOf(cluster, valleyMask, w) < VALLEY_FRAC_MIN) continue;   // 모서리·단차(구조 경계) 제외 (2026-12-25)
-            items.push({ pts: cluster, minX: cMinX, minY: cMinY, maxX: cMaxX, maxY: cMaxY, span: cSpan });
+            items.push({ pts: cluster, minX: cMinX, minY: cMinY, maxX: cMaxX, maxY: cMaxY, span: cSpan, conf: b.conf });   // 2026-12-30 v16: 검출 상자 확신도(b.conf) 보관 — 1회차 조기 확정 판정에 사용
           }
         }
       }
@@ -3310,10 +3362,39 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
     const rw = roiX2 - roiX1, rh = roiY2 - roiY1;
     await runCrop(roiX1, roiY1, rw, rh);
-    await runCrop(roiX1, roiY1, Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
-    await runCrop(roiX1 + Math.floor(rw * 0.4), roiY1, Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
-    await runCrop(roiX1, roiY1 + Math.floor(rh * 0.4), Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
-    await runCrop(roiX1 + Math.floor(rw * 0.4), roiY1 + Math.floor(rh * 0.4), Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
+    // 2026-12-30 v16: 1회차(전체 ROI) AI 추론에서 확신도 높은 균열이 이미 뚜렷하게 잡히면
+    //  60% 크롭 4회를 건너뛰고 그 결과로 확정한다(분석 시간 단축).
+    //  보수적 기준 — 아래를 모두 만족할 때만 조기 확정, 아니면 기존대로 5회 추론:
+    //   · 서로 떨어진 균열 조각 2개 이상(한 상자의 우연한 오검출 1개로는 확정하지 않음)
+    //   · 인정 점 합계 150개 이상 · 가장 긴 조각 40px 이상 · 검출 상자 확신도 0.60 이상
+    //   · 조각 전체가 퍼진 대각 폭이 화면 짧은 변의 22% 이상(그리고 160px 이상) — 국소 잔점·약한 검출 제외
+    //  미세 균열·약한 검출·무검출 사진(#027·#106 등)은 이 기준에 걸리지 않아 5회 그대로 실행된다.
+    let __early = false;
+    {
+      const __n = items.length;
+      let __tot = 0, __maxSpan = 0, __maxConf = 0, __ux1 = w, __uy1 = h, __ux2 = 0, __uy2 = 0;
+      for (let i = 0; i < __n; i++) {
+        const it = items[i];
+        __tot += it.pts.length;
+        if (it.span > __maxSpan) __maxSpan = it.span;
+        if ((it.conf || 0) > __maxConf) __maxConf = it.conf;
+        if (it.minX < __ux1) __ux1 = it.minX;
+        if (it.minY < __uy1) __uy1 = it.minY;
+        if (it.maxX > __ux2) __ux2 = it.maxX;
+        if (it.maxY > __uy2) __uy2 = it.maxY;
+      }
+      const __diag = __n ? Math.hypot(__ux2 - __ux1 + 1, __uy2 - __uy1 + 1) : 0;
+      const __minDim = Math.min(w, h);
+      __early = __n >= 2 && __tot >= 150 && __maxSpan >= 40 && __maxConf >= 0.60 && __diag >= Math.max(160, __minDim * 0.22);
+      window.__WS_LAST_EARLY__ = { early: __early, crops: __early ? 1 : 5, nItems: __n, totalPts: __tot,
+        maxSpan: Math.round(__maxSpan), maxConf: Math.round(__maxConf * 1000) / 1000, diag: Math.round(__diag), minDim: __minDim };
+    }
+    if (!__early) {
+      await runCrop(roiX1, roiY1, Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
+      await runCrop(roiX1 + Math.floor(rw * 0.4), roiY1, Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
+      await runCrop(roiX1, roiY1 + Math.floor(rh * 0.4), Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
+      await runCrop(roiX1 + Math.floor(rw * 0.4), roiY1 + Math.floor(rh * 0.4), Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
+    }
     return items;
   }
 
@@ -4855,6 +4936,17 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     setKMax: (t) => { document.getElementById("kMax").textContent = t; },
     setTiltCheck: (on) => { tiltCheckActive = !!on; updateFloorNotice(); },
     isBlockedByFloor: () => tiltCheckActive && phoneFacingFloor,
+    // 2026-12-30 v16: 내장 샘플 캐시 복원 때 첫 분석과 같은 프레이밍(중심·배율)을 되살리기 위한 조회/복원
+    getViewState: () => ({ z: zScale, cx: viewCx, cy: viewCy, fx: frameCx, fy: frameCy }),
+    setViewState: (st) => {
+      if (!st) return;
+      zScale = Math.min(5, Math.max(1, st.z || 1));
+      viewCx = (typeof st.cx === 'number' && isFinite(st.cx)) ? st.cx : canvas.width / 2;
+      viewCy = (typeof st.cy === 'number' && isFinite(st.cy)) ? st.cy : canvas.height / 2;
+      frameCx = (typeof st.fx === 'number' && isFinite(st.fx)) ? st.fx : viewCx;
+      frameCy = (typeof st.fy === 'number' && isFinite(st.fy)) ? st.fy : viewCy;
+      applyView();
+    },
     engineVersion: "live-2026-12-28"
   };
 })();
@@ -5705,6 +5797,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   var preLabelSnap = null;     // 2026-12-29 v8: 엔진이 균열 라벨(지시선·박스)을 그리기 직전 스냅 — 기준자 보정 때 길이 줄을 다시 그리려고 원본으로 되돌린다
   var scanToken = 0;
 
+  // 2026-12-30 v16: 내장 샘플(#051·#027·#106) 분석 결과 메모리 캐시 — 샘플 키별 저장(새로고침하면 비워짐)
+  var sampleCache = {};
+
   // ================================================================ 2026-12-29 v13: 실시간 각도계·수평계 HUD + 기울기(cos θ) 수치 자동 보정
   //  · beta(전후 기울기)는 벽면 정면 = 90° 기준 편차 pitch = clamp(beta - 90, -85, 85), gamma 는 좌우 기울기 roll
   //  · 경사각 θ = min(60°, acos(cos(pitch)·cos(roll)))
@@ -6281,6 +6376,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       }
       updateScanInfo();
       updateAutoSummary();
+      // 2026-12-30 v16: 내장 샘플 분석이 끝나면 최종 결과를 캐시에 저장(재선택 시 즉시 표시)
+      if (state.sampleKey && !scanState.cancelled && !(info && info.skipped)) saveSampleCache();
     }
   };
 
@@ -6843,10 +6940,102 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     updateAutoSummary();
     updateAngleHud();        // 2026-12-29 v13: 촬영한 사진의 기울기 알약 갱신(갤러리·샘플은 숨김)
 
+    // 2026-12-30 v16: 내장 샘플(#051·#027·#106)은 이미 분석해 둔 결과가 있으면 분석을 반복하지 않고 즉시 복원(0초대)
+    if (meta.kind === 'sample' && state.tab === 'scan' && sampleCache[meta.key] && restoreSampleCache(meta.key, seq)) {
+      scanDirty = false;
+      return;
+    }
+
     // 자동 보정(①~④) 분석 → 바로 이어서 라이브 엔진(균열 검출) 실행 (추가 클릭 0회)
     scheduleProcess();
     if (state.tab === 'scan') { scanDirty = false; runScan(state.autoZoom); }
     else { scanDirty = true; }
+  }
+
+  // ================================================================ 2026-12-30 v16: 내장 샘플 3장 분석 결과 캐시
+  //  · #051·#027·#106 은 바뀌지 않는 내장 이미지 → 한 번 분석한 최종 결과(캔버스 스냅·수치·프레이밍)를
+  //    샘플 키별로 메모리에 저장해, 다시 선택하면 분석을 반복하지 않고 즉시 같은 결과 화면을 복원한다.
+  //  · 기준자 보정·원본 비교·검출 보기·저장(보고서)은 스냅·상태를 그대로 되살리므로 기존과 똑같이 동작한다.
+  //  · 갤러리·카메라 사진은 캐시하지 않는다. 새 사진을 열면 기준자 보정은 평소처럼 초기화된다.
+  function cloneData(v) { try { return (v == null) ? null : JSON.parse(JSON.stringify(v)); } catch (e) { return null; } }
+
+  function saveSampleCache() {
+    try {
+      var key = state.sampleKey;
+      if (!key || !IMG[key] || state.tab !== 'scan' || state.fromCamera) return;
+      if (!cur || !curRes || !detSnap || scanState.running || scanState.cancelled) return;
+      if (scanState.accepted === null && scanState.blocked !== true) return;
+      if (curRes.seq !== cur.seq) return;
+      var snaps = { base: baseSnap || null, det: detSnap, preLabel: null, preSurface: null };
+      if (scanState.accepted === true && window.__WS_CRACK_LABEL__) snaps.preLabel = preLabelSnap || null;
+      else snaps.preSurface = preSurfaceSnap || null;
+      var view = (window.__WS_SCAN__ && window.__WS_SCAN__.getViewState) ? window.__WS_SCAN__.getViewState() : null;
+      sampleCache[key] = {
+        w: cur.w, h: cur.h, seq: cur.seq, curRes: curRes,
+        scanState: {
+          blocked: !!scanState.blocked, accepted: scanState.accepted, widthMm: scanState.widthMm,
+          tag: scanState.tag || '', wallScene: cloneData(scanState.wallScene),
+          nPts: scanState.nPts || 0, nBridge: scanState.nBridge || 0,
+          farAccepted: !!scanState.farAccepted, nearAccepted: !!scanState.nearAccepted,
+          diag: cloneData(scanState.diag), widest: cloneData(scanState.widest), lenPx: scanState.lenPx || 0,
+          skipped: scanState.skipped || '', relaxPass: !!scanState.relaxPass, model: scanState.model || AI_MODEL
+        },
+        crackLabel: cloneData(window.__WS_CRACK_LABEL__),
+        kNote: ($('kNote') && $('kNote').style.display !== 'none') ? ($('kNote').textContent || '') : '',
+        snaps: snaps, view: view, savedAt: Date.now()
+      };
+    } catch (e) {}
+  }
+
+  function restoreSampleCache(key, seq) {
+    try {
+      var c = sampleCache[key];
+      if (!c || !cur || cur.seq !== seq) return false;
+      if (c.w !== cur.w || c.h !== cur.h) return false;
+      curRes = c.curRes;
+      curRes.seq = seq;
+      curRes.meta = cur.meta;
+      procCanvas = null;
+      var s = c.scanState;
+      scanState.photoSeq = seq;
+      scanState.running = false;
+      scanState.cancelled = false;
+      scanState.blocked = !!s.blocked;
+      scanState.accepted = s.accepted;
+      scanState.widthMm = s.widthMm;
+      scanState.tag = s.tag || '';
+      scanState.wallScene = cloneData(s.wallScene);
+      scanState.nPts = s.nPts || 0;
+      scanState.nBridge = s.nBridge || 0;
+      scanState.farAccepted = !!s.farAccepted;
+      scanState.nearAccepted = !!s.nearAccepted;
+      scanState.diag = cloneData(s.diag);
+      scanState.widest = cloneData(s.widest);
+      scanState.lenPx = s.lenPx || 0;
+      scanState.skipped = s.skipped || '';
+      scanState.relaxPass = !!s.relaxPass;
+      scanState.model = s.model || AI_MODEL;
+      window.__WS_CRACK_LABEL__ = cloneData(c.crackLabel);
+      baseSnap = c.snaps.base;
+      detSnap = c.snaps.det;
+      preLabelSnap = c.snaps.preLabel;
+      preSurfaceSnap = c.snaps.preSurface;
+      var cv = $('scanCanvas');
+      if (cv && detSnap && cv.width === cur.w && cv.height === cur.h) restoreSnap(detSnap);
+      if (window.__WS_SCAN__ && window.__WS_SCAN__.setViewState && c.view) window.__WS_SCAN__.setViewState(c.view);
+      if ($('busy')) $('busy').hidden = true;
+      setRunUI(false);
+      inferProgress = null;
+      state.overlay = 'on';
+      if (window.__WS_SCAN__ && window.__WS_SCAN__.setKMax) window.__WS_SCAN__.setKMax(scanState.accepted === true ? widthMmText() : '0.0mm');
+      if (window.__WS_SCAN__ && window.__WS_SCAN__.setKpiNote) window.__WS_SCAN__.setKpiNote(c.kNote || '');
+      updateCalibBar();
+      updateScanInfo();
+      updateAutoSummary();
+      updateAngleHud();
+      if (window.__WS_SCAN__ && window.__WS_SCAN__.applyView) window.__WS_SCAN__.applyView();
+      return true;
+    } catch (e) { return false; }
   }
 
   // ---------------------------------------------------------------- 자동 AI 전처리·진단·게이트
@@ -7704,7 +7893,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v15';
+  var SW_VERSION = '20261230-v16';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -8513,6 +8702,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //    이미 인증된 기기는 서버 확인을 기다리지 않고 바로 연다(일시적 네트워크 오류로 재로그인 요구 금지).
   var GATE_SLOTS = ['2bdb394fa319c919d0c2f874', '53952c900c0322bca57e2949', '9d1bab84c4e61a9f67065bd6', '4dc8c60bbc8ae0f08beffd62', '3df34d5d3b2c6159b0bec63d'];
   var GATE_DEV_KEY = 'wsv2.gate.dev', GATE_AUTH_KEY = 'wsv2.gate.auth';
+  // 2026-12-30 v16: 형님(관리자) 전용 마스터 키 — 평문 키는 코드에 없고 해시(앞 32자)만 둔다.
+  //  ?k=<키> 또는 #k=<키> 가 sha256('shinhan-owner:' + 키) 앞 32자와 일치하면 번호 잠금 없이 즉시 통과한다.
+  var OWNER_KEY_HASH = '4400bc90cf2cafc7509d3063779f8505';
+  var GATE_OWNER_KEY = 'wsv2.gate.owner';
+  // 2026-12-30 v16: 3중 저장 — localStorage + 1년 쿠키 + IndexedDB. 하나만 남아도 같은 기기 인증을 자동 복구한다.
+  var GATE_IDB_NAME = 'wsv2-gate', GATE_IDB_STORE = 'kv';
+  var gateIdbDevCache = '', gateIdbOwnerCache = '';
   var GATE_N_KEY = 'wsv2.gate.n', GATE_UNTIL_KEY = 'wsv2.gate.until';
   var gateTimer = null;
   function gateSha256hex(str) {
@@ -8578,13 +8774,66 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   function gateCookieDel(name) {
     try { document.cookie = name + '=; max-age=0; path=/; SameSite=Lax'; } catch (e) {}
   }
+  // ---------------------------------------------------------------- 2026-12-30 v16: IndexedDB 보조 저장소 (3번째 백업)
+  function gateIdbOpen(cb) {
+    var done = false;
+    function fin(db) { if (done) return; done = true; cb(db); }
+    try {
+      if (typeof indexedDB === 'undefined') { fin(null); return; }
+      var req = indexedDB.open(GATE_IDB_NAME, 1);
+      req.onupgradeneeded = function () { try { if (!req.result.objectStoreNames.contains(GATE_IDB_STORE)) req.result.createObjectStore(GATE_IDB_STORE); } catch (e) {} };
+      req.onsuccess = function () { fin(req.result); };
+      req.onerror = function () { fin(null); };
+      req.onblocked = function () { fin(null); };
+      setTimeout(function () { fin(null); }, 1500);
+    } catch (e) { fin(null); }
+  }
+  function gateIdbSet(key, val) {
+    gateIdbOpen(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(GATE_IDB_STORE, 'readwrite');
+        tx.objectStore(GATE_IDB_STORE).put(val, key);
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+        tx.onerror = function () { try { db.close(); } catch (e) {} };
+      } catch (e) {}
+    });
+  }
+  function gateIdbDel(key) {
+    gateIdbOpen(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(GATE_IDB_STORE, 'readwrite');
+        tx.objectStore(GATE_IDB_STORE).delete(key);
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+        tx.onerror = function () { try { db.close(); } catch (e) {} };
+      } catch (e) {}
+    });
+  }
+  function gateIdbGetMany(keys, cb) {
+    gateIdbOpen(function (db) {
+      if (!db) { cb(null); return; }
+      try {
+        var out = {}, tx = db.transaction(GATE_IDB_STORE, 'readonly'), os = tx.objectStore(GATE_IDB_STORE), left = keys.length;
+        if (!left) { cb(out); return; }
+        keys.forEach(function (k) {
+          var r;
+          try { r = os.get(k); } catch (e) { if (--left === 0) { try { db.close(); } catch (e2) {} cb(out); } return; }
+          r.onsuccess = function () { out[k] = r.result; if (--left === 0) { try { db.close(); } catch (e) {} cb(out); } };
+          r.onerror = function () { if (--left === 0) { try { db.close(); } catch (e) {} cb(out); } };
+        });
+      } catch (e) { cb(null); }
+    });
+  }
   function gateDeviceId() {
     var id = '';
     try { id = localStorage.getItem(GATE_DEV_KEY) || ''; } catch (e) {}
     if (!gateValidDev(id)) id = gateCookieGet(GATE_DEV_KEY);   // v15: localStorage 가 비면 쿠키에서 복구
+    if (!gateValidDev(id)) id = gateIdbDevCache;               // v16: 둘 다 비면 IndexedDB 에서 복구
     if (!gateValidDev(id)) id = gateGenUuid();
     try { localStorage.setItem(GATE_DEV_KEY, id); } catch (e) {}
     gateCookieSet(GATE_DEV_KEY, id, 31536000);
+    gateIdbSet('dev', id);
     return id;
   }
   function gateAuthOf(a) { return (a && typeof a === 'object' && typeof a.slot === 'string' && a.slot && gateValidDev(a.dev)) ? { slot: a.slot, dev: a.dev } : null; }
@@ -8603,6 +8852,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     gateCookieSet(GATE_AUTH_KEY, JSON.stringify(a), 31536000);
     try { localStorage.setItem(GATE_DEV_KEY, a.dev); } catch (e) {}
     gateCookieSet(GATE_DEV_KEY, a.dev, 31536000);
+    // 2026-12-30 v16: 세 번째 저장소(IndexedDB)에도 미러링
+    gateIdbSet('auth', JSON.stringify(a)); gateIdbSet('dev', a.dev); gateIdbDevCache = a.dev;
     return a;
   }
   function gateWriteAuth(a) {
@@ -8611,10 +8862,45 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     try { localStorage.setItem(GATE_DEV_KEY, a.dev); } catch (e) {}
     gateCookieSet(GATE_AUTH_KEY, raw, 31536000);
     gateCookieSet(GATE_DEV_KEY, a.dev, 31536000);
+    gateIdbSet('auth', raw); gateIdbSet('dev', a.dev); gateIdbDevCache = a.dev;
+  }
+  function gateOwnerGet() {
+    var v = '';
+    try { v = localStorage.getItem(GATE_OWNER_KEY) || ''; } catch (e) {}
+    if (!v) v = gateCookieGet(GATE_OWNER_KEY);
+    if (!v) v = gateIdbOwnerCache;
+    return v || '';
+  }
+  function gateOwnerSet(dev) {
+    try { localStorage.setItem(GATE_OWNER_KEY, dev); } catch (e) {}
+    gateCookieSet(GATE_OWNER_KEY, dev, 31536000);
+    gateIdbSet('owner', dev); gateIdbOwnerCache = dev;
+  }
+  function gateOwnerDel() {
+    try { localStorage.removeItem(GATE_OWNER_KEY); } catch (e) {}
+    gateCookieDel(GATE_OWNER_KEY);
+    gateIdbDel('owner'); gateIdbOwnerCache = '';
+  }
+  function gateOwnerKey() {
+    var k = '';
+    try { k = (new URLSearchParams(location.search).get('k') || '').trim(); } catch (e) {}
+    if (!k) {
+      try {
+        var hm = (location.hash || '').match(/(?:^#|&)k=([^&]+)/);
+        if (hm) k = decodeURIComponent(hm[1]).trim();
+      } catch (e) {}
+    }
+    return k;
+  }
+  function gateOwnerMatch(k) {
+    if (!k) return false;
+    try { return gateSha256hex('shinhan-owner:' + k).slice(0, 32) === OWNER_KEY_HASH; } catch (e) { return false; }
   }
   function gateClearAuth() {
     try { localStorage.removeItem(GATE_AUTH_KEY); } catch (e) {}
     gateCookieDel(GATE_AUTH_KEY);
+    gateIdbDel('auth');
+    gateOwnerDel();
   }
   function gateShow() { var g = $('scanGate'); if (g) g.hidden = false; }
   function gateHide() { var g = $('scanGate'); if (g) g.hidden = true; }
@@ -8763,22 +9049,61 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     draw();
     tickLock();
   }
-  function gateInit() {
-    var auth = gateReadAuth();
-    if (!auth || GATE_SLOTS.indexOf(auth.slot) < 0) {
-      if (auth) gateClearAuth();
-      gateShowForm();
-      return;
-    }
-    // 2026-12-30 v15: 이미 인증된 기기는 서버 응답을 기다리지 않고 바로 연다(대기·스피너·재로그인 화면 없음).
+  // 2026-12-30 v16: 유효한 기기 인증이 있을 때 서버 응답을 기다리지 않고 바로 연다(대기·스피너·재로그인 화면 없음).
+  //  그 뒤 백그라운드로 조용히 확인 — 네트워크 오류/타임아웃/busy/서버 오류는 그대로 유지하고 절대 해제하지 않는다.
+  //  other_device(진짜 다른 기기 차단)일 때만 해제하며, 형님 마스터 통과 기기(ownerBypass)는 잠그지 않는다.
+  function gateOpenWithAuth(auth) {
+    var ownerBypass = !!(auth.slot === GATE_SLOTS[0] && gateOwnerGet() && gateOwnerGet() === auth.dev);
     gateHide();
     if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass();
-    // 그 뒤 백그라운드로 조용히 확인 — 네트워크 오류/타임아웃/busy 는 그대로 유지하고 재로그인 화면을 띄우지 않는다.
     gateServerCheck(auth.slot, auth.dev, function (err, res) {
       if (err || !res) return;
       if (res.ok) return;
+      if (ownerBypass) return;
       if (res.reason === 'other_device') { gateClearAuth(); gateBlocked(); return; }
       if (res.reason === 'unknown_number') { gateClearAuth(); gateShowForm(res.error || '승인되지 않은 번호입니다.'); return; }
+    });
+  }
+  function gateInit() {
+    // 2026-12-30 v16: 형님 전용 마스터 키 — ?k= / #k= 해시가 일치하면 번호 잠금·스피너 없이 즉시 통과
+    var ownerKey = gateOwnerKey();
+    if (ownerKey && gateOwnerMatch(ownerKey)) {
+      var odev = gateDeviceId();
+      gateWriteAuth({ slot: GATE_SLOTS[0], dev: odev });   // 이 브라우저(3중 저장)에도 저장 — 다음엔 ?k= 없이 열어도 열림
+      gateOwnerSet(odev);                                  // 이 기기가 형님 마스터 통과 기기임을 기록(백그라운드 잠금 방지)
+      gateHide();
+      try {                                                // 주소창에 평문 키가 남지 않게 정리(즐겨찾기용 전체 URL 은 따로 보관)
+        if (history.replaceState) {
+          var uu = new URL(location.href);
+          if (uu.searchParams.has('k')) {
+            uu.searchParams.delete('k');
+            var keepHash = (uu.hash && uu.hash.indexOf('k=') >= 0) ? '' : uu.hash;
+            history.replaceState(null, '', uu.pathname + (uu.search || '') + keepHash);
+          } else if ((uu.hash || '').indexOf('k=') >= 0) {
+            history.replaceState(null, '', uu.pathname + uu.search);
+          }
+        }
+      } catch (e) {}
+      if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass();
+      return;
+    }
+    var auth = gateReadAuth();
+    if (auth && GATE_SLOTS.indexOf(auth.slot) >= 0) { gateOpenWithAuth(auth); return; }
+    if (auth) gateClearAuth();
+    // 2026-12-30 v16: localStorage·쿠키 둘 다 비었으면 세 번째 저장소(IndexedDB)에서 복구를 시도한다.
+    //  그동안 게이트는 기본 '기기 인증 확인 중' 카드만 보이고(로그인 폼은 아직 띄우지 않음) 복구되면 바로 숨긴다.
+    gateIdbGetMany(['auth', 'dev', 'owner'], function (rec) {
+      var a2 = null;
+      try { a2 = (rec && rec.auth) ? gateParseAuth(rec.auth) : null; } catch (e) {}
+      if (a2 && GATE_SLOTS.indexOf(a2.slot) >= 0) {
+        if (rec.dev && gateValidDev(rec.dev)) gateIdbDevCache = rec.dev;
+        if (rec.owner && rec.owner === a2.dev) gateIdbOwnerCache = rec.owner;
+        gateWriteAuth(a2);        // localStorage+쿠키로 즉시 복원(3중 미러링)
+        if (gateIdbOwnerCache) gateOwnerSet(gateIdbOwnerCache);
+        gateOpenWithAuth(a2);
+        return;
+      }
+      gateShowForm();
     });
   }
 
