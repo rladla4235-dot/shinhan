@@ -1,4 +1,4 @@
-/* 외벽스캔 v2 시험판 — 서비스워커 v16 (2026-12-30)
+/* 외벽스캔 v2 시험판 — 서비스워커 v17 (2026-12-30)
  *  · 이전 버전(캐시 없는 passthrough)은 그대로 두고, 버전 표시 + network-first(HTTP 캐시 무시)로
  *    새 배포가 폰에 바로 반영되게 한다. 실패 시 마지막으로 성공한 응답을 캐시에서 꺼낸다.
  *  · v7: 초심플·사진 중심(Hero) 개편
@@ -14,9 +14,11 @@
  *        · v15: 자동 로그인 — 기기 ID·인증을 localStorage+쿠키 양쪽 백업(쿠키에서 복구) · 이미 인증된 기기는 서버 확인을 기다리지 않고 즉시 열기 · 일시적 네트워크 오류/busy로 재로그인 화면 띄우지 않음
  *        · v16: 분석 속도 개선 — 1회차(전체 ROI) AI 추론에서 확신도 높은 균열이 뚜렷하게 잡히면 60% 크롭 4회 생략(조기 확정) · 내장 샘플 3장(#051·#027·#106) 분석 결과 메모리 캐시
  *        ·      로그인 보강 — 기기 인증 3중 저장(localStorage+1년 쿠키+IndexedDB 자동 복구) · 형님 전용 마스터 키(해시만 코드에 둠)
+ *        · v17: 초고속 로딩 — 샘플 JPG 3장·로고·계산 워커(73KB)를 외부 파일(assets/, scan-worker.js)로 분리(HTML 2.05MB→경량)
+ *        ·      게이트 연결 강화(fetch POST→JSONP·자동 1회 재시도) — 같은 출처 GET 은 계속 network-first 로 바로 갱신·실패 시 캐시 폴백
  *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
  */
-var WS_V2_SW_VERSION = '2026-12-30-v16';
+var WS_V2_SW_VERSION = '2026-12-30-v17';
 var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
 
 self.addEventListener('install', function () { self.skipWaiting(); });
