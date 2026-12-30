@@ -1,4 +1,4 @@
-/* 외벽스캔 v2 시험판 — 서비스워커 v18 (2026-12-30)
+/* 외벽스캔 v2 시험판 — 서비스워커 v18b (2026-12-30)
  *  · 이전 버전(캐시 없는 passthrough)은 그대로 두고, 버전 표시 + network-first(HTTP 캐시 무시)로
  *    새 배포가 폰에 바로 반영되게 한다. 실패 시 마지막으로 성공한 응답을 캐시에서 꺼낸다.
  *  · v7: 초심플·사진 중심(Hero) 개편
@@ -19,9 +19,11 @@
  *        · v18: 로그인 전 게이트 첫 화면 하단에 「📲 바탕화면에 깔기」·「사용 문의 · 기기 변경 📞 천성진 관리이사」 버튼 배치
  *        ·      설치 버튼 터치 불량 수정(더보기 시트 「설치」 알약 포함 install-bar 전체 클릭 · guideSheet z-index 상향)
  *        ·      바닥 각도 판정 보강(deviceorientationabsolute 수신 · beta 35~45° 포함 |beta|<=48 · 첫 화면 실시간 각도 HUD · 샘플에서도 바닥 안내)
+ *        · v18b: 고층 외벽 상향 촬영(beta 95~180°)을 바닥으로 오인하던 판정 수정 — 바닥은 beta -15~45°·|gamma|<=35° 일 때만 차단
+ *        ·      상향 자세(beta>90°)는 각도 HUD에 「상향 N°」로 표시 · beta -180~-90°(뒤로 젖힘)도 상향으로 처리
  *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
  */
-var WS_V2_SW_VERSION = '2026-12-30-v18';
+var WS_V2_SW_VERSION = '2026-12-30-v18b';
 var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
 
 self.addEventListener('install', function () { self.skipWaiting(); });

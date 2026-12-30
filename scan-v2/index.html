@@ -4721,9 +4721,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
   // 2026-12-30 v18: 바닥 향함 판정 보강
   //  · 안드로이드 크롬·삼성 인터넷에서 deviceorientation 이 안 오고 deviceorientationabsolute 만 오는 기기 대응
-  //  · beta 35~45°(바닥을 비스듬히 내려다보는 자세)까지 포함: |beta| <= 48 · 화면이 아래로 누운 140° 이상도 바닥/천장 자세
+  // 2026-12-30 v18b: 바닥 판정 정정 — 안드로이드 DeviceOrientationEvent 표준 좌표
+  //  · beta 0°(화면이 천장, 위를 향함) → 뒷면 카메라가 바닥(아래), beta 0°~45° → 바닥을 내려다봄 → 바닥으로 차단
+  //  · beta 90° → 뒷면 카메라가 정면(벽면), beta 95°~180° → 고층 외벽·하늘 쪽 상향 (절대 바닥 아님!)
+  //  · beta -180°~-90°(180° 넘게 뒤로 젖힘)도 뒷면 카메라가 수평선 위 → 바닥 아님
+  //  → 뒷면 카메라가 바닥 쪽을 향하는 beta -15°~45° 이고 좌우 기울기 |gamma| <= 35° 일 때만 바닥으로 본다
   function isFloorPose(b, g) {
-    return Math.abs(g) <= 35 && (Math.abs(b) <= 48 || Math.abs(b) >= 140);
+    return Math.abs(g) <= 35 && b >= -15 && b <= 45;
   }
   let floorAbsAt = 0;
   function onFloorOrient(e, isAbs) {
@@ -5854,7 +5858,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   var lastSave = null;   // QA·검수용: 마지막 저장 PNG 문구(워터마크·헤더·부제)
   function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function orientAngles(beta, gamma) {
-    var p = clampNum(beta - 90, -85, 85);   // 전후 기울기(벽면 정면 90° 기준)
+    // 2026-12-30 v18b: beta 140° → pitch +50°(상향 50°). beta -180°~-90°(180° 넘게 뒤로 젖힘)도 상향 각도로 변환
+    var p = (beta < -90) ? clampNum(-beta - 90, 0, 85) : clampNum(beta - 90, -85, 85);   // 전후 기울기(벽면 정면 90° 기준)
     var r = clampNum(gamma, -90, 90);        // 좌우 기울기
     var c = clampNum(Math.cos(p * Math.PI / 180) * Math.cos(r * Math.PI / 180), -1, 1);
     var th = Math.acos(c) * 180 / Math.PI;
@@ -5893,6 +5898,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var d = Math.max(0, Math.round(theta));
     if (typeof pitch === 'number' && typeof roll === 'number' && Math.abs(pitch) <= 5 && Math.abs(roll) <= 5) {
       return { cls: 'is-ok', txt: '정면 ' + Math.min(5, d) + '°' };
+    }
+    // 2026-12-30 v18b: 고층 외벽 올려다보기(뒷면 카메라 상향, pitch > 5°) — 바닥이 아닌 정상 상향 촬영 자세
+    if (typeof pitch === 'number' && pitch > 5 && (typeof roll !== 'number' || Math.abs(roll) <= 35)) {
+      return { cls: 'is-warn', txt: '상향 ' + Math.max(6, Math.round(pitch)) + '°' };
     }
     if (theta <= 20) return { cls: 'is-warn', txt: '기울기 ' + Math.max(6, d) + '°' };
     if (captured && theta > ANGLE_MAX) return { cls: 'is-bad', txt: '각도 큼 ' + d + '° · 정면 재촬영 권장' };
@@ -7983,7 +7992,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v18';
+  var SW_VERSION = '20261230-v18b';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
