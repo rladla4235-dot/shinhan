@@ -306,7 +306,7 @@
       color: #ffffff;
     }
 
-    /* 상단 스캔 버튼 (→ /scan-v2/) : PC·모바일 헤더 공통 · 한 손 탭 가능 */
+    /* 상단 스캔 버튼 : 승인 기기(스캔 인증 기록 보유)에만 스크립트로 표시 — 기본 숨김 */
     .topbar-right {
       display: flex;
       align-items: center;
@@ -315,7 +315,7 @@
     }
 
     .top-scan {
-      display: inline-flex;
+      display: none;
       align-items: center;
       justify-content: center;
       gap: 5px;
@@ -333,6 +333,10 @@
       box-shadow: 0 4px 12px rgba(212, 107, 30, 0.35);
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
+    }
+
+    .top-scan.is-auth {
+      display: inline-flex;
     }
 
     .top-scan:hover {
@@ -1747,20 +1751,31 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 24px;
+      padding: 14px 24px;
       border-radius: 10px;
-      background: var(--navy);
+      background: #03C75A;
+      border: 1.5px solid #03C75A;
       color: #ffffff;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
-      box-shadow: 0 6px 16px rgba(11, 20, 30, 0.16);
-      transition: background-color 0.15s ease, transform 0.15s ease;
+      text-shadow: 0 1px 2px rgba(0, 74, 34, 0.35);
+      box-shadow: 0 6px 18px rgba(3, 199, 90, 0.45), 0 0 0 1px rgba(3, 199, 90, 0.25);
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
 
     .case-more-blog:hover {
-      background: var(--accent);
+      background: #02B352;
+      border-color: #02B352;
+      box-shadow: 0 8px 22px rgba(3, 199, 90, 0.55);
       transform: translateY(-1px);
+    }
+
+    .case-more-blog:active {
+      background: #029C48;
+      transform: translateY(0);
     }
 
     .case-more-ico {
@@ -1789,32 +1804,89 @@
       }
     }
 
+    /* 공종별 4버튼: 공종마다 다른 색(주황·하늘·로즈·보라)으로 한눈에 구분 */
     .case-more-chip {
+      --chip-soft: #FDBA74;
+      --chip-border: #F97316;
+      --chip-bg1: #C2540E;
+      --chip-bg2: #8A320A;
+      --chip-glow: rgba(249, 115, 22, 0.42);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
       padding: 11px 8px;
       border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid rgba(20, 34, 48, 0.2);
-      color: var(--navy);
+      background: linear-gradient(180deg, var(--chip-bg1) 0%, var(--chip-bg2) 100%);
+      border: 1.5px solid var(--chip-border);
+      color: #ffffff;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
       white-space: nowrap;
-      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px var(--chip-glow);
+      forced-color-adjust: none;
+      -webkit-forced-color-adjust: none;
+      transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .case-more-chip::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--chip-soft);
+      box-shadow: 0 0 6px var(--chip-border);
+      flex: 0 0 auto;
     }
 
     .case-more-chip .case-more-arrow {
-      color: var(--accent);
+      color: var(--chip-soft);
     }
 
     .case-more-chip:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
+      filter: brightness(1.14);
+      box-shadow: 0 6px 16px var(--chip-glow);
+      transform: translateY(-1px);
+    }
+
+    .case-more-chip:active {
+      filter: brightness(0.95);
+      transform: translateY(0);
+    }
+
+    .case-more-chip.chip-repaint {
+      --chip-soft: #FDBA74;
+      --chip-border: #F97316;
+      --chip-bg1: #C2540E;
+      --chip-bg2: #8A320A;
+      --chip-glow: rgba(249, 115, 22, 0.42);
+    }
+
+    .case-more-chip.chip-waterproof {
+      --chip-soft: #7DD3FC;
+      --chip-border: #0EA5E9;
+      --chip-bg1: #0369A1;
+      --chip-bg2: #075985;
+      --chip-glow: rgba(14, 165, 233, 0.42);
+    }
+
+    .case-more-chip.chip-crack {
+      --chip-soft: #FDA4AF;
+      --chip-border: #FB7185;
+      --chip-bg1: #BE123C;
+      --chip-bg2: #881337;
+      --chip-glow: rgba(244, 63, 94, 0.42);
+    }
+
+    .case-more-chip.chip-epoxy {
+      --chip-soft: #C4B5FD;
+      --chip-border: #8B5CF6;
+      --chip-bg1: #6D28D9;
+      --chip-bg2: #4C1D95;
+      --chip-glow: rgba(139, 92, 246, 0.42);
     }
 
     .case-more-blog:focus-visible,
@@ -1826,9 +1898,9 @@
     @media (max-width: 560px) {
       .case-more { margin-top: 20px; padding: 16px 12px 14px; border-radius: 12px; }
       .case-more-title { font-size: 13.5px; margin-bottom: 10px; }
-      .case-more-blog { display: flex; width: 100%; padding: 13px 14px; font-size: 14.5px; }
+      .case-more-blog { display: flex; width: 100%; padding: 14px 14px; font-size: 14.5px; }
       .case-more-chips { margin-top: 10px; gap: 7px; }
-      .case-more-chip { padding: 10px 6px; font-size: 13px; }
+      .case-more-chip { padding: 10px 6px; font-size: 13px; gap: 5px; }
     }
 
     .case-modal {
@@ -1960,7 +2032,6 @@
           <a href="#faq">자주 묻는 질문</a>
           <a href="#contact">견적·오시는 길</a>
         </nav>
-        <a class="top-scan" href="/scan-v2/" aria-label="신한 외벽스캔 PRO v2 스캔 열기">🔍 스캔</a>
       </div>
     </div>
   </header>
@@ -2351,10 +2422,10 @@
             네이버 블로그 시공사례 더 보기
           </a>
           <div class="case-more-chips">
-            <a class="case-more-chip" href="/repaint/">아파트 재도장<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip" href="/waterproof/">옥상방수<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip" href="/crack/">외벽 균열 보수<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip" href="/epoxy/">주차장 에폭시<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip chip-repaint" href="/repaint/">아파트 재도장<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip chip-waterproof" href="/waterproof/">옥상방수<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip chip-crack" href="/crack/">외벽 균열 보수<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip chip-epoxy" href="/epoxy/">주차장 에폭시<span class="case-more-arrow" aria-hidden="true">›</span></a>
           </div>
         </div>
       </div>
@@ -2932,6 +3003,42 @@
       } catch {}
     })();
     selectMethod('repaint', document.querySelector('.tab-btn.active'));
+
+    /* 승인 기기 전용 스캔 버튼 — 스캔 페이지가 남긴 인증 표시(있음/없음만 확인)가 있을 때만 헤더에 표시 */
+    (function () {
+      function validAuth(raw) {
+        if (!raw) return false;
+        try {
+          var a = JSON.parse(raw);
+          return !!(a && typeof a.slot === 'string' && /^[0-9a-f]{24}$/i.test(a.slot) && typeof a.dev === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a.dev));
+        } catch (e) { return false; }
+      }
+      function hasAuth() {
+        var raw = '';
+        try { raw = localStorage.getItem('wsv2.gate.auth') || ''; } catch (e) {}
+        if (validAuth(raw)) return true;
+        try {
+          var m = (document.cookie || '').match(/(?:^|;\s*)wsv2\.gate\.auth=([^;]+)/);
+          if (m) {
+            var v = m[1];
+            try { v = decodeURIComponent(v); } catch (e) {}
+            if (validAuth(v)) return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+      try {
+        if (!hasAuth()) return;
+        var right = document.querySelector('.topbar-right');
+        if (!right || right.querySelector('.top-scan')) return;
+        var a = document.createElement('a');
+        a.className = 'top-scan is-auth';
+        a.href = '/' + 'scan' + '-v2/';
+        a.setAttribute('aria-label', '외벽 스캔 열기');
+        a.textContent = '🔍 스캔';
+        right.appendChild(a);
+      } catch (e) {}
+    })();
   </script>
 
   <a href="https://pf.kakao.com/_GfxcDX" class="kakao-float" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 상담 바로가기">
