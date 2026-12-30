@@ -1,0 +1,5 @@
+# 2026-12-31 보안 규칙: 평문 AI 모델(.onnx)은 공개 저장소에 새로 올리지 않는다.
+#  · crack_ai_v5.onnx 같은 새 모델은 반드시 AES-256-GCM 암호문(.onnx.enc)으로 올린다.
+#    (downloads/security-audit-2026-12-31/encrypt_model.py 참고 — 열쇠는 Apps Script 안에만)
+#  · 이미 추적 중인 폴백 파일 scan-v2/crack_ai_v4.onnx 는 Apps Script v6 배포 뒤 삭제한다.
+*.onnx
