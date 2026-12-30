@@ -1724,6 +1724,113 @@
       .case-desc { font-size: 12.5px; padding-left: 8px; }
     }
 
+    /* 시공사례 더보기 · 공종별 바로가기 */
+    .case-more {
+      margin-top: 26px;
+      padding: 20px 16px 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .case-more-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .case-more-blog {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 6px 16px rgba(11, 20, 30, 0.16);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .case-more-blog:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .case-more-ico {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+    }
+
+    .case-more-arrow {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .case-more-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .case-more-chips {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .case-more-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 11px 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid rgba(20, 34, 48, 0.2);
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .case-more-chip .case-more-arrow {
+      color: var(--accent);
+    }
+
+    .case-more-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .case-more-blog:focus-visible,
+    .case-more-chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 560px) {
+      .case-more { margin-top: 20px; padding: 16px 12px 14px; border-radius: 12px; }
+      .case-more-title { font-size: 13.5px; margin-bottom: 10px; }
+      .case-more-blog { display: flex; width: 100%; padding: 13px 14px; font-size: 14.5px; }
+      .case-more-chips { margin-top: 10px; gap: 7px; }
+      .case-more-chip { padding: 10px 6px; font-size: 13px; }
+    }
+
     .case-modal {
       position: fixed;
       inset: 0;
@@ -2235,6 +2342,20 @@
               <p class="case-desc">516동 1303호 안방누수 부위 균열 보수 (2026.10.06)</p>
             </div>
           </article>
+        </div>
+
+        <div class="case-more">
+          <p class="case-more-title">공종별 시공사례 바로가기</p>
+          <a class="case-more-blog" href="https://blog.naver.com/rladla4235" target="_blank" rel="noopener noreferrer">
+            <svg class="case-more-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+            네이버 블로그 시공사례 더 보기
+          </a>
+          <div class="case-more-chips">
+            <a class="case-more-chip" href="/repaint/">아파트 재도장<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/waterproof/">옥상방수<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/crack/">외벽 균열 보수<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/epoxy/">주차장 에폭시<span class="case-more-arrow" aria-hidden="true">›</span></a>
+          </div>
         </div>
       </div>
     </section>
