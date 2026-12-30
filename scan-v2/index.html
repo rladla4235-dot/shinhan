@@ -6985,6 +6985,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     if (cardY < 8) cardY = 8;
     if (cardY + boxH > h - 8) cardY = Math.max(8, h - 8 - boxH);
+    // 2026-12-30 v23: 카드가 주황 윤곽선(cbox)을 가리면 윤곽선 아래 → 위 순으로 자리를 옮긴다 (D04처럼 윤곽선이 위쪽에 붙은 경우)
+    var __cardOver = !(cardX + boxW <= bx1 || cardX >= bx2 || cardY + boxH <= by1 || cardY >= by2);
+    if (__cardOver) {
+      var __belowY = by2 + lineGap + 8, __aboveY = by1 - lineGap - 8 - boxH;
+      if (__belowY + boxH <= h - 8) cardY = __belowY;
+      else if (__aboveY >= 8) cardY = __aboveY;
+    }
     // 세로 치수선 — 윤곽선 오른쪽(자리가 없으면 왼쪽)
     var dimX = bx2 + lineGap;
     if (dimX + 8 > w - 8) { dimX = bx1 - lineGap; if (dimX - 8 < 8) dimX = w - 10; }
