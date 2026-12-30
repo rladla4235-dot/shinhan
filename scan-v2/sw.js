@@ -1,4 +1,4 @@
-/* 외벽스캔 v2 시험판 — 서비스워커 v21 (2026-12-30)
+/* 외벽스캔 v2 시험판 — 서비스워커 v22 (2026-12-30)
  *  · 이전 버전(캐시 없는 passthrough)은 그대로 두고, 버전 표시 + network-first(HTTP 캐시 무시)로
  *    새 배포가 폰에 바로 반영되게 한다. 실패 시 마지막으로 성공한 응답을 캐시에서 꺼낸다.
  *  · v7: 초심플·사진 중심(Hero) 개편
@@ -27,9 +27,11 @@
  *        · v21: AI 추론 백엔드 WebGPU 상시 기본(executionProviders ['webgpu','webgl','wasm'] → 실패·비정상 출력이면 wasm 자동 폴백)
  *        ·      정밀 스캔 최종 판정에 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외 규칙 추가
  *        ·      onnxruntime-web CDN 2순위(unpkg) 폴백 · 실제 활성 백엔드 콘솔·QA 훅(__WS_BACKEND__) 노출
+ *        · v22: 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 — 구 crack_ai_v2.onnx 는 백업으로 그대로 보존
+ *        ·      「··· 더보기」 시트에 학습 데이터 출처 1줄(CC BY 4.0) · 「3,034장 학습모델 통합」 멘트
  *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
  */
-var WS_V2_SW_VERSION = '2026-12-30-v21';
+var WS_V2_SW_VERSION = '2026-12-30-v22';
 var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
 
 self.addEventListener('install', function () { self.skipWaiting(); });

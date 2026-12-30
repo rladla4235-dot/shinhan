@@ -1550,7 +1550,7 @@
  * 이 워커는 메인 스레드 밖(전용 스레드)에서 무거운 계산을 모두 처리한다.
  *   · 자동 AI 전처리(①화질 진단 · ②역광 복원 · ③화밸 가드 · ④디노이즈 C)
  *       — 앞에 붙는 AutoDenoiseSpec(spec-v2.js)의 AD.* 를 그대로 호출한다.
- *   · ep38 균열 AI 모델(ONNX, onnxruntime-web 1.31.1 wasm) 세션 생성 + 640×640 크롭 추론
+ *   · v3(3,034장) 균열 AI 모델(ONNX, onnxruntime-web 1.31.1 wasm) 세션 생성 + 640×640 크롭 추론
  *   · 메인 스레드가 이 계산을 기다리는 동안에도 버튼·터치가 바로 반응한다.
  * (빌드 시 spec-v2.js 본문 + 이 파일 본문이 하나의 워커 스크립트 문자열로 합쳐진다.)
  * ========================================================================== */
@@ -1579,8 +1579,8 @@ self.window = self;   // 모델 스크립트(__CRACK_AI_V2_GZIP_B64__)가 window
 //  · 1순위 CDN 은 지금까지와 같은 jsDelivr. 막힌 환경을 위해 2순위 unpkg (같은 1.31.1 빌드) 를 둔다.
 var ORT_BASES = ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/', 'https://unpkg.com/onnxruntime-web@1.31.1/dist/'];
 var ORT_BASE = ORT_BASES[0];
-var MODEL_SCRIPT_URL = '';   // 2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인 crack_ai_v2.onnx 만 받는다
-// 2026-12-29 v10: /scan-v2/ (GitHub Pages) 에서는 앱이 넘겨 준 같은 도메인 crack_ai_v2.onnx 를 직접 받는다
+var MODEL_SCRIPT_URL = '';   // 2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인 모델 파일(crack_ai_v3.onnx)만 받는다
+// 2026-12-30 v22: /scan-v2/ (GitHub Pages) 에서는 앱이 넘겨 준 같은 도메인 crack_ai_v3.onnx 를 직접 받는다(구 crack_ai_v2.onnx 는 백업으로 남김)
 var MODEL_ONNX_URL = '';
 
 var ortLoaded = false, ortError = '';
@@ -1680,7 +1680,7 @@ async function calibrateSession(sess) {
   return { ok: miss === 0, miss: miss, n: n };
 }
 
-// ---------------------------------------------------------------- 모델 세션 (ep38)
+// ---------------------------------------------------------------- 모델 세션 (v3 · 3,034장)
 var sessPromise = null;
 async function createOrtSession(u8) {
   var gpu = await probeGpuAdapter();
