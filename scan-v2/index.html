@@ -1288,7 +1288,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           <span class="auto-badge on" id="autoBadge">자동 AI 보정: 켜짐</span>
           <span class="auto-sum" id="autoSummary">자동 보정: 분석 준비 중…</span>
         </div>
-        <div class="kpi-row"><strong id="kMax">0.0mm</strong><span class="kpi-lbl">균열(선) 최대 폭</span><span class="kpi-est" id="kEst">기준자 없을 시 추정치</span></div>
+        <div class="kpi-row"><strong id="kMax">검출 없음</strong><span class="kpi-lbl">균열(선) 검출</span></div>
         <p class="defect-sum" id="defectSummary"><span class="ds-crack">균열(선) —</span><span class="ds-sep">·</span><span class="ds-surface">박리·철근(면) —</span></p>
         <p class="surface-dim" id="surfaceDim" hidden></p>
         <div class="kpi-note" id="kNote" style="display:none;"></div>
@@ -2505,6 +2505,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
  *   · 3.0mm 이상 기준(v20 확정 · 이전 0.3mm) · 벽면 70% 게이트 · 저대비 균열 보강 · 끊긴 균열선 연결 ·
  *     v21: 정밀 스캔 최종 판정 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외(measureArchStraight) ·
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
+ *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     모서리/창틀/잔점 제외 · 라벨 겹침 방지·강조원 · 3×3/4배 타일 스캔 · v1 모델 ·
  *     최대 폭(mm) 측정 · 줌/핀치/드래그 · 보고서 인쇄 · 폰 기울기(바닥) 안내
  * v2 시험판에서만 덧붙인 연결점:
@@ -3665,7 +3666,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     const __gatePass = window.__WS_GATE_OK__ ? window.__WS_GATE_OK__(wallScene) : wallScene.ok;
     if (!__gatePass) {
       drawRoiOverlay(ctx, w, h, roiX1, roiY1, roiX2, roiY2);
-      document.getElementById("kMax").textContent = "0.0mm";
+      document.getElementById("kMax").textContent = "검출 없음";
       setKpiNote(NOTE_NOT_WALL);
       showToast("콘크리트 외벽면이 충분히 보이지 않아 분석을 건너뜁니다");
       if (autoZoom2x) setZoom(2);
@@ -4321,53 +4322,21 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       return Math.round(best * 10) / 10;
     }
 
-    // 균열(선) 라벨 박스 — 지시선 + 4줄(균열(선) 최대 폭 / ○○mm / 길이 / 기준자 표기).
-    //  기준자 보정이 바뀌면 app 이 이 함수를 다시 불러 길이 줄을 새 값으로 다시 그린다.
+    // 2026-12-30 v22 (형님 지시): 사진 위 균열 라벨은 두께(mm)·길이·기준자 설명 없이 '균열 의심' 작은 배지 1개만.
+    //  · 강조 원에서 배지까지 지시선만 긋고, 사진을 가리지 않는 자리에 둔다(배치 계산은 renderCracks 가 boxW·boxH 로 한다).
+    //  · 기준자 보정이 바뀌면 app 이 이 함수를 다시 불러 같은 배지를 다시 그린다.
     function __wsDrawCrackLabel(ctx, G) {
       if (!ctx || !G) return;
-      const w = G.w, h = G.h, fs = G.fs, fsVal = G.fsVal;
-      let fsLen = G.fsLen, fsNote = G.fsNote || Math.max(15, Math.round(fs * 0.66));
-      let lenLine = '', lenNote = '';
-      try {
-        const li = window.__WS_LEN_LINE__ ? window.__WS_LEN_LINE__(G.lenPx, G.w) : null;
-        if (li && typeof li === 'object') { lenLine = li.line || ''; lenNote = li.note || ''; }
-        else if (typeof li === 'string') { lenLine = li; }
-      } catch (e) {}
-      if (!lenLine) lenLine = `길이: 화면 폭 대비 약 ${Math.max(1, Math.round((G.lenPx || 0) / w * 100))}%`;
-      if (!lenNote) lenNote = '(기준자 없음)';
-      const padX = 9, padTop = 6, g1 = 2, g2 = 2, g3 = 3;
+      const w = G.w, h = G.h, fs = G.fs;
+      const padX = Math.max(10, Math.round(fs * 0.55)), padY = Math.max(5, Math.round(fs * 0.32));
       ctx.save();
       ctx.setLineDash([]);
       ctx.font = `bold ${fs}px sans-serif`;
-      const w1 = Math.ceil(ctx.measureText(G.label).width);
-      ctx.font = `bold ${fsVal}px sans-serif`;
-      const w2 = Math.ceil(ctx.measureText(G.val).width);
-      ctx.font = `bold ${fsLen}px sans-serif`;
-      let w3 = Math.ceil(ctx.measureText(lenLine).width);
-      ctx.font = `bold ${fsNote}px sans-serif`;
-      let w4 = Math.ceil(ctx.measureText(lenNote).width);
-      let boxW = Math.max(w1, w2, w3, w4) + padX * 2;
-      const maxBoxW = w - 8;
-      if (boxW > maxBoxW) {          // 캔버스 밖으로 넘치면 길이 줄 글자만 줄여 상자 안에 넣는다
-        const avail = Math.max(40, maxBoxW - padX * 2 - Math.max(w1, w2));
-        if (w3 > avail) {
-          const k3 = avail / Math.max(1, w3);
-          fsLen = Math.max(12, Math.floor(fsLen * k3));
-          ctx.font = `bold ${fsLen}px sans-serif`;
-          w3 = Math.ceil(ctx.measureText(lenLine).width);
-        }
-        if (w4 > avail) {
-          const k4 = avail / Math.max(1, w4);
-          fsNote = Math.max(11, Math.floor(fsNote * k4));
-          ctx.font = `bold ${fsNote}px sans-serif`;
-          w4 = Math.ceil(ctx.measureText(lenNote).width);
-        }
-        boxW = Math.min(maxBoxW, Math.max(w1, w2, w3, w4) + padX * 2);
-      }
-      const boxH = fs + fsVal + fsLen + fsNote + 19;
-      let bx = G.bx, by = G.by;
-      if (bx + boxW > w - 4) bx = Math.max(4, w - 4 - boxW);
-      if (by + boxH > h - 4) by = Math.max(4, h - 4 - boxH);
+      const tw = Math.ceil(ctx.measureText(G.label).width);
+      const boxW = Math.min(w - 8, tw + padX * 2);
+      const boxH = fs + padY * 2;
+      const bx = Math.max(4, Math.min(w - 4 - boxW, G.bx));
+      const by = Math.max(4, Math.min(h - 4 - boxH, G.by));
       const cx = G.cx, cy = G.cy, ringR = G.ringR;
       const lx = Math.max(bx, Math.min(bx + boxW, cx));
       const ly = Math.max(by, Math.min(by + boxH, cy));
@@ -4384,20 +4353,11 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       ctx.strokeRect(bx, by, boxW, boxH);
       ctx.textBaseline = "middle";
       ctx.textAlign = "left";
-      let ty = by + padTop;
       ctx.fillStyle = "#ffffff";
       ctx.font = `bold ${fs}px sans-serif`;
-      ctx.fillText(G.label, bx + padX, ty + fs / 2 + 0.5); ty += fs + g1;
-      ctx.font = `bold ${fsVal}px sans-serif`;
-      ctx.fillText(G.val, bx + padX, ty + fsVal / 2 + 0.5); ty += fsVal + g2;
-      ctx.fillStyle = "#e0f2fe";
-      ctx.font = `bold ${fsLen}px sans-serif`;
-      ctx.fillText(lenLine, bx + padX, ty + fsLen / 2 + 0.5); ty += fsLen + g3;
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = `bold ${fsNote}px sans-serif`;
-      ctx.fillText(lenNote, bx + padX, ty + fsNote / 2 + 0.5);
+      ctx.fillText(G.label, bx + padX, by + boxH / 2 + 0.5);
       ctx.restore();
-      G.boxW = boxW; G.boxH = boxH; G.bxDraw = bx; G.byDraw = by; G.lenText = lenLine; G.lenNote = lenNote; G.fsLenDraw = fsLen; G.fsNoteDraw = fsNote;
+      G.boxW = boxW; G.boxH = boxH; G.bxDraw = bx; G.byDraw = by;
     }
     window.__wsDrawCrackLabel = __wsDrawCrackLabel;
 
@@ -4593,7 +4553,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       const widthMm = +((farAccepted ? widthRawFar : widthRaw).toFixed(1));
 
       if (!accepted) {
-        document.getElementById("kMax").textContent = "0.0mm";
+        document.getElementById("kMax").textContent = "검출 없음";
         setKpiNote(NOTE_NOT_FOUND);
         frameOnPoint(w / 2, h / 2);   // 2026-12-25: 검출 없음(0.0mm)이면 프레이밍을 사진 가운데로
         showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
@@ -4620,7 +4580,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         ctx.fillRect(bridgePts[bi][0] - 2, bridgePts[bi][1] - 2, 4, 4);
       }
 
-      document.getElementById("kMax").textContent = `${widthMm.toFixed(1)}mm`;
+      document.getElementById("kMax").textContent = "균열 의심";
 
       if (finalWidest && widthMm > 0) {
         const cx = finalWidest.cx, cy = finalWidest.cy;
@@ -4652,22 +4612,15 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           if (bridgePts.length) redrawBand(bridgePts);
         }
 
-        const label = `균열(선) 최대 폭`;
-        const labelVal = `${widthMm.toFixed(1)}mm`;
-        const fsVal = Math.max(26, Math.round(fs * 1.5));
-        const fsLen = Math.max(18, Math.round(fs * 0.8));
-        const fsNote = Math.max(15, Math.round(fs * 0.66));
-        const __lenInfo0 = ((window.__WS_LEN_LINE__ ? window.__WS_LEN_LINE__(__crackLenPx, w) : null) || { line: `길이: 화면 폭 대비 약 ${Math.max(1, Math.round((__crackLenPx || 0) / w * 100))}%`, note: '(기준자 없음)' });
+        // 2026-12-30 v22 (형님 지시): 사진 위 라벨은 두께 숫자·길이·기준자 설명 없이 '균열 의심' 작은 배지 1개만
+        const label = `균열 의심`;
+        const labelVal = '';
+        const fsVal = 0, fsLen = 0, fsNote = 0;
         ctx.font = `bold ${fs}px sans-serif`;
         const __labelW = Math.ceil(ctx.measureText(label).width);
-        ctx.font = `bold ${fsVal}px sans-serif`;
-        const __valW = Math.ceil(ctx.measureText(labelVal).width);
-        ctx.font = `bold ${fsLen}px sans-serif`;
-        const __lenW = Math.ceil(ctx.measureText(__lenInfo0.line).width);
-        ctx.font = `bold ${fsNote}px sans-serif`;
-        const __noteW = Math.ceil(ctx.measureText(__lenInfo0.note).width);
-        const boxW = Math.max(__labelW, __valW, __lenW, __noteW) + 18;
-        const boxH = fs + fsVal + fsLen + fsNote + 19;
+        const __padX = Math.max(10, Math.round(fs * 0.55)), __padY = Math.max(5, Math.round(fs * 0.32));
+        const boxW = Math.min(w - 8, __labelW + __padX * 2);
+        const boxH = fs + __padY * 2;
         // 상단 우측 줌 버튼(- 2.0x +)은 캔버스 위에 겹쳐 있는 HTML 버튼이라, 라벨이 그 밑에 깔리면 글자가 가려진다.
         // 현재 배율·이동 상태에서 줌 버튼이 차지하는 캔버스 좌표 영역을 구해 라벨이 그 영역을 피하도록 배치한다.
         let zrCanvas = null, zr1xCanvas = null, zr2Canvas = null;
@@ -6420,7 +6373,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       return {
         calibrated: true, lenPx: lenPx, w: w, lenCm: lenCm, cmTxt: cmTxt, mTxt: mTxt,
         line: '길이 약 ' + cmTxt + ' (' + mTxt + ')', note: '(기준자 보정 추정)',
-        short: '길이 약 ' + cmTxt + ' (' + mTxt + ')'
+        short: '길이 약 ' + cmTxt + ' (' + mTxt + ')' , shortClean: '길이 약 ' + cmTxt + ' (' + mTxt + ')'
       };
     }
     var pct = lenPx / w * 100;
@@ -6428,7 +6381,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     return {
       calibrated: false, lenPx: lenPx, w: w, fracPct: pct, pctTxt: pctTxt,
       line: '길이: 화면 폭 대비 약 ' + pctTxt, note: '(기준자 없음)',
-      short: '길이 화면 폭 대비 약 ' + pctTxt + ' (기준자 없음)'
+      short: '길이 화면 폭 대비 약 ' + pctTxt + ' (기준자 없음)', shortClean: '길이 화면 폭 대비 약 ' + pctTxt
     };
   }
   // 엔진(engine.js) 라벨이 길이 줄을 그릴 때 불러 간다
@@ -6698,9 +6651,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var d = surfaceDims(curRes && curRes.surface);
     var ld = crackLenTextFor(scanState.lenPx || 0, (curRes && curRes.w) || (cur && cur.w) || 900);
     if (window.__WS_SCAN__ && d && d.calibrated) {
-      window.__WS_SCAN__.showToast('📏 기준자 보정 완료 · 가로 약 ' + fmtCm(d.widthCm) + 'cm × 세로 약 ' + fmtCm(d.heightCm) + 'cm' + (ld ? ' · 균열 ' + ld.short : ''));
+      window.__WS_SCAN__.showToast('📏 기준자 보정 완료 · 가로 약 ' + fmtCm(d.widthCm) + 'cm × 세로 약 ' + fmtCm(d.heightCm) + 'cm' + (ld ? ' · 균열 ' + (ld.shortClean || ld.short) : ''));
     } else if (window.__WS_SCAN__ && ld && ld.calibrated) {
-      window.__WS_SCAN__.showToast('📏 기준자 보정 완료 · 균열(선) ' + ld.short);
+      window.__WS_SCAN__.showToast('📏 기준자 보정 완료 · 균열(선) ' + (ld.shortClean || ld.short));
     }
   }
 
@@ -6782,6 +6735,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     },
     // 2026-12-29 v8: 엔진이 균열 라벨(지시선·박스)을 그리기 직전 — 기준자 보정 때 라벨을 다시 그릴 원본 스냅
     // 2026-12-29 v13: 카메라 촬영 사진은 기울기(cos θ) 자동 보정값으로 라벨의 최대 폭 숫자를 바꾼다(G.val)
+    //   (2026-12-30 v22: 라벨은 '균열 의심' 배지로 바뀌어 G.val 이 빈 값 — 이 보정은 그대로 무해하게 남겨 둔다)
     onBeforeLabel: function (w, h) {
       var cv = $('scanCanvas');
       if (cv && cv.width === w && cv.height === h) preLabelSnap = copyCanvas(cv);
@@ -6812,8 +6766,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       scanState.widest = info.widest || null;
       scanState.lenPx = (info.accepted === true) ? (info.lenPx || 0) : 0;   // v8: 균열(선) 길이(분석 프레임 px)
       if (info.accepted !== true) window.__WS_CRACK_LABEL__ = null;
-      // 2026-12-29 v13: 엔진이 적은 kMax(원본 mm)를 기울기(cos θ) 자동 보정값으로 바꿔 적는다
-      if (window.__WS_SCAN__ && window.__WS_SCAN__.setKMax) window.__WS_SCAN__.setKMax(info.accepted === true ? widthMmText() : '0.0mm');
+      // 2026-12-30 v22: kMax 카드에는 두께 숫자 없이 '균열 의심' / '검출 없음' 상태만 적는다(내부 폭 기준은 그대로)
+      if (window.__WS_SCAN__ && window.__WS_SCAN__.setKMax) window.__WS_SCAN__.setKMax(info.accepted === true ? '균열 의심' : '검출 없음');
       // 2026-12-29: 빨간 균열선(선) 위에 박리·철근노출(면) 의심 영역을 주황 점선·배지·가로×세로 치수선으로 분리 표시
       preSurfaceSnap = copyCanvas(cv);
       refreshSurfaceOverlay();
@@ -6919,7 +6873,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       var pass = strictOk || relaxOk;
       parts.push('게이트 ' + (!strictOk && pass ? '완화 통과' : (pass ? '통과' : '차단')) + ' (벽면 ' + pct1(sc.wallRatio) + ' · 색퍼짐 ' + f1(sc.hueSpread) + '° · 경계 ' + pct1(sc.edgeFrac) + ')');
       if (s.blocked) parts.push('분석 건너뜀');
-      else if (s.accepted === true) parts.push('검출 1건' + (s.farAccepted ? '(저대비 보강)' : '') + ' · 균열(선) 최대 폭 ' + widthMmText() + (angleNoteText() ? ' · ' + angleNoteText() : ''));
+      else if (s.accepted === true) parts.push('검출 1건' + (s.farAccepted ? '(저대비 보강)' : '') + ' · 균열(선) 의심');
       else if (s.accepted === false) parts.push('검출 0건');
     }
     var sf = curRes && curRes.surface;
@@ -6944,14 +6898,14 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var sf = curRes && curRes.surface;
     var wTxt;
     if (s.running) wTxt = '분석 중…';
-    else if (s.accepted === true) wTxt = '최대 ' + widthMmText() + (angleNoteText() ? ' (' + angleNoteText() + ')' : '');
-    else if (s.accepted === false) wTxt = '검출 없음(0.0mm)';
+    else if (s.accepted === true) wTxt = '의심';
+    else if (s.accepted === false) wTxt = '검출 없음';
     else wTxt = '—';
     // 2026-12-29 v8: 균열(선) 길이도 함께(기준자 보정 전엔 화면 폭 대비 %, 보정 후 cm/m)
     var lenTxt = '';
     if (!s.running && s.accepted === true && s.lenPx > 0) {
       var ld = crackLenTextFor(s.lenPx, (curRes && curRes.w) || (cur && cur.w) || 900);
-      if (ld) lenTxt = ' · ' + ld.short;
+      if (ld) lenTxt = ' · ' + (ld.shortClean || ld.short);
     }
     var surTxt, warn = false;
     if (s.running) surTxt = '분석 중…';
@@ -7506,7 +7460,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       setRunUI(false);
       inferProgress = null;
       state.overlay = 'on';
-      if (window.__WS_SCAN__ && window.__WS_SCAN__.setKMax) window.__WS_SCAN__.setKMax(scanState.accepted === true ? widthMmText() : '0.0mm');
+      if (window.__WS_SCAN__ && window.__WS_SCAN__.setKMax) window.__WS_SCAN__.setKMax(scanState.accepted === true ? '균열 의심' : '검출 없음');
       if (window.__WS_SCAN__ && window.__WS_SCAN__.setKpiNote) window.__WS_SCAN__.setKpiNote(c.kNote || '');
       updateCalibBar();
       updateScanInfo();
@@ -9132,7 +9086,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     x.fillStyle = '#070d19'; x.fillRect(0, 0, c.width, c.height);
     x.textBaseline = 'middle';
     x.fillStyle = '#ffffff'; x.font = 'bold ' + Math.max(18, Math.round(w / 40)) + 'px sans-serif';
-    var headLine = '신한 외벽스캔 PRO v2 · 균열(선) 최대 폭 ' + (scanState.accepted === true ? widthMmText() : '0.0mm');
+    // 2026-12-30 v22 (형님 지시): 저장 각인에서도 두께(mm) 숫자 제거 — 균열은 '의심' 표시만
+    var headLine = '신한 외벽스캔 PRO v2 · 균열(선) ' + (scanState.accepted === true ? '의심' : '검출 없음');
     x.fillText(headLine, pad, 17);
     // 2026-12-29 v10: 점검일시 · 단지/동/층 · [유형] · 담당자 워터마크 (들어간 것만 깔끔하게 — GPS 원시 좌표는 절대 안 그림)
     var wmFs = Math.max(17, Math.round(w / 44));
@@ -9154,7 +9109,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     // 2026-12-29 v8: 저장 PNG 부제에도 균열(선) 길이를 적는다(사진 위 라벨에도 그려짐)
     var lenD = (scanState.accepted === true) ? crackLenTextFor(scanState.lenPx || 0, w) : null;
-    var lenExtra = lenD ? (' · 균열(선) ' + lenD.short) : '';
+    var lenExtra = lenD ? (' · 균열(선) ' + (lenD.shortClean || lenD.short)) : '';
     var anNow = angleCorrection();
     var angExtra = (anNow.active || anNow.tooBig) ? (' · ' + anNow.note) : '';   // 2026-12-29 v13: 기울기 자동 보정 표기
     var sub = '자동 AI 보정' + angExtra + lenExtra + ((sfS && sfS.detected) ? (subExtra || ' · 박리·철근노출 의심(주황 윤곽선)') : '') + ' · ' + new Date().toLocaleString('ko-KR');
@@ -9162,7 +9117,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     x.drawImage(detSnap, 0, headH);
     x.fillStyle = '#94a3b8'; x.font = Math.max(11, Math.round(w / 70)) + 'px sans-serif';
     x.fillText('신한건설산업주식회사 · 042-487-7704', pad, headH + h + footH / 2);
-    var footNote = '균열 폭·길이는 기준자 없을 시 추정치';
+    var footNote = '균열 길이는 기준자 없을 시 추정치';
     var footNoteW = Math.ceil(x.measureText(footNote).width);
     x.fillText(footNote, Math.max(pad, w - pad - footNoteW), headH + h + footH / 2);
     lastSave = {
@@ -9338,7 +9293,6 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var bits = [];
     if (place) bits.push(place);
     if (base.type) bits.push('[' + base.type + ']');
-    if (base.crackMm !== '' && base.crackMm != null) bits.push(base.crackMm + 'mm');
     return bits.join(' ') || '점검 사진';
   }
   function renderQueueBadge() {
@@ -9540,7 +9494,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     setRunUI(false);
     state.overlay = 'on';
     applyOverlayVisibility();
-    if (window.__WS_SCAN__) { window.__WS_SCAN__.setKMax('0.0mm'); window.__WS_SCAN__.setKpiNote(''); }
+    if (window.__WS_SCAN__) { window.__WS_SCAN__.setKMax('검출 없음'); window.__WS_SCAN__.setKpiNote(''); }
     baseSnap = null; detSnap = null; preLabelSnap = null;
     window.__WS_CRACK_LABEL__ = null;
     scanState.accepted = null; scanState.wallScene = null; scanState.blocked = false; scanState.widthMm = null; scanState.running = false; scanState.lenPx = 0;
@@ -9615,8 +9569,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var el = $('printSummary');
     if (!el) return;
     var lines = [];
-    var km = $('kMax') ? $('kMax').textContent : '0.0mm';
-    lines.push('균열(선) 최대 폭 ' + km + ' (기준자 없을 시 추정치)');
+    // 2026-12-30 v22: 두께(mm) 숫자 표시 제거 — 하단 결과 카드 문구 그대로
     if ($('defectSummary')) lines.push($('defectSummary').textContent);
     if ($('surfaceDim') && !$('surfaceDim').hidden) lines.push($('surfaceDim').textContent);
     el.innerHTML = lines.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
