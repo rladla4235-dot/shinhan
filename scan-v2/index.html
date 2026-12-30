@@ -2506,6 +2506,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
  *     v21: 정밀 스캔 최종 판정 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외(measureArchStraight) ·
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
+ *     v23(2026-12-30): v3(3,034장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
+ *     기존 휴리스틱(#051 21.2%·A22-27 11%) 그대로 · 얇은 균열선(S-01) 제외 · 3.0mm·두께 숫자 금지·CC BY 4.0·WebGPU 그대로 ·
  *     모서리/창틀/잔점 제외 · 라벨 겹침 방지·강조원 · 3×3/4배 타일 스캔 · v1 모델 ·
  *     최대 폭(mm) 측정 · 줌/핀치/드래그 · 보고서 인쇄 · 폰 기울기(바닥) 안내
  * v2 시험판에서만 덧붙인 연결점:
@@ -3279,7 +3281,466 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     return Array.from(groups.values());
   }
 
-  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __jobTok) {
+  // ==========================================================================
+  // 2026-12-30 v23: v3(3,034장) AI 고확신 마스크 — 회색 콘크리트 박리·기둥 파임·철근노출도
+  //   주황 면적(박리·철근노출 의심)으로 보강한다.
+  //  · 기존 휴리스틱(붉은 녹·방청색 / 밝고 거친 박리면, detectSurfaceDefect)은 1바이트도 바꾸지 않고
+  //    그대로 두며, 그 휴리스틱이 아무것도 못 잡은 사진에서만 AI 마스크의 '넓게 파인 면'을 추가 인정한다.
+  //    (그래서 #051 21.2% · A22-27 11% 처럼 이미 잡힌 주황 면적은 그대로다.)
+  //  · 인정 조건(상자 하나마다):
+  //      ① 확신도 conf ≥ 0.50
+  //      ② 마스크 안의 '증거' 픽셀 = ㉠ 밝고 거친 노출면(gray>140·grad>18, 기존 규칙) 또는
+  //         ㉡ 붉은 녹·방청색(기존 규칙) 또는 ㉢ 주변(반지름 ≈ 0.028w) 평균 밝기와 12 이상 다른 픽셀
+  //         (안쪽으로 파인 그늘 · 도드라진 단차)
+  //      ③ 그 증거를 모폴로지 열림(반지름 ≈ 0.006w, 침식→팽창)으로 깎았을 때에도 남는 '넓은 핵' 성분의
+  //         면적이 화면의 0.05%(최소 80px) 이상 — 얇은 균열선(S-01 등)은 여기서 전부 사라져 제외된다.
+  //  · 표시 영역: 넓은 핵에서 AI 마스크 안쪽으로 0.03w 번진 영역 → 상자들(1단계 5크롭·2단계 타일)
+  //    합집합 → 0.02w 확장·닫힘 후 AI 마스크와 교집합 → 성분 윤곽선(폴리곤, Moore 추적 + RDP 단순화).
+  //  · 결과는 detectSurfaceDefect 와 같은 모양(cause:'ai')으로 curRes.surface 에 넣어
+  //    기존 주황 오버레이·큰 카드·치수선·기준자·저장·보고서가 그대로 동작한다.
+  // ==========================================================================
+  var AI_SPALL_CONF = 0.50;
+  var AI_SPALL = null;
+
+  function aiSpallReset(w, h) {
+    AI_SPALL = { w: w, h: h, mu: new Uint8Array(w * h), reg: new Uint8Array(w * h), boxes: 0, cand: 0, cores: 0, log: [] };
+    window.__WS_LAST_AISURF__ = { boxes: 0, cand: 0, cores: 0, applied: false, areaPct: 0, conf: AI_SPALL_CONF, log: [] };
+  }
+  // 기존 휴리스틱이 이미 박리·철근(면) 의심을 검출한 사진은 그 결과를 그대로 둔다 — AI 마스크로 더하지 않는다.
+  //  (엔진은 별도 스크립트 IIFE 라 앱 상태(curRes)를 window.__WS_SURFACE_FLAG__ 로만 본다)
+  function aiSpallAllowed() {
+    return !(window.__WS_SURFACE_FLAG__ && window.__WS_SURFACE_FLAG__());
+  }
+
+  function collectAISpallBox(w, h, grayMap, grayS, rgba, ox1, oy1, ox2, oy2, conf, maskAt) {
+    if (!AI_SPALL || AI_SPALL.w !== w || AI_SPALL.h !== h) aiSpallReset(w, h);
+    var S = AI_SPALL;
+    if (!S || !rgba || !maskAt) return;
+    ox1 = Math.max(0, Math.floor(ox1)); oy1 = Math.max(0, Math.floor(oy1));
+    ox2 = Math.min(w - 1, Math.ceil(ox2)); oy2 = Math.min(h - 1, Math.ceil(oy2));
+    var bw = ox2 - ox1 + 1, bh = oy2 - oy1 + 1;
+    if (bw < 10 || bh < 10) return;
+    var ms = Math.max(1, Math.round(w / 500));   // 격자 간격(분석 px) — 900폭 → 2
+    var gw = Math.ceil(bw / ms), gh = Math.ceil(bh / ms);
+    var n = gw * gh;
+    if (n < 4 || n > 1200000) return;
+    S.boxes++;
+
+    var M = new Uint8Array(n), EV = new Uint8Array(n);
+    var rad = Math.max(8, Math.round(w * 25 / 900));
+    var sw = w + 1;
+    var cnt = 0, i, gx, gy;
+    for (gy = 0; gy < gh; gy++) {
+      var py = oy1 + gy * ms + (ms >> 1); if (py > oy2) py = oy2;
+      for (gx = 0; gx < gw; gx++) {
+        var px = ox1 + gx * ms + (ms >> 1); if (px > ox2) px = ox2;
+        if (!maskAt(px, py)) continue;
+        i = gy * gw + gx;
+        M[i] = 1; cnt++;
+        var gv = grayMap[py * w + px];
+        var xr = px < w - 1 ? px + 1 : px, yd = py < h - 1 ? py + 1 : py;
+        var grad = Math.abs(grayMap[py * w + xr] - gv) + Math.abs(grayMap[yd * w + px] - gv);
+        var ev = (gv > 140 && grad > 18);       // ㉠ 밝고 거친 박리·노출면
+        if (!ev) {
+          var p4 = (py * w + px) * 4;
+          var rr = rgba[p4], gg = rgba[p4 + 1], bb = rgba[p4 + 2];
+          if (rr >= gg && rr >= bb && rr >= 66) {   // ㉡ 붉은 녹·방청색
+            var mn = gg < bb ? gg : bb, dd = rr - mn;
+            if (dd >= 0.42 * rr) { var gb = gg - bb; if (gb < 0) gb = -gb; if (gb <= 0.3667 * dd) ev = true; }
+          }
+        }
+        if (!ev) {   // ㉢ 주변 평균과의 명암 단차 — 안쪽 파임(어두움)·도드라짐(밝음)
+          var ya = py - rad < 0 ? 0 : py - rad, yb = py + rad >= h ? h - 1 : py + rad;
+          var xa = px - rad < 0 ? 0 : px - rad, xb = px + rad >= w ? w - 1 : px + rad;
+          var sm = grayS[(yb + 1) * sw + (xb + 1)] - grayS[ya * sw + (xb + 1)] - grayS[(yb + 1) * sw + xa] + grayS[ya * sw + xa];
+          var mean = sm / ((yb - ya + 1) * (xb - xa + 1));
+          if (Math.abs(gv - mean) > 12) ev = true;
+        }
+        if (ev) EV[i] = 1;
+      }
+    }
+    if (cnt < 16) return;
+    // 마스크 합집합(분석 px 좌표) — 뒤의 확장·닫힘에서 'AI 마스크 안'으로 자를 때 쓴다
+    for (gy = 0; gy < gh; gy++) {
+      var y0 = oy1 + gy * ms, yrows = Math.min(ms, h - y0);
+      for (gx = 0; gx < gw; gx++) {
+        if (!M[gy * gw + gx]) continue;
+        var x0 = ox1 + gx * ms, xcols = Math.min(ms, w - x0);
+        for (var dy = 0; dy < yrows; dy++) {
+          var base = (y0 + dy) * w + x0;
+          for (var dx = 0; dx < xcols; dx++) S.mu[base + dx] = 1;
+        }
+      }
+    }
+    // 증거 EV 적분 영상 → 열림(침식): 반지름 Ro 격자칸(≈0.006w px)
+    var W = gw + 1;
+    var I = new Int32Array(W * (gh + 1));
+    for (gy = 0; gy < gh; gy++) {
+      var rs = 0;
+      for (gx = 0; gx < gw; gx++) { rs += EV[gy * gw + gx]; I[(gy + 1) * W + gx + 1] = I[gy * W + gx + 1] + rs; }
+    }
+    var Ro = Math.max(1, Math.round(w * 0.006 / ms));
+    var RoK = 2 * Ro + 1, RoNeed = RoK * RoK;
+    var ER = new Uint8Array(n);
+    for (gy = 0; gy < gh; gy++) {
+      var ya2 = gy - Ro < 0 ? 0 : gy - Ro, yb2 = gy + Ro >= gh ? gh - 1 : gy + Ro;
+      for (gx = 0; gx < gw; gx++) {
+        var xa2 = gx - Ro < 0 ? 0 : gx - Ro, xb2 = gx + Ro >= gw ? gw - 1 : gx + Ro;
+        var s2 = I[(yb2 + 1) * W + xb2 + 1] - I[ya2 * W + xb2 + 1] - I[(yb2 + 1) * W + xa2] + I[ya2 * W + xa2];
+        if (s2 >= RoNeed) ER[gy * gw + gx] = 1;
+      }
+    }
+    // 열림 = 침식(ER) → 다시 Ro 만큼 팽창(OP): 얇은 균열선·잔점은 여기서도 살아남지 못한다
+    var anyER = false;
+    for (i = 0; i < n; i++) if (ER[i]) { anyER = true; break; }
+    if (!anyER) return;
+    var I3 = new Int32Array(W * (gh + 1));
+    for (gy = 0; gy < gh; gy++) {
+      var rs3 = 0;
+      for (gx = 0; gx < gw; gx++) { rs3 += ER[gy * gw + gx]; I3[(gy + 1) * W + gx + 1] = I3[gy * W + gx + 1] + rs3; }
+    }
+    var OP = new Uint8Array(n);
+    for (gy = 0; gy < gh; gy++) {
+      var ya5 = gy - Ro < 0 ? 0 : gy - Ro, yb5 = gy + Ro >= gh ? gh - 1 : gy + Ro;
+      for (gx = 0; gx < gw; gx++) {
+        var xa5 = gx - Ro < 0 ? 0 : gx - Ro, xb5 = gx + Ro >= gw ? gw - 1 : gx + Ro;
+        var s5 = I3[(yb5 + 1) * W + xb5 + 1] - I3[ya5 * W + xb5 + 1] - I3[(yb5 + 1) * W + xa5] + I3[ya5 * W + xa5];
+        if (s5 > 0) OP[gy * gw + gx] = 1;
+      }
+    }
+    // 넓은 핵(연결 성분) — 최소 면적 = max(80px, 화면의 0.05%) 이상만
+    var minCore = Math.max(80, Math.round(w * h * 0.0005));
+    var lab = new Int32Array(n), stack = new Int32Array(n), nl = 0, cores = [];
+    for (gy = 0; gy < gh; gy++) {
+      for (gx = 0; gx < gw; gx++) {
+        var s0 = gy * gw + gx;
+        if (!OP[s0] || lab[s0]) continue;
+        nl++;
+        var sp = 0; stack[sp++] = s0; lab[s0] = nl;
+        var area = 0;
+        while (sp > 0) {
+          var q = stack[--sp];
+          var qy = (q / gw) | 0, qx = q - qy * gw;
+          area++;
+          for (var ny = qy > 0 ? qy - 1 : 0; ny <= (qy < gh - 1 ? qy + 1 : gh - 1); ny++) {
+            for (var nx = qx > 0 ? qx - 1 : 0; nx <= (qx < gw - 1 ? qx + 1 : gw - 1); nx++) {
+              var nq = ny * gw + nx;
+              if (OP[nq] && !lab[nq]) { lab[nq] = nl; stack[sp++] = nq; }
+            }
+          }
+        }
+        if (area * ms * ms >= minCore) cores.push({ label: nl, area: area });
+      }
+    }
+    if (!cores.length) return;
+    // 살아남은 핵 → 마스크 안쪽으로 Rg(≈0.03w) 번진 영역
+    var Rg = Math.max(2, Math.round(w * 0.03 / ms));
+    var alive = new Uint8Array(nl + 1);
+    for (i = 0; i < cores.length; i++) alive[cores[i].label] = 1;
+    var CC = new Uint8Array(n);
+    for (i = 0; i < n; i++) if (lab[i] && alive[lab[i]]) CC[i] = 1;
+    var I2 = new Int32Array(W * (gh + 1));
+    for (gy = 0; gy < gh; gy++) {
+      var rs2 = 0;
+      for (gx = 0; gx < gw; gx++) { rs2 += CC[gy * gw + gx]; I2[(gy + 1) * W + gx + 1] = I2[gy * W + gx + 1] + rs2; }
+    }
+    var REG = new Uint8Array(n);
+    for (gy = 0; gy < gh; gy++) {
+      var ya3 = gy - Rg < 0 ? 0 : gy - Rg, yb3 = gy + Rg >= gh ? gh - 1 : gy + Rg;
+      for (gx = 0; gx < gw; gx++) {
+        if (!M[gy * gw + gx]) continue;
+        var xa3 = gx - Rg < 0 ? 0 : gx - Rg, xb3 = gx + Rg >= gw ? gw - 1 : gx + Rg;
+        var s3 = I2[(yb3 + 1) * W + xb3 + 1] - I2[ya3 * W + xb3 + 1] - I2[(yb3 + 1) * W + xa3] + I2[ya3 * W + xa3];
+        if (s3 > 0) REG[gy * gw + gx] = 1;
+      }
+    }
+    // 작은 조각 제거 후 S.reg 합집합
+    var lab2 = new Int32Array(n), nl2 = 0;
+    for (gy = 0; gy < gh; gy++) {
+      for (gx = 0; gx < gw; gx++) {
+        var t0 = gy * gw + gx;
+        if (!REG[t0] || lab2[t0]) continue;
+        nl2++;
+        var sp2 = 0; stack[sp2++] = t0; lab2[t0] = nl2;
+        var cells = [];
+        while (sp2 > 0) {
+          var q2 = stack[--sp2]; cells.push(q2);
+          var qy2 = (q2 / gw) | 0, qx2 = q2 - qy2 * gw;
+          for (var ny2 = qy2 > 0 ? qy2 - 1 : 0; ny2 <= (qy2 < gh - 1 ? qy2 + 1 : gh - 1); ny2++) {
+            for (var nx2 = qx2 > 0 ? qx2 - 1 : 0; nx2 <= (qx2 < gw - 1 ? qx2 + 1 : gw - 1); nx2++) {
+              var nq2 = ny2 * gw + nx2;
+              if (REG[nq2] && !lab2[nq2]) { lab2[nq2] = nl2; stack[sp2++] = nq2; }
+            }
+          }
+        }
+        if (cells.length * ms * ms < minCore) continue;
+        for (var ci = 0; ci < cells.length; ci++) {
+          var cc = cells[ci], cgy = (cc / gw) | 0, cgx = cc - cgy * gw;
+          var cx0 = ox1 + cgx * ms, cy0 = oy1 + cgy * ms;
+          var xcols2 = Math.min(ms, w - cx0), yrows2 = Math.min(ms, h - cy0);
+          for (var ddy = 0; ddy < yrows2; ddy++) {
+            var b2 = (cy0 + ddy) * w + cx0;
+            for (var ddx = 0; ddx < xcols2; ddx++) S.reg[b2 + ddx] = 1;
+          }
+        }
+      }
+    }
+    S.cores += cores.length; S.cand++;
+    S.log.push({ conf: Math.round(conf * 1000) / 1000, x1: ox1, y1: oy1, x2: ox2, y2: oy2,
+                 cores: cores.length, maskPct: Math.round(1000 * cnt * ms * ms / (w * h)) / 10 });
+  }
+
+  // --- v23 윤곽선 도우미 (v14 표면 윤곽선과 같은 방식) ---
+  function aiRdpOpen(pts, eps) {
+    var n = pts.length;
+    if (n < 3) return pts.slice();
+    var keep = new Uint8Array(n);
+    keep[0] = 1; keep[n - 1] = 1;
+    var stack = [[0, n - 1]];
+    var eps2 = eps * eps;
+    while (stack.length) {
+      var seg = stack.pop();
+      var a = seg[0], b = seg[1];
+      if (b - a < 2) continue;
+      var ax = pts[a][0], ay = pts[a][1], bx = pts[b][0], by = pts[b][1];
+      var dx = bx - ax, dy = by - ay;
+      var len2 = dx * dx + dy * dy;
+      var bi = -1, bd = -1;
+      for (var i = a + 1; i < b; i++) {
+        var px = pts[i][0], py = pts[i][1];
+        var d2;
+        if (len2 < 1e-9) {
+          d2 = (px - ax) * (px - ax) + (py - ay) * (py - ay);
+        } else {
+          var t = ((px - ax) * dx + (py - ay) * dy) / len2;
+          if (t < 0) t = 0; else if (t > 1) t = 1;
+          var qx = ax + t * dx - px, qy = ay + t * dy - py;
+          d2 = qx * qx + qy * qy;
+        }
+        if (d2 > bd) { bd = d2; bi = i; }
+      }
+      if (bi >= 0 && bd > eps2) { keep[bi] = 1; stack.push([a, bi]); stack.push([bi, b]); }
+    }
+    var outP = [];
+    for (var k = 0; k < n; k++) if (keep[k]) outP.push(pts[k]);
+    return outP;
+  }
+  function aiSimplifyClosed(pts, eps) {
+    var n = pts.length;
+    if (n < 6) return pts.slice();
+    var x0 = pts[0][0], y0 = pts[0][1];
+    var far = 0, fd = -1;
+    for (var i = 1; i < n; i++) {
+      var dx = pts[i][0] - x0, dy = pts[i][1] - y0;
+      var d = dx * dx + dy * dy;
+      if (d > fd) { fd = d; far = i; }
+    }
+    if (far < 2 || far > n - 3) far = (n >> 1);
+    var A = pts.slice(0, far + 1);
+    var Bp = pts.slice(far).concat([pts[0]]);
+    var a2 = aiRdpOpen(A, eps), b2 = aiRdpOpen(Bp, eps);
+    return a2.concat(b2.slice(1, b2.length - 1));
+  }
+  function aiTraceBoundary(sm, rw, rh, sx, sy) {
+    var DX = [1, 1, 0, -1, -1, -1, 0, 1];
+    var DY = [0, 1, 1, 1, 0, -1, -1, -1];
+    function inMask(x, y) { return x >= 0 && y >= 0 && x < rw && y < rh && sm[y * rw + x] === 1; }
+    var pts = [];
+    var cx = sx, cy = sy;
+    var bx = sx - 1, by = sy;
+    var guard = 0, maxG = rw * rh * 2 + 16;
+    while (true) {
+      pts.push([cx, cy]);
+      var bdx = bx - cx, bdy = by - cy;
+      var bi = -1;
+      for (var i = 0; i < 8; i++) if (DX[i] === bdx && DY[i] === bdy) { bi = i; break; }
+      if (bi < 0) bi = 4;
+      var fx2 = -1, fy2 = -1, px = bx, py = by;
+      for (var k = 1; k <= 8; k++) {
+        var di = (bi + k) & 7;
+        var nx = cx + DX[di], ny = cy + DY[di];
+        if (inMask(nx, ny)) { fx2 = nx; fy2 = ny; break; }
+        px = nx; py = ny;
+      }
+      if (fx2 < 0) break;
+      bx = px; by = py;
+      cx = fx2; cy = fy2;
+      if (cx === sx && cy === sy) break;
+      if (++guard > maxG) break;
+    }
+    return pts;
+  }
+  function aiPolyArea(pts) {
+    var a = 0, n = pts.length;
+    for (var i = 0, j = n - 1; i < n; j = i++) a += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+    return Math.abs(a) * 0.5;
+  }
+
+  // 수집한 AI 마스크 증거 영역 → 최종 박리·파임 surface 객체 (없으면 null)
+  function buildAISurface(w, h) {
+    var S = AI_SPALL;
+    if (!S || S.w !== w || S.h !== h) return null;
+    if (window.__WS_SURFACE_FLAG__ && window.__WS_SURFACE_FLAG__()) return null;   // 기존 휴리스틱 결과 보존
+    var n = w * h, i, x, y;
+    var any = false;
+    for (i = 0; i < n; i++) if (S.reg[i]) { any = true; break; }
+    if (!any) return null;
+
+    var Rg2 = Math.max(1, Math.round(w * 0.02));
+    var W2 = w + 1;
+    function integralOf(arr) {
+      var I = new Int32Array(W2 * (h + 1));
+      for (var yy = 0; yy < h; yy++) {
+        var rs = 0, off = yy * w, iOff = (yy + 1) * W2, pOff = yy * W2;
+        for (var xx = 0; xx < w; xx++) { rs += arr[off + xx]; I[iOff + xx + 1] = I[pOff + xx + 1] + rs; }
+      }
+      return I;
+    }
+    function winSum(I, xa, ya, xb, yb) {
+      return I[(yb + 1) * W2 + xb + 1] - I[ya * W2 + xb + 1] - I[(yb + 1) * W2 + xa] + I[ya * W2 + xa];
+    }
+    // ① 증거 영역을 0.02w 확장 → AI 마스크 안으로 자른다
+    var Ireg = integralOf(S.reg);
+    var U2 = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      var ya = y - Rg2 < 0 ? 0 : y - Rg2, yb = y + Rg2 >= h ? h - 1 : y + Rg2;
+      for (x = 0; x < w; x++) {
+        if (!S.mu[y * w + x]) continue;
+        var xa = x - Rg2 < 0 ? 0 : x - Rg2, xb = x + Rg2 >= w ? w - 1 : x + Rg2;
+        if (winSum(Ireg, xa, ya, xb, yb) > 0) U2[y * w + x] = 1;
+      }
+    }
+    // ② 닫힘(팽창 → 침식) ∩ AI 마스크 — 조각 사이 틈을 메운다
+    var Iu2 = integralOf(U2);
+    var D2 = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      var ya2 = y - Rg2 < 0 ? 0 : y - Rg2, yb2 = y + Rg2 >= h ? h - 1 : y + Rg2;
+      for (x = 0; x < w; x++) {
+        var xa2 = x - Rg2 < 0 ? 0 : x - Rg2, xb2 = x + Rg2 >= w ? w - 1 : x + Rg2;
+        if (winSum(Iu2, xa2, ya2, xb2, yb2) > 0) D2[y * w + x] = 1;
+      }
+    }
+    var Id = integralOf(D2);
+    var U3 = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      var ya3 = y - Rg2 < 0 ? 0 : y - Rg2, yb3 = y + Rg2 >= h ? h - 1 : y + Rg2;
+      for (x = 0; x < w; x++) {
+        if (!S.mu[y * w + x]) continue;
+        var xa3 = x - Rg2 < 0 ? 0 : x - Rg2, xb3 = x + Rg2 >= w ? w - 1 : x + Rg2;
+        var full = (yb3 - ya3 + 1) * (xb3 - xa3 + 1);
+        if (winSum(Id, xa3, ya3, xb3, yb3) >= full) U3[y * w + x] = 1;
+      }
+    }
+    // ③ 연결 성분 → 충분히 큰 것만
+    var minArea = Math.max(60, Math.round(w * h * 0.0002));
+    var lab = new Int32Array(n), stack = new Int32Array(n), nl = 0, comps = [];
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        var s0 = y * w + x;
+        if (!U3[s0] || lab[s0]) continue;
+        nl++;
+        var sp = 0; stack[sp++] = s0; lab[s0] = nl;
+        var area = 0, mnx = x, mxx = x, mny = y, mxy = y;
+        while (sp > 0) {
+          var q = stack[--sp]; area++;
+          var qy = (q / w) | 0, qx = q - qy * w;
+          if (qx < mnx) mnx = qx; if (qx > mxx) mxx = qx;
+          if (qy < mny) mny = qy; if (qy > mxy) mxy = qy;
+          for (var ny = qy > 0 ? qy - 1 : 0; ny <= (qy < h - 1 ? qy + 1 : h - 1); ny++) {
+            for (var nx = qx > 0 ? qx - 1 : 0; nx <= (qx < w - 1 ? qx + 1 : w - 1); nx++) {
+              var nq = ny * w + nx;
+              if (U3[nq] && !lab[nq]) { lab[nq] = nl; stack[sp++] = nq; }
+            }
+          }
+        }
+        if (area >= minArea) comps.push({ label: nl, area: area, mnx: mnx, mny: mny, mxx: mxx, mxy: mxy });
+      }
+    }
+    if (!comps.length) return null;
+    comps.sort(function (a, b) { return b.area - a.area; });
+    // ④ 성분마다 매끄럽게(상자 평균 0.009w) → Moore 경계 추적 → RDP 단순화 → 폴리곤
+    var polys = [], areaPx = 0;
+    var ux1 = w, uy1 = h, ux2 = 0, uy2 = 0;
+    var kSm = Math.max(3, Math.round(w * 0.009)); if ((kSm & 1) === 0) kSm++;
+    var half = kSm >> 1;
+    for (var ci = 0; ci < comps.length && ci < 4; ci++) {
+      var cp = comps[ci];
+      var bx0 = Math.max(0, cp.mnx - 2), by0 = Math.max(0, cp.mny - 2);
+      var bx1 = Math.min(w, cp.mxx + 3), by1 = Math.min(h, cp.mxy + 3);
+      var rw = bx1 - bx0, rh = by1 - by0;
+      if (rw < 8 || rh < 8) continue;
+      var loc = new Uint8Array(rw * rh);
+      for (var ly = 0; ly < rh; ly++) {
+        var fy3 = by0 + ly;
+        for (var lx = 0; lx < rw; lx++) {
+          if (lab[fy3 * w + bx0 + lx] === cp.label) loc[ly * rw + lx] = 1;
+        }
+      }
+      var LW = rw + 1, LI = new Int32Array(LW * (rh + 1));
+      for (ly = 0; ly < rh; ly++) {
+        var rs = 0;
+        for (lx = 0; lx < rw; lx++) { rs += loc[ly * rw + lx]; LI[(ly + 1) * LW + lx + 1] = LI[ly * LW + lx + 1] + rs; }
+      }
+      var sm = new Uint8Array(rw * rh);
+      for (ly = 0; ly < rh; ly++) {
+        var ya4 = ly - half < 0 ? 0 : ly - half, yb4 = ly + half >= rh ? rh - 1 : ly + half;
+        for (lx = 0; lx < rw; lx++) {
+          var xa4 = lx - half < 0 ? 0 : lx - half, xb4 = lx + half >= rw ? rw - 1 : lx + half;
+          var s4 = LI[(yb4 + 1) * LW + xb4 + 1] - LI[ya4 * LW + xb4 + 1] - LI[(yb4 + 1) * LW + xa4] + LI[ya4 * LW + xa4];
+          if (s4 * 2 >= (yb4 - ya4 + 1) * (xb4 - xa4 + 1)) sm[ly * rw + lx] = 1;
+        }
+      }
+      var sx0 = -1, sy0 = -1;
+      for (ly = 0; ly < rh && sy0 < 0; ly++) {
+        for (lx = 0; lx < rw; lx++) if (sm[ly * rw + lx]) { sx0 = lx; sy0 = ly; break; }
+      }
+      if (sx0 < 0) continue;
+      var raw = aiTraceBoundary(sm, rw, rh, sx0, sy0);
+      if (raw.length < 8) continue;
+      var simp = aiSimplifyClosed(raw, Math.max(1.6, w / 420));
+      if (simp.length < 4) continue;
+      var poly = [];
+      for (i = 0; i < simp.length; i++) poly.push([simp[i][0] + bx0, simp[i][1] + by0]);
+      polys.push(poly);
+      areaPx += aiPolyArea(poly);
+      if (bx0 < ux1) ux1 = bx0; if (by0 < uy1) uy1 = by0;
+      if (bx1 > ux2) ux2 = bx1; if (by1 > uy2) uy2 = by1;
+    }
+    if (!polys.length) return null;
+    var areaFrac = Math.min(1, areaPx / n);
+    return {
+      detected: true, label: '박리·철근노출 의심', action: '단면보수 확인',
+      badge: '박리·철근노출 의심 · 단면보수 확인', cause: 'ai',
+      redFrac: 0, peelFrac: 0, redBig: 0, texBig: 0,
+      areaFrac: areaFrac, bbox: { x1: ux1, y1: uy1, x2: ux2, y2: uy2 },
+      B: 24, Wb: Math.floor(w / 24), Hb: Math.floor(h / 24), blocks: [],
+      contour: polys, cbox: { x1: ux1, y1: uy1, x2: ux2, y2: uy2 }, carea: areaFrac,
+      ai: { boxes: S.boxes, cand: S.cand, cores: S.cores }
+    };
+  }
+
+  function applyAISurface(w, h) {
+    var sf = null;
+    try { sf = buildAISurface(w, h); } catch (e) { sf = null; }
+    var L = window.__WS_LAST_AISURF__ || {};
+    L.boxes = AI_SPALL ? AI_SPALL.boxes : 0;
+    L.cand = AI_SPALL ? AI_SPALL.cand : 0;
+    L.cores = AI_SPALL ? AI_SPALL.cores : 0;
+    L.log = AI_SPALL ? AI_SPALL.log.slice(0, 12) : [];
+    if (sf && window.__WS_SET_AI_SURFACE__ && window.__WS_SET_AI_SURFACE__(sf)) {
+      L.applied = true;
+      L.areaPct = Math.round(sf.areaFrac * 1000) / 10;
+      L.carea = Math.round(sf.areaFrac * 10000) / 10000;
+      L.cbox = sf.cbox;
+      L.nPolys = sf.contour ? sf.contour.length : 0;
+    } else {
+      L.applied = false; L.areaPct = 0;
+    }
+    window.__WS_LAST_AISURF__ = L;
+    return sf;
+  }
+
+  async function runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __jobTok, rgba) {
     const __stale = (typeof __jobTok !== "undefined" && __jobTok !== null) ? function () { return __jobTok !== (window.__WS_TOKEN__ ? window.__WS_TOKEN__() : 0); } : null;
     const sess = await getOrtSession(window.__WS_MODEL_KEY__ ? window.__WS_MODEL_KEY__() : "v1", __stale);
     if (!sess) return null;
@@ -3351,6 +3812,18 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
         const mx1 = Math.max(0, Math.floor(b.x1 / 4)), my1 = Math.max(0, Math.floor(b.y1 / 4));
         const mx2 = Math.min(159, Math.ceil(b.x2 / 4)), my2 = Math.min(159, Math.ceil(b.y2 / 4));
+        // 2026-12-30 v23: v3 고확신 마스크 → 회색 박리·파임 보강(기존 균열 점 처리와 별개로 수집)
+        if (b.conf >= AI_SPALL_CONF && aiSpallAllowed()) {
+          try {
+            collectAISpallBox(w, h, grayMap, grayS, rgba, ox1, oy1, ox2, oy2, b.conf, function (px, py) {
+              const sxx = Math.floor(((px - cx1) * r + padX) / 4), syy = Math.floor(((py - cy1) * r + padY) / 4);
+              if (sxx < mx1 || sxx > mx2 || syy < my1 || syy > my2) return false;
+              let sum = 0; const mOff = syy * 160 + sxx;
+              for (let k = 0; k < 32; k++) sum += b.coeff[k] * pData[k * 25600 + mOff];
+              return sum > 0;
+            });
+          } catch (e) { window.__WS_AISURF_ERR__ = String((e && e.message) || e); }
+        }
         const pts = [];
         let minX = w, maxX = 0, minY = h, maxY = 0;
         const step = Math.max(1, Math.round(Math.min(w, h) / 420));
@@ -3454,7 +3927,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //  · 타일 좌표(640) → 원본 px → 900 분석 좌표계(w×h)로 정확히 역변환하고,
   //    겹침 영역 중복 검출은 상자 NMS(교집합/합집합 > 0.45)로 깔끔히 병합한다.
   // ==========================================================================
-  async function runSahiTiles(orig, nw, nh, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, jobTok) {
+  async function runSahiTiles(orig, nw, nh, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, jobTok, rgba) {
     const __stale = (typeof jobTok !== "undefined" && jobTok !== null) ? function () { return jobTok !== (window.__WS_TOKEN__ ? window.__WS_TOKEN__() : 0); } : null;
     const t0 = performance.now();
     const stats = { ran: true, phase: 'start', nw: nw, nh: nh, tiles: [], rawBoxes: 0, boxes: 0, items: 0, totalPts: 0, ms: 0 };
@@ -3541,6 +4014,19 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         if (ax2 < roiX1 || ax1 > roiX2 || ay2 < roiY1 || ay1 > roiY2) continue;
         const mx1 = Math.max(0, Math.floor(b.x1 / 4)), my1 = Math.max(0, Math.floor(b.y1 / 4));
         const mx2 = Math.min(159, Math.ceil(b.x2 / 4)), my2 = Math.min(159, Math.ceil(b.y2 / 4));
+        // 2026-12-30 v23: v3 고확신 마스크 → 회색 박리·파임 보강(2단계 타일 좌표 → 분석 좌표 역변환 포함)
+        if (b.conf >= AI_SPALL_CONF && aiSpallAllowed()) {
+          try {
+            collectAISpallBox(w, h, grayMap, grayS, rgba, Math.ceil(ax1), Math.ceil(ay1), Math.floor(ax2), Math.floor(ay2), b.conf, function (px, py) {
+              const tx = (px / fx - tile.ox0) * r + padX, ty = (py / fy - tile.oy0) * r + padY;
+              const sxx = Math.floor(tx / 4), syy = Math.floor(ty / 4);
+              if (sxx < mx1 || sxx > mx2 || syy < my1 || syy > my2) return false;
+              let sum = 0; const mOff = syy * 160 + sxx;
+              for (let k = 0; k < 32; k++) sum += b.coeff[k] * pData[k * 25600 + mOff];
+              return sum > 0;
+            });
+          } catch (e) { window.__WS_AISURF_ERR__ = String((e && e.message) || e); }
+        }
         const pts = [];
         let minX = w, maxX = 0, minY = h, maxY = 0;
         const bx1 = Math.max(roiX1, Math.ceil(ax1)), bx2 = Math.min(roiX2 - 1, Math.floor(ax2));
@@ -3634,6 +4120,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
     canvas.width = w;
     canvas.height = h;
+    // 2026-12-30 v23: 사진 1장 = AI 박리·파임 수집 1회 초기화
+    aiSpallReset(w, h);
     // 2026-12-25: 새 사진을 열면 이전 사진의 자동 프레이밍·이동을 사진 가운데로 초기화한다 (배율은 loadSrc가 정한 값 유지).
     resetView();
     // 모바일 스캔 영역을 사진 가로세로 비율에 맞춘다 (위·아래 과한 빈 여백 제거, 폰 화면에 꽉 차게)
@@ -4830,11 +5318,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     let __modelMerged = false;
     try {
       const modelCracks = await Promise.race([
-        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __tok),
+        runPreciseModel(img, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __tok, data),
         new Promise(res => setTimeout(() => res(null), 45000))
       ]);
       if (__isStale()) return;
       if (tiltCheckActive && phoneFacingFloor) return;
+      // 2026-12-30 v23: v3 고확신 마스크의 회색 박리·파임 → 주황 면적 보강(휴리스틱 미검출 사진만)
+      const __aiSurf1 = applyAISurface(w, h);
       if (modelCracks && modelCracks.length > 0) {
         __modelMerged = true;
         const combined = [...cracks, ...modelCracks];
@@ -4856,6 +5346,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           maxY: gMaxY,
           span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
         }], "3,034장 학습모델 통합", combined);
+      } else if (__aiSurf1) {
+        // 균열 모델 결과는 없지만 AI 박리·파임 면이 새로 잡힌 사진 — 기존 로컬 결과를 다시 그려 주황 오버레이를 얹는다
+        ctx.drawImage(img, 0, 0, w, h);
+        renderCracks(mergedCracks, undefined, cracks);
       }
     } catch (e) {}
     if (__isStale()) return;
@@ -4879,9 +5373,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         else if (!oimg || !onw || !onh || Math.max(onw, onh) <= 1100) __sahiLog.reason = 'small';
         else {
           __sahiLog.ran = true;
-          const __sahiCracks = await runSahiTiles(oimg, onw, onh, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __tok);
+          const __sahiCracks = await runSahiTiles(oimg, onw, onh, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __tok, data);
           if (__isStale()) return;
           if (tiltCheckActive && phoneFacingFloor) return;
+          const __aiSurf2 = applyAISurface(w, h);
           if (__sahiCracks && __sahiCracks.length > 0) {
             __sahiMerged = true;
             const combined = [...cracks, ...__sahiCracks];
@@ -4903,6 +5398,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
               maxY: gMaxY,
               span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
             }], "원본 타일 정밀 분석", combined);
+          } else if (__aiSurf2) {
+            ctx.drawImage(img, 0, 0, w, h);
+            renderCracks(mergedCracks, undefined, cracks);
           }
         }
       } catch (e) { __sahiLog.err = String((e && e.message) || e); }
@@ -6175,6 +6673,12 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   var cur = null;      // { w, h, rgb, seq, meta }  ← 900px 분석 프레임
   window.__WS_ORIG_SRC__ = function () { return photoImg; };   // v20: 2단계 SAHI 가 축소 전 원본 비트맵을 직접 잘라 쓴다
   window.__WS_SURFACE_FLAG__ = function () { return !!(curRes && curRes.surface && curRes.surface.detected); };
+  // 2026-12-30 v23: 엔진(별도 스크립트 IIFE)이 만든 AI 박리·파임 surface 를 curRes 에 붙인다
+  window.__WS_SET_AI_SURFACE__ = function (sf) {
+    if (!curRes || !sf) return false;
+    curRes.surface = sf;
+    return true;
+  };
   var curRes = null;   // 자동 전처리·진단·게이트 결과
   var photoImg = null; // 원본 HTMLImageElement (라이브 엔진 타일 스캔은 원본 해상도에서 읽는다)
   var procCanvas = null;
@@ -6879,7 +7383,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var sf = curRes && curRes.surface;
     if (!s.running && sf) {
       if (sf.detected) {
-        var causeTxt = sf.cause === 'red+peel' ? '붉은 녹·방청색 + 거친 박리면' : (sf.cause === 'red' ? '붉은 녹·방청색' : '거친 박리면');
+        var causeTxt = sf.cause === 'red+peel' ? '붉은 녹·방청색 + 거친 박리면' : (sf.cause === 'red' ? '붉은 녹·방청색' : (sf.cause === 'ai' ? 'AI 박리·파임 면' : '거친 박리면'));
         var dArea = surfaceDims(sf);
         parts.push('박리·철근(면) 의심(면적 ' + Math.round(((dArea ? dArea.areaFrac : sf.areaFrac) || 0) * 100) + '% · ' + causeTxt + ')');
       } else parts.push('박리·철근(면) 의심 없음');
@@ -8775,7 +9279,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v22';
+  var SW_VERSION = '20261230-v23';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
