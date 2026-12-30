@@ -201,7 +201,7 @@
 
   .install-bar {
     margin-top: 10px; padding: 8px 10px 8px 12px; border-radius: 14px; background: #0b1a32; color: #FFFFFF;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
   }
   .install-btn {
     appearance: none; -webkit-appearance: none; border: 0; flex: 1 1 auto; min-width: 0; text-align: left;
@@ -210,7 +210,7 @@
   }
   .install-btn:disabled { opacity: 1; cursor: default; }
   .install-btn .ins-sub { display: block; font-size: 11.5px; font-weight: 500; color: rgb(255 255 255 / .74); margin-top: 1px; letter-spacing: 0; }
-  .install-badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #0b1a32; background: #7dd3fc; border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+  .install-badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #0b1a32; background: #7dd3fc; border-radius: 999px; padding: 5px 9px; white-space: nowrap; cursor: pointer; }
   .install-bar.done { background: var(--ok-bg); color: var(--ok); }
   .install-bar.done .install-btn { color: var(--ok); }
   .install-bar.done .install-btn .ins-sub { color: var(--ok); }
@@ -244,7 +244,7 @@
   .shutter:disabled { opacity: .45; }
 
   .guide-sheet {
-    position: fixed; inset: 0; z-index: 1100; background: rgb(0 0 0 / .58);
+    position: fixed; inset: 0; z-index: 10050; /* v18: 게이트(9999) 위에서 열리도록 */ background: rgb(0 0 0 / .58);
     display: flex; align-items: flex-end; justify-content: center;
   }
   .guide-box {
@@ -972,6 +972,28 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   background: #2563eb; border: 1px solid #3b82f6; color: #fff; font-size: 14px; font-weight: 800;
   text-decoration: none; white-space: nowrap;
 }
+
+/* ---------- 2026-12-30 v18: 게이트(번호 입력) 첫 화면 하단 — 바탕화면 설치 · 사용 문의 바로가기 ---------- */
+.gate-help { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 2px 0 10px; }
+.gate-help .gh-btn {
+  appearance: none; -webkit-appearance: none; display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 54px; padding: 8px 12px; border-radius: 14px; box-sizing: border-box;
+  font-family: inherit; text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.gate-help .gh-btn:active { transform: scale(.985); }
+.gate-help .gh-btn .gh-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gate-help .gh-install { background: #13294a; border: 1px solid #3b82f6; color: #fff; }
+.gate-help .gh-install b { font-size: clamp(15px, 4.2vw, 16px); font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; white-space: nowrap; }
+.gate-help .gh-install small { font-size: 11px; font-weight: 600; color: #93c5fd; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gate-help .gh-badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #0b1a32; background: #7dd3fc; border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+.gate-help .gh-install.done { background: rgba(34, 197, 94, .14); border-color: #22c55e; color: #86efac; }
+.gate-help .gh-install.done small { color: #86efac; }
+.gate-help .gh-install.done .gh-badge { background: #22c55e; color: #052e16; }
+.gate-help .gh-install:disabled { opacity: 1; cursor: default; }
+.gate-help .gh-call { background: #2563eb; border: 1px solid #3b82f6; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, .28); }
+.gate-help .gh-call .gh-lbl { font-size: 12px; font-weight: 800; color: #dbeafe; line-height: 1.25; white-space: nowrap; }
+.gate-help .gh-call .gh-num { font-size: clamp(13.5px, 4vw, 15px); font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; word-break: keep-all; }
 
 /* 저장 바텀시트 — 동·층 원터치 칩 */
 .sv-quick { display: flex; flex-wrap: wrap; gap: 5px; margin: -4px 0 2px 94px; }
@@ -4628,6 +4650,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   function handleFile(f, fromCamera) {
     if (!f) return;
     tiltCheckActive = !!fromCamera;
+    floorNoticeEnabled = !!fromCamera;
     updateFloorNotice();
     if (fromCamera && phoneFacingFloor) {
       showToast("바닥이 아닌 콘크리트 벽면을 비춰 주세요");
@@ -4663,12 +4686,14 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
   document.getElementById("btnCam").addEventListener("click", () => {
     tiltCheckActive = true;
+    floorNoticeEnabled = true;
     updateFloorNotice();
     if (window.__WS_CAM_OPEN__) window.__WS_CAM_OPEN__();
     else document.getElementById("camInput").click();
   });
   document.getElementById("btnFile").addEventListener("click", () => {
     tiltCheckActive = false;
+    floorNoticeEnabled = false;
     updateFloorNotice();
     document.getElementById("fileInput").click();
   });
@@ -4689,19 +4714,32 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //    별도 권한 요청 팝업은 띄우지 않는다 (팝업 없이 deviceorientation 이벤트가 오는 환경에서만 동작).
   let phoneFacingFloor = false;
   let tiltCheckActive = true;
+  let floorNoticeEnabled = true;   // 2026-12-30 v18: 첫 화면·샘플에서도 바닥 안내 표시(갤러리 사진 불러오기만 끔)
   const floorNoticeEl = document.getElementById("floorNotice");
   function updateFloorNotice() {
-    floorNoticeEl.style.display = (tiltCheckActive && phoneFacingFloor) ? "flex" : "none";
+    floorNoticeEl.style.display = (floorNoticeEnabled && phoneFacingFloor) ? "flex" : "none";
   }
-  window.addEventListener("deviceorientation", e => {
+  // 2026-12-30 v18: 바닥 향함 판정 보강
+  //  · 안드로이드 크롬·삼성 인터넷에서 deviceorientation 이 안 오고 deviceorientationabsolute 만 오는 기기 대응
+  //  · beta 35~45°(바닥을 비스듬히 내려다보는 자세)까지 포함: |beta| <= 48 · 화면이 아래로 누운 140° 이상도 바닥/천장 자세
+  function isFloorPose(b, g) {
+    return Math.abs(g) <= 35 && (Math.abs(b) <= 48 || Math.abs(b) >= 140);
+  }
+  let floorAbsAt = 0;
+  function onFloorOrient(e, isAbs) {
     if (!e || typeof e.beta !== "number" || !isFinite(e.beta)) return;
+    const now = Date.now();
+    if (isAbs) floorAbsAt = now;
+    else if (now - floorAbsAt < 1500) return;   // 절대 방향 이벤트가 살아 있으면 상대 이벤트는 무시
     const b = e.beta;
     const g = (typeof e.gamma === "number" && isFinite(e.gamma)) ? e.gamma : 0;
-    const down = Math.abs(g) <= 35 && (Math.abs(b) <= 35 || Math.abs(b) >= 145);
+    const down = isFloorPose(b, g);
     if (down === phoneFacingFloor) return;
     phoneFacingFloor = down;
     updateFloorNotice();
-  });
+  }
+  window.addEventListener("deviceorientation", e => onFloorOrient(e, false));
+  window.addEventListener("deviceorientationabsolute", e => onFloorOrient(e, true));
 
   // 사진 영역 전용 핀치 줌·드래그 이동
   const canvasWrap = document.getElementById("canvasWrap");
@@ -4934,8 +4972,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     showToast: (m) => showToast(m),
     setKpiNote: (m) => setKpiNote(m),
     setKMax: (t) => { document.getElementById("kMax").textContent = t; },
-    setTiltCheck: (on) => { tiltCheckActive = !!on; updateFloorNotice(); },
+    setTiltCheck: (on, keepFloorNotice) => { tiltCheckActive = !!on; floorNoticeEnabled = (!!on || !!keepFloorNotice); updateFloorNotice(); },
     isBlockedByFloor: () => tiltCheckActive && phoneFacingFloor,
+    isFloorNoticeShown: () => floorNoticeEl.style.display === "flex",
     // 2026-12-30 v16: 내장 샘플 캐시 복원 때 첫 분석과 같은 프레이밍(중심·배율)을 되살리기 위한 조회/복원
     getViewState: () => ({ z: zScale, cx: viewCx, cy: viewCy, fx: frameCx, fy: frameCy }),
     setViewState: (st) => {
@@ -5810,6 +5849,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //    갤러리·샘플은 cameraAngleDeg = null → 절대 억지 보정하지 않는다. 기준자 보정(cm/px)을 사용자가 직접 하면 그 값이 우선한다.
   var ANGLE_MIN = 5, ANGLE_MAX = 45, ANGLE_CAP = 1.42;
   var orient = { has: false, beta: null, gamma: null, pitch: 0, roll: 0, theta: 0, at: 0, perm: '' };
+  var orientAbsAt = 0;   // 2026-12-30 v18: deviceorientationabsolute 수신 시각 — 살아 있으면 상대 deviceorientation 은 무시
   var orientHudRaf = 0;
   var lastSave = null;   // QA·검수용: 마지막 저장 PNG 문구(워터마크·헤더·부제)
   function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -5821,18 +5861,23 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     if (!isFinite(th)) th = 0;
     return { pitch: p, roll: r, theta: Math.min(60, Math.max(0, th)) };
   }
-  function onDeviceOrientation(e) {
+  function onDeviceOrientation(e, isAbs) {
     if (!e || typeof e.beta !== 'number' || !isFinite(e.beta)) return;
+    var now = Date.now();
+    if (isAbs) orientAbsAt = now;
+    else if (now - orientAbsAt < 1500) return;   // v18: 절대 방향(deviceorientationabsolute)이 살아 있으면 상대 이벤트는 무시
     var g = (typeof e.gamma === 'number' && isFinite(e.gamma)) ? e.gamma : 0;
     var a = orientAngles(e.beta, g);
     orient.has = true; orient.beta = e.beta; orient.gamma = g;
-    orient.pitch = a.pitch; orient.roll = a.roll; orient.theta = a.theta; orient.at = Date.now();
+    orient.pitch = a.pitch; orient.roll = a.roll; orient.theta = a.theta; orient.at = now;
     if (orientHudRaf) return;
     if (typeof requestAnimationFrame === 'function') {
       orientHudRaf = requestAnimationFrame(function () { orientHudRaf = 0; updateAngleHud(); });
     } else updateAngleHud();
   }
-  window.addEventListener('deviceorientation', onDeviceOrientation);
+  // 2026-12-30 v18: 안드로이드 크롬·삼성 인터넷은 deviceorientationabsolute 로만 오는 기기가 있다 — 둘 다 받는다
+  window.addEventListener('deviceorientation', function (e) { onDeviceOrientation(e, false); });
+  window.addEventListener('deviceorientationabsolute', function (e) { onDeviceOrientation(e, true); });
   // iOS 13+ 는 사용자 제스처 안에서만 requestPermission 가능 — 카메라 버튼(openCamera)에서 조용히 시도, 실패해도 무팝업 폴백
   function requestOrientationPermission() {
     try {
@@ -5905,9 +5950,16 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     var mainHud = $('angleHudMain');
     var deg = state.cameraAngleDeg;
-    if (!camOpen && cur && state.fromCamera && deg != null && isFinite(deg)) {
+    var floorShown = !!(window.__WS_SCAN__ && window.__WS_SCAN__.isFloorNoticeShown && window.__WS_SCAN__.isFloorNoticeShown());
+    if (camOpen) {
+      setAngleHud(mainHud, '', '', '');
+    } else if (cur && state.fromCamera && deg != null && isFinite(deg)) {
       var b2 = angleBadge(deg, state.cameraAnglePitch, state.cameraAngleRoll, true);
       setAngleHud(mainHud, b2.txt, b2.cls, '');
+    } else if (orient.has && !floorShown) {
+      // 2026-12-30 v18: 로그인 직후 첫 화면·샘플에서도 폰 실시간 각도 알약을 보여 준다
+      var b3 = angleBadge(orient.theta, orient.pitch, orient.roll, false);
+      setAngleHud(mainHud, b3.txt, b3.cls, '');
     } else setAngleHud(mainHud, '', '', '');
   }
 
@@ -6852,7 +6904,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var seq = ++loadSeq;
     img.onload = function () {
       if (seq !== loadSeq) return;
-      if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(false);
+      if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(false, true);   // v18: 샘플·첫 화면에서도 바닥 안내는 유지
       setPhoto(img, { kind: 'sample', key: key, num: m.num, name: m.name }, { autoZoom2x: false, fromCamera: false });
     };
     img.onerror = function () { $('srcLine').textContent = '샘플을 열지 못했습니다.'; };
@@ -7833,7 +7885,37 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   }
+  // 2026-12-30 v18: 게이트(번호 입력) 화면 하단의 「📲 바탕화면에 깔기」 버튼도 더보기 시트와 같은 상태로 맞춘다
+  function renderGateInstall() {
+    var btn = $('gateInstallBtn'), main = $('gateInstallMain'), sub = $('gateInstallSub'), badge = $('gateInstallBadge');
+    if (!btn || !main || !sub || !badge) return;
+    btn.classList.remove('done');
+    btn.disabled = false;
+    if (isStandalone()) {
+      btn.classList.add('done'); btn.disabled = true;
+      main.textContent = '✅ 바탕화면 앱으로 실행 중';
+      sub.textContent = '바탕화면 아이콘으로 열었어요';
+      badge.textContent = '설치됨';
+      return;
+    }
+    if (justInstalled) {
+      btn.classList.add('done');
+      main.textContent = '✅ 바탕화면에 추가했어요';
+      sub.textContent = '바탕화면의 외벽스캔 v2 아이콘을 눌러 여세요';
+      badge.textContent = '완료';
+      return;
+    }
+    main.textContent = '📲 바탕화면에 깔기';
+    if (deferredPrompt) {
+      sub.textContent = '한 번 누르면 설치 창이 떠요';
+      badge.textContent = '원터치';
+    } else {
+      sub.textContent = "크롬 오른쪽 위 ⋮ → '홈 화면에 추가'";
+      badge.textContent = '설치';
+    }
+  }
   function renderInstallBar() {
+    renderGateInstall();
     var bar = $('installBar'), btn = $('btnInstall'), sub = $('installSub'), badge = $('installBadge');
     if (!bar || !btn) return;
     if (isStandalone()) {
@@ -7861,20 +7943,27 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       badge.textContent = '설치';
     }
   }
+  function openInstallGuide() {
+    var gs = $('guideSheet');
+    if (gs) gs.hidden = false;
+  }
   function onInstallClick() {
     if (deferredPrompt) {
       var p = deferredPrompt;
       deferredPrompt = null;
-      try { p.prompt(); } catch (e) {}
+      var prompted = false;
+      try { p.prompt(); prompted = true; } catch (e) { prompted = false; }
+      if (!prompted) { renderInstallBar(); openInstallGuide(); return; }   // 2026-12-30 v18: 설치 프롬프트 실패 시 즉시 안내 시트 폴백
+      renderInstallBar();
       if (p.userChoice && p.userChoice.then) {
         p.userChoice.then(function (c) {
           if (c && c.outcome === 'accepted') { justInstalled = true; renderInstallBar(); }
           else renderInstallBar();
-        });
+        }).catch(function () { renderInstallBar(); openInstallGuide(); });
       } else renderInstallBar();
       return;
     }
-    $('guideSheet').hidden = false;
+    openInstallGuide();
   }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
@@ -7894,7 +7983,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v17';
+  var SW_VERSION = '20261230-v18';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -8917,7 +9006,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     gateOwnerDel();
   }
   function gateShow() { var g = $('scanGate'); if (g) g.hidden = false; }
-  function gateHide() { var g = $('scanGate'); if (g) g.hidden = true; }
+  function gateHide() { var g = $('scanGate'); if (g) g.hidden = true; try { updateAngleHud(); } catch (e) {} }
   function gateCard(html) { var c = $('gateCard'); if (c) c.innerHTML = html; }
   var GATE_BRAND = '<div class="brandline"><span class="mark">SHIN HAN</span><span class="co">신한건설산업주식회사</span></div>';
   function gateChecking() {
@@ -9004,8 +9093,14 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       + '<button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>'
       + '<button type="button" data-k="del" aria-label="지우기">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">열기</button>'
       + '</div><div class="gate-msg' + (info ? ' info' : '') + '" id="gateMsg" role="status"></div>'
+      + '<div class="gate-help" id="gateHelp">'
+      + '<button type="button" class="gh-btn gh-install" id="gateInstallBtn"><span class="gh-txt"><b id="gateInstallMain">📲 바탕화면에 깔기</b><small id="gateInstallSub">크롬 오른쪽 위 ⋮ → &#39;홈 화면에 추가&#39;</small></span><span class="gh-badge" id="gateInstallBadge">설치</span></button>'
+      + '<a class="gh-btn gh-call" href="tel:01054382617"><span class="gh-txt"><span class="gh-lbl">사용 문의 · 기기 변경</span><b class="gh-num">📞 천성진 관리이사 · 010-5438-2617</b></span></a>'
+      + '</div>'
       + '<div class="gate-foot">처음 연 기기에 등록 · 승인된 번호당 1대(관리자 번호는 2대)<br>신한건설산업주식회사</div>');
     var pw = $('gatePw'), msgEl = $('gateMsg'), keys = $('gateKeys');
+    if ($('gateInstallBtn')) $('gateInstallBtn').addEventListener('click', onInstallClick);
+    renderGateInstall();
     var digits = '', busy = false;
     if (msg) { msgEl.textContent = msg; if (info) msgEl.className = 'gate-msg info'; }
     // 2026-12-29 v11: 010 포함 전체 11자리 · 뒤 8자리 모두 받는다. (11자리면 앞 010 을 떼고 해시)
@@ -9277,6 +9372,11 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     $('camVideo').addEventListener('playing', onCamReady);
     $('btnCamFallback').addEventListener('click', function () { $('camInput').click(); });
     $('btnInstall').addEventListener('click', onInstallClick);
+    // 2026-12-30 v18: 「설치」 알약(installBadge)은 버튼 바깥 span 이라 눌러도 반응하지 않던 버그 — install-bar 전체를 클릭 영역으로
+    if ($('installBar')) $('installBar').addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#btnInstall')) return;   // 버튼 본체는 btnInstall 핸들러가 처리(중복 방지)
+      onInstallClick();
+    });
     $('guideClose').addEventListener('click', function () { $('guideSheet').hidden = true; });
     $('guideSheet').addEventListener('click', function (e) { if (e.target === $('guideSheet')) $('guideSheet').hidden = true; });
     document.addEventListener('visibilitychange', function () { if (document.hidden && !$('camSheet').hidden) closeCamera(); });
