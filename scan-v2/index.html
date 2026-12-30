@@ -2499,7 +2499,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
  * 신한 외벽스캔 PRO · v2 시험판 — 라이브 /scan/ 엔진 전체 이식 (gen_engine_v2.py)
  * ----------------------------------------------------------------------------
  * 원본: downloads/gh-shinhan/scan/index.html 의 <script> IIFE 그대로 (1글자도 안 바꿈)
- *   · 0.3mm 기준 · 벽면 70% 게이트 · 저대비 균열 보강 · 끊긴 균열선 연결 ·
+ *   · 3.0mm 이상 기준(v20 확정 · 이전 0.3mm) · 벽면 70% 게이트 · 저대비 균열 보강 · 끊긴 균열선 연결 ·
  *     모서리/창틀/잔점 제외 · 라벨 겹침 방지·강조원 · 3×3/4배 타일 스캔 · v1 모델 ·
  *     최대 폭(mm) 측정 · 줌/핀치/드래그 · 보고서 인쇄 · 폰 기울기(바닥) 안내
  * v2 시험판에서만 덧붙인 연결점:
@@ -3025,11 +3025,11 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     return exclude;
   }
 
-  // 희미한 잔균열·미세 노이즈 조각과 0.3mm 미만 잔실금을 걸러내는 기준 (2026-12-21)
+  // 희미한 잔균열·미세 노이즈 조각과 3.0mm(v20 형님 확정, 이전 0.3mm) 미만 미세 균열을 걸러내는 기준 (2026-12-21 → 2026-12-30)
   const FRAG_CON_MEAN = 32;     // 조각 평균 명암 대비(31x31 주변 벽면 평균 - 픽셀 밝기) 최소값
   const FRAG_CON_STRONG = 24;   // '뚜렷한 점' 기준 대비
   const FRAG_STRONG_FRAC = 0.35; // 뚜렷한 점 비율 최소값
-  const MIN_WIDTH_MM = 0.3;     // 최대 폭이 0.3mm 미만이면 결과에서 제외
+  const MIN_WIDTH_MM = 3.0;     // v20(2026-12-30, 형님 확정): 최대 폭이 3.0mm 미만인 미세 균열은 표시하지 않는다(큰 균열·누수 위험 위주)
   const MIN_LEN_MM = 60;        // 통합 균열 길이(대각선 기준) 최소값
   const DARK_PIXEL_MAX = 120;   // 실제 어두운 균열 픽셀 기준 밝기
   const DARK_CON_MIN = 40;      // 실제 어두운 균열 픽셀의 평균 대비 최소값
@@ -3418,6 +3418,178 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       await runCrop(roiX1 + Math.floor(rw * 0.4), roiY1 + Math.floor(rh * 0.4), Math.ceil(rw * 0.6), Math.ceil(rh * 0.6));
     }
     return items;
+  }
+
+  // ==========================================================================
+  // 2026-12-30 v20: 2단계 — 축소 전 '원본 해상도' 2×2 겹침 타일 SAHI 재분석
+  //  · 1단계(빠른 전체 스캔)에서 아무것도 못 잡았을 때만 analyzeImage 가 부른다.
+  //  · 원본 비트맵(orig, nw×nh)을 58%×58% 타일 4장(가로·세로 겹침 16%)으로 직접 잘라
+  //    640×640 입력으로 만들어 같은 ep38 모델(scan-worker.js)로 추론한다.
+  //  · 타일 좌표(640) → 원본 px → 900 분석 좌표계(w×h)로 정확히 역변환하고,
+  //    겹침 영역 중복 검출은 상자 NMS(교집합/합집합 > 0.45)로 깔끔히 병합한다.
+  // ==========================================================================
+  async function runSahiTiles(orig, nw, nh, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, jobTok) {
+    const __stale = (typeof jobTok !== "undefined" && jobTok !== null) ? function () { return jobTok !== (window.__WS_TOKEN__ ? window.__WS_TOKEN__() : 0); } : null;
+    const t0 = performance.now();
+    const stats = { ran: true, phase: 'start', nw: nw, nh: nh, tiles: [], rawBoxes: 0, boxes: 0, items: 0, totalPts: 0, ms: 0 };
+    window.__WS_LAST_SAHI__ = stats;
+    const __hook = function (info) { try { if (window.__WS_HOOK__ && window.__WS_HOOK__.onStage2) window.__WS_HOOK__.onStage2(info); } catch (e) {} };
+    __hook({ phase: 'start', total: 4 });
+    let sess = null;
+    try { sess = await window.__WS_INFER__.session({ isStale: __stale || null, channel: 'stage2' }); } catch (e) { sess = null; }
+    if (!sess) { stats.phase = 'no_session'; stats.ms = Math.round(performance.now() - t0); return null; }
+    if (__stale && __stale()) return null;
+
+    const S = 640;
+    const TF = 0.58, STEP = 0.42;          // 타일 58% · 겹침 16% (0.42 + 0.58 = 1.0)
+    const fx = w / nw, fy = h / nh;         // 원본 px → 분석(900px) px
+    const smStep = Math.max(1, Math.round(Math.min(w, h) / 420));   // v1 과 같은 표본 간격
+    const tiles = [];
+    for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
+      const ox0 = Math.round(tx * STEP * nw), oy0 = Math.round(ty * STEP * nh);
+      const tw = Math.min(nw - ox0, Math.round(TF * nw)), th = Math.min(nh - oy0, Math.round(TF * nh));
+      if (tw >= 40 && th >= 40) tiles.push({ ox0: ox0, oy0: oy0, tw: tw, th: th });
+    }
+    stats.tileCount = tiles.length;
+    const tmp = document.createElement('canvas'); tmp.width = S; tmp.height = S;
+    const tctx = tmp.getContext('2d', { willReadFrequently: true });
+    const rawItems = [];
+    let tidx = 0;
+    for (const tile of tiles) {
+      tidx++;
+      if (__stale && __stale()) return null;
+      __hook({ phase: 'tile', step: tidx, total: tiles.length });
+      const r = Math.min(S / tile.tw, S / tile.th);
+      const dw = Math.round(tile.tw * r), dh = Math.round(tile.th * r);
+      const padX = Math.floor((S - dw) / 2), padY = Math.floor((S - dh) / 2);
+      tctx.fillStyle = '#727272'; tctx.fillRect(0, 0, S, S);
+      tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+      tctx.drawImage(orig, tile.ox0, tile.oy0, tile.tw, tile.th, padX, padY, dw, dh);
+      const px = tctx.getImageData(0, 0, S, S).data;
+      const area = S * S;
+      const input = new Float32Array(3 * area);
+      for (let i = 0; i < area; i++) {
+        input[i] = px[i * 4] / 255;
+        input[area + i] = px[i * 4 + 1] / 255;
+        input[2 * area + i] = px[i * 4 + 2] / 255;
+      }
+      let out = null;
+      try { out = await sess.run({ images: { data: input } }); } catch (e) { stats.err = String((e && e.message) || e); continue; }
+      if (__stale && __stale()) return null;
+      if (!out || !out.output0 || !out.output1) continue;
+      const dData = out.output0.data, pData = out.output1.data;
+      const numBoxes = out.output0.dims[2];
+      const raw = [];
+      for (let i = 0; i < numBoxes; i++) {
+        const conf = dData[4 * numBoxes + i];
+        if (conf < 0.35) continue;
+        const cx = dData[i], cy = dData[numBoxes + i], bw = dData[2 * numBoxes + i], bh = dData[3 * numBoxes + i];
+        const x1 = cx - bw / 2, y1 = cy - bh / 2, x2 = cx + bw / 2, y2 = cy + bh / 2;
+        const coeff = new Float32Array(32);
+        for (let k = 0; k < 32; k++) coeff[k] = dData[(5 + k) * numBoxes + i];
+        raw.push({ x1: x1, y1: y1, x2: x2, y2: y2, conf: conf, coeff: coeff });
+      }
+      stats.rawBoxes += raw.length;
+      raw.sort((a, b) => b.conf - a.conf);
+      const kept = [];
+      for (const b of raw) {
+        let overlap = false;
+        for (const k of kept) {
+          const ix1 = Math.max(b.x1, k.x1), iy1 = Math.max(b.y1, k.y1), ix2 = Math.min(b.x2, k.x2), iy2 = Math.min(b.y2, k.y2);
+          const inter = Math.max(0, ix2 - ix1) * Math.max(0, iy2 - iy1);
+          const union = (b.x2 - b.x1) * (b.y2 - b.y1) + (k.x2 - k.x1) * (k.y2 - k.y1) - inter;
+          if (inter / (union || 1) > 0.45) { overlap = true; break; }
+        }
+        if (!overlap) kept.push(b);
+        if (kept.length >= 16) break;
+      }
+      stats.boxes += kept.length;
+      stats.tiles.push({ tile: tidx, ox0: tile.ox0, oy0: tile.oy0, tw: tile.tw, th: tile.th, raw: raw.length, kept: kept.length, conf: kept.map(b => Math.round(b.conf * 100) / 100) });
+
+      for (const b of kept) {
+        await __yieldUI();
+        if (__stale && __stale()) return null;
+        // 640 타일 좌표 ↔ 분석(900) 좌표 변환: analysis = (ox0 + (t - pad)/r) * f
+        const ax1 = (tile.ox0 + (b.x1 - padX) / r) * fx, ay1 = (tile.oy0 + (b.y1 - padY) / r) * fy;
+        const ax2 = (tile.ox0 + (b.x2 - padX) / r) * fx, ay2 = (tile.oy0 + (b.y2 - padY) / r) * fy;
+        if (ax2 < roiX1 || ax1 > roiX2 || ay2 < roiY1 || ay1 > roiY2) continue;
+        const mx1 = Math.max(0, Math.floor(b.x1 / 4)), my1 = Math.max(0, Math.floor(b.y1 / 4));
+        const mx2 = Math.min(159, Math.ceil(b.x2 / 4)), my2 = Math.min(159, Math.ceil(b.y2 / 4));
+        const pts = [];
+        let minX = w, maxX = 0, minY = h, maxY = 0;
+        const bx1 = Math.max(roiX1, Math.ceil(ax1)), bx2 = Math.min(roiX2 - 1, Math.floor(ax2));
+        const by1 = Math.max(roiY1, Math.ceil(ay1)), by2 = Math.min(roiY2 - 1, Math.floor(ay2));
+        for (let py = by1; py <= by2; py += smStep) {
+          const sy = Math.floor((((py / fy) - tile.oy0) * r + padY) / 4);
+          if (sy < my1 || sy > my2) continue;
+          for (let px0 = bx1; px0 <= bx2; px0 += smStep) {
+            const sx = Math.floor((((px0 / fx) - tile.ox0) * r + padX) / 4);
+            if (sx < mx1 || sx > mx2) continue;
+            let sum = 0;
+            const mOff = sy * 160 + sx;
+            for (let k = 0; k < 32; k++) sum += b.coeff[k] * pData[k * 25600 + mOff];
+            if (sum > 0) {
+              const gIdx = py * w + px0;
+              if (!isConcrete[gIdx]) continue;
+              if (excludeMask && excludeMask[gIdx]) continue;
+              const cVal = grayMap[gIdx];
+              let bgOk = false;
+              for (const rad of [5, 10, 18, 30]) {
+                const lVal = grayMap[py * w + Math.max(0, px0 - rad)];
+                const rVal = grayMap[py * w + Math.min(w - 1, px0 + rad)];
+                const tVal = grayMap[Math.max(0, py - rad) * w + px0];
+                const bVal = grayMap[Math.min(h - 1, py + rad) * w + px0];
+                const bgAvg = (lVal + rVal + tVal + bVal) >> 2;
+                if (bgAvg - cVal >= 12) { bgOk = true; break; }
+              }
+              if (!bgOk) continue;
+              pts.push([px0, py]);
+              if (px0 < minX) minX = px0; if (px0 > maxX) maxX = px0;
+              if (py < minY) minY = py; if (py > maxY) maxY = py;
+            }
+          }
+        }
+        if (pts.length >= 16) {
+          const concreteHits = pts.filter(([px, py]) => isConcrete[py * w + px]).length;
+          if (concreteHits / pts.length < 0.65) continue;
+          const span = Math.hypot(maxX - minX + 1, maxY - minY + 1);
+          if (span < 28) continue;
+          for (const cluster of splitPointClusters(pts)) {
+            if (cluster.length < 16) continue;
+            let cMinX = w, cMinY = h, cMaxX = 0, cMaxY = 0;
+            for (const [px, py] of cluster) {
+              if (px < cMinX) cMinX = px; if (px > cMaxX) cMaxX = px;
+              if (py < cMinY) cMinY = py; if (py > cMaxY) cMaxY = py;
+            }
+            const cSpan = Math.hypot(cMaxX - cMinX + 1, cMaxY - cMinY + 1);
+            if (cSpan < 28) continue;
+            if (!isClearFragment(cluster, grayMap, grayS, w, h)) continue;
+            if (valleyFracOf(cluster, valleyMask, w) < VALLEY_FRAC_MIN) continue;
+            rawItems.push({ pts: cluster, minX: cMinX, minY: cMinY, maxX: cMaxX, maxY: cMaxY, span: cSpan, conf: b.conf });
+          }
+        }
+      }
+    }
+    // 겹침 타일(16% 겹침)에서 같은 균열이 두 번 잡힌 것은 상자 NMS 로 하나만 남긴다
+    rawItems.sort((a, b) => (b.conf || 0) - (a.conf || 0));
+    const merged = [];
+    for (const it of rawItems) {
+      let dup = false;
+      for (const k of merged) {
+        const ix1 = Math.max(it.minX, k.minX), iy1 = Math.max(it.minY, k.minY), ix2 = Math.min(it.maxX, k.maxX), iy2 = Math.min(it.maxY, k.maxY);
+        const inter = Math.max(0, ix2 - ix1) * Math.max(0, iy2 - iy1);
+        const union = (it.maxX - it.minX + 1) * (it.maxY - it.minY + 1) + (k.maxX - k.minX + 1) * (k.maxY - k.minY + 1) - inter;
+        if (inter / (union || 1) > 0.45) { dup = true; break; }
+      }
+      if (!dup) merged.push(it);
+    }
+    stats.items = merged.length;
+    stats.totalPts = merged.reduce((s, x) => s + x.pts.length, 0);
+    stats.ms = Math.round(performance.now() - t0);
+    stats.phase = 'done';
+    window.__WS_LAST_SAHI__ = stats;
+    __hook({ phase: 'done', total: tiles.length, items: merged.length, boxes: stats.boxes, ms: stats.ms });
+    return merged;
   }
 
   async function analyzeImage(img, autoZoom2x = false) {
@@ -4204,6 +4376,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     window.__wsDrawCrackLabel = __wsDrawCrackLabel;
 
+    let __renderAccepted = false;
     function renderCracks(rawList, tag, bridgeFrags) {
       rawList.sort((a, b) => b.span - a.span);
       const topCracks = rawList.slice(0, 5);
@@ -4231,7 +4404,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       const widest = allPts.length ? measureWidest(allPts, widthDark, w, h) : null;
       const widthRaw = widest ? widest.t * 500 / w : 0;
 
-      // 최종 검증: 최대 폭 0.3mm 이상 + 일정 길이 + 뚜렷한 명암 대비(실제 어두운 균열 픽셀 포함).
+      // 최종 검증: 최대 폭 3.0mm 이상 + 일정 길이 + 뚜렷한 명암 대비(실제 어두운 균열 픽셀 포함).
       // 하나라도 못 넘으면 잔실금·희미한 노이즈로 보고 0.0mm 처리(빨간 선·라벨 미표시).
       let conSum = 0, strongCnt = 0, darkCnt = 0, darkConSum = 0;
       let farSum = 0, farStrongCnt = 0, d120Cnt = 0, farDarkConSum = 0;
@@ -4288,6 +4461,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         farConMean >= FAR_CON_MEAN && farStrongFrac >= FAR_STRONG_FRAC && d120Frac >= LOWCON_DARK_FRAC && farDarkCon >= LOWCON_DARK_CON &&
         lineCov >= LOWCON_LINE_COV;
       const accepted = nearAccepted || farAccepted;
+      __renderAccepted = accepted;
       const finalWidest = nearAccepted ? widest : (farAccepted ? widestFar : null);
       const widthMm = +((farAccepted ? widthRawFar : widthRaw).toFixed(1));
 
@@ -4569,6 +4743,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
     await __yieldUI(); if (__isStale()) return;
     renderCracks(mergedCracks, undefined, cracks);
+    const __localAccepted = __renderAccepted;
     if (autoZoom2x) setZoom(2);
     await __yieldUI(); if (__isStale()) return;
 
@@ -4604,7 +4779,59 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       }
     } catch (e) {}
     if (__isStale()) return;
-    if (window.__WS_HOOK__ && window.__WS_HOOK__.onDone) window.__WS_HOOK__.onDone({ blocked: false, modelMerged: __modelMerged });
+
+    // ============ 2026-12-30 v20: 2단계 — 축소 전 '원본 해상도' 2×2 겹침 타일 SAHI 재분석 ============
+    //  1단계(빠른 전체 스캔: 로컬 다중 타일 + 모델 5크롭/조기 확정)에서 균열·박리를 못 잡았을 때만 돈다.
+    //  · 원본 비트맵(가로/세로 > 1,100px)을 58%×58% · 겹침 16% 타일 4장으로 직접 잘라 640 입력으로 추론
+    //  · 타일 검출 좌표(640) → 원본 → 900 분석 좌표계로 역변환, 겹침 영역은 상자 NMS 로 병합
+    //  · 원본이 작거나(≤1,100px) 1단계에서 이미 잡혔으면 기존 빠른 경로 그대로(2단계 생략)
+    let __sahiMerged = false;
+    // 1단계 최종 판정: 균열 인정(renderCracks accepted) 또는 박리·철근(면) 검출이면 기존 빠른 경로로 끝낸다
+    const __stage1Detected = __renderAccepted || (window.__WS_SURFACE_FLAG__ ? window.__WS_SURFACE_FLAG__() : false);
+    {
+      const __sahiLog = { ran: false, reason: '', nw: 0, nh: 0 };
+      window.__WS_LAST_SAHI__ = __sahiLog;
+      try {
+        const oimg = window.__WS_ORIG_SRC__ ? window.__WS_ORIG_SRC__() : null;
+        const onw = (oimg && oimg.naturalWidth) ? oimg.naturalWidth : 0, onh = (oimg && oimg.naturalHeight) ? oimg.naturalHeight : 0;
+        __sahiLog.nw = onw; __sahiLog.nh = onh;
+        if (__stage1Detected) __sahiLog.reason = 'stage1';
+        else if (!oimg || !onw || !onh || Math.max(onw, onh) <= 1100) __sahiLog.reason = 'small';
+        else {
+          __sahiLog.ran = true;
+          const __sahiCracks = await runSahiTiles(oimg, onw, onh, w, h, roiX1, roiY1, roiX2, roiY2, isConcrete, grayMap, excludeMask, grayS, valleyMask, __tok);
+          if (__isStale()) return;
+          if (tiltCheckActive && phoneFacingFloor) return;
+          if (__sahiCracks && __sahiCracks.length > 0) {
+            __sahiMerged = true;
+            const combined = [...cracks, ...__sahiCracks];
+            const allPts = [];
+            let gMinX = w, gMinY = h, gMaxX = 0, gMaxY = 0;
+            combined.forEach(c => {
+              allPts.push(...c.pts);
+              if (c.minX < gMinX) gMinX = c.minX;
+              if (c.minY < gMinY) gMinY = c.minY;
+              if (c.maxX > gMaxX) gMaxX = c.maxX;
+              if (c.maxY > gMaxY) gMaxY = c.maxY;
+            });
+            ctx.drawImage(img, 0, 0, w, h);
+            renderCracks([{
+              pts: allPts,
+              minX: gMinX,
+              minY: gMinY,
+              maxX: gMaxX,
+              maxY: gMaxY,
+              span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
+            }], "원본 타일 정밀 분석", combined);
+          }
+        }
+      } catch (e) { __sahiLog.err = String((e && e.message) || e); }
+      const __sl = window.__WS_LAST_SAHI__ || __sahiLog;
+      __sl.stage1Detected = __stage1Detected; __sl.modelMerged = __modelMerged; __sl.localAccepted = __localAccepted; __sl.mergedInto = __sahiMerged;
+      window.__WS_LAST_SAHI__ = __sl;
+    }
+    if (__isStale()) return;
+    if (window.__WS_HOOK__ && window.__WS_HOOK__.onDone) window.__WS_HOOK__.onDone({ blocked: false, modelMerged: __modelMerged, sahiMerged: __sahiMerged });
   }
 
   // 첫 화면 자동 분석용 샘플: 실제 검출 검증을 통과한 콘크리트 외벽 균열 사진 5장.
@@ -4741,6 +4968,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     if (down === phoneFacingFloor) return;
     phoneFacingFloor = down;
     updateFloorNotice();
+    // 2026-12-30 v20: 카메라 시트의 바닥 안내(camFloorNotice)·각도 HUD 도 같은 순간에 갱신
+    if (window.__WS_FLOOR_CHANGED__) { try { window.__WS_FLOOR_CHANGED__(); } catch (e) {} }
   }
   window.addEventListener("deviceorientation", e => onFloorOrient(e, false));
   window.addEventListener("deviceorientationabsolute", e => onFloorOrient(e, true));
@@ -5634,6 +5863,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   var preReqId = 0, infReqId = 0;
   var prePending = {}, infPending = {};
   var inferProgress = null;  // { channel, step, total }
+  var stage2Progress = null; // 2026-12-30 v20: 2단계 원본 타일(SAHI) 진행률 { step, total }
   var mainOrtPromise = null;
 
   // 터치·버튼 이벤트가 끼어들 틈을 주는 양보(MessageChannel: setTimeout 보다 빠름)
@@ -5826,6 +6056,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   };
 
   var cur = null;      // { w, h, rgb, seq, meta }  ← 900px 분석 프레임
+  window.__WS_ORIG_SRC__ = function () { return photoImg; };   // v20: 2단계 SAHI 가 축소 전 원본 비트맵을 직접 잘라 쓴다
+  window.__WS_SURFACE_FLAG__ = function () { return !!(curRes && curRes.surface && curRes.surface.detected); };
   var curRes = null;   // 자동 전처리·진단·게이트 결과
   var photoImg = null; // 원본 HTMLImageElement (라이브 엔진 타일 스캔은 원본 해상도에서 읽는다)
   var procCanvas = null;
@@ -5971,6 +6203,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       setAngleHud(mainHud, b3.txt, b3.cls, '');
     } else setAngleHud(mainHud, '', '', '');
   }
+  // 2026-12-30 v20: 바닥 자세 변화를 각도계·카메라 바닥 안내에 즉시 반영(이벤트 사이 지연 제거)
+  window.__WS_FLOOR_CHANGED__ = function () { try { updateAngleHud(); } catch (e) {} };
 
   // ---------------------------------------------------------------- 기준자 보정 (박리·철근노출 면 가로×세로 치수)
   //  · 기본(기준자 없음): 가짜 cm 없이 '가로:세로 비율 · 화면 대비 면적%'만 정직하게 표시
@@ -6425,6 +6659,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     onDone: function (info) {
       scanState.running = false;
       inferProgress = null;
+      stage2Progress = null;
       setRunUI(false);
       if (info && info.skipped === 'floor') scanState.skipped = 'floor';
       if (!scanState.blocked && !(info && info.skipped) && window.__WS_SCAN__) {
@@ -6440,6 +6675,21 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       updateAutoSummary();
       // 2026-12-30 v16: 내장 샘플 분석이 끝나면 최종 결과를 캐시에 저장(재선택 시 즉시 표시)
       if (state.sampleKey && !scanState.cancelled && !(info && info.skipped)) saveSampleCache();
+    },
+    // 2026-12-30 v20: 2단계(원본 2×2 겹침 타일 SAHI) 진행률 — 상태 알약에 「정밀 타일 분석 중 (1/4)…」
+    onStage2: function (info) {
+      if (!info) return;
+      if (info.phase === 'start') {
+        stage2Progress = { step: 0, total: info.total || 4 };
+        if (scanState.running) setRunUI(true, '정밀 타일 분석 준비 중…');
+      } else if (info.phase === 'tile') {
+        stage2Progress = { step: info.step, total: info.total || 4 };
+        if (scanState.running) setRunUI(true, '정밀 타일 분석 중 (' + info.step + '/' + (info.total || 4) + ')…');
+        if (window.__WS_SCAN__) window.__WS_SCAN__.showToast('🔍 정밀 타일 분석 중 (' + info.step + '/' + (info.total || 4) + ')… · 다른 사진·■ 중지로 취소');
+      } else {
+        stage2Progress = null;
+      }
+      updateAutoSummary();
     }
   };
 
@@ -6451,6 +6701,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
   function autoSummaryText() {
     if (scanState.running) {
+      if (stage2Progress) return '정밀 타일 분석 중 (' + stage2Progress.step + '/' + stage2Progress.total + ')… · ■ 중지로 취소';
       if (inferProgress && inferProgress.channel === 'scan') return 'AI 균열 추론 중… ' + inferProgress.step + '/' + inferProgress.total + ' · ■ 중지로 취소';
       if (!curRes) return '자동 AI 보정: 분석 중… · ■ 중지로 취소';
       return '자동 AI 보정 완료 · 콘크리트 벽면 분석 중… · ■ 중지로 취소';
@@ -6815,6 +7066,8 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     if (info.channel === 'scan') {
       setRunUI(true, 'AI 균열 추론 ' + info.step + '/' + info.total);
       if (window.__WS_SCAN__) window.__WS_SCAN__.showToast('🔍 AI 균열 추론 중… ' + info.step + '/' + info.total + ' · 다른 사진·■ 중지로 취소');
+    } else if (info.channel === 'stage2') {
+      // 2단계(SAHI 타일) 진행률은 onStage2 훅에서 표시
     } else {
       var bt = $('busyTxt');
       if (bt) bt.textContent = 'AI 균열 추론 중… ' + info.step + '/' + info.total;
@@ -7495,7 +7748,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     v19: null,
     frames: 0, lastMs: 0, avgMs: 0, maxMs: 0, lastFrameAt: 0,
     crackComps: 0, crackPx: 0, surface: false, surfBbox: null,
-    seedComps: 0, seedPx: 0, suppressedSeeds: 0, skelPx: 0, chainCount: 0, contourSmooth: false
+    seedComps: 0, seedPx: 0, suppressedSeeds: 0, skelPx: 0, chainCount: 0, contourSmooth: false, archFiltered: 0, widthFiltered: 0, widthDetail: null
   };
 
   // v19 도우미 — 모두 저해상도 분석 프레임(lw×lh) 좌표 기준
@@ -7611,6 +7864,147 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     return chains;
   }
+  // v20: 건축 직선·직각 경계(창틀·문틀·몰딩·기둥 모서리) 억제 — 실시간 체인 후처리
+  //   긴 체인이 (a) 직선에 가깝거나 두 직선 다리로 꺾이는 ㄱ자 모양(다리별 PCA 잔차 매우 작음)이고,
+  //   (b) 선 양옆 넓은 띠(9~12px) 밝기가 한쪽만 어둡고 반대쪽은 밝은 '계단형(step edge)'이면
+  //   실제 균열 골(valley: 양옆 밝고 가운데만 어두움)이 아니므로 오버레이에서 뺀다.
+  var LIVE_ARCH_MIN_PTS = 60;      // 이보다 짧은 체인은 대상 아님
+  var LIVE_ARCH_MIN_ARC = 64;      // 호 길이(px) — '긴 구간'만
+  function liveArchLeg(pts, a, b) {
+    var m = b - a + 1, i;
+    if (m < 3) return null;
+    var sx = 0, sy = 0;
+    for (i = a; i <= b; i++) { sx += pts[i][0]; sy += pts[i][1]; }
+    var mx = sx / m, my = sy / m, cxx = 0, cyy = 0, cxy = 0;
+    for (i = a; i <= b; i++) { var ux = pts[i][0] - mx, uy = pts[i][1] - my; cxx += ux * ux; cyy += uy * uy; cxy += ux * uy; }
+    cxx /= m; cyy /= m; cxy /= m;
+    var tr = cxx + cyy, det = cxx * cyy - cxy * cxy;
+    var disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    var l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+    var dirx, diry;
+    if (Math.abs(cxy) > 1e-6) { dirx = l1 - cyy; diry = cxy; }
+    else if (cxx >= cyy) { dirx = 1; diry = 0; }
+    else { dirx = 0; diry = 1; }
+    var dn = Math.hypot(dirx, diry) || 1; dirx /= dn; diry /= dn;
+    var arc = 0;
+    for (i = a + 1; i <= b; i++) arc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    return { rms: Math.sqrt(Math.max(0, l2)), arc: arc, dirx: dirx, diry: diry, n: m };
+  }
+  function liveArchEdgeFilter(chains, gray, lw, lh) {
+    var kept = [], filtered = 0, detail = [];
+    for (var ci = 0; ci < chains.length; ci++) {
+      var ch = chains[ci], n = ch.length, i, drop = false;
+      var drec = { n: n, dropped: false };
+      if (n >= LIVE_ARCH_MIN_PTS) {
+        var arc = 0;
+        for (i = 1; i < n; i++) arc += Math.hypot(ch[i][0] - ch[i - 1][0], ch[i][1] - ch[i - 1][1]);
+        drec.arc = Math.round(arc);
+        if (arc >= LIVE_ARCH_MIN_ARC) {
+          // 1) 직선/ㄱ자 판정 — 현(chord)에서 가장 먼 점으로 두 다리를 나눠 각 다리의 PCA 잔차를 본다
+          var x0 = ch[0][0], y0 = ch[0][1], dx = ch[n - 1][0] - x0, dy = ch[n - 1][1] - y0;
+          var dlen = Math.hypot(dx, dy) || 1;
+          var kBest = -1, dBest = -1;
+          for (i = 2; i < n - 2; i++) {
+            var dl = Math.abs(dx * (ch[i][1] - y0) - dy * (ch[i][0] - x0)) / dlen;
+            if (dl > dBest) { dBest = dl; kBest = i; }
+          }
+          var legA = liveArchLeg(ch, 0, kBest), legB = liveArchLeg(ch, kBest, n - 1);
+          var linTol = function (a) { return Math.max(2.0, 0.008 * a); };
+          var straightShape = false, kind = 'none';
+          if (legA && legB && legA.arc >= Math.max(25, 0.15 * arc) && legB.arc >= Math.max(25, 0.15 * arc)) {
+            var dot = Math.abs(legA.dirx * legB.dirx + legA.diry * legB.diry);
+            if (dot > 1) dot = 1;
+            var ang = Math.acos(dot) * 180 / Math.PI;
+            drec.ang = Math.round(ang);
+            if (legA.rms <= linTol(legA.arc) && legB.rms <= linTol(legB.arc) && ang >= 20 && ang <= 160) { straightShape = true; kind = 'L'; }
+          }
+          if (!straightShape) {
+            var whole = liveArchLeg(ch, 0, n - 1);
+            if (whole && whole.rms <= linTol(whole.arc)) { straightShape = true; kind = 'line'; }
+          }
+          drec.kind = kind;
+          drec.rmsA = legA ? Math.round(legA.rms * 100) / 100 : null;
+          drec.rmsB = legB ? Math.round(legB.rms * 100) / 100 : null;
+          if (straightShape) {
+            // 2) 계단형(step edge) 판정 — 선 양옆 9~12px 띠 밝기 차 vs 가운데 골 깊이(5~7px)
+            var stepN = 0, cnt = 0, sumStep = 0, sumDip = 0;
+            var stride = Math.max(1, Math.floor(n / 60));
+            for (i = 3; i < n - 3; i += stride) {
+              var tx = ch[i + 2][0] - ch[i - 2][0], ty = ch[i + 2][1] - ch[i - 2][1];
+              var tn = Math.hypot(tx, ty) || 1; tx /= tn; ty /= tn;
+              var nx = -ty, ny = tx;
+              var px0 = ch[i][0], py0 = ch[i][1];
+              var sp = 0, sm = 0, ip = 0, im = 0, c = 0, d, qx, qy;
+              c = gray[(py0 | 0) * lw + (px0 | 0)];
+              for (d = 9; d <= 12; d++) {
+                qx = Math.round(px0 + nx * d); qy = Math.round(py0 + ny * d); if (qx >= 0 && qx < lw && qy >= 0 && qy < lh) sp += gray[qy * lw + qx];
+                qx = Math.round(px0 - nx * d); qy = Math.round(py0 - ny * d); if (qx >= 0 && qx < lw && qy >= 0 && qy < lh) sm += gray[qy * lw + qx];
+              }
+              sp /= 4; sm /= 4;
+              for (d = 5; d <= 7; d++) {
+                qx = Math.round(px0 + nx * d); qy = Math.round(py0 + ny * d); if (qx >= 0 && qx < lw && qy >= 0 && qy < lh) ip += gray[qy * lw + qx];
+                qx = Math.round(px0 - nx * d); qy = Math.round(py0 - ny * d); if (qx >= 0 && qx < lw && qy >= 0 && qy < lh) im += gray[qy * lw + qx];
+              }
+              ip /= 3; im /= 3;
+              var step = Math.abs(sp - sm), hi = sp > sm ? sp : sm, lo = sp > sm ? sm : sp;
+              var dip = Math.min(ip, im) - c; if (dip < 0) dip = 0;
+              cnt++; sumStep += step; sumDip += dip;
+              if (step >= 35 && hi >= 110 && lo <= 0.72 * hi) stepN++;
+            }
+            var stepFrac = cnt ? stepN / cnt : 0, meanStep = cnt ? sumStep / cnt : 0, meanDip = cnt ? sumDip / cnt : 0;
+            drec.stepFrac = Math.round(stepFrac * 100) / 100; drec.meanStep = Math.round(meanStep); drec.meanDip = Math.round(meanDip);
+            // 계단형: 표본 대부분이 한쪽 어둡고 반대쪽 밝은 띠이며, 그 차이가 가운데 골 깊이보다 뚜렷
+            if (stepFrac >= 0.5 && meanStep >= 30 && meanStep >= 0.9 * meanDip) {
+              drop = true; filtered++;
+            }
+          }
+        }
+      }
+      drec.dropped = drop;
+      detail.push(drec);
+      if (!drop) kept.push(ch);
+    }
+    return { chains: kept, filtered: filtered, detail: detail };
+  }
+  // v20: 최소 표시 폭 3.0mm — 실시간 미리보기 체인도 정밀 스캔과 같은 기준(프레임 폭 500mm 가정, 엔진과 동일: mm = px * 500 / lw)
+  var LIVE_MIN_WIDTH_MM = 3.0;
+  function liveWidthFilter(chains, gray, integ, W, lw, lh) {
+    var kept = [], filtered = 0, detail = [];
+    if (!chains.length) return { chains: chains, filtered: 0, detail: detail };
+    var n = lw * lh, x, y;
+    var dark = new Uint8Array(n);
+    for (y = 0; y < lh; y++) {
+      for (x = 0; x < lw; x++) {
+        var bg = liveBoxMean(integ, W, lw, lh, x, y, 15);
+        var th = bg * 0.62; if (th > 135) th = 135;
+        if (gray[y * lw + x] < th) dark[y * lw + x] = 1;
+      }
+    }
+    var minPx = LIVE_MIN_WIDTH_MM * lw / 500;   // 3.0mm 상당 픽셀
+    var DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+    for (var ci = 0; ci < chains.length; ci++) {
+      var ch = chains[ci], best = 0, i, k;
+      for (i = 0; i < ch.length; i++) {
+        var px = ch[i][0] | 0, py = ch[i][1] | 0;
+        if (px < 1 || py < 1 || px >= lw - 1 || py >= lh - 1) continue;
+        if (!dark[py * lw + px]) continue;
+        var minRun = 1e9;
+        for (k = 0; k < 4; k++) {
+          var dx = DIRS[k][0], dy = DIRS[k][1], f = 0, b = 0, cx = px, cy = py;
+          while (cx >= 0 && cx < lw && cy >= 0 && cy < lh && dark[cy * lw + cx]) { cx += dx; cy += dy; f++; if (f > 80) break; }
+          cx = px - dx; cy = py - dy;
+          while (cx >= 0 && cx < lw && cy >= 0 && cy < lh && dark[cy * lw + cx]) { cx -= dx; cy -= dy; b++; if (b > 80) break; }
+          var run = f + b;
+          if (run < minRun) minRun = run;
+        }
+        if (minRun > best) best = minRun;
+      }
+      var mm = best * 500 / lw;
+      detail.push({ n: ch.length, widestPx: best, mm: Math.round(mm * 10) / 10, dropped: !(best + 1e-6 >= minPx) });
+      if (best + 1e-6 >= minPx) kept.push(ch); else filtered++;
+    }
+    return { chains: kept, filtered: filtered, detail: detail };
+  }
   function chaikinPoly(poly, passes) {   // 닫힌 폴리곤 윤곽 곡선화
     var p = poly;
     if (!p || p.length < 3) return p;
@@ -7643,7 +8037,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     live.on = true; live.lastAt = 0;
     live.frames = 0; live.lastMs = 0; live.avgMs = 0; live.maxMs = 0;
     live.crackComps = 0; live.crackPx = 0; live.surface = false; live.surfBbox = null;
-    live.seedComps = 0; live.seedPx = 0; live.suppressedSeeds = 0; live.skelPx = 0; live.chainCount = 0; live.contourSmooth = false;
+    live.seedComps = 0; live.seedPx = 0; live.suppressedSeeds = 0; live.skelPx = 0; live.chainCount = 0; live.contourSmooth = false; live.archFiltered = 0; live.widthFiltered = 0; live.widthDetail = null;
     live.interval = LIVE_INTERVAL;
     live.startedAt = performance.now(); live.lastFrameAt = 0;
     live.raf = requestAnimationFrame(liveLoop);
@@ -7805,6 +8199,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     // 4b) 2026-12-30 v19: 정밀 후처리 — 박리 내부 후보 억제 → 약한 골 확장 → 닫힘·세선화 → 매끄러운 골격선
     var v19 = live.v19;
     var chains = [], suppressedSeeds = 0, seedCount = 0, grownPx = 0, skelPx = 0;
+    live.archFiltered = 0; live.widthFiltered = 0; live.widthDetail = null;
     if (surf && surf.detected && surf.contour && surf.contour.length) {
       surf._v19polys = surf.contour.map(function (poly) { return chaikinPoly(poly, 2); });
     }
@@ -7887,6 +8282,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       liveThinZS(out, v19.skel, lw, lh);
       var sk = v19.skel;
       chains = liveTraceSkeleton(sk, v19.deg, v19.used, lw, lh);
+      var __arch = liveArchEdgeFilter(chains, gray, lw, lh);
+      live.archFiltered = __arch.filtered;
+      chains = __arch.chains;
+      var __wf = liveWidthFilter(chains, gray, integ, W, lw, lh);
+      live.widthFiltered = __wf.filtered;
+      live.widthDetail = __wf.detail;
+      chains = __wf.chains;
       for (i = 0; i < n; i++) if (sk[i]) skelPx++;
     }
 
@@ -8255,7 +8657,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261230-v19';
+  var SW_VERSION = '20261230-v20';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -9784,7 +10186,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         lastMs: live.lastMs, avgMs: live.avgMs, maxMs: live.maxMs,
         lw: live.lw, lh: live.lh, crackComps: live.crackComps, crackPx: live.crackPx,
         seedComps: live.seedComps, seedPx: live.seedPx, suppressedSeeds: live.suppressedSeeds,
-        skelPx: live.skelPx, chainCount: live.chainCount, contourSmooth: live.contourSmooth,
+        skelPx: live.skelPx, chainCount: live.chainCount, contourSmooth: live.contourSmooth, archFiltered: live.archFiltered, widthFiltered: live.widthFiltered, widthDetail: live.widthDetail,
         surface: live.surface, surfBbox: live.surfBbox || null,
         lastFrameAt: live.lastFrameAt, startedAt: live.startedAt
       };
