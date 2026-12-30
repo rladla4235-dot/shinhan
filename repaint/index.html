@@ -39,13 +39,14 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":["GeneralContractor","HomeAndConstructionBusiness"],"@id":"https://xn--z69at79a6ja82d7zfcy4a.com/#organization","name":"신한건설산업주식회사","legalName":"신한건설산업주식회사","alternateName":["신한건설산업","SHINHAN CONSTRUCTION"],"url":"https://xn--z69at79a6ja82d7zfcy4a.com/","logo":"https://xn--z69at79a6ja82d7zfcy4a.com/shinhan-logo.png","image":"https://xn--z69at79a6ja82d7zfcy4a.com/images/cases/repaint-after.webp","description":"대전·세종 아파트 재도장, 외벽 도색, 옥상방수, 누수 보수, 외벽 균열 보수, 시설물유지관리, 지하주차장 에폭시 공사를 하는 대전광역시 중구 소재 건설·보수 전문기업. 2012년 설립, 업력 14년차.","telephone":"+82-42-487-7704","faxNumber":"+82-42-672-0477","openingHours":"Mo-Fr 09:00-18:00","foundingDate":"2012-02-07","currenciesAccepted":"KRW","identifier":[{"@type":"PropertyValue","name":"사업자등록번호","value":"416-81-82093"}],"employee":{"@type":"Person","name":"김동성","jobTitle":"대표이사"},"address":{"@type":"PostalAddress","streetAddress":"산서로 71번길 13","addressLocality":"중구","addressRegion":"대전광역시","postalCode":"35057","addressCountry":"KR"},"geo":{"@type":"GeoCoordinates","latitude":36.29618,"longitude":127.38962},"location":[{"@type":"Place","name":"세종사무소","telephone":"+82-42-487-7704","address":{"@type":"PostalAddress","streetAddress":"국세청로 4 갤러리 세종프라자 B1 102호","addressLocality":"세종특별자치시","addressCountry":"KR"}}],"areaServed":["대전광역시","대전 중구","대전 서구","대전 유성구","대전 동구","대전 대덕구","세종특별자치시","충청권"],"sameAs":["https://www.youtube.com/@shinhanconst","https://shinhan-construction.tistory.com","https://pf.kakao.com/_GfxcDX","https://www.tiktok.com/@shinhanconst","https://www.facebook.com/profile.php?id=61597719034045"],"contactPoint":[{"@type":"ContactPoint","telephone":"+82-42-487-7704","contactType":"상담·견적 문의","areaServed":"KR","availableLanguage":"ko"}],"knowsAbout":["대전·세종 아파트 재도장·외벽 도색·도장공사","아파트 재도장","옥상방수","외벽 균열 보수","시설물유지관리","지하주차장 에폭시","방수특허 루프가드"]}</script>
   <style>
 :root{
+  color-scheme:light only;
   --bg:#f8fafc; --surface:#ffffff; --surface-alt:#eef2f7; --ink:#0f172a; --ink-muted:#475569;
   --navy:#142230; --navy-deep:#0b141e; --accent:#d4611c; --accent-dark:#b55212;
   --accent-soft:rgba(212,97,28,.12); --border:#e2e8f0; --shadow:0 10px 28px rgba(15,23,42,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:auto;color-scheme:light only;-webkit-text-size-adjust:100%}
-body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:auto;color-scheme:light only;forced-color-adjust:none;-webkit-forced-color-adjust:none;-webkit-text-size-adjust:100%}
+body{color-scheme:light only;forced-color-adjust:none;-webkit-forced-color-adjust:none;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;height:auto}
 ul,ol{list-style:none}
@@ -219,7 +220,6 @@ ul,ol{list-style:none}
 .info-row strong{font-weight:600;min-width:0;flex:1 1 200px;word-break:keep-all;overflow-wrap:anywhere}
 .info-row a{color:var(--accent-dark);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
-
 /* field notes (blog) */
 .blog-sec{background:var(--surface-alt);color:var(--ink);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:48px 0}
 .blog-sec .section-kicker{color:var(--accent-dark)}
@@ -252,6 +252,16 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
 .footer-bottom{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;letter-spacing:.06em;color:#94a3b8}
 .kakao-float{position:fixed;right:10px;bottom:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9999;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border-radius:999px;background:#FEE500;color:#191919;font-size:13px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 6px 18px rgba(15,23,42,.28),0 1px 4px rgba(15,23,42,.18)}
 .kakao-float .kakao-ico{width:16px;height:16px;flex:0 0 auto}
+/* 2026-12-31: 삼성 인터넷 강제 다크모드 방지 — 밝은 테마 고정 · 헤더/버튼/섹션 강제 색보정 해제 */
+.topbar,.topbar *,.hero,.hero *,.sec,.sec *,.stats-band,.stats-band *,.btn-primary,.btn-apply,.btn-doc,.btn-cases,.top-call,.top-scan,.home-btn,.kakao-float,footer,footer *{forced-color-adjust:none;-webkit-forced-color-adjust:none}
+#cases{scroll-margin-top:96px}
+/* 2026-12-31: 공종별 글·시공사례 전용 초간결 페이지 — 시공사례 흰 배경 · 하단 최소 바 */
+#case{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.trade-bottom{margin:0;padding:26px 20px calc(80px + env(safe-area-inset-bottom,0px));background:#ffffff;border-top:1px solid var(--border);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.trade-home-back{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:800;letter-spacing:-.01em;box-shadow:0 6px 16px rgba(15,23,42,.16)}
+.trade-home-back:hover{background:var(--navy-deep)}
+.trade-co-line{margin:0;font-size:12px;line-height:1.65;color:var(--ink-muted);word-break:keep-all}
+.trade-co-copy{margin:0;font-size:11px;letter-spacing:.04em;color:#94a3b8}
 </style>
 </head>
 <body>
@@ -275,173 +285,6 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     </div>
     <nav class="subnav" aria-label="공종 바로가기"><a href="/repaint/" aria-current="page">재도장</a><a href="/waterproof/">옥상방수</a><a href="/crack/">균열·보수</a><a href="/epoxy/">에폭시</a></nav>
   </header>
-
-  <div class="hero">
-    <img class="hero-bg" src="/images/cases/repaint-after.webp" alt="" aria-hidden="true" />
-    <div class="container hero-inner">
-      <div class="eyebrow"><span class="eyebrow-bar"></span>SHINHAN · APARTMENT COATING</div>
-      <h1>대전·세종 아파트 재도장<br />외벽 도색·도장공사 전문</h1>
-      <p class="hero-desc">노후 외벽의 들뜸·백화·균열까지 정밀 진단하고, 고압세척과 균열 보수, 내후성 도료 마감까지 책임 시공합니다. 대전·세종 아파트 재도장과 외벽 도색, 도장공사는 2012년 설립 업력 14년차 신한건설산업주식회사에 맡기세요.</p>
-      <div class="hero-actions">
-        <a href="tel:042-487-7704" class="btn-primary">📞 대표전화 042-487-7704</a>
-        <a href="/apply/" class="btn-apply">📋 무료 현장진단 접수</a>
-        <a href="/shinhan-jimyungwon-2026.pdf" class="btn-doc" target="_blank" rel="noopener">📄 공사도급지명원 (PDF)</a>
-        <a href="#cases" class="btn-cases">현장 메모·영상 바로 보기 ↓</a>
-      </div>
-      <ul class="hero-pills">
-        <li>2012년 설립 · 업력 14년차</li>
-        <li>시공능력평가 133억 3,500만 원</li>
-        <li>K-apt 38개 단지 · 48,885세대</li>
-      </ul>
-    </div>
-  </div>
-
-  <section class="stats-band" aria-label="신한건설산업주식회사 주요 실적">
-    <div class="container stats-grid">
-      <div class="stat"><strong>14년차</strong><span>2012년 설립 업력</span></div>
-      <div class="stat"><strong>133억 3,500만 원</strong><span>2026 도장·습식·방수·석공 시공능력평가 (전국 289위·상위 2.6%)</span></div>
-      <div class="stat"><strong>48건</strong><span>K-apt 관리단지 시공 실적 (38개 단지·48,885세대)</span></div>
-      <div class="stat"><strong>134억 원</strong><span>2025년 매출</span></div>
-    </div>
-  </section>
-
-  <section class="sec" id="symptoms">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">CHECK POINT</div>
-        <h2 class="section-title">이런 증상, 아파트 재도장 점검이 필요합니다</h2>
-        <p class="section-sub">외벽 도색은 겉면만 덧칠하는 공사가 아닙니다. 아래 증상이 보인다면 바탕 상태와 균열부터 확인해야 합니다.</p>
-      </div>
-      <ul class="check-grid"><li><span class="check-ico" aria-hidden="true">✓</span><span>외벽 도막이 들뜨거나 손으로 만지면 가루가 묻어납니다.</span></li><li><span class="check-ico" aria-hidden="true">✓</span><span>하얀 백화 현상과 검은 물때로 건물 외관이 지저분해 보입니다.</span></li><li><span class="check-ico" aria-hidden="true">✓</span><span>외벽 미세 균열과 창틀 주변으로 빗물이 스며들 조짐이 보입니다.</span></li><li><span class="check-ico" aria-hidden="true">✓</span><span>준공 후 10년이 넘어 도막 색이 바랬고 균열이 늘고 있습니다.</span></li><li><span class="check-ico" aria-hidden="true">✓</span><span>단지 전체 외벽 도색 견적과 공사 일정표가 필요합니다.</span></li><li><span class="check-ico" aria-hidden="true">✓</span><span>입찰·총회 상정용 재도장 공사 도급지명원과 시공 실적이 필요합니다.</span></li></ul>
-    </div>
-  </section>
-
-  <section class="sec alt" id="methods">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">METHODS &amp; STANDARDS</div>
-        <h2 class="section-title">대전 아파트 재도장, 어떤 공법으로 시공하나요</h2>
-        <p class="section-sub">건물의 바탕 상태와 노후 정도, 예산에 맞춰 도료와 공법을 조합합니다. 도장 전 균열 보수와 코킹이 기본입니다.</p>
-      </div>
-      <div class="method-grid"><article class="method-card"><span class="method-tag">공법 01 · 탄성 도막</span><h3>탄성 도막 재도장</h3><p>외벽 미세 균열의 움직임을 따라가는 탄성 도료로 균열 재발을 줄이고 빗물 침투를 막습니다. 노후 아파트 외벽 도색에 널리 적용합니다.</p></article><article class="method-card"><span class="method-tag">공법 02 · 세라믹</span><h3>세라믹계 도료 마감</h3><p>친환경 세라믹 도료로 내후성과 오염 방지, 중성화 방지 효과를 높입니다. 변색과 얼룩에 강한 외관을 만듭니다.</p></article><article class="method-card"><span class="method-tag">공법 03 · 고내후성</span><h3>실리콘·불소계 고급 도료</h3><p>자외선과 빗물에 강한 고내후성 도료로 장기간 색과 광택을 유지합니다. 준공 후 오래가는 마감을 원하는 단지에 적합합니다.</p></article><article class="method-card"><span class="method-tag">공법 04 · 바탕 보강</span><h3>균열 보수·코킹 병행</h3><p>도장 전 외벽 균열(크랙) 보수와 창틀·줄눈 코킹을 함께 시공해 물길을 먼저 막습니다. 바탕 처리 없이 도막만 덮으면 들뜸이 빨리 재발합니다.</p></article><article class="method-card"><span class="method-tag">공법 05 · 진단</span><h3>정밀 외벽 균열 진단</h3><p>외벽 사진으로 균열의 폭과 길이를 구분해 기록하고, 동·층별로 정리한 점검 자료를 제공합니다. 재도장 물량 산출과 원인 파악에 활용합니다.</p></article></div>
-    </div>
-  </section>
-
-  <section class="sec" id="process">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">WORK PROCESS</div>
-        <h2 class="section-title">아파트 재도장 표준 시공 공정</h2>
-        <p class="section-sub">진단부터 준공 검수까지 5단계로 진행하며, 각 단계마다 담당자가 확인합니다.</p>
-      </div>
-      <ol class="step-grid"><li class="step"><span class="step-num">STEP 01</span><h3>현장 진단·실측</h3><p>외벽 상태, 균열 폭과 길이, 도막 들뜸 구간을 조사하고 도장 물량을 산출합니다.</p></li><li class="step"><span class="step-num">STEP 02</span><h3>바탕 정리</h3><p>고압 물세척으로 오염과 분진을 제거하고 들뜬 구도막을 긁어냅니다.</p></li><li class="step"><span class="step-num">STEP 03</span><h3>균열·코킹 보수</h3><p>균열 부위를 보수하고 창틀·줄눈 코킹을 보강해 빗물 침투 경로를 막습니다.</p></li><li class="step"><span class="step-num">STEP 04</span><h3>하도·중도·상도</h3><p>바탕 흡수율에 맞춘 하도(바인더) 후 중도·상도 내후성 도료를 규정 두께로 마감합니다.</p></li><li class="step"><span class="step-num">STEP 05</span><h3>준공 검수·사후 관리</h3><p>시공 상태를 함께 확인하고 하자 부위를 즉시 보완하며, 이후 유지·보수를 지원합니다.</p></li></ol>
-    </div>
-  </section>
-
-  <section class="sec alt" id="case">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">REAL PROJECTS · BEFORE &amp; AFTER</div>
-        <h2 class="section-title">대전 아파트 재도장 실제 시공사례</h2>
-        <p class="section-sub">직접 시공한 현장의 실물 사진입니다. 왼쪽이 시공 전, 오른쪽이 시공 후입니다.</p>
-      </div>
-        <article class="case-card">
-          <div class="case-head">
-            <span class="case-cat">외벽 재도장</span>
-            <span class="case-site">한밭가든아파트</span>
-          </div>
-          <div class="case-compare">
-            <figure class="case-pane">
-              <img src="/images/cases/repaint-before.webp" width="1200" height="900" alt="한밭가든아파트 외벽 재도장 시공 전 모습" loading="lazy" decoding="async" />
-              <figcaption><span class="flag before">시공 전</span><span>노후 외벽</span></figcaption>
-            </figure>
-            <figure class="case-pane">
-              <img src="/images/cases/repaint-after.webp" width="1200" height="900" alt="한밭가든아파트 단지 외벽 재도장 완공 모습" loading="lazy" decoding="async" />
-              <figcaption><span class="flag after">시공 후</span><span>단지 재도장 완공</span></figcaption>
-            </figure>
-          </div>
-          <p class="case-desc">한밭가든아파트 — 노후 외벽(시공 전) → 단지 전체 재도장 완공(시공 후)</p>
-        </article>
-    </div>
-  </section>
-
-  <section class="sec" id="area">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">SERVICE AREA</div>
-        <h2 class="section-title">대전·세종 아파트 재도장 시공 지역</h2>
-        <p class="section-sub">대전 5개 구와 세종특별자치시 전역의 아파트·빌라·상가 외벽 재도장을 시공합니다. 본사는 대전 중구 사정동, 세종사무소는 세종시 국세청로에 있습니다.</p>
-      </div>
-      <div class="area-chips"><span>대전 중구</span><span>대전 서구</span><span>대전 유성구</span><span>대전 동구</span><span>대전 대덕구</span><span>세종특별자치시</span></div>
-      <div class="office-grid">
-        <div class="office-card"><strong>본사 · 대전</strong><p>대전광역시 중구 산서로 71번길 13(사정동)</p></div>
-        <div class="office-card"><strong>세종사무소</strong><p>세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec alt" id="company">
-    <div class="container">
-      <div class="company-card">
-        <h3>신한건설산업주식회사</h3>
-        <p>신한건설산업주식회사는 2012년 대전에서 설립한 건설·보수 전문기업입니다. 도장·습식·방수·석공 시공능력평가와 K-apt 관리단지 시공 실적을 바탕으로 대전·세종 아파트 재도장과 외벽 보수를 책임 시공합니다.</p>
-        <div class="fact-grid"><div class="fact"><span>설립·업력</span><strong>2012년 설립 · 업력 14년차</strong></div><div class="fact"><span>대표이사</span><strong>김동성</strong></div><div class="fact"><span>시공능력평가</span><strong>2026 도장·습식·방수·석공 133억 3,500만 원 (전국 289위·상위 2.6%)</strong></div><div class="fact"><span>K-apt 실적</span><strong>48건 (38개 단지 · 48,885세대)</strong></div><div class="fact"><span>2025년 매출</span><strong>134억 원</strong></div><div class="fact"><span>보유 공법</span><strong>협력사 특허 45건 · 방수특허 루프가드</strong></div><div class="fact"><span>보유 면허</span><strong>도장·습식·방수·석공사업 / 건축공사업 / 시설물 유지관리업</strong></div><div class="fact"><span>본사 주소</span><strong>대전광역시 중구 산서로 71번길 13(사정동)</strong></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="faq">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">FAQ</div>
-        <h2 class="section-title">자주 묻는 질문</h2>
-        <p class="section-sub">견적 문의 전 많이 궁금해하시는 내용을 모았습니다.</p>
-      </div>
-      <div class="faq-list"><details class="faq-item"><summary>대전 아파트 재도장 공사 기간은 얼마나 걸리나요?</summary><div class="faq-a">단지 규모와 동수, 외벽 면적, 기상 여건에 따라 달라집니다. 현장 실측 후 공정별 일정표를 안내해 드리며, 도료 건조 시간과 우천 일정을 고려해 안전하게 진행합니다.</div></details><details class="faq-item"><summary>아파트 외벽 도색 견적은 어떻게 산정하나요?</summary><div class="faq-a">외벽 면적, 바탕 상태(균열·들뜸 정도), 사용 도료와 공법, 고소작업 조건을 기준으로 항목별 견적을 안내합니다. 현장 방문 진단과 기본 상담은 무료입니다.</div></details><details class="faq-item"><summary>세종 아파트 재도장도 시공하나요?</summary><div class="faq-a">네. 세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호에 세종사무소를 두고, 대전 5개 구와 함께 세종시 아파트 재도장·외벽 도색을 시공합니다.</div></details><details class="faq-item"><summary>도장 전에 외벽 균열 보수도 같이 해 주시나요?</summary><div class="faq-a">네. 외벽 균열(크랙) 보수와 창틀·줄눈 코킹을 먼저 시공한 뒤 도장하는 것이 원칙입니다. 바탕 처리 없이 도막만 덮으면 균열과 들뜸이 빠르게 재발합니다.</div></details><details class="faq-item"><summary>공사도급지명원과 시공 실적 자료를 받을 수 있나요?</summary><div class="faq-a">네. 홈페이지에서 공사도급지명원(PDF)을 내려받으시거나 대표전화 042-487-7704로 요청해 주세요. K-apt 48건(38개 단지·48,885세대) 시공 실적과 시공능력평가 자료를 안내해 드립니다.</div></details><details class="faq-item"><summary>장마철이나 겨울에도 재도장이 가능한가요?</summary><div class="faq-a">도료는 기온과 바탕면 건조 상태에 따라 부착력과 수명이 달라집니다. 비가 오거나 기온이 낮은 날에는 무리하게 시공하지 않고, 일기 예보를 확인해 일정을 조율합니다.</div></details></div>
-    </div>
-  </section>
-
-  <section class="sec alt" id="related">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">OTHER SERVICES</div>
-        <h2 class="section-title">신한건설산업 다른 공종 안내</h2>
-        <p class="section-sub">대전·세종 아파트 재도장, 옥상방수, 외벽 균열 보수, 지하주차장 에폭시를 공종별 전용 페이지에서 확인해 보세요.</p>
-      </div>
-      <div class="related-grid"><a class="related-card" href="/waterproof/"><span class="related-kicker">01</span><strong>옥상방수·누수·방수공사</strong><span class="related-sub">대전 옥상방수 · 아파트 누수 · 방수공사</span><span class="related-go">자세히 보기 →</span></a><a class="related-card" href="/crack/"><span class="related-kicker">02</span><strong>외벽 균열 보수·시설물유지관리</strong><span class="related-sub">대전 외벽 균열 보수 · 아파트 보수업체 · 시설물유지관리</span><span class="related-go">자세히 보기 →</span></a><a class="related-card" href="/epoxy/"><span class="related-kicker">03</span><strong>지하주차장 에폭시·바닥 코팅</strong><span class="related-sub">대전 지하주차장 에폭시 · 주차장 에폭시 · 바닥 코팅</span><span class="related-go">자세히 보기 →</span></a></div>
-      <div class="cta-panel">
-        <h3>대전·세종 아파트 재도장·외벽 도색<br />무료 현장진단 받아 보세요</h3>
-        <p>건물 위치와 증상만 알려주시면 담당자가 직접 방문해 실측·진단 후 항목별 견적을 안내해 드립니다.</p>
-        <div class="cta-buttons">
-          <a href="tel:042-487-7704" class="btn-primary">📞 대표전화 042-487-7704</a>
-          <a href="/apply/" class="btn-light">📋 무료 현장진단 접수</a>
-          <a href="https://pf.kakao.com/_GfxcDX" class="btn-kakao" target="_blank" rel="noopener noreferrer">💬 카카오톡 상담</a>
-          <a href="/shinhan-jimyungwon-2026.pdf" class="btn-outline" target="_blank" rel="noopener">📄 공사도급지명원 (PDF)</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="contact">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">COMPANY &amp; CONTACT</div>
-        <h2 class="section-title">대전 아파트 재도장 상담 문의</h2>
-      </div>
-      <div class="contact-card">
-        <div class="info-row"><span>법인명</span><strong>신한건설산업주식회사 (대표이사 김동성)</strong></div>
-        <div class="info-row"><span>사업자등록번호</span><strong>416-81-82093</strong></div>
-        <div class="info-row"><span>보유 면허</span><strong>도장·습식·방수·석공사업 / 건축공사업 / 시설물 유지관리업</strong></div>
-        <div class="info-row"><span>본사 주소</span><strong>대전광역시 중구 산서로 71번길 13(사정동)</strong></div>
-        <div class="info-row"><span>세종사무소</span><strong>세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</strong></div>
-        <div class="info-row"><span>대표전화</span><strong><a href="tel:042-487-7704">042-487-7704</a></strong></div>
-        <div class="info-row"><span>팩스</span><strong>042-672-0477</strong></div>
-        <div class="info-row"><span>카카오톡</span><strong><a href="https://pf.kakao.com/_GfxcDX" target="_blank" rel="noopener noreferrer">공식 카카오톡 채널 상담</a></strong></div>
-        <div class="info-row"><span>무료 진단 접수</span><strong><a href="/apply/">신한건설산업.com/apply/</a></strong></div>
-        <div class="info-row"><span>공사도급지명원</span><strong><a href="/shinhan-jimyungwon-2026.pdf" target="_blank" rel="noopener">PDF 내려받기</a></strong></div>
-      </div>
-    </div>
-  </section>
 
   <section class="sec blog-sec" id="cases">
     <div class="container">
@@ -474,30 +317,39 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     </div>
   </section>
 
-  <footer>
-    <div class="container footer-inner">
-      <div class="footer-brand">신한건설산업주식회사</div>
-      <div class="footer-meta">
-        <div class="footer-row">
-          <span>대표이사 김동성</span>
-          <span class="sep">|</span>
-          <span>사업자등록번호 416-81-82093</span>
-        </div>
-        <div class="footer-row">
-          <span>대전광역시 중구 산서로 71번길 13(사정동)</span>
-        </div>
-        <div class="footer-row">
-          <span>T. <a href="tel:042-487-7704">042-487-7704</a></span>
-          <span class="sep">|</span>
-          <span>F. 042-672-0477</span>
-        </div>
+  <section class="sec alt" id="case">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">REAL PROJECTS · BEFORE &amp; AFTER</div>
+        <h2 class="section-title">대전 아파트 재도장 실제 시공사례</h2>
+        <p class="section-sub">직접 시공한 현장의 실물 사진입니다. 왼쪽이 시공 전, 오른쪽이 시공 후입니다.</p>
       </div>
-      <div class="footer-bottom">
-        <span>SHINHAN CONSTRUCTION CO., LTD.</span>
-        <span>© 2026 신한건설산업주식회사</span>
-      </div>
+        <article class="case-card">
+          <div class="case-head">
+            <span class="case-cat">외벽 재도장</span>
+            <span class="case-site">한밭가든아파트</span>
+          </div>
+          <div class="case-compare">
+            <figure class="case-pane">
+              <img src="/images/cases/repaint-before.webp" width="1200" height="900" alt="한밭가든아파트 외벽 재도장 시공 전 모습" loading="lazy" decoding="async" />
+              <figcaption><span class="flag before">시공 전</span><span>노후 외벽</span></figcaption>
+            </figure>
+            <figure class="case-pane">
+              <img src="/images/cases/repaint-after.webp" width="1200" height="900" alt="한밭가든아파트 단지 외벽 재도장 완공 모습" loading="lazy" decoding="async" />
+              <figcaption><span class="flag after">시공 후</span><span>단지 재도장 완공</span></figcaption>
+            </figure>
+          </div>
+          <p class="case-desc">한밭가든아파트 — 노후 외벽(시공 전) → 단지 전체 재도장 완공(시공 후)</p>
+        </article>
     </div>
-  </footer>
+  </section>
+
+  <div class="trade-bottom">
+    <a class="trade-home-back" href="https://xn--z69at79a6ja82d7zfcy4a.com/" aria-label="신한건설산업주식회사 본사 홈페이지로 돌아가기">← 본사 홈페이지로 돌아가기</a>
+    <p class="trade-co-line">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. 042-487-7704</p>
+    <p class="trade-co-copy">© 2026 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
+  </div>
+
 
   <a href="https://pf.kakao.com/_GfxcDX" class="kakao-float" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 상담 바로가기">
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>

@@ -36,9 +36,11 @@
  *        ·      D04 가운데 회색 깨진 띠까지 한 덩어리 · MDMCS 회색 박리 3곳 검출 · 기존 기준(3.0mm·#051 21.2%·A22-27 11%·S-01 주황 0·비균열 오탐 0) 그대로
  *        · v25: 상업 안전 v4 AI 모델(crack_ai_v4.onnx · 15,994장 학습) 탑재 — 구 crack_ai_v2/v3.onnx 는 백업으로 보존 ·
  *        ·      「15,994장 학습모델 통합」 · 출처 1줄에 NCCD-PF·BD3·Wang RC·DamSegment·J-STAGE 추가 · 3.0mm·두께 숫자 금지·주황 박리 면적·WebGPU 그대로
+ *        · v26: 보안 강화 — 모바일 전용 게이트 · noindex·no-referrer · 게이트 통과 뒤에만 워커·모델 로드 ·
+ *        ·      AI 모델 AES-256-GCM 암호문(crack_ai_v4.onnx.enc) + Apps Script 게이트 열쇠(mk) 복호화 · 구 v2/v3 평문 모델 삭제 · 검출 기준은 v25 그대로
  *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
  */
-var WS_V2_SW_VERSION = '2026-12-31-v25';
+var WS_V2_SW_VERSION = '2026-12-31-v26';
 var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
 
 self.addEventListener('install', function () { self.skipWaiting(); });

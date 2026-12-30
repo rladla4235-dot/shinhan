@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /scan-v2/
+Disallow: /scan/
 
 Sitemap: https://xn--z69at79a6ja82d7zfcy4a.com/sitemap.xml

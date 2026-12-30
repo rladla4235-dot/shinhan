@@ -9,6 +9,29 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="외벽스캔 v2">
 <meta name="theme-color" content="#0b1a32">
+<!-- 2026-12-31 v26: 검색엔진 색인·리퍼러 차단 (직원용 내부 앱) -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<script>
+/* 2026-12-31 v26: 모바일 전용 게이트 — PC 브라우저에서는 앱·워커·모델을 전혀 불러오지 않는다.
+ *  판정: 모바일 UA + 터치 지원(maxTouchPoints > 0) + 좁은 화면(<= 900px) 세 가지 모두 참이어야 통과.
+ *  (클라이언트 판정이라 UA 를 위조한 공격자는 우회할 수 있음 — 실제 보안선은 AES-GCM 열쇠 게이트·비공개 저장소·서버 추론이다.) */
+(function () {
+  try {
+    var ua = String(navigator.userAgent || '');
+    var isMobileUA = /Android|iPhone|iPod|iPad|Mobile|SamsungBrowser|IEMobile|Opera Mini|BlackBerry|Windows Phone/i.test(ua);
+    var touchPoints = (typeof navigator.maxTouchPoints === 'number') ? navigator.maxTouchPoints : 0;
+    var hasTouch = touchPoints > 0 || ('ontouchstart' in window);
+    var vw = Number(window.innerWidth) || 0;
+    var sw = (typeof screen !== 'undefined' && screen && Number(screen.width)) ? Number(screen.width) : 0;
+    var narrow = (vw > 0 && vw <= 900) || (sw > 0 && sw <= 900);
+    var ok = !!(isMobileUA && hasTouch && narrow);
+    window.__WS_MOBILE_OK__ = ok;
+    window.__WS_MOBILE_INFO__ = { ua: ua.slice(0, 160), touchPoints: touchPoints, hasTouch: hasTouch, vw: vw, screenW: sw, narrow: narrow, isMobileUA: isMobileUA, ok: ok };
+    if (!ok) document.documentElement.className += (document.documentElement.className ? ' ' : '') + 'pc-block';
+  } catch (e) { window.__WS_MOBILE_OK__ = false; try { document.documentElement.className += ' pc-block'; } catch (e2) {} }
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1092,10 +1115,31 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 }
 .cam-sheet .cam-floor[hidden] { display: none !important; }
 
+/* ---------- 2026-12-31 v26: 모바일 전용 차단 화면 (PC 브라우저) ---------- */
+#mobileOnlyBlock { display: none; }
+html.pc-block, html.pc-block body { background: #0b1a32 !important; }
+html.pc-block body > *:not(#mobileOnlyBlock):not(script) { display: none !important; }
+html.pc-block #mobileOnlyBlock {
+  position: fixed; inset: 0; z-index: 100000; background: #0b1a32; color: #fff;
+  display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center;
+}
+#mobileOnlyBlock .pc-mark { font-size: 12px; font-weight: 900; letter-spacing: .14em; color: #fbbf24; margin-bottom: 18px; }
+#mobileOnlyBlock .pc-icon { font-size: 54px; line-height: 1; margin-bottom: 16px; }
+#mobileOnlyBlock h1 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.55; word-break: keep-all; color: #fff; }
+
 </style>
 </head>
 <body data-tab="scan">
 <h1 class="sr-only">신한 외벽스캔 PRO v2 시험판</h1>
+
+<!-- 2026-12-31 v26: PC 브라우저 차단 화면 — 모바일이 아니면 이 문구만 보이고 워커·모델·분석 코드는 실행되지 않는다 -->
+<div id="mobileOnlyBlock" role="alert">
+  <div>
+    <div class="pc-mark">SHIN HAN</div>
+    <div class="pc-icon" aria-hidden="true">📱</div>
+    <h1>모바일 전용 앱입니다 · 스마트폰으로 접속해 주세요</h1>
+  </div>
+</div>
 
 <!-- =====================================================================
      2026-12-29 v10: 승인 5명 휴대폰 번호 잠금 게이트
@@ -2504,6 +2548,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
  * 원본: downloads/gh-shinhan/scan/index.html 의 <script> IIFE 그대로 (1글자도 안 바꿈)
  *   · 3.0mm 이상 기준(v20 확정 · 이전 0.3mm) · 벽면 70% 게이트 · 저대비 균열 보강 · 끊긴 균열선 연결 ·
  *     v21: 정밀 스캔 최종 판정 '자로 잰 듯한 일직선'(창틀·배관·금속 줄·스프링 코일) 제외(measureArchStraight) ·
+ *     v26(2026-12-31): 보안 강화 — 모바일 전용 게이트(PC 차단 화면) · noindex·no-referrer · 게이트 통과 전에는 워커·모델을 전혀 받지 않음(지연 로딩)
+ *        · AES-256-GCM 암호화 모델(crack_ai_v4.onnx.enc) + Apps Script 게이트 열쇠(mk) 복호화 · 구 v2/v3 평문 모델 삭제 ·
+ *        · 게이트 통과 직후 불필요한 이중 검증 제거 · 검출 기준(3.0mm·두께 숫자 금지·박리 주황 면적·WebGPU 상시)은 v25 그대로
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
@@ -6424,8 +6471,13 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //   2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인의 모델 파일만 받는다.
   var AI_MODEL = 'v2';
   var MODEL_SCRIPT_URL = '';
-  // 2026-12-31 v25: /scan-v2/ (GitHub Pages) 에서는 같은 도메인의 crack_ai_v4.onnx 를 직접 받는다(구 crack_ai_v2/v3.onnx 는 백업으로 남김)
+  // 2026-12-31 v26: /scan-v2/ 는 암호화 모델(crack_ai_v4.onnx.enc)을 먼저 받아 게이트가 준 열쇠로 AES-256-GCM 복호화한다.
+  //   평문 crack_ai_v4.onnx 는 Apps Script 새 버전(열쇠 mk 응답) 배포 전까지의 폴백일 뿐이다(구 v2/v3.onnx 삭제됨).
   var MODEL_ONNX_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v4.onnx' : '';
+  var MODEL_ENC_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v4.onnx.enc' : '';
+  var MODEL_ENC_MAGIC = 'SHSE1';
+  var MODEL_ENC_AAD = 'shinhan-wallscan-pro-v4-model';
+  window.__WS_MODEL_MODE__ = null;   // 'aes-gcm' | 'plain' | 'inline'
   var MODEL_SHA256_EXPECTED = '6ef41e13f5c2d7846c8c225f215d586fe06a2cdb37508f162431868bb9a4d56a';
   var v2ModelBytesPromise = null;
   var v2ModelFailed = false;
@@ -6433,16 +6485,73 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   // 자동 AI 보정은 ① 화질 진단 · ② 역광·그늘 복원 · ③ 자동 화밸 가드 · ④ 약한 디노이즈 C 를
   // 항상 켜 둔 채(각 모듈이 필요할 때만 실제 적용) 실행한다. (⑤ 제외)
 
+  // ---------------------------------------------------------------- 2026-12-31 v26: AES-256-GCM 모델 복호화
+  //  파일 형식: b'SHSE1' + 12B nonce + AES-256-GCM ciphertext(+16B tag), AAD='shinhan-wallscan-pro-v4-model'
+  //  열쇠(32바이트 base64)는 Apps Script gate_check 가 승인 번호·등록 기기일 때만 응답(mk)으로 준다. 메모리에만 둔다(저장 안 함).
+  function wsB64Bytes(b64) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function wsBytesHex(u8) {
+    var out = '', i;
+    for (i = 0; i < u8.length; i++) out += ('0' + u8[i].toString(16)).slice(-2);
+    return out;
+  }
+  async function wsSha256Hex(u8) {
+    try {
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        var d = await crypto.subtle.digest('SHA-256', u8);
+        return wsBytesHex(new Uint8Array(d));
+      }
+    } catch (e) {}
+    return '';
+  }
+  async function decryptV4ModelAesGcm(encBuf, keyB64) {
+    try {
+      if (!(window.crypto && crypto.subtle && crypto.subtle.decrypt && crypto.subtle.importKey)) return null;
+      var all = new Uint8Array(encBuf);
+      if (all.length < 5 + 12 + 16 + 1000000) return null;
+      for (var i = 0; i < MODEL_ENC_MAGIC.length; i++) if (all[i] !== MODEL_ENC_MAGIC.charCodeAt(i)) return null;
+      var iv = all.slice(5, 17);
+      var ct = all.slice(17);
+      var kb = wsB64Bytes(keyB64);
+      if (kb.length !== 32) return null;
+      var ck = await crypto.subtle.importKey('raw', kb, { name: 'AES-GCM' }, false, ['decrypt']);
+      var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(MODEL_ENC_AAD), tagLength: 128 }, ck, ct);
+      var out = new Uint8Array(pt);
+      if (out.byteLength < 1000000) return null;
+      var sha = await wsSha256Hex(out);
+      if (sha && MODEL_SHA256_EXPECTED && sha !== MODEL_SHA256_EXPECTED) return null;   // 복호문 무결성(원본 모델 해시) 확인
+      return out;
+    } catch (e) { return null; }
+  }
+
   function loadV2ModelBytes() {
     if (v2ModelBytesPromise) return v2ModelBytesPromise;
     v2ModelBytesPromise = (async function () {
       try {
+        // ① 암호화 모델 + 게이트 열쇠(AES-256-GCM) — 새 Apps Script 가 mk 를 줄 때만 성공
+        if (MODEL_ENC_URL) {
+          try {
+            var keyB64 = await gateWaitModelKey(8000);
+            if (keyB64) {
+              var r1 = await fetch(MODEL_ENC_URL, { cache: 'force-cache' });
+              if (r1 && r1.ok) {
+                var eb = await r1.arrayBuffer();
+                var dec = await decryptV4ModelAesGcm(eb, keyB64);
+                if (dec) { v2ModelLoadedAt = Date.now(); window.__WS_MODEL_MODE__ = 'aes-gcm'; return dec; }
+              }
+            }
+          } catch (eEnc) {}
+        }
+        // ② 폴백(현행 Apps Script v5 는 열쇠를 아직 주지 않음) — 평문 모델. 새 Apps Script 배포 뒤에는 이 파일을 삭제한다.
         if (MODEL_ONNX_URL) {
           try {
             var r0 = await fetch(MODEL_ONNX_URL, { cache: 'force-cache' });
             if (r0 && r0.ok) {
               var buf0 = await r0.arrayBuffer();
-              if (buf0 && buf0.byteLength > 1000000) { v2ModelLoadedAt = Date.now(); return new Uint8Array(buf0); }
+              if (buf0 && buf0.byteLength > 1000000) { v2ModelLoadedAt = Date.now(); window.__WS_MODEL_MODE__ = 'plain'; return new Uint8Array(buf0); }
             }
           } catch (e0) {}
         }
@@ -6466,6 +6575,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         var ds = new DecompressionStream('gzip');
         var buf = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
         v2ModelLoadedAt = Date.now();
+        window.__WS_MODEL_MODE__ = 'inline';
         return new Uint8Array(buf);
       } catch (e) {
         v2ModelFailed = true;
@@ -6608,7 +6718,21 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           settle(false); failAllPending('worker_error');
           updateScanInfo(); updateAutoSummary();
         };
-        computeWorker.postMessage({ type: 'init', onnxUrl: MODEL_ONNX_URL ? new URL(MODEL_ONNX_URL, location.href).href : '', epHint: epHintRead() });
+        // 2026-12-31 v26: 모델 바이트를 먼저 확보(암호문 복호화 또는 폴백)한 뒤 워커에 넘긴다 — 워커가 직접 받아 오지 않는다.
+        (async function () {
+          var mb = null;
+          try { mb = await loadV2ModelBytes(); } catch (eMb) {}
+          try {
+            var initMsg = { type: 'init', onnxUrl: MODEL_ONNX_URL ? new URL(MODEL_ONNX_URL, location.href).href : '', epHint: epHintRead() };
+            if (mb && mb.byteLength > 1000000) {
+              try { initMsg.modelBytes = (mb.byteLength === mb.buffer.byteLength) ? mb.buffer.slice(0) : mb.slice().buffer; } catch (eCp) {}
+            }
+            computeWorker.postMessage(initMsg);
+          } catch (e2) {
+            computeInitError = String((e2 && e2.message) || e2);
+            settle(false);
+          }
+        })();
       } catch (e) {
         computeInitError = String((e && e.message) || e);
         computeOk = false;
@@ -9331,7 +9455,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261231-v25';
+  var SW_VERSION = '20261231-v26';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
@@ -10161,6 +10285,37 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   var gateIdbDevCache = '', gateIdbOwnerCache = '';
   var GATE_N_KEY = 'wsv2.gate.n', GATE_UNTIL_KEY = 'wsv2.gate.until';
   var gateTimer = null;
+  // 2026-12-31 v26: 게이트가 준 모델 복호화 열쇠(메모리 전용) · 게이트 통과 알림
+  var __gateModelKeyB64 = '';
+  var __gateModelKeyWaiters = [];
+  var __gateModelKeyDone = false;
+  var gatePassCb = null, gatePassed = false;
+  function gatePassNotify() {
+    if (gatePassed) return;
+    gatePassed = true;
+    try { if (gatePassCb) gatePassCb(); } catch (e) {}
+  }
+  function gateSetModelKey(b64) {
+    if (typeof b64 !== 'string') return;
+    var s = b64.trim();
+    if (!/^[A-Za-z0-9+/]{40,64}={0,2}$/.test(s)) return;
+    __gateModelKeyB64 = s;
+  }
+  function gateModelKeySettle(b64) {
+    if (b64) gateSetModelKey(b64);
+    __gateModelKeyDone = true;
+    while (__gateModelKeyWaiters.length) { try { __gateModelKeyWaiters.shift()(__gateModelKeyB64 || ''); } catch (e) {} }
+  }
+  function gateWaitModelKey(ms) {
+    if (__gateModelKeyB64) return Promise.resolve(__gateModelKeyB64);
+    if (__gateModelKeyDone) return Promise.resolve('');
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin(v) { if (done) return; done = true; resolve(v || ''); }
+      __gateModelKeyWaiters.push(fin);
+      setTimeout(function () { fin(''); }, ms || 8000);
+    });
+  }
   function gateSha256hex(str) {
     function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
     var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -10511,7 +10666,9 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
         if (res.ok) {
           setTries(0);
           gateWriteAuth({ slot: h, dev: dev });
+          gateModelKeySettle(res.mk);
           gateHide();
+          gatePassNotify();
           if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass();
           return;
         }
@@ -10548,16 +10705,19 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   function gateOpenWithAuth(auth) {
     var ownerBypass = !!(auth.slot === GATE_SLOTS[0] && gateOwnerGet() && gateOwnerGet() === auth.dev);
     gateHide();
+    gatePassNotify();
     if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass();
     gateServerCheck(auth.slot, auth.dev, function (err, res) {
-      if (err || !res) return;
+      if (err || !res) { gateModelKeySettle(''); return; }
+      gateModelKeySettle(res.ok ? res.mk : '');   // 2026-12-31 v26: 승인된 등록 기기에만 응답에 실리는 모델 열쇠
       if (res.ok) return;
       if (ownerBypass) return;
       if (res.reason === 'other_device') { gateClearAuth(); gateBlocked(); return; }
       if (res.reason === 'unknown_number') { gateClearAuth(); gateShowForm(res.error || '승인되지 않은 번호입니다.'); return; }
     }, { rounds: 1 });
   }
-  function gateInit() {
+  function gateInit(onPass) {
+    gatePassCb = (typeof onPass === 'function') ? onPass : null;
     // 2026-12-30 v16: 형님 전용 마스터 키 — ?k= / #k= 해시가 일치하면 번호 잠금·스피너 없이 즉시 통과
     var ownerKey = gateOwnerKey();
     if (ownerKey && gateOwnerMatch(ownerKey)) {
@@ -10565,6 +10725,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
       gateWriteAuth({ slot: GATE_SLOTS[0], dev: odev });   // 이 브라우저(3중 저장)에도 저장 — 다음엔 ?k= 없이 열어도 열림
       gateOwnerSet(odev);                                  // 이 기기가 형님 마스터 통과 기기임을 기록(백그라운드 잠금 방지)
       gateHide();
+      // 2026-12-31 v26: 마스터 키 통과 기기도 서버(승인 슬롯 #1) 확인으로 모델 복호화 열쇠를 받는다
+      gateServerCheck(GATE_SLOTS[0], odev, function (errO, resO) {
+        gateModelKeySettle((!errO && resO && resO.ok) ? resO.mk : '');
+      }, { rounds: 1 });
       try {                                                // 주소창에 평문 키가 남지 않게 정리(즐겨찾기용 전체 URL 은 따로 보관)
         if (history.replaceState) {
           var uu = new URL(location.href);
@@ -10577,6 +10741,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
           }
         }
       } catch (e) {}
+      gatePassNotify();
       if (window.WSTutorial && window.WSTutorial.onGatePass) window.WSTutorial.onGatePass();
       return;
     }
@@ -10602,8 +10767,14 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
 
   // ---------------------------------------------------------------- init
   function init() {
-    // 2026-12-29 v10: 승인 5명 번호 잠금 게이트부터 확인
-    gateInit();
+    // 2026-12-31 v26: PC 브라우저면 앱을 초기화하지 않는다 — 워커·모델·분석 코드 실행 0
+    if (window.__WS_MOBILE_OK__ !== true) {
+      try { document.documentElement.className += (document.documentElement.className ? ' ' : '') + 'pc-block'; } catch (e) {}
+      var gpc = $('scanGate'); if (gpc) gpc.hidden = true;
+      return;
+    }
+    // 2026-12-29 v10: 승인 5명 번호 잠금 게이트부터 확인 — 통과해야(게이트 열쇠 포함) 아래 분석을 시작한다
+    gateInit(startAfterGate);
     // 2026-12-29 v9: 「비교·진단」 탭·상단 탭 바 삭제 — 단일 「📷 스캔」 화면만
 
     // 스캔 탭 버튼 (btnCam·btnFile·btnPrint 는 라이브 엔진이 직접 바인딩)
@@ -10734,7 +10905,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     window.__WS_FILE_PICKED__ = handlePickedFile;
 
     if (window.WSAI) window.WSAI.attach(function () {});
+  }
 
+  // 2026-12-31 v26: 게이트 통과 뒤에만 워커·모델·첫 분석을 시작한다(미인증 방문자는 모델·워커를 전혀 받지 않음).
+  function startAfterGate() {
     // v4(15,994장) 모델은 백그라운드 워커에서 미리 받아 세션까지 만들어 둔다(메인 스레드 정지 없음).
     // 워커를 못 쓰는 환경이면 예전처럼 메인 스레드에서 모델 바이트를 받아 둔다.
     ensureComputeWorker().then(function (ok) {
@@ -10884,7 +11058,11 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     orientAngles: orientAngles,
     get lastSave() { return lastSave; },
     previewPayload: function () { var R = buildResultCanvas(); return R ? drivePayloadFromResult(R) : null; },
-    modelInfo: function () { return { model: AI_MODEL, scriptUrl: MODEL_SCRIPT_URL, onnxUrl: MODEL_ONNX_URL, sha256Expected: MODEL_SHA256_EXPECTED, failed: v2ModelFailed, loadedAt: v2ModelLoadedAt }; }
+    modelInfo: function () { return { model: AI_MODEL, scriptUrl: MODEL_SCRIPT_URL, onnxUrl: MODEL_ONNX_URL, encUrl: MODEL_ENC_URL, mode: window.__WS_MODEL_MODE__, sha256Expected: MODEL_SHA256_EXPECTED, failed: v2ModelFailed, loadedAt: v2ModelLoadedAt }; },
+    mobile: function () { return window.__WS_MOBILE_INFO__ || null; },
+    modelKeyReady: function () { return !!__gateModelKeyB64; },
+    decryptModelForQa: decryptV4ModelAesGcm,
+    waitModelKeyForQa: gateWaitModelKey
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

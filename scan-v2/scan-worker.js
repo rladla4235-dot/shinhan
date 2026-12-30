@@ -1582,6 +1582,8 @@ var ORT_BASE = ORT_BASES[0];
 var MODEL_SCRIPT_URL = '';   // 2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인 모델 파일(crack_ai_v4.onnx)만 받는다
 // 2026-12-31 v25: /scan-v2/ (GitHub Pages) 에서는 앱이 넘겨 준 같은 도메인 crack_ai_v4.onnx 를 직접 받는다(구 crack_ai_v2/v3.onnx 는 백업으로 남김)
 var MODEL_ONNX_URL = '';
+// 2026-12-31 v26: 메인 스레드가 게이트 열쇠로 AES-256-GCM 복호화한 모델 바이트를 init 메시지로 받는다(워커는 직접 받아 오지 않음)
+var MODEL_BYTES = null;
 
 var ortLoaded = false, ortError = '';
 for (var __bi = 0; __bi < ORT_BASES.length && !ortLoaded; __bi++) {
@@ -1730,7 +1732,8 @@ function getSession() {
   sessPromise = (async function () {
     if (!ortLoaded) throw new Error('ort_load_failed:' + ortError);
     var u8 = null;
-    if (MODEL_ONNX_URL) {
+    if (MODEL_BYTES && MODEL_BYTES.byteLength > 1000000) u8 = MODEL_BYTES;
+    if (!u8 && MODEL_ONNX_URL) {
       try {
         var r0 = await fetch(MODEL_ONNX_URL);
         if (r0 && r0.ok) {
@@ -1771,6 +1774,7 @@ self.onmessage = function (ev) {
 
   if (m.type === 'init') {
     if (m.onnxUrl) MODEL_ONNX_URL = String(m.onnxUrl);
+    if (m.modelBytes) { try { var mb0 = new Uint8Array(m.modelBytes); if (mb0.byteLength > 1000000) MODEL_BYTES = mb0; } catch (eMb) {} }
     if (m.epHint === 'wasm') preferWasm = true;   // 최근 WebGPU 결과가 비정상이던 기기 — 하루 동안 wasm 으로 바로 시작
     enqueue(async function () {
       try {
