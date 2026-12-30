@@ -3282,7 +3282,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   }
 
   // ==========================================================================
-  // 2026-12-30 v23: v3(3,034장) AI 고확신 마스크 — 회색 콘크리트 박리·기둥 파임·철근노출도
+  // 2026-12-30 v23 → 2026-12-31 v24: v3(3,034장) AI 고확신 마스크 — 회색 콘크리트 박리·기둥 파임·철근노출도
   //   주황 면적(박리·철근노출 의심)으로 보강한다.
   //  · 기존 휴리스틱(붉은 녹·방청색 / 밝고 거친 박리면, detectSurfaceDefect)은 1바이트도 바꾸지 않고
   //    그대로 두며, 그 휴리스틱이 아무것도 못 잡은 사진에서만 AI 마스크의 '넓게 파인 면'을 추가 인정한다.
@@ -3290,8 +3290,10 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
   //  · 인정 조건(상자 하나마다):
   //      ① 확신도 conf ≥ 0.50
   //      ② 마스크 안의 '증거' 픽셀 = ㉠ 밝고 거친 노출면(gray>140·grad>18, 기존 규칙) 또는
-  //         ㉡ 붉은 녹·방청색(기존 규칙) 또는 ㉢ 주변(반지름 ≈ 0.028w) 평균 밝기와 12 이상 다른 픽셀
-  //         (안쪽으로 파인 그늘 · 도드라진 단차)
+  //         ㉡ 붉은 녹·방청색(기존 규칙) 또는 ㉢ 주변 벽면과의 밝기 단차.
+  //         **v24**: ㉢ 을 '상자 안 마스크 바깥 고리(반지름 ≈ 0.02w)의 벽면 밝기 중앙값'과 30 이상 차이 나는 픽셀
+  //         (밝기 상한 없음 — 어두운·중간 회색 골재 노출·파임 그늘, 밝은 노출면 모두 동등 인정)로 바꿨다.
+  //         v23 의 '주변 0.028w 평균과 12 차이'는 고리를 못 만든 작은 상자에만 그대로 쓴다.
   //      ③ 그 증거를 모폴로지 열림(반지름 ≈ 0.006w, 침식→팽창)으로 깎았을 때에도 남는 '넓은 핵' 성분의
   //         면적이 화면의 0.05%(최소 80px) 이상 — 얇은 균열선(S-01 등)은 여기서 전부 사라져 제외된다.
   //  · 표시 영역: 넓은 핵에서 AI 마스크 안쪽으로 0.03w 번진 영역 → 상자들(1단계 5크롭·2단계 타일)
@@ -3330,13 +3332,50 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     var rad = Math.max(8, Math.round(w * 25 / 900));
     var sw = w + 1;
     var cnt = 0, i, gx, gy;
+    // 1) 마스크 격자(M) 먼저 — 벽면 기준 밝기(고리 중앙값)를 재려면 마스크가 완성돼 있어야 한다
+    var pxArr = new Int32Array(gw), pyArr = new Int32Array(gh);
+    for (gx = 0; gx < gw; gx++) { var px0 = ox1 + gx * ms + (ms >> 1); pxArr[gx] = px0 > ox2 ? ox2 : px0; }
+    for (gy = 0; gy < gh; gy++) { var py0 = oy1 + gy * ms + (ms >> 1); pyArr[gy] = py0 > oy2 ? oy2 : py0; }
     for (gy = 0; gy < gh; gy++) {
-      var py = oy1 + gy * ms + (ms >> 1); if (py > oy2) py = oy2;
+      var pyM = pyArr[gy];
       for (gx = 0; gx < gw; gx++) {
-        var px = ox1 + gx * ms + (ms >> 1); if (px > ox2) px = ox2;
-        if (!maskAt(px, py)) continue;
+        if (!maskAt(pxArr[gx], pyM)) continue;
+        M[gy * gw + gx] = 1; cnt++;
+      }
+    }
+    if (cnt < 16) return;
+    // 2) 2026-12-31 v24: 마스크 바깥 고리(RING, 반지름 Rr ≈ 0.02w 격자칸)의 밝기 중앙값 = 주변 벽면 기준 밝기
+    //    적분 영상으로 '반경 Rr 안에 마스크가 하나도 없는 칸'을 고리로 고른다
+    var Rr = Math.max(2, Math.round(w * 0.02 / ms));
+    var ringRef = -1, ringN = 0;
+    {
+      var Iw = gw + 1, IM = new Int32Array(Iw * (gh + 1));
+      for (gy = 0; gy < gh; gy++) {
+        var rs0 = 0;
+        for (gx = 0; gx < gw; gx++) { rs0 += M[gy * gw + gx]; IM[(gy + 1) * Iw + gx + 1] = IM[gy * Iw + gx + 1] + rs0; }
+      }
+      var ringVals = [];
+      for (gy = 0; gy < gh; gy++) {
+        var yar = gy - Rr < 0 ? 0 : gy - Rr, ybr = gy + Rr >= gh ? gh - 1 : gy + Rr;
+        var pyR = pyArr[gy];
+        for (gx = 0; gx < gw; gx++) {
+          if (M[gy * gw + gx]) continue;
+          var xar = gx - Rr < 0 ? 0 : gx - Rr, xbr = gx + Rr >= gw ? gw - 1 : gx + Rr;
+          var sr = IM[(ybr + 1) * Iw + xbr + 1] - IM[yar * Iw + xbr + 1] - IM[(ybr + 1) * Iw + xar] + IM[yar * Iw + xar];
+          if (sr > 0) ringVals.push(grayMap[pyR * w + pxArr[gx]]);
+        }
+      }
+      ringN = ringVals.length;
+      if (ringN >= 16) { ringVals.sort(function (a, b) { return a - b; }); ringRef = ringVals[ringN >> 1]; }
+    }
+    // 3) 증거 픽셀 — ㉠ 밝고 거친 노출면(기존) · ㉡ 붉은 녹·방청색(기존) · ㉢ 주변 벽면(고리 중앙값)과 30 이상 밝기 차이
+    //    (v24: 밝기 140 상한 없이 어두운·중간 회색 골재/파임도 동등 인정 · 고리를 못 만든 작은 상자만 예전 국소 평균 차이 12)
+    for (gy = 0; gy < gh; gy++) {
+      var py = pyArr[gy];
+      for (gx = 0; gx < gw; gx++) {
         i = gy * gw + gx;
-        M[i] = 1; cnt++;
+        if (!M[i]) continue;
+        var px = pxArr[gx];
         var gv = grayMap[py * w + px];
         var xr = px < w - 1 ? px + 1 : px, yd = py < h - 1 ? py + 1 : py;
         var grad = Math.abs(grayMap[py * w + xr] - gv) + Math.abs(grayMap[yd * w + px] - gv);
@@ -3349,17 +3388,21 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
             if (dd >= 0.42 * rr) { var gb = gg - bb; if (gb < 0) gb = -gb; if (gb <= 0.3667 * dd) ev = true; }
           }
         }
-        if (!ev) {   // ㉢ 주변 평균과의 명암 단차 — 안쪽 파임(어두움)·도드라짐(밝음)
-          var ya = py - rad < 0 ? 0 : py - rad, yb = py + rad >= h ? h - 1 : py + rad;
-          var xa = px - rad < 0 ? 0 : px - rad, xb = px + rad >= w ? w - 1 : px + rad;
-          var sm = grayS[(yb + 1) * sw + (xb + 1)] - grayS[ya * sw + (xb + 1)] - grayS[(yb + 1) * sw + xa] + grayS[ya * sw + xa];
-          var mean = sm / ((yb - ya + 1) * (xb - xa + 1));
-          if (Math.abs(gv - mean) > 12) ev = true;
+        if (!ev) {   // ㉢ 주변 벽면과의 밝기 단차
+          if (ringRef >= 0) {
+            var dfr = gv - ringRef; if (dfr < 0) dfr = -dfr;
+            if (dfr > 30) ev = true;
+          } else {
+            var ya = py - rad < 0 ? 0 : py - rad, yb = py + rad >= h ? h - 1 : py + rad;
+            var xa = px - rad < 0 ? 0 : px - rad, xb = px + rad >= w ? w - 1 : px + rad;
+            var sm = grayS[(yb + 1) * sw + (xb + 1)] - grayS[ya * sw + (xb + 1)] - grayS[(yb + 1) * sw + xa] + grayS[ya * sw + xa];
+            var mean = sm / ((yb - ya + 1) * (xb - xa + 1));
+            if (Math.abs(gv - mean) > 12) ev = true;
+          }
         }
         if (ev) EV[i] = 1;
       }
     }
-    if (cnt < 16) return;
     // 마스크 합집합(분석 px 좌표) — 뒤의 확장·닫힘에서 'AI 마스크 안'으로 자를 때 쓴다
     for (gy = 0; gy < gh; gy++) {
       var y0 = oy1 + gy * ms, yrows = Math.min(ms, h - y0);
@@ -3487,7 +3530,7 @@ body[data-tab="v2"] { display: block; height: auto; min-height: 100dvh; overflow
     }
     S.cores += cores.length; S.cand++;
     S.log.push({ conf: Math.round(conf * 1000) / 1000, x1: ox1, y1: oy1, x2: ox2, y2: oy2,
-                 cores: cores.length, maskPct: Math.round(1000 * cnt * ms * ms / (w * h)) / 10 });
+                 cores: cores.length, maskPct: Math.round(1000 * cnt * ms * ms / (w * h)) / 10, ringRef: ringRef });
   }
 
   // --- v23 윤곽선 도우미 (v14 표면 윤곽선과 같은 방식) ---
