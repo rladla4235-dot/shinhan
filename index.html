@@ -2254,17 +2254,17 @@
             <div class="case-body">
               <div class="case-compare">
                 <button type="button" class="case-pane" onclick="openCaseModal('repaint', 'before')" aria-label="한밭가든아파트 외벽 재도장 시공 전 사진 크게 보기">
-                  <img src="images/cases/repaint-before.webp" width="1200" height="900" alt="한밭가든아파트 106동 외벽 재도장 시공 전 모습" loading="lazy" decoding="async" />
+                  <img src="images/cases/repaint-before.webp" width="1200" height="900" alt="한밭가든아파트 외벽 재도장 시공 전 모습" loading="lazy" decoding="async" />
                   <span class="case-flag flag-before">시공 전</span>
                   <span class="case-zoom-pill">확대</span>
                 </button>
                 <button type="button" class="case-pane" onclick="openCaseModal('repaint', 'after')" aria-label="한밭가든아파트 외벽 재도장 시공 후 사진 크게 보기">
-                  <img src="images/cases/repaint-after.webp" width="1200" height="900" alt="한밭가든아파트 101동과 단지 외벽 재도장 완공 모습" loading="lazy" decoding="async" />
+                  <img src="images/cases/repaint-after.webp" width="1200" height="900" alt="한밭가든아파트 단지 외벽 재도장 완공 모습" loading="lazy" decoding="async" />
                   <span class="case-flag flag-after">시공 후</span>
                   <span class="case-zoom-pill">확대</span>
                 </button>
               </div>
-              <p class="case-desc">노후 외벽(106동) 시공 전 → 단지 전체 재도장 완공(101동)</p>
+              <p class="case-desc">노후 외벽(시공 전) → 단지 전체 재도장 완공(시공 후)</p>
             </div>
           </article>
 
@@ -2329,17 +2329,17 @@
             <div class="case-body">
               <div class="case-compare">
                 <button type="button" class="case-pane" onclick="openCaseModal('crack', 'before')" aria-label="세종첫마을5단지 외벽 균열·누수 보수 시공 전 사진 크게 보기">
-                  <img src="images/cases/crack-before.webp" width="1200" height="900" alt="세종첫마을5단지 516동 1303호 안방누수 외벽 균열 시공 전" loading="lazy" decoding="async" />
+                  <img src="images/cases/crack-before.webp" width="1200" height="900" alt="세종첫마을5단지 외벽 균열·누수 보수 시공 전" loading="lazy" decoding="async" />
                   <span class="case-flag flag-before">시공 전</span>
                   <span class="case-zoom-pill">확대</span>
                 </button>
                 <button type="button" class="case-pane" onclick="openCaseModal('crack', 'after')" aria-label="세종첫마을5단지 외벽 균열·누수 보수 시공 후 사진 크게 보기">
-                  <img src="images/cases/crack-after.webp" width="1200" height="900" alt="세종첫마을5단지 516동 1303호 안방누수 외벽 균열 보수 완료" loading="lazy" decoding="async" />
+                  <img src="images/cases/crack-after.webp" width="1200" height="900" alt="세종첫마을5단지 외벽 균열·누수 보수 완료" loading="lazy" decoding="async" />
                   <span class="case-flag flag-after">시공 후</span>
                   <span class="case-zoom-pill">확대</span>
                 </button>
               </div>
-              <p class="case-desc">516동 1303호 안방누수 부위 균열 보수 (2026.10.06)</p>
+              <p class="case-desc">세종첫마을5단지 외벽 균열 보수 (2026.10.06)</p>
             </div>
           </article>
         </div>
@@ -2351,10 +2351,10 @@
             네이버 블로그 시공사례 더 보기
           </a>
           <div class="case-more-chips">
-            <a class="case-more-chip" href="/repaint/">아파트 재도장<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip" href="/waterproof/">옥상방수<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip" href="/crack/">외벽 균열 보수<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip" href="/epoxy/">주차장 에폭시<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/repaint/#cases">아파트 재도장<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/waterproof/#cases">옥상방수<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/crack/#cases">외벽 균열 보수<span class="case-more-arrow" aria-hidden="true">›</span></a>
+            <a class="case-more-chip" href="/epoxy/#cases">주차장 에폭시<span class="case-more-arrow" aria-hidden="true">›</span></a>
           </div>
         </div>
       </div>
@@ -2845,11 +2845,11 @@
     const CASE_PHOTOS = {
       repaint: {
         title: '한밭가든아파트 외벽 재도장',
-        caption: '노후 외벽(106동) 시공 전 → 단지 전체 재도장 완공(101동)',
+        caption: '노후 외벽(시공 전) → 단지 전체 재도장 완공(시공 후)',
         before: 'images/cases/repaint-before.webp',
         after: 'images/cases/repaint-after.webp',
-        beforeAlt: '한밭가든아파트 106동 외벽 재도장 시공 전 모습',
-        afterAlt: '한밭가든아파트 101동과 단지 외벽 재도장 완공 모습'
+        beforeAlt: '한밭가든아파트 외벽 재도장 시공 전 모습',
+        afterAlt: '한밭가든아파트 단지 외벽 재도장 완공 모습'
       },
       epoxy: {
         title: '첫마을5단지 지하주차장 에폭시 도장',
@@ -2869,11 +2869,11 @@
       },
       crack: {
         title: '세종첫마을5단지 외벽 균열·누수 보수',
-        caption: '516동 1303호 안방누수 부위 균열 보수 (2026.10.06)',
+        caption: '세종첫마을5단지 외벽 균열 보수 (2026.10.06)',
         before: 'images/cases/crack-before.webp',
         after: 'images/cases/crack-after.webp',
-        beforeAlt: '세종첫마을5단지 516동 1303호 안방누수 외벽 균열 시공 전',
-        afterAlt: '세종첫마을5단지 516동 1303호 안방누수 외벽 균열 보수 완료'
+        beforeAlt: '세종첫마을5단지 외벽 균열·누수 보수 시공 전',
+        afterAlt: '세종첫마을5단지 외벽 균열·누수 보수 완료'
       }
     };
     let currentCaseKey = 'repaint';
