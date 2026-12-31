@@ -262,6 +262,20 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
 .trade-home-back:hover{background:var(--navy-deep)}
 .trade-co-line{margin:0;font-size:12px;line-height:1.65;color:var(--ink-muted);word-break:keep-all}
 .trade-co-copy{margin:0;font-size:11px;letter-spacing:.04em;color:#94a3b8}
+/* 2026-12-31: 공종별 현장 영상 카드 — 채널 배지 색 구분 + 6개 넘으면 더 보기 */
+.blog-tag.ch-yt{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.blog-tag.ch-nv{background:#dcfce7;border-color:#86efac;color:#15803d}
+.blog-tag.ch-tt{background:#e2e8f0;border-color:#cbd5e1;color:#0f172a}
+.blog-tag.ch-ts{background:#ffedd5;border-color:#fdba74;color:#c2410c}
+.blog-tag.ch-ig{background:#fce7f3;border-color:#f9a8d4;color:#be185d}
+.blog-tag.ch-fb{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.blog-grid .is-extra{display:none}
+.blog-grid.show-all .is-extra{display:flex}
+.blog-toggle-wrap{margin-top:16px;text-align:center}
+.blog-toggle-wrap[hidden]{display:none}
+.blog-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 22px;border-radius:999px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
+.blog-toggle:active{background:#eef4fb}
+.blog-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
 </style>
 </head>
 <body>
@@ -288,29 +302,164 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
   <section class="sec blog-sec" id="cases">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">FIELD NOTES · NAVER BLOG</div>
-        <h2 class="section-title">대전·세종 아파트 재도장 현장 메모 · 실제 시공사례 블로그</h2>
-        <p class="section-sub">현장에서 확인한 재도장·외벽 도색 점검 기준과 시공 전·후 기록을 30초 현장 영상과 함께 네이버 블로그에 직접 올리고 있습니다. 카드를 누르면 새 창에서 열립니다.</p>
+        <div class="section-kicker">FIELD NOTES · 현장 영상</div>
+        <h2 class="section-title">대전·세종 아파트 재도장 현장 영상 · 실제 시공 글 모음</h2>
+        <p class="section-sub">재도장·외벽 도색 현장 기록을 공식 유튜브 Shorts·틱톡·인스타 릴스·페북 릴스와 네이버·티스토리 영상으로 올리고 있습니다. 카드를 누르면 새 창에서 열립니다.</p>
       </div>
-      <div class="blog-grid">
+      <div class="blog-grid" id="videoGrid">
+      <a class="blog-card" href="https://www.youtube.com/shorts/p77AAUpqGeM" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.31</span></span>
+        <strong>아파트 외벽 도색 | 창문에 페인트 묻었을 때, 마르기 전에 물티슈부터</strong>
+        <span class="blog-sub">마르기 전 물티슈로 불려 닦고, 굳은 자국은 미지근한 물·플라스틱 긁개 — 시너는 금지, 창틀 배수구까지 확인.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/MXQR_gAXQvI" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.30</span></span>
+        <strong>준공 10년 넘은 단지, 외벽 재도장 시기 놓치면 수리비가 달라지는 이유</strong>
+        <span class="blog-sub">손으로 문질러 가루(초킹)·비 온 자리 물줄기, 손톱에 걸리는 균열·들뜬 도막 — 방치하면 철근 노출·누수 보수까지.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
       <a class="blog-card" href="https://blog.naver.com/rladla4235/224536182822" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">외벽 재도장</span><span class="blog-tag">▶ 현장 영상</span><span class="blog-date">2026.12.30</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.30</span></span>
         <strong>재도장 뒤 빗물 얼룩(백화·눈물자국), 왜 꼭대기 창틀부터 생길까</strong>
         <span class="blog-sub">꼭대기 창틀 실리콘 갈라짐과 옥상 파라펫 균열이 만드는 물길 — 비 그친 뒤 2~3일, 물줄기 시작점부터 확인.</span>
         <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card" href="https://www.instagram.com/rladla/reel/Dhj4Qb8h2Qq/" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ig">인스타 릴스</span><span class="blog-date">2026.12.30</span></span>
+        <strong>재도장 견적서에서 &#x27;하도 1회·중도·상도&#x27; 문구 꼭 체크하는 이유</strong>
+        <span class="blog-sub">하도=흡수율·밀착, 중도=두께, 상도=자외선·비 차단 — &#x27;도장 2회&#x27;가 하도를 포함한 횟수인지 확인.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://www.facebook.com/reel/1731015718697450" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.30</span></span>
+        <strong>아파트 외벽 도장, 옥상·측벽·저층부 도막이 먼저 상하는 순서</strong>
+        <span class="blog-sub">옥상 파라펫·꼭대기 면 → 측벽 서쪽·남향 → 차량 매연·손때 닿는 저층부 순서로 먼저 상합니다.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
       <a class="blog-card" href="https://blog.naver.com/rladla4235/224534759424" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">외벽 재도장</span><span class="blog-tag">▶ 현장 영상</span><span class="blog-date">2026.12.29</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.29</span></span>
         <strong>외벽 초킹(분필가루) 현상, 손으로 문지르면 바로 압니다</strong>
         <span class="blog-sub">손·검은 천에 하얀 가루가 묻으면 초킹 — 가루 위에 덧칠하면 몇 년 안 가 들뜸·박리로 이어집니다.</span>
         <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
-      <a class="blog-card" href="https://blog.naver.com/rladla4235/224533251287" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">외벽 재도장</span><span class="blog-tag">▶ 현장 영상</span><span class="blog-date">2026.12.28</span></span>
+      <a class="blog-card is-extra" href="https://www.instagram.com/rladla/reel/DhhIR2YByXs/" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ig">인스타 릴스</span><span class="blog-date">2026.12.29</span></span>
+        <strong>외벽 비계·로프 작업, 우리 단지엔 뭐가 맞을까</strong>
+        <span class="blog-sub">비계는 창호·모서리·균열 보수까지 꼼꼼, 로프는 빠르고 통행 편하지만 바람에 멈춤 — 층수·외벽 면적으로 선택.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/1236176972169291" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.29</span></span>
+        <strong>장기수선충당금 견적 비교, 꼭 빼먹는 부대비용 3가지</strong>
+        <span class="blog-sub">비계·곤돌라 설치·해체비, 가림막·양생·차량 이동 안내, 폐기물 처리·안전관리비 — 같은 표로 총액 비교.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://blog.naver.com/rladla4235/224533251287" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.28</span></span>
         <strong>들뜬 도막 그냥 덧칠하면 다시 들뜹니다</strong>
         <span class="blog-sub">긁어내고 V컷·퍼티 후 하도로 흡수율을 맞춘 다음, 같은 도료로 중도·상도하는 순서.</span>
         <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card is-extra" href="https://www.instagram.com/rladla/reel/Dhe3viRhv5Y/" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ig">인스타 릴스</span><span class="blog-date">2026.12.28</span></span>
+        <strong>창호 주변은 도장 먼저, 실리콘은 마지막</strong>
+        <span class="blog-sub">실리콘 위엔 도장이 안 붙습니다 — 묵은 실리콘 제거·건조 → 도장 마감 뒤 백업재+우레탄 실링.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/1026534283380264" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.28</span></span>
+        <strong>롤 도장과 스프레이 도장, 어디에 뭘 쓸까요</strong>
+        <span class="blog-sub">창호·난간=롤, 넓은 고층 면=스프레이(에어리스) — 바람 초속 3m 넘으면 중지, 가림막·비산 방지 견적 확인.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/AvEpldWpIH0" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.27</span></span>
+        <strong>색상 고를 때 볕과 반사까지 보셨나요?</strong>
+        <span class="blog-sub">같은 색도 볕 드는 면은 밝고 반사가 큼, 그늘·측벽은 어둡게 — 시험 도장은 양지·음지 두 곳에서 비교.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/0BZSGoUbnjQ" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.27</span></span>
+        <strong>공사 전날 입주민이 챙길 것 3가지</strong>
+        <span class="blog-sub">창문 잠금·틈 막기, 세탁물·화분 안으로, 차량 이동 — 묻으면 마르기 전에 물티슈로 불려 닦기.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/3794057510787026" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.27</span></span>
+        <strong>견적 단가, 기준부터 맞춰야 합니다</strong>
+        <span class="blog-sub">업체마다 &#x27;평당 단가&#x27; 기준이 달라 총액 비교 시 착각 — 외벽 면적·도장 횟수·바탕 보수·고압세척 포함 여부를 같은 표로.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.instagram.com/rladla/reel/DhbcqRaBhRB/" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ig">인스타 릴스</span><span class="blog-date">2026.12.27</span></span>
+        <strong>공사 끝나고 남은 도료, 버리지 말고 받아 두세요</strong>
+        <span class="blog-sub">도료명·색상 코드·로트·하도/중도/상도 구분을 적어 밀봉 보관 — 하자 보수 때 같은 도료라야 티가 안 납니다.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/OLrpw_Tgxng" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.26</span></span>
+        <strong>도장 전 고압세척, 건너뛰면 생기는 일</strong>
+        <span class="blog-sub">몇 년 쌓인 먼지·이끼·기름때 위에 칠하면 도막이 먼지를 잡습니다 — 세척 후 2~3일 건조 → 균열 보수 → 하도·중도·상도.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://blog.naver.com/rladla4235/224531045339" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.26</span></span>
+        <strong>탄성도료와 일반 도료, 뭐가 다를까</strong>
+        <span class="blog-sub">일반 도료는 미세 균열을 그대로 따라 가고, 탄성도료는 고무처럼 늘어 1~2mm 균열을 덮습니다 — 큰 균열은 V컷·퍼티 먼저.</span>
+        <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/1055503950936195" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.26</span></span>
+        <strong>12월 겨울 도장, 기온 몇 도부터 될까</strong>
+        <span class="blog-sub">기준은 기온이 아니라 벽 표면 온도 — 수성 도료 5℃ 이상, 습도 85% 이상·비 눈 예보면 중지.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/aYen9KWlir4" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.25</span></span>
+        <strong>부분 보수한 자리, 도장 후 티가 나는 이유</strong>
+        <span class="blog-sub">보수 자리는 흡수율이 달라 같은 도료도 색이 다르게 뜸 — 하도로 흡수율을 맞추고 같은 층·같은 면은 한 번에.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://blog.naver.com/rladla4235/224530070336" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.25</span></span>
+        <strong>부분 보수한 자리, 왜 도장 후에도 티가 날까</strong>
+        <span class="blog-sub">보수 자리는 퍼티·모르타르 흡수율이 달라 같은 도료도 색이 다르게 뜸 — 하도(프라이머)로 흡수율을 맞추고 주변과 같은 도료로 중도·상도.</span>
+        <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/SkcnKsPK-2s" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.25</span></span>
+        <strong>같은 15층 단지인데 공사 기간이 두 배 차이 나는 이유</strong>
+        <span class="blog-sub">동 수·외벽 면적, 비계/곤돌라, 바탕 보수 양 세 가지가 공사 기간을 좌우합니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/4566555333662064" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.24</span></span>
+        <strong>장기수선충당금, 언제 쓰는 게 맞을까</strong>
+        <span class="blog-sub">도장 8년 차·색 바램·백태·미세 균열이 보이면 장기수선계획·예산을 확인하고 도막 두께·바탕 보수 포함 견적을 비교.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/n02hMeRIF3c" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.23</span></span>
+        <strong>아파트 외벽 도장 하도(프라이머) | 하도 빼면 몇 년 못 갑니다</strong>
+        <span class="blog-sub">하도는 바탕 흡수율을 맞춰 도막을 붙잡는 첫 층 — 견적서에서 &#x27;하도 1회&#x27;가 빠졌는지 확인하세요.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/nDN72JBOUgo" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.23</span></span>
+        <strong>색이 바래는 건 도료보다 바탕이 먼저</strong>
+        <span class="blog-sub">색 바램·백태·미세 균열은 바탕이 상했다는 신호 — 고압세척·바탕 보수·하도까지 해야 새 도막이 오래 갑니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://shinhan-construction.tistory.com/8" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ts">티스토리 영상</span><span class="blog-date">2026.12.23</span></span>
+        <strong>세종시 아파트 외벽 도장 하도(프라이머) | 이 한 번을 건너뛰면 생기는 일</strong>
+        <span class="blog-sub">견적서의 &#x27;하도 1회, 중도 2회, 상도 2회&#x27; 중 눈에 잘 안 보이면서도 가장 중요한 첫 층 — 하도의 역할을 짚습니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      </div>
+      <div class="blog-toggle-wrap" id="videoMoreWrap" hidden>
+        <button type="button" class="blog-toggle" id="videoMore" aria-expanded="false" aria-controls="videoGrid">더 보기 (19개 더)</button>
       </div>
       <p class="blog-more"><a href="https://blog.naver.com/rladla4235" target="_blank" rel="noopener noreferrer">신한건설산업 네이버 블로그 전체 글 보기 →</a></p>
     </div>
@@ -354,5 +503,23 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
     <span>카톡 상담</span>
   </a>
+  <script>
+  (function(){
+    var grid=document.getElementById('videoGrid');
+    var btn=document.getElementById('videoMore');
+    var wrap=document.getElementById('videoMoreWrap');
+    if(!grid||!btn||!wrap) return;
+    var extra=grid.querySelectorAll('.is-extra');
+    if(!extra.length) return;
+    var closedLabel='더 보기 ('+extra.length+'개 더)';
+    wrap.hidden=false;
+    btn.textContent=closedLabel;
+    btn.addEventListener('click',function(){
+      var open=grid.classList.toggle('show-all');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      btn.textContent=open?'접기':'더 보기 ('+extra.length+'개 더)';
+    });
+  })();
+  </script>
 </body>
 </html>

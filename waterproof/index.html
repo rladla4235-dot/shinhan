@@ -262,6 +262,20 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
 .trade-home-back:hover{background:var(--navy-deep)}
 .trade-co-line{margin:0;font-size:12px;line-height:1.65;color:var(--ink-muted);word-break:keep-all}
 .trade-co-copy{margin:0;font-size:11px;letter-spacing:.04em;color:#94a3b8}
+/* 2026-12-31: 공종별 현장 영상 카드 — 채널 배지 색 구분 + 6개 넘으면 더 보기 */
+.blog-tag.ch-yt{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.blog-tag.ch-nv{background:#dcfce7;border-color:#86efac;color:#15803d}
+.blog-tag.ch-tt{background:#e2e8f0;border-color:#cbd5e1;color:#0f172a}
+.blog-tag.ch-ts{background:#ffedd5;border-color:#fdba74;color:#c2410c}
+.blog-tag.ch-ig{background:#fce7f3;border-color:#f9a8d4;color:#be185d}
+.blog-tag.ch-fb{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.blog-grid .is-extra{display:none}
+.blog-grid.show-all .is-extra{display:flex}
+.blog-toggle-wrap{margin-top:16px;text-align:center}
+.blog-toggle-wrap[hidden]{display:none}
+.blog-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 22px;border-radius:999px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
+.blog-toggle:active{background:#eef4fb}
+.blog-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
 </style>
 </head>
 <body>
@@ -289,28 +303,91 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">FIELD NOTES · 현장 영상</div>
-        <h2 class="section-title">대전·세종 옥상방수·누수 현장 메모 · 실제 시공 영상</h2>
-        <p class="section-sub">옥상 우레탄 방수, 옥상 배수구, 건물 누수 원인 진단까지 현장에서 확인한 기준을 공식 유튜브 Shorts 영상으로 올리고 있습니다. 다른 공종의 현장 메모 글은 네이버 블로그에서 보실 수 있습니다. 카드를 누르면 새 창에서 열립니다.</p>
+        <h2 class="section-title">대전·세종 옥상방수·누수 현장 영상 · 실제 시공 글 모음</h2>
+        <p class="section-sub">옥상 우레탄 방수, 파라펫·배수구, 건물 누수·결로 현장 기록을 공식 유튜브 Shorts와 틱톡 영상으로 정리했습니다. 카드를 누르면 새 창에서 열립니다.</p>
       </div>
-      <div class="blog-grid">
+      <div class="blog-grid" id="videoGrid">
       <a class="blog-card" href="https://www.youtube.com/shorts/xRJ1kt3PXic" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.30</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.30</span></span>
         <strong>대전·세종 건물 누수 | 계단실 창호 주변 결로·누수 구별법</strong>
         <span class="blog-sub">맑은 날 아침에만 생기고 환기하면 줄면 결로, 비 온 뒤 위에서 아래로 번지고 테두리가 노래지면 누수 — 창호 실리콘과 배수구 틈 확인.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card" href="https://www.tiktok.com/@shinhanconst/video/7724978854476959028" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-tt">틱톡</span><span class="blog-date">2026.12.30</span></span>
+        <strong>대전 옥상 우레탄 방수 | 겨울철 옥상 눈 녹은 물, 스며들기 전 확인 3가지</strong>
+        <span class="blog-sub">① 물 고이는 자리·배수구 막힘 ② 방수층 균열·들뜸 ③ 파라펫·배관 관통부 틈 — 낮 녹고 밤 얼며 벌어지기 전에 확인.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
       <a class="blog-card" href="https://www.youtube.com/shorts/hzAYORAAAg8" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.29</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.29</span></span>
         <strong>대전·세종 건물 누수 | 창틀 하부·드레인, 비 오기 전 3분 체크</strong>
         <span class="blog-sub">창틀 하부 실리콘 갈라짐과 막힌 배수구가 빗물을 안으로 넘깁니다 — 이쑤시개로 뚫고 실리콘으로 막지 않게.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
-      <a class="blog-card" href="https://www.youtube.com/shorts/-vdOBKzJeXI" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.22</span></span>
+      <a class="blog-card" href="https://www.youtube.com/shorts/HI4-UUccB6k" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.28</span></span>
+        <strong>대전·세종 건물 누수 | 해빙기, 얼었던 틈이 녹으면서 샙니다</strong>
+        <span class="blog-sub">2~3월 낮 녹고 밤 어는 사이 틈이 벌어집니다 — 비 온 뒤 1~2일 물자국 테두리·백태, 창호 아래 들뜸, 옥상·파라펫 끝선 확인.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://www.tiktok.com/@shinhanconst/video/7724240521505426694" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-tt">틱톡</span><span class="blog-date">2026.12.28</span></span>
+        <strong>대전 옥상 우레탄 방수 | 들뜸은 모서리·배관 주변부터 뜹니다</strong>
+        <span class="blog-sub">물이 새는 자리는 대부분 벽과 바닥이 만나는 모서리와 배관 관통부 — 보강포·가황고무계 보강 도막 후 관통부 실링.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/kGXli1UPXho" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.27</span></span>
+        <strong>대전·세종 건물 누수 | 비 온 뒤 창틀 아래 벽이 젖는다면 코킹부터</strong>
+        <span class="blog-sub">창틀·벽 사이 실리콘이 굳어 갈라지면 그 틈으로 물이 듭니다 — 묵은 실리콘 제거 → 백업재 → 우레탄 실링, 배수구는 막지 않기.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.tiktok.com/@shinhanconst/video/7723708836766305588" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-tt">틱톡</span><span class="blog-date">2026.12.27</span></span>
+        <strong>대전 옥상 우레탄 방수 | 우레탄 기포·부풀음, 바탕 건조가 답입니다</strong>
+        <span class="blog-sub">도막 밑에 물기가 남으면 햇볕에 수증기가 올라와 도막을 부풉니다 — 들뜬 도막 잘라내고 연마·건조 후 하도·우레탄 중도·상도.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/Ii8OCAxLbnM" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.26</span></span>
+        <strong>대전·세종 건물 누수 | 비 안 오는데 벽이 젖는다면?</strong>
+        <span class="blog-sub">비가 안 와도 젖으면 배관 누수부터, 비 온 뒤에만 젖으면 외벽·창틀·옥상에서 물이 들어오는 경우가 많습니다 — 계량기로 구별.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.tiktok.com/@shinhanconst/video/7723331151636548865" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-tt">틱톡</span><span class="blog-date">2026.12.26</span></span>
+        <strong>대전 옥상 우레탄 방수 | 태양광·발판 앙카, 방수층부터 지켜야</strong>
+        <span class="blog-sub">앙카 박는 순간 방수층에 구멍이 납니다 — 발판 하중 분산·지지대, 관통부 보강 도막·실링, 1~2년마다 점검.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.tiktok.com/@shinhanconst/video/7722968493360024838" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-tt">틱톡</span><span class="blog-date">2026.12.25</span></span>
+        <strong>대전 옥상 우레탄 방수 | 우레탄 위 하얀 도막, 왜 마지막에 칠할까</strong>
+        <span class="blog-sub">우레탄은 자외선에 약합니다 — 흰색 차열 도료를 마지막에 덮어 방수층 수명을 늘립니다. 들뜬 곳은 탑코팅만으론 안 됩니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/eXhCBpskzHg" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.23</span></span>
+        <strong>세종시 아파트 외벽 재도장 | 도장 전에 안방 누수부터 잡아야 하는 이유</strong>
+        <span class="blog-sub">비 온 뒤 안방 창호 주변 벽지가 젖고 창틀 옆에 실금이 보이면 — 도장 전에 V컷 메움·탄성 실링·하도·도장 순서로 잡아야 합니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/41iIJQZBREI" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.23</span></span>
+        <strong>옥상 배수관 관통부 녹물 자국 | 방수 보수</strong>
+        <span class="blog-sub">옥상 배수관 관통부에 녹물 자국이 보이면 방수층이 상한 신호 — 관통부 보강 도막과 실링으로 물길부터 끊습니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/-vdOBKzJeXI" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.22</span></span>
         <strong>세종시 상가 옥상 방수 | 파라펫 두겁 균열이 1년 뒤 누수로 이어집니다</strong>
         <span class="blog-sub">두겁은 이음새와 꺾이는 모서리부터 갈라져 방수층 밑으로 물이 스밉니다 — 보강하고 코너를 시트로 마감.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      </div>
+      <div class="blog-toggle-wrap" id="videoMoreWrap" hidden>
+        <button type="button" class="blog-toggle" id="videoMore" aria-expanded="false" aria-controls="videoGrid">더 보기 (7개 더)</button>
       </div>
       <p class="blog-more"><a href="https://blog.naver.com/rladla4235" target="_blank" rel="noopener noreferrer">신한건설산업 네이버 블로그 다른 공종 현장 메모 보기 →</a></p>
     </div>
@@ -371,5 +448,23 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
     <span>카톡 상담</span>
   </a>
+  <script>
+  (function(){
+    var grid=document.getElementById('videoGrid');
+    var btn=document.getElementById('videoMore');
+    var wrap=document.getElementById('videoMoreWrap');
+    if(!grid||!btn||!wrap) return;
+    var extra=grid.querySelectorAll('.is-extra');
+    if(!extra.length) return;
+    var closedLabel='더 보기 ('+extra.length+'개 더)';
+    wrap.hidden=false;
+    btn.textContent=closedLabel;
+    btn.addEventListener('click',function(){
+      var open=grid.classList.toggle('show-all');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      btn.textContent=open?'접기':'더 보기 ('+extra.length+'개 더)';
+    });
+  })();
+  </script>
 </body>
 </html>

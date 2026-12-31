@@ -262,6 +262,20 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
 .trade-home-back:hover{background:var(--navy-deep)}
 .trade-co-line{margin:0;font-size:12px;line-height:1.65;color:var(--ink-muted);word-break:keep-all}
 .trade-co-copy{margin:0;font-size:11px;letter-spacing:.04em;color:#94a3b8}
+/* 2026-12-31: 공종별 현장 영상 카드 — 채널 배지 색 구분 + 6개 넘으면 더 보기 */
+.blog-tag.ch-yt{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.blog-tag.ch-nv{background:#dcfce7;border-color:#86efac;color:#15803d}
+.blog-tag.ch-tt{background:#e2e8f0;border-color:#cbd5e1;color:#0f172a}
+.blog-tag.ch-ts{background:#ffedd5;border-color:#fdba74;color:#c2410c}
+.blog-tag.ch-ig{background:#fce7f3;border-color:#f9a8d4;color:#be185d}
+.blog-tag.ch-fb{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.blog-grid .is-extra{display:none}
+.blog-grid.show-all .is-extra{display:flex}
+.blog-toggle-wrap{margin-top:16px;text-align:center}
+.blog-toggle-wrap[hidden]{display:none}
+.blog-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 22px;border-radius:999px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
+.blog-toggle:active{background:#eef4fb}
+.blog-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
 </style>
 </head>
 <body>
@@ -289,28 +303,67 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">FIELD NOTES · 현장 영상</div>
-        <h2 class="section-title">대전·세종 외벽 균열 보수·시설물 현장 메모 · 실제 시공 영상</h2>
-        <p class="section-sub">외벽 균열의 폭과 처방, 균열 보수 후 재도장 순서를 현장 영상으로 정리했습니다. 미세 균열·큰 균열 처방은 30초 현장 영상이 들어간 네이버 블로그 글에서 자세히 보실 수 있습니다. 카드를 누르면 새 창에서 열립니다.</p>
+        <h2 class="section-title">대전·세종 외벽 균열 보수·시설물 현장 영상 · 실제 시공 글 모음</h2>
+        <p class="section-sub">외벽 균열의 폭과 처방, 균열 보수 후 재도장 순서, 줄눈·두겁석·난간 앙카 같은 시설물 보수 현장 기록을 영상으로 정리했습니다. 카드를 누르면 새 창에서 열립니다.</p>
       </div>
-      <div class="blog-grid">
-      <a class="blog-card" href="https://blog.naver.com/rladla4235/224532148624" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">외벽 균열</span><span class="blog-tag">▶ 현장 영상</span><span class="blog-date">2026.12.27</span></span>
-        <strong>미세 균열과 큰 균열, 처방이 다릅니다</strong>
-        <span class="blog-sub">0.3mm 안팎 실금은 탄성 도막으로, 손톱에 걸리는 큰 균열은 V컷 → 퍼티·탄성 실링 → 하도 → 중도·상도.</span>
-        <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
-      </a>
+      <div class="blog-grid" id="videoGrid">
       <a class="blog-card" href="https://www.youtube.com/shorts/AZPAfVDGWec" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.29</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.29</span></span>
         <strong>세종 아파트 외벽 재도장 | 균열 폭·보수 범위, 물량표에서 확인하는 법</strong>
         <span class="blog-sub">0.3mm 안팎 실금은 탄성 도막, 손톱에 걸리는 큰 균열은 V컷·퍼티·탄성 실링 뒤 하도·도료 — 물량표에 균열 보수 길이가 미터(m)로 적혔는지 확인.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/_hxkeTYe2f4" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.28</span></span>
+        <strong>대전·세종 상가·시설물 보수 | 난간 앙카 녹·흔들림, 떨어지기 전에 점검</strong>
+        <span class="blog-sub">난간 발 주변 녹물 자국은 앙카가 녹슬어 풀렸다는 신호 — 손으로 흔들어 확인하고 녹슨 앙카 교체·방청 도장·탄성 줄눈 마감.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/UaSevC_NNQI" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.27</span></span>
+        <strong>대전·세종 상가·시설물 보수 | 두겁석 들뜸, 떨어지기 전에 점검하세요</strong>
+        <span class="blog-sub">두겁석(코핑) 줄눈이 갈라져 빗물이 들어가면 동결로 들뜹니다 — 들뜬 돌은 재고정·교체 후 탄성 줄눈으로 마감.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://blog.naver.com/rladla4235/224532148624" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.27</span></span>
+        <strong>미세 균열과 큰 균열, 처방이 다릅니다</strong>
+        <span class="blog-sub">0.3mm 안팎 실금은 탄성 도막으로, 손톱에 걸리는 큰 균열은 V컷 → 퍼티·탄성 실링 → 하도 → 중도·상도.</span>
+        <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/Uo6jd2e2E7w" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.26</span></span>
+        <strong>대전·세종 상가·시설물 보수 | 외벽 배관 구멍, 실리콘만 덧바르면 또 벌어집니다</strong>
+        <span class="blog-sub">묵은 실리콘·먼지 제거 → 백업재 → 우레탄 실링 → 도장 마감, 큰 틈은 캡으로 — 그냥 덧바르면 몇 달 뒤 다시 벌어집니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
       <a class="blog-card" href="https://www.youtube.com/shorts/Hvme2UFVJQw" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.24</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.24</span></span>
         <strong>대전 아파트 외벽 재도장 | 균열 보수 후 재도장, 순서가 바뀌면 다시 갈라집니다</strong>
         <span class="blog-sub">금 위에 새 도료만 덮으면 계절이 바뀔 때 그 자리부터 다시 들뜹니다 — V컷·퍼티·탄성 실링 후 하도로 바탕을 고정.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/1484619283143219" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.22</span></span>
+        <strong>대전 서구 빌딩 외벽 | 백태·철근 부식이 보이면 미루지 마세요</strong>
+        <span class="blog-sub">하얀 백태는 물이 지나간 자국, 붉은 물자국은 철근 부식 신호 — 도장만 덧칠해서는 멈추지 않으니 원인부터 보수해야 합니다.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://shinhan-construction.tistory.com/7" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ts">티스토리 영상</span><span class="blog-date">2026.12.22</span></span>
+        <strong>세종시 건물 시설물보수 | 외벽 줄눈·메지 탈락을 그냥 두면 생기는 일</strong>
+        <span class="blog-sub">빠진 줄눈 틈으로 빗물이 들어가 겨울 동결을 반복하면 타일이 들뜨고 떨어집니다 — 본문에 30초 현장 영상을 함께 넣었습니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/lgsfDQvUIT4" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.22</span></span>
+        <strong>세종시 외벽 줄눈·메지 탈락, 그냥 두면 떨어집니다</strong>
+        <span class="blog-sub">빠진 줄눈 틈으로 빗물이 들어가 겨울 동결을 반복하면 타일이 들뜨고 떨어집니다 — 떨어지기 전 줄눈 보수가 가장 저렴합니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      </div>
+      <div class="blog-toggle-wrap" id="videoMoreWrap" hidden>
+        <button type="button" class="blog-toggle" id="videoMore" aria-expanded="false" aria-controls="videoGrid">더 보기 (3개 더)</button>
       </div>
       <p class="blog-more"><a href="https://blog.naver.com/rladla4235" target="_blank" rel="noopener noreferrer">신한건설산업 네이버 블로그 전체 글 보기 →</a></p>
     </div>
@@ -354,5 +407,23 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
     <span>카톡 상담</span>
   </a>
+  <script>
+  (function(){
+    var grid=document.getElementById('videoGrid');
+    var btn=document.getElementById('videoMore');
+    var wrap=document.getElementById('videoMoreWrap');
+    if(!grid||!btn||!wrap) return;
+    var extra=grid.querySelectorAll('.is-extra');
+    if(!extra.length) return;
+    var closedLabel='더 보기 ('+extra.length+'개 더)';
+    wrap.hidden=false;
+    btn.textContent=closedLabel;
+    btn.addEventListener('click',function(){
+      var open=grid.classList.toggle('show-all');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      btn.textContent=open?'접기':'더 보기 ('+extra.length+'개 더)';
+    });
+  })();
+  </script>
 </body>
 </html>

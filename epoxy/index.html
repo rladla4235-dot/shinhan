@@ -262,6 +262,20 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
 .trade-home-back:hover{background:var(--navy-deep)}
 .trade-co-line{margin:0;font-size:12px;line-height:1.65;color:var(--ink-muted);word-break:keep-all}
 .trade-co-copy{margin:0;font-size:11px;letter-spacing:.04em;color:#94a3b8}
+/* 2026-12-31: 공종별 현장 영상 카드 — 채널 배지 색 구분 + 6개 넘으면 더 보기 */
+.blog-tag.ch-yt{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.blog-tag.ch-nv{background:#dcfce7;border-color:#86efac;color:#15803d}
+.blog-tag.ch-tt{background:#e2e8f0;border-color:#cbd5e1;color:#0f172a}
+.blog-tag.ch-ts{background:#ffedd5;border-color:#fdba74;color:#c2410c}
+.blog-tag.ch-ig{background:#fce7f3;border-color:#f9a8d4;color:#be185d}
+.blog-tag.ch-fb{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.blog-grid .is-extra{display:none}
+.blog-grid.show-all .is-extra{display:flex}
+.blog-toggle-wrap{margin-top:16px;text-align:center}
+.blog-toggle-wrap[hidden]{display:none}
+.blog-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 22px;border-radius:999px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
+.blog-toggle:active{background:#eef4fb}
+.blog-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
 </style>
 </head>
 <body>
@@ -289,34 +303,67 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">FIELD NOTES · 현장 영상</div>
-        <h2 class="section-title">대전·세종 지하주차장 에폭시 현장 메모 · 실제 시공 영상</h2>
-        <p class="section-sub">에폭시 라이닝·코팅과 결로·오염 관리 현장 기록을 네이버 블로그와 공식 유튜브 Shorts·틱톡에 올리고 있습니다. 카드를 누르면 새 창에서 열립니다.</p>
+        <h2 class="section-title">대전·세종 지하주차장 에폭시 현장 영상 · 실제 시공 글 모음</h2>
+        <p class="section-sub">지하주차장 에폭시 라이닝·코팅, 균열·박리 보수, 겨울 결로 관리 현장 기록을 공식 유튜브 Shorts·틱톡·인스타 릴스·페북 릴스와 네이버 영상으로 올리고 있습니다. 카드를 누르면 새 창에서 열립니다.</p>
       </div>
-      <div class="blog-grid">
+      <div class="blog-grid" id="videoGrid">
       <a class="blog-card" href="https://blog.naver.com/rladla4235/224537576467" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">지하주차장 에폭시</span><span class="blog-tag">▶ 현장 영상</span><span class="blog-date">2026.12.31</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-nv">네이버 영상</span><span class="blog-date">2026.12.31</span></span>
         <strong>도장 끝나고 며칠 만에 차를 올릴 수 있을까</strong>
         <span class="blog-sub">표면이 말라도 차 무게를 버틸 만큼 굳은 건 아닙니다 — 차량 투입은 보통 24~48시간, 겨울엔 더 길게.</span>
         <span class="blog-foot"><span class="blog-go">블로그 글 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
       <a class="blog-card" href="https://www.youtube.com/shorts/iOT5hP6YmTc" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.30</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.30</span></span>
         <strong>대전·세종 지하주차장 에폭시 | 기름·타이어 자국, 덧칠하면 다시 들뜹니다</strong>
         <span class="blog-sub">기름은 탈지·연마 없으면 새 도막이 겉돌고, 들뜬 도막·균열은 걷어내 V컷·에폭시 퍼티 후 하도·에폭시.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
       <a class="blog-card" href="https://www.tiktok.com/@shinhanconst/video/7724585578385198342" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · 틱톡</span><span class="blog-date">2026.12.29</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-tt">틱톡</span><span class="blog-date">2026.12.29</span></span>
         <strong>대전·세종 지하주차장 에폭시 | 겨울 결로로 미끄러운 램프·출입구 관리법</strong>
         <span class="blog-sub">아침 온도차로 램프·출입구에 맺히는 물기 — 환기·제습, 경사로 논슬립 상도·홈 절단으로 대비.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/mre__XuyMnE" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.28</span></span>
+        <strong>대전·세종 지하주차장 에폭시 | 바닥 균열·박리, 덮기 전에 V컷·퍼티</strong>
+        <span class="blog-sub">박리된 도막은 걷어내고 균열은 V컷·에폭시 퍼티 — 유분·수분 제거(탈지·연마·수분 측정) 후 하도·에폭시.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
       <a class="blog-card" href="https://www.youtube.com/shorts/fdzr0KVQxkA" target="_blank" rel="noopener noreferrer">
-        <span class="blog-meta"><span class="blog-tag">현장 영상 · Shorts</span><span class="blog-date">2026.12.27</span></span>
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.27</span></span>
         <strong>대전·세종 지하주차장 에폭시 | 라이닝과 코팅, 뭐가 다를까요?</strong>
         <span class="blog-sub">코팅은 0.3~0.5mm 얇은 도막, 라이닝은 1~3mm 내마모 바닥 — 통행량과 예산에 맞춰 고릅니다.</span>
         <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
       </a>
+      <a class="blog-card" href="https://www.youtube.com/shorts/MGqlXBlwa2c" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.26</span></span>
+        <strong>대전·세종 지하주차장 에폭시 | 신축줄눈·배수로, 다시 갈라지는 이유</strong>
+        <span class="blog-sub">신축줄눈·배수로 주변은 움직임과 물이 늘 닿는 자리 — V컷·에폭시 퍼티 후 하도·에폭시, 구배까지 맞춰 마감합니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.facebook.com/reel/3783934658441733" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-fb">페북 릴스</span><span class="blog-date">2026.12.23</span></span>
+        <strong>대전 서구 아파트 지하주차장 컬러 에폭시 | 주차선만 다시 그으려다 바닥까지 한 번에</strong>
+        <span class="blog-sub">바닥이 벗겨지고 균열이 길게 이어지면 선만 다시 그어도 몇 달 만에 지워집니다 — V컷·퍼티 → 연마·유분 제거 → 하도·에폭시 → 주차선·전기차 구역 색 구분.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.youtube.com/shorts/CZk49iyzqsc" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-yt">유튜브 Shorts</span><span class="blog-date">2026.12.23</span></span>
+        <strong>지하주차장 컬러 에폭시 | 전기차 구역까지 색으로 구분하는 기준</strong>
+        <span class="blog-sub">전기차 충전 구역은 바닥 색과 문자로 한눈에 구분되게 — 구역별 컬러 에폭시와 주차선 도색을 함께 시공합니다.</span>
+        <span class="blog-foot"><span class="blog-go">영상 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      <a class="blog-card is-extra" href="https://www.instagram.com/rladla/reel/DhOOngFhAB3/" target="_blank" rel="noopener noreferrer">
+        <span class="blog-meta"><span class="blog-tag ch-ig">인스타 릴스</span><span class="blog-date">2026.12.22</span></span>
+        <strong>대전·세종 공장·상가 바닥 | 우레탄·에폭시 고르기 전 꼭 볼 한 가지</strong>
+        <span class="blog-sub">차량이 많이 다니는 곳은 에폭시, 물과 햇빛이 닿는 곳은 우레탄 — 무엇을 고르든 바탕이 마르지 않으면 둘 다 들뜹니다.</span>
+        <span class="blog-foot"><span class="blog-go">릴스 보기 →</span><span class="blog-ext">새 창 열기 ↗</span></span>
+      </a>
+      </div>
+      <div class="blog-toggle-wrap" id="videoMoreWrap" hidden>
+        <button type="button" class="blog-toggle" id="videoMore" aria-expanded="false" aria-controls="videoGrid">더 보기 (3개 더)</button>
       </div>
       <p class="blog-more"><a href="https://blog.naver.com/rladla4235" target="_blank" rel="noopener noreferrer">신한건설산업 네이버 블로그 전체 글 보기 →</a></p>
     </div>
@@ -360,5 +407,23 @@ footer{background:#ffffff;color:var(--ink-muted);padding:32px 0 calc(32px + env(
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
     <span>카톡 상담</span>
   </a>
+  <script>
+  (function(){
+    var grid=document.getElementById('videoGrid');
+    var btn=document.getElementById('videoMore');
+    var wrap=document.getElementById('videoMoreWrap');
+    if(!grid||!btn||!wrap) return;
+    var extra=grid.querySelectorAll('.is-extra');
+    if(!extra.length) return;
+    var closedLabel='더 보기 ('+extra.length+'개 더)';
+    wrap.hidden=false;
+    btn.textContent=closedLabel;
+    btn.addEventListener('click',function(){
+      var open=grid.classList.toggle('show-all');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      btn.textContent=open?'접기':'더 보기 ('+extra.length+'개 더)';
+    });
+  })();
+  </script>
 </body>
 </html>

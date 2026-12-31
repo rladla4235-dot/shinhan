@@ -1784,6 +1784,33 @@
       flex: 0 0 auto;
     }
 
+    /* 2026-12-31: 4색 공종 버튼 대신 한 개의 넓은 초록 버튼(2줄) — /repaint/ 현장 영상 페이지로 */
+    .case-more-blog-wide {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      max-width: 560px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      line-height: 1.32;
+    }
+
+    .case-more-line1 {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      opacity: 0.95;
+    }
+
+    .case-more-line2 {
+      display: block;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
     .case-more-arrow {
       font-size: 15px;
       font-weight: 800;
@@ -2417,16 +2444,10 @@
 
         <div class="case-more">
           <p class="case-more-title">공종별 시공사례 바로가기</p>
-          <a class="case-more-blog" href="https://blog.naver.com/rladla4235" target="_blank" rel="noopener noreferrer">
-            <svg class="case-more-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
-            네이버 블로그 시공사례 더 보기
+          <a class="case-more-blog case-more-blog-wide" href="/repaint/">
+            <span class="case-more-line1">재도장 · 옥상방수 · 균열·보수 · 에폭시</span>
+            <span class="case-more-line2">현장 소식 · 최신 영상 보기 →</span>
           </a>
-          <div class="case-more-chips">
-            <a class="case-more-chip chip-repaint" href="/repaint/">아파트 재도장<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip chip-waterproof" href="/waterproof/">옥상방수<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip chip-crack" href="/crack/">외벽 균열 보수<span class="case-more-arrow" aria-hidden="true">›</span></a>
-            <a class="case-more-chip chip-epoxy" href="/epoxy/">주차장 에폭시<span class="case-more-arrow" aria-hidden="true">›</span></a>
-          </div>
         </div>
       </div>
     </section>
