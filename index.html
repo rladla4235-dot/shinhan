@@ -2355,7 +2355,7 @@
       0%, 100% { box-shadow: 0 4px 14px rgba(255, 160, 0, 0.45), 0 0 0 0 rgba(255, 205, 60, 0.7); }
       50% { box-shadow: 0 4px 14px rgba(255, 160, 0, 0.45), 0 0 0 6px rgba(255, 205, 60, 0); }
     }
-    @media (prefers-reduced-motion: reduce) { .gp-sound { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .gp-sound { animation: none; } .guide-pop.is-open { animation: none; } }
     .gp-cta {
       display: flex;
       align-items: center;
@@ -2396,6 +2396,39 @@
       touch-action: manipulation;
     }
     .gp-hide:hover { color: #ffffff; text-decoration: underline; }
+    /* 다시보기 미니 알약 — 팝업이 닫혀 있을 때만 좌하단에 한 줄로 작게 남는다 */
+    .gp-reopen {
+      display: none;
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 13px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(14, 28, 46, 0.94);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 2px 5px rgba(0, 0, 0, 0.28);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .gp-reopen.is-show { display: inline-flex; }
+    .gp-reopen:hover { background: rgba(20, 40, 66, 0.98); }
+    .gp-reopen:active { transform: scale(0.97); }
+    .gp-reopen:focus-visible { outline: 2px solid #ffb066; outline-offset: 2px; }
+    .gp-reopen .gp-reopen-play { font-size: 10px; line-height: 1; color: #ffb066; }
     @media (min-width: 720px) {
       .guide-pop { left: 24px; bottom: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); width: 232px; padding: 10px 10px 8px; border-radius: 18px; }
       .gp-btn { height: 32px; font-size: 12.5px; }
@@ -2403,6 +2436,7 @@
       .gp-cta { height: 38px; font-size: 13.5px; }
       .gp-hide { font-size: 12px; height: 26px; }
       .gp-x { width: 30px; height: 30px; font-size: 14px; }
+      .gp-reopen { left: 24px; bottom: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); height: 38px; padding: 0 15px; font-size: 13px; }
     }
   </style>
 </head>
@@ -4089,10 +4123,14 @@ var SHVoice = (function () {
     <a class="gp-cta" id="gpCta" href="/apply/">무료 현장진단 바로 가기 →</a>
     <button type="button" class="gp-hide" id="gpHideDay">오늘 하루 안 보기</button>
   </aside>
+  <!-- 팝업이 닫힌 뒤에도 1탭으로 다시 보는 미니 알약 -->
+  <button type="button" class="gp-reopen" id="gpReopen" aria-label="25초 안내 영상 다시 보기"><span class="gp-reopen-play" aria-hidden="true">▶</span><span>안내 영상</span></button>
   <script>
   (function () {
-    var KEY = 'shinhan.guidePop.hideDay';
+    var KEY = 'shinhan.guidePop.hideDay.v2';
+    var OLD_KEY = 'shinhan.guidePop.hideDay';
     var pop = document.getElementById('guidePop');
+    var reopen = document.getElementById('gpReopen');
     if (!pop) return;
     var video = document.getElementById('gpVideo');
     var btnPlay = document.getElementById('gpPlay');
@@ -4103,9 +4141,14 @@ var SHVoice = (function () {
       var d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
+    var reduceMotion = false;
+    try { reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
     var hiddenToday = false;
     try { hiddenToday = localStorage.getItem(KEY) === todayKey(); } catch (e) {}
-    if (hiddenToday) return;
+    // 예전 숨김 키(오늘 하루 안 보기)는 더 이상 보지 않고 지우기만 한다 → 지금 열면 무조건 다시 뜬다
+    try { localStorage.removeItem(OLD_KEY); } catch (e) {}
+    function hideReopen() { if (reopen) reopen.classList.remove('is-show'); }
+    function showReopen() { if (reopen) reopen.classList.add('is-show'); }
     function syncPlay() {
       var paused = video.paused;
       btnPlay.textContent = paused ? '▶' : '⏸';
@@ -4163,6 +4206,15 @@ var SHVoice = (function () {
     function showPop() {
       pop.classList.add('is-open');
       isOpen = true;
+      hideReopen();
+      if (reduceMotion) {
+        // 동작 줄이기 설정: 팝업은 그대로 띄우고 영상 자동재생만 하지 않는다(포스터 + ▶ 버튼)
+        video.muted = true;
+        try { video.pause(); } catch (e) {}
+        syncSound();
+        syncPlay();
+        return;
+      }
       armGesture();
       // 소리 켠 재생을 먼저 시도하고, 브라우저가 막으면 즉시 음소거 자동재생으로 넘어간다
       video.muted = false;
@@ -4188,7 +4240,15 @@ var SHVoice = (function () {
       }
       syncPlay();
     }
-    setTimeout(showPop, 900);
+    if (hiddenToday) { showReopen(); } else { setTimeout(showPop, 900); }
+    if (reopen) {
+      reopen.addEventListener('click', function () {
+        // 다시보기를 누르면 오늘 숨김도 풀어 다음 방문부터 저절로 다시 뜨게 한다
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        hiddenToday = false;
+        showPop();
+      });
+    }
     video.addEventListener('play', syncPlay);
     video.addEventListener('pause', syncPlay);
     btnPlay.addEventListener('click', function () {
@@ -4210,6 +4270,7 @@ var SHVoice = (function () {
       disarmGesture();
       pop.classList.remove('is-open');
       try { video.pause(); } catch (e) {}
+      showReopen();
     }
     btnClose.addEventListener('click', closePop);
     btnHide.addEventListener('click', function () {
