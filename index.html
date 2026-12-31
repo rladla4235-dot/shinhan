@@ -194,7 +194,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 img{max-width:100%;display:block}
 svg{display:block}
 input,textarea,select{font:inherit;color-scheme:light}
-html,body,.f-fold,.f-top,.f-card,.f-banner,.f-quick,.tabbar,.guide-pop,.gp-head,.gp-media,.gp-video,.gp-ctl,.gp-x,.gp-play,.gp-sound,.gp-cta,.gp-hide{forced-color-adjust:none}
+html,body,.f-fold,.f-top,.f-vf,.f-card,.f-banner,.f-quick,.f-more,.tabbar,.guide-pop,.gp-head,.gp-media,.gp-video,.gp-ctl,.gp-x,.gp-play,.gp-sound,.gp-cta,.gp-hide,.gp-reopen{forced-color-adjust:none}
 .view{display:none}
 .view.active{display:block}
 .container{width:100%;max-width:480px;margin:0 auto;padding:0 16px}
@@ -214,8 +214,10 @@ html,body,.f-fold,.f-top,.f-card,.f-banner,.f-quick,.tabbar,.guide-pop,.gp-head,
 .f-mark svg{width:19px;height:19px}
 .f-bname{font-size:15.5px;font-weight:800;letter-spacing:-.6px;color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .f-tact{display:flex;align-items:center;gap:4px;flex:0 0 auto;flex-wrap:nowrap}
-.f-vf{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 7px;border-radius:999px;background:var(--yl-soft);border:1px solid #ffe58a;
-  font-size:10px;font-weight:800;color:var(--ink);letter-spacing:-.3px;white-space:nowrap}
+.f-vf{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 8px;border-radius:999px;background:#F97316;border:1px solid #EA580C;
+  font-size:10.5px;font-weight:800;color:#FFFFFF;letter-spacing:-.3px;white-space:nowrap;box-shadow:0 2px 6px rgba(234,88,12,.28)}
+.f-vf:active{background:#EA580C;border-color:#EA580C}
+@media (hover:hover){.f-vf:hover{background:#EA580C;border-color:#EA580C}}
 .f-vf span:first-child{font-size:11px;line-height:1}
 .f-call{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 8px;border-radius:999px;background:var(--soft);
   font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
@@ -225,7 +227,8 @@ html,body,.f-fold,.f-top,.f-card,.f-banner,.f-quick,.tabbar,.guide-pop,.gp-head,
 .f-tact .top-scan{display:inline-flex;align-items:center;height:32px;padding:0 8px;border-radius:999px;background:var(--ink);color:var(--yl);font-size:11px;font-weight:800;white-space:nowrap}
 
 .f-hero{flex:0 0 auto;padding-top:2px}
-.f-hero h1{margin:0;font-size:25px;line-height:1.26;font-weight:800;letter-spacing:-1.1px;color:var(--ink);white-space:nowrap}
+.f-hero-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px}
+.f-hero h1{margin:0;font-size:25px;line-height:1.26;font-weight:800;letter-spacing:-1.1px;color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .f-uline{display:block;width:54px;height:6px;border-radius:999px;background:var(--yl);margin-top:8px}
 
 .f-grid{flex:1 1 auto;min-height:0;max-height:348px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
@@ -255,11 +258,14 @@ html,body,.f-fold,.f-top,.f-card,.f-banner,.f-quick,.tabbar,.guide-pop,.gp-head,
 .f-quick svg{width:21px;height:21px}
 .f-quick span{font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;line-height:1.1}
 
-/* ══════════ HOME 첫 화면 아래 더보기 링크 ══════════ */
-.f-more{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;align-self:center;height:30px;margin:0 auto;padding:0 12px;border-radius:999px;
-  font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.3px;white-space:nowrap}
-.f-more em{font-style:normal;color:var(--muted);font-weight:800;font-size:12px;line-height:1}
-.f-more:active{background:var(--soft)}
+/* ══════════ HOME 첫 화면 아래 회사 소개 바로가기 카드 버튼 ══════════ */
+.f-more{flex:0 0 auto;display:flex;align-items:center;gap:7px;width:100%;height:46px;padding:0 11px 0 9px;border-radius:14px;background:#FFF9DB;border:1.5px solid #FFD400;
+  box-shadow:0 1px 2px rgba(24,24,27,.05);text-align:left}
+.f-more-ic{flex:0 0 auto;width:28px;height:28px;border-radius:9px;background:var(--yl);display:grid;place-items:center;font-size:15px;line-height:1}
+.f-more-tx{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:#18181B;letter-spacing:-.45px;white-space:nowrap;line-height:1.2}
+.f-more-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:#18181B;letter-spacing:-.3px;white-space:nowrap;line-height:1}
+.f-more-cta em{font-style:normal;font-weight:800;font-size:15px;line-height:1;margin-top:-1px}
+.f-more:active{background:#FFF1A8;border-color:var(--yl)}
 
 /* ══════════ 하단 고정 탭바 ══════════ */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
@@ -273,7 +279,7 @@ html,body,.f-fold,.f-top,.f-card,.f-banner,.f-quick,.tabbar,.guide-pop,.gp-head,
 body.fhh-badge .tabbar{bottom:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:0;height:56px}
 body.fhh-badge{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 body.fhh-badge .f-fold{height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px))}
-body.fhh-badge .guide-pop,body.fhh-badge .gp-reopen{bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+body.fhh-badge .guide-pop{bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 
 /* ══════════ HOME 아래 섹션 ══════════ */
 #view-home section{padding:28px 0}
@@ -524,10 +530,11 @@ body.fhh-badge .guide-pop,body.fhh-badge .gp-reopen{bottom:calc(108px + env(safe
 .gp-sound.is-on{background:var(--yl);color:var(--ink)}
 .gp-cta{display:flex;align-items:center;justify-content:center;height:34px;border-radius:999px;background:var(--yl);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
 .gp-hide{height:24px;font-size:10.5px;color:#a1a1aa;text-align:center}
-.gp-reopen{display:none;position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:54;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:999px;
-  background:#18181b;color:#fff;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(24,24,27,.34)}
+.gp-reopen{display:none;flex:0 0 auto;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:999px;
+  background:#FFF9DB;border:1.5px solid #FFD400;color:var(--ink);font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1;white-space:nowrap;box-shadow:0 1px 2px rgba(24,24,27,.06)}
 .gp-reopen.is-show{display:inline-flex}
-.gp-reopen-play{font-size:10px;color:var(--yl)}
+.gp-reopen:active{background:#FFF1A8;border-color:var(--yl)}
+.gp-reopen-play{font-size:9px;color:var(--ink);line-height:1}
 body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{display:none !important}
 
 /* ══════════ 무료 현장진단 (#apply) ══════════ */
@@ -679,7 +686,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   .f-hero h1{font-size:24px}
   .f-banner{min-height:60px}
   .f-quick a{min-height:46px}
-  .f-more{height:26px}
+  .f-more{height:44px}
 }
 @media (max-height:620px){
   .f-grid{max-height:250px}
@@ -699,8 +706,15 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   .f-tact.has-scan .f-call svg{display:block;width:15px;height:15px}
   .f-tact.has-scan .f-diag{padding:0 9px}
 }
+@media (max-width:374px){
+  .f-hero h1{font-size:22px}
+  .gp-reopen{height:28px;padding:0 7px;font-size:11px}
+  .f-more{gap:5px;padding:0 8px 0 7px}
+  .f-more-ic{width:25px;height:25px;font-size:13px}
+  .f-more-tx{font-size:11.5px;letter-spacing:-.4px}
+  .f-more-cta{font-size:11px}
+}
 @media (max-width:359px){
-  .f-more{font-size:10.5px;padding:0 8px}
   .f-bname{font-size:14px}
   .f-call{font-size:9.5px;padding:0 6px}
   .f-vf{font-size:9px;padding:0 6px}
@@ -737,9 +751,12 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </div>
   </header>
 
-  <!-- 2. 짧은 질문 헤드라인 -->
+  <!-- 2. 짧은 질문 헤드라인 + 안내 영상 다시보기 -->
   <div class="f-hero">
-    <h1>어떤 공사가 필요하세요?</h1>
+    <div class="f-hero-row">
+      <h1>어떤 공사가 필요하세요?</h1>
+      <button type="button" class="gp-reopen" id="gpReopen" aria-label="25초 안내 영상 다시 보기"><span class="gp-reopen-play" aria-hidden="true">▶</span><span>안내 영상</span></button>
+    </div>
     <span class="f-uline" aria-hidden="true"></span>
   </div>
 
@@ -837,7 +854,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <span>카톡 상담</span>
     </a>
   </nav>
-  <button type="button" class="f-more" id="moreBtn" aria-expanded="false" aria-controls="moreView"><span class="f-more-tx">회사 소개 · 실적 · 특허 45건 · 오시는 길 보기</span><em aria-hidden="true">›</em></button>
+  <button type="button" class="f-more" id="moreBtn" aria-expanded="false" aria-controls="moreView"><span class="f-more-ic" aria-hidden="true">🏢</span><span class="f-more-tx">회사 소개 · 실적 · 특허 45건 · 오시는 길</span><span class="f-more-cta"><span class="f-more-cta-tx">보기</span><em aria-hidden="true">›</em></span></button>
 </div>
 
 
@@ -1561,7 +1578,6 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <a class="gp-cta" id="gpCta" href="/apply/">무료 현장진단 바로 가기 →</a>
     <button type="button" class="gp-hide" id="gpHideDay">오늘 하루 안 보기</button>
   </aside>
-<button type="button" class="gp-reopen" id="gpReopen" aria-label="25초 안내 영상 다시 보기"><span class="gp-reopen-play" aria-hidden="true">▶</span><span>안내 영상</span></button>
 
 <script>
 
@@ -2698,21 +2714,21 @@ var SHVoice = (function () {
     var btn = document.getElementById('moreBtn');
     var more = document.getElementById('moreView');
     if (!btn || !more) return;
-    var tx = btn.querySelector('.f-more-tx');
-    var ar = btn.querySelector('em');
-    var CLOSED = '회사 소개 · 실적 · 특허 45건 · 오시는 길 보기';
-    var OPEN = '회사 소개 · 실적 · 특허 45건 접기';
+    var ctaTx = btn.querySelector('.f-more-cta-tx');
+    var ar = btn.querySelector('.f-more-cta em');
+    var CLOSED = '보기';
+    var OPEN = '접기';
     function openMore(scroll) {
       more.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
-      tx.textContent = OPEN;
-      ar.textContent = '▴';
+      ctaTx.textContent = OPEN;
+      ar.textContent = '∧';
       if (scroll) { try { more.scrollIntoView({ block: 'start' }); } catch (e) {} }
     }
     function closeMore() {
       more.hidden = true;
       btn.setAttribute('aria-expanded', 'false');
-      tx.textContent = CLOSED;
+      ctaTx.textContent = CLOSED;
       ar.textContent = '›';
       try { window.scrollTo(0, 0); } catch (e) {}
     }
