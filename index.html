@@ -267,6 +267,52 @@ html,body,.f-fold,.f-top,.f-vf,.f-card,.f-banner,.f-quick,.f-more,.tabbar,.guide
 .f-more-cta em{font-style:normal;font-weight:800;font-size:15px;line-height:1;margin-top:-1px}
 .f-more:active{background:#FFF1A8;border-color:var(--yl)}
 
+/* ══════════ 회사 소개 카테고리 메뉴 (moreView 최상단 · 상세 섹션은 기본 숨김) ══════════ */
+body.mv-open .f-fold{display:none}
+#moreView{background:#fff;min-height:calc(100dvh - 56px - env(safe-area-inset-bottom,0px))}
+.mv-head{padding:14px 0 16px;background:#fff}
+.mv-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mv-home{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:999px;background:#FFF9DB;border:1.5px solid #FFD400;font-size:12.5px;font-weight:800;color:#18181B;letter-spacing:-.3px;white-space:nowrap;flex:0 0 auto}
+.mv-home:active{background:#FFF1A8}
+.mv-head-title{font-size:13.5px;font-weight:800;color:#18181B;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mv-cat{display:flex;align-items:center;gap:7px;min-height:50px;padding:0 10px;border-radius:14px;border:1.5px solid #FFD400;background:#FFF9DB;text-align:left;color:#18181B;box-shadow:0 1px 2px rgba(24,24,27,.05)}
+.mv-cat:active{background:#FFF1A8;border-color:#EAB308}
+.mv-cat[aria-pressed="true"]{background:#FFD400;border-color:#EAB308}
+.mv-cat-ic{flex:0 0 auto;width:28px;height:28px;border-radius:9px;background:#FFD400;display:grid;place-items:center;font-size:15px;line-height:1}
+.mv-cat-tx{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;line-height:1.2}
+.mv-cat-ar{flex:0 0 auto;font-size:15px;font-weight:800;line-height:1;color:#18181B}
+.mv-cat-wide{grid-column:1 / -1}
+@media (hover:hover){.mv-cat:hover{background:#FFF1A8}.mv-home:hover{background:#FFF1A8}}
+.mv-back{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #ececef;padding:8px 0}
+.mv-back .container{display:flex;align-items:center}
+.mv-back-btn{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:999px;background:#FFD400;border:1.5px solid #EAB308;font-size:12.5px;font-weight:800;color:#18181B;letter-spacing:-.3px;white-space:nowrap}
+.mv-back-btn:active{background:#EAB308}
+
+/* ══════════ 승인 기기 전용 방문 집계 칩 (일반 방문자 DOM 없음) ══════════ */
+.mv-stats{margin:0 0 10px}
+.mv-stats-chip{display:flex;align-items:center;gap:6px;width:100%;height:36px;padding:0 12px;border-radius:12px;background:#18181B;border:0;color:#fff;text-align:left}
+.mv-stats-ic{font-size:13px;line-height:1;flex:0 0 auto}
+.mv-stats-tx{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#FFD400}
+.mv-stats-more{font-size:11px;line-height:1;color:#fff;flex:0 0 auto;transition:transform .15s ease}
+.mv-stats-chip[aria-expanded="true"] .mv-stats-more{transform:rotate(180deg)}
+.mv-stats-panel{margin-top:6px;padding:10px 12px 11px;border-radius:12px;background:#FFF9DB;border:1.5px solid #FFD400}
+.ms-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 0;font-size:12.5px;color:#18181B}
+.ms-row span{font-weight:700;color:#52525b}
+.ms-row b{font-weight:800;letter-spacing:-.2px}
+.ms-row em{font-style:normal;font-size:11px;font-weight:700;color:#7a5c00;margin-left:5px}
+.ms-week-t{display:block;font-size:11px;font-weight:800;color:#7a5c00;margin:8px 0 2px;padding-top:8px;border-top:1px dashed #EAB308}
+.ms-row-7d{display:flex;align-items:flex-end;gap:5px;height:62px}
+.ms-bar{flex:1 1 0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.ms-bar b{font-size:9.5px;font-weight:800;line-height:1;color:#18181B}
+.ms-bar i{display:block;width:100%;max-width:18px;border-radius:4px;background:#FFD400;border:1px solid #EAB308}
+.ms-bar span{font-size:9px;font-weight:700;line-height:1;color:#71717a}
+.ms-bar.is-zero i{background:#e4e4e7;border-color:#d4d4d8}
+.ms-bar.is-zero b{color:#a1a1aa}
+.ms-bar.is-today i{background:#18181B;border-color:#18181B}
+.ms-src{margin:8px 0 0;font-size:11px;line-height:1.5;font-weight:700;color:#3f3f46;letter-spacing:-.2px}
+.ms-note{margin:6px 0 0;font-size:10.5px;line-height:1.5;color:#71717a;letter-spacing:-.2px}
+
 /* ══════════ 하단 고정 탭바 ══════════ */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
   background:#fff;border-top:1px solid #ececef;display:flex;align-items:stretch;justify-content:center}
@@ -860,7 +906,30 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
 <!-- ══════════ HOME 아래: 회사 소개·실적·특허·시공사례·FAQ·오시는 길 (기본 숨김 · moreBtn으로 열기) ══════════ -->
 <div id="moreView" hidden>
-<div id="about" class="home-info">
+<!-- ══════════ 카테고리 메뉴 (먼저 이 메뉴만 · 상세 섹션은 모두 기본 hidden) ══════════ -->
+<div class="mv-head" id="mvHead">
+  <div class="container">
+    <div class="mv-top">
+      <button type="button" class="mv-home" id="mvHomeBtn"><span aria-hidden="true">←</span> 홈</button>
+      <div class="mv-head-title">회사 소개 · 자료 모음</div>
+    </div>
+    <div class="mv-grid" id="mvGrid" role="navigation" aria-label="회사 소개 카테고리">
+      <button type="button" class="mv-cat" data-cat="about" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">🏢</span><span class="mv-cat-tx">회사 소개·연혁</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+      <button type="button" class="mv-cat" data-cat="perf" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">📊</span><span class="mv-cat-tx">시공능력·실적</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+      <button type="button" class="mv-cat" data-cat="field" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">🛠️</span><span class="mv-cat-tx">분야·상세 공법</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+      <button type="button" class="mv-cat" data-cat="patents" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">📜</span><span class="mv-cat-tx">보유 특허 45건</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+      <button type="button" class="mv-cat" data-cat="cases" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">🏗️</span><span class="mv-cat-tx">실제 시공사례</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+      <button type="button" class="mv-cat" data-cat="guide" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">❓</span><span class="mv-cat-tx">절차 · FAQ</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+      <button type="button" class="mv-cat mv-cat-wide" data-cat="contact" aria-pressed="false"><span class="mv-cat-ic" aria-hidden="true">📍</span><span class="mv-cat-tx">오시는 길 · 연락처</span><span class="mv-cat-ar" aria-hidden="true">›</span></button>
+    </div>
+  </div>
+</div>
+<div class="mv-back" id="mvBack" hidden>
+  <div class="container">
+    <button type="button" class="mv-back-btn" id="mvBackBtn"><span aria-hidden="true">←</span> 카테고리 메뉴</button>
+  </div>
+</div>
+<div id="about" class="home-info" data-mv="about" hidden>
   <div class="container">
     <div class="section-head">
       <div class="section-kicker">ABOUT · 회사 소개</div>
@@ -939,7 +1008,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   </div>
 </div>
 
-<div id="perf" class="home-info alt">
+<div id="perf" class="home-info alt" data-mv="perf" hidden>
   <div class="container">
     <div class="section-head">
       <div class="section-kicker">PERFORMANCE · 시공능력 · 실적</div>
@@ -965,7 +1034,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </div>
   </div>
 </div>
-<section id="services">
+<section id="services" data-mv="field" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">CORE SERVICES</div>
@@ -1063,7 +1132,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           </article>
         </div>
       </div>
-    </section><section id="crack-diagnosis" style="padding:56px 0;background:var(--surface-alt);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    </section><section id="crack-diagnosis" data-mv="field" hidden style="padding:56px 0;background:var(--surface-alt);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">PRECISION CRACK INSPECTION SYSTEM</div>
@@ -1101,7 +1170,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           </div>
         </div>
       </div>
-    </section><section id="methods" class="method-band">
+    </section><section id="methods" class="method-band" data-mv="field" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">CONSTRUCTION STANDARDS</div>
@@ -1118,7 +1187,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
         <div class="method-panel" id="methodPanel"></div>
       </div>
-    </section><section id="patents" class="patent-band">
+    </section><section id="patents" class="patent-band" data-mv="patents" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">PATENTED TECHNOLOGIES · 45건</div>
@@ -1147,7 +1216,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           <img loading="lazy" decoding="async" id="patentModalImg" alt="특허증 원본" />
         </div>
       </div>
-    </div><section id="cases" class="case-band">
+    </div><section id="cases" class="case-band" data-mv="cases" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">REAL PROJECTS · BEFORE &amp; AFTER</div>
@@ -1280,7 +1349,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         </div>
         <div class="case-modal-caption" id="caseModalCaption"></div>
       </div>
-    </div><section id="process">
+    </div><section id="process" data-mv="guide" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">WORK PROCESS</div>
@@ -1311,7 +1380,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           </div>
         </div>
       </div>
-    </section><section id="faq" class="faq-band">
+    </section><section id="faq" class="faq-band" data-mv="guide" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">FAQ</div>
@@ -1361,7 +1430,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           </div>
         </div>
       </div>
-    </section><section id="contact">
+    </section><section id="contact" data-mv="contact" hidden>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">COMPANY & CONTACT</div>
@@ -1451,7 +1520,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         </div>
       </div>
     </section>
-<footer>
+<footer data-mv="contact" hidden>
     <div class="container footer-inner">
       <div class="footer-brand">신한건설산업주식회사</div>
       <div class="footer-meta">
@@ -1918,16 +1987,26 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     (function trackVisit() {
       try {
         if (!location.protocol.startsWith('http')) return;
-        if (sessionStorage.getItem('sh_vis_logged')) return;
-        sessionStorage.setItem('sh_vis_logged', '1');
+        try {
+          if (sessionStorage.getItem('sh_vis_logged')) return;
+          sessionStorage.setItem('sh_vis_logged', '1');
+        } catch (e) {}
         const ns = 'shinhanconst2026';
         const d = new Date();
         const ym = 'm' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0');
+        const k = new Date(Date.now() + 9 * 3600 * 1000);
+        const dayKey = 'today_' + k.getUTCFullYear() + String(k.getUTCMonth() + 1).padStart(2, '0') + String(k.getUTCDate()).padStart(2, '0');
         const ref = (document.referrer || '').toLowerCase();
         const src = ref.includes('naver') ? 'naver' : (ref.includes('daum') || ref.includes('kakao') ? 'daum' : (ref.includes('google') ? 'google' : 'direct'));
         fetch(`https://abacus.jasoncameron.dev/hit/${ns}/total`, { mode: 'cors', keepalive: true }).catch(() => {});
         fetch(`https://abacus.jasoncameron.dev/hit/${ns}/${ym}`, { mode: 'cors', keepalive: true }).catch(() => {});
         fetch(`https://abacus.jasoncameron.dev/hit/${ns}/${src}`, { mode: 'cors', keepalive: true }).catch(() => {});
+        try {
+          window.__shTodayHit = fetch(`https://abacus.jasoncameron.dev/hit/${ns}/${dayKey}`, { mode: 'cors', keepalive: true })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+            .catch(function () { return 0; });
+        } catch (e) {}
       } catch {}
     })();
     selectMethod('repaint', document.querySelector('.tab-btn.active'));
@@ -2545,6 +2624,14 @@ var SHVoice = (function () {
 
     openBtn.addEventListener('click', openSheet);
     closeBtn.addEventListener('click', closeSheet);
+    /* 말로 찾기 결과가 페이지 안 해시(#patents · #cases · #contact 등)로 이어질 때: 시트를 닫고 해당 카테고리만 바로 열기 */
+    resGo.addEventListener('click', function (ev) {
+      var href = resGo.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      ev.preventDefault();
+      closeSheet();
+      if (window.SHMore && window.SHMore.openHash) window.SHMore.openHash(href);
+    });
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeSheet(); });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && overlay.classList.contains('open')) closeSheet();
@@ -2710,6 +2797,7 @@ var SHVoice = (function () {
 </script>
 <script>
 
+  /* ══════════ 회사 소개 카테고리 메뉴 컨트롤러 (한 번에 1개 섹션만 · 기본은 7개 메뉴만) ══════════ */
   (function () {
     var btn = document.getElementById('moreBtn');
     var more = document.getElementById('moreView');
@@ -2718,30 +2806,211 @@ var SHVoice = (function () {
     var ar = btn.querySelector('.f-more-cta em');
     var CLOSED = '보기';
     var OPEN = '접기';
-    function openMore(scroll) {
+    var menu = document.getElementById('mvHead');
+    var back = document.getElementById('mvBack');
+    var backBtn = document.getElementById('mvBackBtn');
+    var homeBtn = document.getElementById('mvHomeBtn');
+    var panes = Array.prototype.slice.call(more.querySelectorAll('[data-mv]'));
+    var catBtns = Array.prototype.slice.call(more.querySelectorAll('.mv-cat'));
+    var HASH2CAT = { about: 'about', perf: 'perf', services: 'field', 'crack-diagnosis': 'field', methods: 'field', patents: 'patents', cases: 'cases', process: 'guide', faq: 'guide', contact: 'contact' };
+    var CAT2HASH = { about: 'about', perf: 'perf', field: 'services', patents: 'patents', cases: 'cases', guide: 'process', contact: 'contact' };
+    var activeCat = '';
+
+    function showPane(cat) {
+      activeCat = cat || '';
+      for (var i = 0; i < panes.length; i++) {
+        panes[i].hidden = !activeCat || panes[i].getAttribute('data-mv') !== activeCat;
+      }
+      if (menu) menu.hidden = !!activeCat;
+      if (back) back.hidden = !activeCat;
+      for (var j = 0; j < catBtns.length; j++) {
+        catBtns[j].setAttribute('aria-pressed', catBtns[j].getAttribute('data-cat') === activeCat ? 'true' : 'false');
+      }
+    }
+    function setHash(id) {
+      try { history.replaceState(null, '', id ? ('#' + id) : (location.pathname + location.search)); } catch (e) {}
+    }
+    function openMore() {
       more.hidden = false;
+      document.body.classList.add('mv-open');
       btn.setAttribute('aria-expanded', 'true');
       ctaTx.textContent = OPEN;
       ar.textContent = '∧';
-      if (scroll) { try { more.scrollIntoView({ block: 'start' }); } catch (e) {} }
+      try { window.scrollTo(0, 0); } catch (e) {}
     }
     function closeMore() {
       more.hidden = true;
+      document.body.classList.remove('mv-open');
       btn.setAttribute('aria-expanded', 'false');
       ctaTx.textContent = CLOSED;
       ar.textContent = '›';
+      showPane('');
       try { window.scrollTo(0, 0); } catch (e) {}
     }
+    function openCat(cat, targetId) {
+      if (!cat) return;
+      openMore();
+      showPane(cat);
+      setHash(targetId && HASH2CAT[targetId] ? targetId : (CAT2HASH[cat] || ''));
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    function openHash(h) {
+      var id = String(h || '').replace(/^#/, '');
+      if (!id || !HASH2CAT[id]) return false;
+      openCat(HASH2CAT[id], id);
+      return true;
+    }
     btn.addEventListener('click', function () {
-      if (more.hidden) { openMore(true); } else { closeMore(); }
+      if (more.hidden) { openMore(); showPane(''); setHash(''); }
+      else { closeMore(); }
     });
+    if (homeBtn) homeBtn.addEventListener('click', closeMore);
+    if (backBtn) backBtn.addEventListener('click', function () { showPane(''); setHash(''); try { window.scrollTo(0, 0); } catch (e) {} });
+    catBtns.forEach(function (b) {
+      b.addEventListener('click', function () { openCat(b.getAttribute('data-cat'), null); });
+    });
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = (a.getAttribute('href') || '').replace(/^#/, '');
+      if (!HASH2CAT[id]) return;
+      ev.preventDefault();
+      openCat(HASH2CAT[id], id);
+    });
+    window.addEventListener('hashchange', function () { openHash(location.hash); });
+    window.SHMore = { open: openMore, close: closeMore, openCat: openCat, openHash: openHash };
+    showPane('');
     try {
       var h = (location.hash || '').replace('#', '');
-      if (h && h !== 'top') {
-        var el = document.getElementById(h);
-        if (el && more.contains(el)) openMore(false);
-      }
+      if (h && h !== 'top' && HASH2CAT[h]) openHash(h);
     } catch (e) {}
+  })();
+
+  /* ══════════ 승인 기기 전용 방문 집계 (wsv2.gate.auth 없으면 DOM을 만들지 않음) ══════════ */
+  (function () {
+    function validAuth(raw) {
+      if (!raw) return false;
+      try {
+        var a = JSON.parse(raw);
+        return !!(a && typeof a.slot === 'string' && /^[0-9a-f]{24}$/i.test(a.slot) && typeof a.dev === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(a.dev));
+      } catch (e) { return false; }
+    }
+    function hasAuth() {
+      var raw = '';
+      try { raw = localStorage.getItem('wsv2.gate.auth') || ''; } catch (e) {}
+      if (validAuth(raw)) return true;
+      try {
+        var m = (document.cookie || '').match(/(?:^|;\s*)wsv2\.gate\.auth=([^;]+)/);
+        if (m) {
+          var v = m[1];
+          try { v = decodeURIComponent(v); } catch (e) {}
+          if (validAuth(v)) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    if (!hasAuth()) return;
+    var more = document.getElementById('moreView');
+    var head = more && more.querySelector('.mv-head .container');
+    if (!head) return;
+
+    var NS = 'shinhanconst2026';
+    var API = 'https://abacus.jasoncameron.dev';
+    function fmt(n) { n = Number(n) || 0; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function kstDate(offsetDays) { return new Date(Date.now() + 9 * 3600000 - (offsetDays || 0) * 86400000); }
+    function ymd(d) { return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0'); }
+    function dayKey(offsetDays) { return 'today_' + ymd(kstDate(offsetDays)); }
+    function monthKey() { var d = kstDate(0); return 'm' + d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0'); }
+    function get(key) {
+      return fetch(API + '/get/' + NS + '/' + key, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : (r.status === 404 ? { value: 0 } : null); })
+        .then(function (j) { return j && typeof j.value === 'number' ? j.value : null; })
+        .catch(function () { return null; });
+    }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'mv-stats';
+    wrap.id = 'mvStats';
+    wrap.innerHTML =
+      '<button type="button" class="mv-stats-chip" id="mvStatsBtn" aria-expanded="false" aria-controls="mvStatsPanel">' +
+        '<span class="mv-stats-ic" aria-hidden="true">📊</span>' +
+        '<span class="mv-stats-tx" id="mvStatsTx">오늘 접속 확인 중…</span>' +
+        '<span class="mv-stats-more" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div class="mv-stats-panel" id="mvStatsPanel" hidden>' +
+        '<div class="ms-row"><span>오늘 접속</span><span><b id="msToday">–</b><em id="msDelta"></em></span></div>' +
+        '<div class="ms-row"><span>어제 접속</span><b id="msYest">–</b></div>' +
+        '<div class="ms-row"><span>이번 달</span><b id="msMonth">–</b></div>' +
+        '<div class="ms-row"><span>누적 방문</span><b id="msTotal">–</b></div>' +
+        '<span class="ms-week-t">최근 7일 접속</span>' +
+        '<div class="ms-row-7d" id="msWeek"></div>' +
+        '<p class="ms-src" id="msSrc"></p>' +
+        '<p class="ms-note">※ 방문자 이름·번호는 수집하지 않아요. 페이지가 열린 세션 횟수 기준이고 같은 브라우저는 한 세션에 1번 셉니다.</p>' +
+      '</div>';
+    head.insertBefore(wrap, head.firstChild);
+
+    var btnS = document.getElementById('mvStatsBtn');
+    var panel = document.getElementById('mvStatsPanel');
+    var tx = document.getElementById('mvStatsTx');
+    var elToday = document.getElementById('msToday');
+    var elDelta = document.getElementById('msDelta');
+    var elYest = document.getElementById('msYest');
+    var elMonth = document.getElementById('msMonth');
+    var elTotal = document.getElementById('msTotal');
+    var elSrc = document.getElementById('msSrc');
+    var elWeek = document.getElementById('msWeek');
+    var pHit = window.__shTodayHit || Promise.resolve(0);
+
+    function loadHead() {
+      Promise.all([get(dayKey(0)), get('total'), pHit]).then(function (v) {
+        if (v[0] === null && v[1] === null) { tx.textContent = '오늘 접속 · 불러오기 실패'; return; }
+        var today = Math.max(v[0] || 0, v[2] || 0);
+        tx.textContent = '오늘 접속 ' + fmt(today) + ' · 누적 ' + fmt(v[1] || 0);
+      });
+    }
+    function renderWeek(list) {
+      var max = 1;
+      for (var i = 0; i < list.length; i++) { if (list[i].n > max) max = list[i].n; }
+      var html = '';
+      for (var j = 0; j < list.length; j++) {
+        var c = list[j];
+        var hpx = c.n > 0 ? Math.max(4, Math.round(c.n / max * 30)) : 3;
+        html += '<div class="ms-bar' + (c.n ? '' : ' is-zero') + (c.today ? ' is-today' : '') + '"><b>' + fmt(c.n) + '</b><i style="height:' + hpx + 'px"></i><span>' + c.label + '</span></div>';
+      }
+      elWeek.innerHTML = html;
+    }
+    function loadDetail() {
+      var offs = [6, 5, 4, 3, 2, 1, 0];
+      var keys = [dayKey(0), dayKey(1), 'total', monthKey(), 'naver', 'daum', 'google', 'direct'];
+      for (var i = 0; i < offs.length; i++) keys.push(dayKey(offs[i]));
+      Promise.all([Promise.all(keys.map(get)), pHit]).then(function (res) {
+        var v = res[0];
+        var today = v[0] || 0, yest = v[1] || 0, total = v[2] || 0, month = v[3] || 0;
+        if ((res[1] || 0) > today) today = res[1];
+        var diff = today - yest;
+        elToday.textContent = fmt(today);
+        elDelta.textContent = '어제 ' + fmt(yest) + ' · ' + (diff > 0 ? '+' : (diff < 0 ? '−' : '±')) + fmt(Math.abs(diff));
+        elYest.textContent = fmt(yest);
+        elMonth.textContent = fmt(month);
+        elTotal.textContent = fmt(total);
+        elSrc.textContent = '유입 누적 · 네이버 ' + fmt(v[4] || 0) + ' · 다음/카톡 ' + fmt(v[5] || 0) + ' · 구글 ' + fmt(v[6] || 0) + ' · 직접 ' + fmt(v[7] || 0);
+        var days = [];
+        for (var j = 0; j < offs.length; j++) {
+          var d = kstDate(offs[j]);
+          days.push({ n: v[8 + j] || 0, label: (d.getUTCMonth() + 1) + '/' + d.getUTCDate(), today: offs[j] === 0 });
+        }
+        renderWeek(days);
+        tx.textContent = '오늘 접속 ' + fmt(today) + ' · 누적 ' + fmt(total);
+      });
+    }
+    btnS.addEventListener('click', function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btnS.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) loadDetail();
+    });
+    loadHead();
   })();
 
 </script>
