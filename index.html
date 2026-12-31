@@ -772,6 +772,18 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ══════════ 2027 새해 인사 1일 한정 풀화면 팝업 (2027-01-01 KST) ══════════ */
+.ny-pop{position:fixed;inset:0;z-index:120;background:rgba(8,8,10,.86);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;flex-direction:column;align-items:center;box-sizing:border-box;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.ny-pop.open{display:flex}
+.ny-top{flex:0 0 auto;width:100%;max-width:480px;display:flex;justify-content:flex-end;align-items:center;padding:2px 0 8px}
+.ny-close{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:38px;padding:0 15px;border-radius:999px;background:#FFD400;border:0;color:#18181b;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.3px;line-height:1;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.ny-close:active{background:#FFE55C}
+.ny-stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.ny-video{display:block;width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:9 / 16;object-fit:contain;border-radius:14px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.ny-bot{flex:0 0 auto;width:100%;max-width:480px;display:flex;justify-content:center;align-items:center;padding-top:10px}
+.ny-snd{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 24px;border-radius:999px;background:#27272a;border:1.5px solid rgba(255,255,255,.28);color:#fff;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.3px;line-height:1;white-space:nowrap}
+.ny-snd.is-on{background:#FFD400;border-color:#FFD400;color:#18181b}
 </style>
 </head>
 <body data-view="home">
@@ -1649,6 +1661,19 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <a class="gp-cta" id="gpCta" href="/apply/">무료 현장진단 바로 가기 →</a>
     <button type="button" class="gp-hide" id="gpHideDay">오늘 하루 안 보기</button>
   </aside>
+
+<!-- ══════════ 2027 새해 인사 팝업 (2027-01-01 KST 하루 한정 · 자정 지나면 자동 종료) ══════════ -->
+<div class="ny-pop" id="nyPop" role="dialog" aria-modal="true" aria-label="신한건설산업주식회사 2027 새해 인사" aria-hidden="true">
+  <div class="ny-top">
+    <button type="button" class="ny-close" id="nyClose" aria-label="새해 인사 영상 닫고 홈 보기">✕ 닫기 · 홈 보기</button>
+  </div>
+  <div class="ny-stage" id="nyStage">
+    <video class="ny-video" id="nyVideo" width="720" height="1280" muted playsinline loop preload="none" aria-label="신한건설산업주식회사 임직원 일동 2027 새해 인사 영상"></video>
+  </div>
+  <div class="ny-bot">
+    <button type="button" class="ny-snd" id="nySound" aria-pressed="false">🔇 소리 켜기</button>
+  </div>
+</div>
 
 <script>
 
@@ -3059,6 +3084,99 @@ var SHVoice = (function () {
     loadHead();
   })();
 
+</script>
+<script>
+  /* ══════════ 2027 새해 인사 팝업: 2027-01-01 00:00:00 ~ 2027-01-02 00:00:00 (KST) 하루 한정 자동 노출 ══════════ */
+  (function () {
+    var START = Date.parse('2027-01-01T00:00:00+09:00');
+    var END = Date.parse('2027-01-02T00:00:00+09:00');
+    var SKEY = 'shinhan.ny2027.closed';
+    var SRC = '/media/newyear-2027.mp4';
+    var pop = document.getElementById('nyPop');
+    if (!pop) return;
+    var video = document.getElementById('nyVideo');
+    var btnClose = document.getElementById('nyClose');
+    var btnSound = document.getElementById('nySound');
+    var isOpen = false;
+    var expiryTimer = null;
+    var guideTimers = [];
+    function inWindow() { var t = Date.now(); return t >= START && t < END; }
+    function wasClosed() { try { return sessionStorage.getItem(SKEY) === '1'; } catch (e) { return false; } }
+    function rememberClosed() { try { sessionStorage.setItem(SKEY, '1'); } catch (e) {} }
+    function syncSound() {
+      var on = !video.muted;
+      btnSound.textContent = on ? '🔊 소리 끄기' : '🔇 소리 켜기';
+      btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btnSound.classList.toggle('is-on', on);
+    }
+    // 새해 인사 팝업이 떠 있는 동안에는 뒤에 깔린 25초 안내 팝업이 소리를 내지 않도록 잠시 닫아 둔다(▶ 안내 영상 버튼은 그대로 남는다)
+    function quietGuide() {
+      var gp = document.getElementById('guidePop');
+      var gx = document.getElementById('gpClose');
+      var gv = document.getElementById('gpVideo');
+      if (gv) { try { gv.pause(); } catch (e) {} }
+      if (gp && gx && gp.classList.contains('is-open')) { try { gx.click(); } catch (e) {} }
+    }
+    function closePop(remember) {
+      if (!isOpen) return;
+      isOpen = false;
+      if (remember) rememberClosed();
+      pop.classList.remove('open');
+      pop.setAttribute('aria-hidden', 'true');
+      try { video.pause(); } catch (e) {}
+      try { video.removeAttribute('src'); video.load(); } catch (e) {}
+      document.documentElement.style.overflow = '';
+      if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
+      for (var i = 0; i < guideTimers.length; i++) { clearTimeout(guideTimers[i]); }
+      guideTimers = [];
+    }
+    function openPop() {
+      if (isOpen || !inWindow()) return;
+      isOpen = true;
+      video.muted = true;
+      try { video.volume = 1; } catch (e) {}
+      syncSound();
+      video.setAttribute('src', SRC);
+      pop.classList.add('open');
+      pop.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+      try {
+        var pr = video.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+      quietGuide();
+      guideTimers.push(setTimeout(quietGuide, 950));
+      guideTimers.push(setTimeout(quietGuide, 1400));
+      guideTimers.push(setTimeout(quietGuide, 2400));
+      var left = END - Date.now();
+      if (left > 0) expiryTimer = setTimeout(function () { closePop(false); }, left + 30);
+    }
+    btnClose.addEventListener('click', function () { closePop(true); });
+    btnSound.addEventListener('click', function () {
+      if (video.muted) {
+        video.muted = false;
+        try { video.volume = 1; } catch (e) {}
+        syncSound();
+        try {
+          var pr = video.play();
+          if (pr && pr.catch) pr.catch(function () { video.muted = true; syncSound(); });
+        } catch (e) { video.muted = true; syncSound(); }
+      } else {
+        video.muted = true;
+        syncSound();
+      }
+    });
+    pop.addEventListener('click', function (ev) {
+      if (ev.target === pop || ev.target === document.getElementById('nyStage')) closePop(true);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (isOpen && (ev.key === 'Escape' || ev.key === 'Esc')) closePop(true);
+    });
+    if (inWindow() && !wasClosed()) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openPop, { once: true });
+      else openPop();
+    }
+  })();
 </script>
 </body>
 </html>
