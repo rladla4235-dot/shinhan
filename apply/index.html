@@ -523,6 +523,31 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ══════════ 시공 면적(평 ↔ ㎡·회배) 자동 환산 + 업계 평균 참고 견적 ══════════ */
+#view-apply .areapair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+#view-apply .areabox{position:relative;display:flex;align-items:center;gap:4px;height:54px;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 10px}
+#view-apply .areabox:focus-within{border-color:var(--yl-2);box-shadow:0 0 0 3px rgba(250,204,21,.35)}
+#view-apply .areabox input[type=text]{flex:1 1 auto;min-width:0;width:100%;height:44px;border:0;border-radius:0;padding:0;background:transparent;font-size:20px;font-weight:800;letter-spacing:-.4px;text-align:right;outline:none}
+#view-apply .areabox input[type=text]:disabled{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:1}
+#view-apply .areabox span{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+#view-apply .areaarrow{font-size:15px;font-weight:800;color:var(--yl-2);line-height:1}
+#view-apply .areaunk{display:flex;align-items:center;justify-content:center;width:100%;height:42px;margin-top:8px;border-radius:11px;border:1px dashed #d4d4d8;background:var(--soft);font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.2px}
+#view-apply .areaunk[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--yl)}
+#view-apply .areaunkmsg{margin:8px 0 0;padding:10px 11px;border-radius:11px;background:var(--soft);font-size:12.5px;font-weight:800;color:var(--ink-2);text-align:center;line-height:1.45}
+#view-apply .estcard{margin-top:10px;border-radius:14px;border:1px solid #ffe58a;background:var(--yl-bg);padding:11px 12px;display:grid;gap:5px}
+#view-apply .estcard:empty{display:none}
+#view-apply .est-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#view-apply .est-badge{display:inline-flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--yl);font-size:10.5px;font-weight:800;padding:3px 8px;white-space:nowrap}
+#view-apply .est-work{font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.4}
+#view-apply .est-range{margin:0;font-size:16px;font-weight:800;letter-spacing:-.4px;color:var(--ink);line-height:1.35}
+#view-apply .est-range strong{background:linear-gradient(transparent 58%, var(--yl) 58%);padding:0 1px;font-weight:800}
+#view-apply .est-unit{margin:0;font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.55}
+#view-apply .est-warn{margin:0;font-size:11px;font-weight:800;color:#92400e;line-height:1.45}
+#view-apply .est-note{margin:0;font-size:11px;font-weight:700;color:#7a5c00;line-height:1.5}
+#view-apply .est-src{margin:0;font-size:10.5px;color:var(--muted);line-height:1.45}
+#view-apply .perm-guide{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #ffe58a;font-size:11.5px;font-weight:800;color:#7a5c00;line-height:1.45;text-align:center;letter-spacing:-.2px}
+#view-apply .perm-guide.is-denied{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 </style>
 </head>
 <body data-view="apply">
@@ -557,6 +582,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false">
         <span class="voice-btn-ic" aria-hidden="true">🎙️</span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
       </button>
+      <p class="perm-guide" id="micPermGuide" hidden></p>
       <p class="voice-live" id="voiceLive" hidden><span class="voice-live-lbl" id="voiceLiveLbl">듣는 중</span><span class="voice-live-tx" id="voiceLiveTx"></span></p>
       <div class="slots" id="slotCard" hidden>
         <div class="slots-head">
@@ -616,6 +642,25 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
             <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false">기타</button>
           </div>
           <p class="err" data-err="concern"></p>
+        </fieldset>
+
+        <fieldset data-field="area" id="areaField">
+          <legend>시공 면적 <span class="opt">선택</span></legend>
+          <div class="areapair" id="areaPair">
+            <label class="areabox" for="areaPyeong">
+              <input id="areaPyeong" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 30" aria-label="시공 면적 평">
+              <span>평</span>
+            </label>
+            <span class="areaarrow" aria-hidden="true">⇄</span>
+            <label class="areabox" for="areaM2">
+              <input id="areaM2" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 99.2" aria-label="시공 면적 제곱미터 회배">
+              <span>㎡(회배)</span>
+            </label>
+          </div>
+          <button type="button" class="areaunk" id="areaUnknownBtn" aria-pressed="false">🤔 잘 모르겠어요 · 실측 요청</button>
+          <p class="areaunkmsg" id="areaUnknownMsg" hidden>현장 실측 후 정확히 산출합니다.</p>
+          <p class="hint">평이나 ㎡(회배) 중 아는 쪽만 적어도 서로 자동으로 바뀝니다. (1평 = 3.3058㎡)</p>
+          <div class="estcard" id="estCard" role="status" aria-live="polite"></div>
         </fieldset>
 
         <fieldset data-field="contact">
@@ -746,7 +791,7 @@ var SHVoice = (function () {
     return total + sec + cur;
   }
   function koAmounts(s) {
-    return String(s).replace(/(^|[^0-9])([영공일한두이삼세사네오육륙칠팔구십백천만억]{1,12})\s*(평형|평수|평|제곱미터|제곱|㎡|만원|억원|억|만|천원|원)/g, function (m, pre, tok, unit) {
+    return String(s).replace(/(^|[^0-9])([영공일한두이삼세사네오육륙칠팔구십백천만억]{1,12})\s*(평방미터|평형|평수|평|제곱미터|제곱|스퀘어|회배|헤베|루베|㎡|만원|억원|억|만|천원|원)/g, function (m, pre, tok, unit) {
       var n = koToken(tok);
       if (n === null || isNaN(n)) return m;
       return pre + n + unit;
@@ -835,17 +880,24 @@ var SHVoice = (function () {
     return null;
   }
 
+  var PYEONG_TO_M2 = 3.3058, M2_TO_PYEONG = 0.3025;
+  function round1(n) { return Math.round(Number(n) * 10) / 10; }
+  function pyeongToM2(p) { return round1(p * PYEONG_TO_M2); }
+  function m2ToPyeong(m) { return round1(m * M2_TO_PYEONG); }
+  function areaTextPyeong(p, m) { return round1(p) + '평 · ' + round1(m == null ? pyeongToM2(p) : m) + '㎡'; }
+  function areaTextM2(m, p) { return round1(m) + '㎡ · ' + round1(p == null ? m2ToPyeong(m) : p) + '평'; }
   function parseArea(t) {
-    var m = t.match(/(\d+(?:\.\d+)?)\s*(평형|평수|평|제곱미터|제곱|㎡|m2|m²)/i);
+    var m = t.match(/(\d+(?:\.\d+)?)\s*(평방미터|평형|평수|평|제곱미터|제곱|스퀘어|회배|헤베|루베|㎡|m2|m²)/i);
     if (!m) return null;
     var n = parseFloat(m[1]);
     if (!n || n <= 0 || n > 100000) return null;
     var u = m[2].toLowerCase();
     if (u === '평' || u === '평형' || u === '평수') {
-      return { value: n + '평' + (/평형/.test(m[2]) ? '형' : ''), num: n };
+      var mt = pyeongToM2(n);
+      return { value: (u === '평형' ? (round1(n) + '평형 · ' + mt + '㎡') : areaTextPyeong(n, mt)), pyeong: round1(n), m2: mt, num: round1(n) };
     }
-    var py = Math.round(n / 3.3058);
-    return { value: n + '㎡' + (py ? ' (약 ' + py + '평)' : ''), num: py || null, m2: n };
+    var py = m2ToPyeong(n);
+    return { value: areaTextM2(n, py), pyeong: py, m2: round1(n), num: py };
   }
 
   function fmtWon(w) {
@@ -963,7 +1015,7 @@ var SHVoice = (function () {
     var p = parse7From(tx);
     if (p[id]) return p[id];
     var nums = tx.match(/\d+(?:\.\d+)?/);
-    if (id === 'area' && nums) { var a = parseFloat(nums[0]); if (a > 0) return { value: a + '평', num: a }; }
+    if (id === 'area' && nums) { var a = parseFloat(nums[0]); if (a > 0) { var am = pyeongToM2(a); return { value: areaTextPyeong(a, am), pyeong: round1(a), m2: am, num: round1(a) }; } }
     if (id === 'budget' && nums) { var b = parseFloat(nums[0]); if (b > 0) return { value: commas(b) + '만원', won: b * 10000 }; }
     if (id === 'region') {
       var s = norm(text).trim();
@@ -1036,6 +1088,9 @@ var SHVoice = (function () {
     koAmounts: koAmounts,
     fuzzy: fuzzy,
     parse7: function (text) { return parse7From(text); },
+    parseArea: parseArea,
+    pyeongToM2: pyeongToM2,
+    m2ToPyeong: m2ToPyeong,
     parseSlot: parseSlot,
     match: match
   };
@@ -1065,6 +1120,9 @@ var SHVoice = (function () {
   var memoInput = document.getElementById("memoInput");
   var consentBox = document.getElementById("consentBox");
   var resetBtn = document.getElementById("resetBtn");
+  var areaPayload = { pyeong: 0, m2: 0, unknown: false, ref: "" };
+  var refreshEstimate = null;
+  var clearAreaFn = null;
 
   var picked = { building: "", city: "", concern: "" };
   var mode = "";
@@ -1123,6 +1181,7 @@ var SHVoice = (function () {
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
     showErr(group, "");
+    if (refreshEstimate) refreshEstimate();
   }
 
   form.addEventListener("click", function (ev) {
@@ -1165,7 +1224,11 @@ var SHVoice = (function () {
       name: nameInput.value.trim(),
       phone: formatPhone(phoneInput.value),
       memo: memoInput.value.trim(),
-      consent: consentBox.checked === true
+      consent: consentBox.checked === true,
+      areaPyeong: areaPayload.pyeong,
+      areaM2: areaPayload.m2,
+      areaUnknown: areaPayload.unknown,
+      areaRef: areaPayload.ref
     };
   }
 
@@ -1248,6 +1311,10 @@ var SHVoice = (function () {
       name: payload.name,
       phone: payload.phone,
       memo: payload.memo,
+      areaPyeong: payload.areaPyeong,
+      areaM2: payload.areaM2,
+      areaUnknown: payload.areaUnknown,
+      areaRef: payload.areaRef,
       createdAt: new Date().toISOString(),
       status: "new"
     };
@@ -1275,6 +1342,8 @@ var SHVoice = (function () {
     var chips = form.querySelectorAll(".chip");
     for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", "false");
     clearAllErr();
+    if (clearAreaFn) clearAreaFn();
+    if (refreshEstimate) refreshEstimate();
   }
 
   function showDone(receipt) {
@@ -1354,6 +1423,184 @@ var SHVoice = (function () {
 
     var state = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
     var manual = {};
+
+    /* ---- 시공 면적(평 ↔ ㎡·회배) 자동 환산 + 업계 평균 참고 견적 ---- */
+    var P2M = SHVoice.pyeongToM2, M2P = SHVoice.m2ToPyeong;
+    var areaPyeong = document.getElementById('areaPyeong');
+    var areaM2 = document.getElementById('areaM2');
+    var areaUnknownBtn = document.getElementById('areaUnknownBtn');
+    var areaUnknownMsg = document.getElementById('areaUnknownMsg');
+    var estCard = document.getElementById('estCard');
+    var micPermGuide = document.getElementById('micPermGuide');
+    var areaUnknown = false;
+
+    var REF_NOTE = '참고용 업계 평균 범위입니다. 정확한 금액은 현장 실측(바탕 상태·높이·물량) 후 확정됩니다.';
+    var REF_SRC = '대전·세종 공개 시세 교차 확인(2026-12-31) · 부가세 별도';
+    var AREA_RATES = {
+      repaint: { name: '외벽 재도장 (일반 수성·로프/스카이 기준)', lo: 70000, hi: 140000 },
+      roofWp:  { name: '옥상 우레탄 방수', lo: 90000, hi: 180000 },
+      crack:   { name: '외벽 균열·보수 / 코킹', lo: 40000, hi: 120000, note: '균열 폭·길이·물량과 상태에 따라 편차가 큽니다.' },
+      epoxy:   { name: '지하주차장 에폭시 도장', lo: 60000, hi: 130000 }
+    };
+    var CONCERN_RATE = { '재도장': 'repaint', '옥상방수': 'roofWp', '외벽균열': 'crack', '에폭시': 'epoxy' };
+    var CONCERN_FIXED = {
+      '누수·결로': { name: '누수 탐지·보수', desc: '면적보다 원인 부위(천장·배관·외벽)와 물량에 따라 달라집니다.' },
+      '기타': { name: '기타 보수', desc: '작업 범위와 물량을 확인한 뒤 정확히 산출합니다.' }
+    };
+    function fmt1(n) { return String(Math.round(Number(n) * 10) / 10); }
+    function commas3(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function wonShort(w) {
+      w = Math.max(0, Math.round(w));
+      if (w >= 100000000) { var e = Math.floor(w / 100000000), r = Math.round((w % 100000000) / 10000); return e + '억' + (r ? ' ' + commas3(r) + '만' : ''); }
+      return commas3(Math.round(w / 10000)) + '만';
+    }
+    function unitLine(r) {
+      var lo = Math.round(r.lo / 3.3058 / 100) * 100, hi = Math.round(r.hi / 3.3058 / 100) * 100;
+      return '평당 ' + commas3(r.lo) + '~' + commas3(r.hi) + '원 · ㎡당 약 ' + commas3(lo) + '~' + commas3(hi) + '원';
+    }
+    function currentArea() {
+      if (areaUnknown) return null;
+      var p = parseFloat(areaPyeong.value), m = parseFloat(areaM2.value);
+      if (!(p > 0) && !(m > 0)) return null;
+      if (!(p > 0)) p = M2P(m);
+      if (!(m > 0)) m = P2M(p);
+      return { pyeong: p, m2: m };
+    }
+    function renderEstimate() {
+      if (!estCard) return;
+      var concern = picked.concern || '';
+      var area = currentArea();
+      var key = CONCERN_RATE[concern];
+      var rate = key ? AREA_RATES[key] : null;
+      var badge = '<span class="est-badge">📊 업계 평균 참고 범위</span>';
+      var html = '';
+      areaPayload = { pyeong: 0, m2: 0, unknown: !!areaUnknown, ref: '' };
+      if (rate) {
+        html += '<div class="est-top">' + badge + '<span class="est-work">' + rate.name + '</span></div>';
+        if (area) {
+          var rangeTx = '약 ' + wonShort(area.pyeong * rate.lo) + '~' + wonShort(area.pyeong * rate.hi) + '원';
+          html += '<p class="est-range"><strong>' + rangeTx + '</strong></p>';
+          html += '<p class="est-unit">' + fmt1(area.pyeong) + '평 · ' + fmt1(area.m2) + '㎡ 기준<br>' + unitLine(rate) + '</p>';
+          areaPayload.pyeong = area.pyeong; areaPayload.m2 = area.m2; areaPayload.ref = rate.name + ' ' + rangeTx;
+        } else {
+          html += '<p class="est-range"><strong>' + (areaUnknown ? '현장 실측 후 정확히 산출합니다' : '면적을 입력하면 바로 계산됩니다') + '</strong></p>';
+          html += '<p class="est-unit">' + unitLine(rate) + '</p>';
+        }
+        if (rate.note) html += '<p class="est-warn">⚠️ ' + rate.note + '</p>';
+      } else if (CONCERN_FIXED[concern]) {
+        var fx = CONCERN_FIXED[concern];
+        html += '<div class="est-top">' + badge + '<span class="est-work">' + fx.name + '</span></div>';
+        html += '<p class="est-range"><strong>현장 실측 후 정확히 산출합니다</strong></p>';
+        html += '<p class="est-unit">' + fx.desc + '</p>';
+      } else {
+        html += '<div class="est-top">' + badge + '</div>';
+        html += '<p class="est-range"><strong>보수 고민과 면적을 넣으면 참고 범위를 바로 보여 드려요</strong></p>';
+        html += '<p class="est-unit">예: 옥상방수 + 30평 → 약 270만~540만원</p>';
+      }
+      html += '<p class="est-note">' + REF_NOTE + '</p>';
+      if (rate) html += '<p class="est-src">' + REF_SRC + '</p>';
+      estCard.innerHTML = html;
+    }
+    function reflectAreaUi() {
+      var unk = !!areaUnknown;
+      areaPyeong.disabled = unk;
+      areaM2.disabled = unk;
+      if (unk) { areaPyeong.value = ''; areaM2.value = ''; }
+      else if (state.area && state.area.pyeong != null) {
+        areaPyeong.value = fmt1(state.area.pyeong);
+        areaM2.value = fmt1(state.area.m2);
+      }
+      areaUnknownBtn.setAttribute('aria-pressed', unk ? 'true' : 'false');
+      areaUnknownMsg.hidden = !unk;
+      renderEstimate();
+    }
+    function sanitizeArea(v) {
+      var s = String(v || '').replace(/[^0-9.]/g, '');
+      var parts = s.split('.');
+      if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+      return s.slice(0, 7);
+    }
+    function onAreaInput(which) {
+      var el = which === 'p' ? areaPyeong : areaM2;
+      var other = which === 'p' ? areaM2 : areaPyeong;
+      var raw = sanitizeArea(el.value);
+      if (el.value !== raw) el.value = raw;
+      if (areaUnknown) { areaUnknown = false; areaUnknownBtn.setAttribute('aria-pressed', 'false'); areaUnknownMsg.hidden = true; areaPyeong.disabled = false; areaM2.disabled = false; }
+      var v = parseFloat(raw);
+      if (!raw || !(v > 0)) {
+        el.value = raw; other.value = '';
+        state.area = null; manual.area = false;
+      } else if (which === 'p') {
+        var m = P2M(v);
+        other.value = fmt1(m);
+        state.area = { value: fmt1(v) + '평 · ' + fmt1(m) + '㎡', pyeong: v, m2: m };
+        manual.area = true;
+      } else {
+        var p = M2P(v);
+        other.value = fmt1(p);
+        state.area = { value: fmt1(v) + '㎡ · ' + fmt1(p) + '평', pyeong: p, m2: v };
+        manual.area = true;
+      }
+      renderSlot('area'); updatePrompt(); renderEstimate();
+    }
+    function toggleAreaUnknown() {
+      areaUnknown = !areaUnknown;
+      if (areaUnknown) {
+        state.area = { value: '현장 실측 후 정확히 산출', unknown: true };
+        manual.area = false;
+      } else {
+        state.area = null; manual.area = false;
+      }
+      reflectAreaUi();
+      renderSlot('area'); updatePrompt();
+    }
+    if (areaPyeong) areaPyeong.addEventListener('input', function () { onAreaInput('p'); });
+    if (areaM2) areaM2.addEventListener('input', function () { onAreaInput('m'); });
+    if (areaUnknownBtn) areaUnknownBtn.addEventListener('click', toggleAreaUnknown);
+    refreshEstimate = renderEstimate;
+    clearAreaFn = function () {
+      areaUnknown = false; state.area = null; manual.area = false;
+      if (areaPyeong) { areaPyeong.value = ''; areaPyeong.disabled = false; }
+      if (areaM2) { areaM2.value = ''; areaM2.disabled = false; }
+      if (areaUnknownBtn) areaUnknownBtn.setAttribute('aria-pressed', 'false');
+      if (areaUnknownMsg) areaUnknownMsg.hidden = true;
+      renderEstimate();
+    };
+
+    /* ---- 마이크 권한 상태 기억(localStorage micGrantedOnce) · 1탭 즉시 실행 · 1줄 안내 ---- */
+    var micPermState = 'unknown';
+    var micPermBound = false;
+    function micGrantedFlag() { try { return localStorage.getItem('micGrantedOnce') === '1'; } catch (e) { return false; } }
+    function updateMicGuide() {
+      if (!micPermGuide) return;
+      if (micPermState === 'granted') { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
+      if (micPermState === 'denied') { micPermGuide.hidden = false; micPermGuide.className = 'perm-guide is-denied'; micPermGuide.textContent = '브라우저 주소창 자물쇠 → 권한 → 마이크·위치 [허용]'; return; }
+      if (micPermState === 'unknown' && micGrantedFlag()) { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
+      micPermGuide.hidden = false; micPermGuide.className = 'perm-guide';
+      micPermGuide.textContent = '처음 1번만 [사이트 사용 중 허용]을 눌러 주세요! 다음부턴 안 떠요.';
+    }
+    function refreshMicPerm() {
+      if (!(navigator.permissions && navigator.permissions.query)) { micPermState = 'unknown'; updateMicGuide(); return; }
+      try {
+        navigator.permissions.query({ name: 'microphone' }).then(function (st) {
+          micPermState = st && st.state ? st.state : 'unknown';
+          if (micPermState === 'granted') { try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {} }
+          if (!micPermBound && st) {
+            micPermBound = true;
+            var onChange = function () {
+              micPermState = st.state;
+              if (micPermState === 'granted') { try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {} }
+              updateMicGuide();
+            };
+            try { if (st.addEventListener) st.addEventListener('change', onChange); else if ('onchange' in st) st.onchange = onChange; } catch (e) {}
+          }
+          updateMicGuide();
+        }).catch(function () { micPermState = 'unknown'; updateMicGuide(); });
+      } catch (e) { micPermState = 'unknown'; updateMicGuide(); }
+    }
+    refreshMicPerm();
+    renderEstimate();
+
     var editing = null;
     var voiceLines = [];
     var memoBase = '';
@@ -1497,6 +1744,8 @@ var SHVoice = (function () {
       setVTag('building', !!(state.building && state.building.chip));
       setVTag('concern', !!(state.work && state.work.chip));
       setVTag('memo', !!(state.area || state.budget || state.when));
+      if (state.area) areaUnknown = !!state.area.unknown;
+      reflectAreaUi();
     }
 
     function applySlot(id, val, pulseIt) {
@@ -1618,6 +1867,12 @@ var SHVoice = (function () {
     }
 
     function startVoice() {
+      if (micPermState === 'denied') {
+        showCard();
+        showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크·위치 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
+        updateMicGuide();
+        return;
+      }
       if (!SR) {
         showCard();
         showLive('안내', '이 브라우저에서는 마이크를 못 써요. 아래 입력칸에 적어 주세요.');
@@ -1631,6 +1886,11 @@ var SHVoice = (function () {
         rec.continuous = true;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
+        rec.onstart = function () {
+          micPermState = 'granted';
+          try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {}
+          updateMicGuide();
+        };
         rec.onresult = function (e) {
           var fin = '', interim = '';
           for (var i = 0; i < e.results.length; i++) {
@@ -1650,7 +1910,10 @@ var SHVoice = (function () {
             listenWanted = false;
             clearTimeout(restartTimer);
             setListening(false);
-            showLive('안내', '마이크 권한이 막혀 있어요. 아래 입력칸에 적어 주세요.');
+            micPermState = 'denied';
+            try { localStorage.removeItem('micGrantedOnce'); } catch (e) {}
+            updateMicGuide();
+            showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크·위치 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
           } else if (err === 'aborted' || err === 'no-speech') {
             /* keep waiting / auto restart in onend */
           } else {
@@ -1736,6 +1999,12 @@ var SHVoice = (function () {
       setVTag('building', false);
       setVTag('concern', false);
       setVTag('memo', false);
+      areaUnknown = false;
+      if (areaPyeong) { areaPyeong.value = ''; areaPyeong.disabled = false; }
+      if (areaM2) { areaM2.value = ''; areaM2.disabled = false; }
+      if (areaUnknownBtn) areaUnknownBtn.setAttribute('aria-pressed', 'false');
+      if (areaUnknownMsg) areaUnknownMsg.hidden = true;
+      renderEstimate();
       renderSlots();
     }
 
