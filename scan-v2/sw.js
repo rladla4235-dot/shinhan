@@ -1,4 +1,4 @@
-/* 외벽스캔 v2 시험판 — 서비스워커 v26 (2026-12-31)
+/* 외벽스캔 v2 시험판 — 서비스워커 v27 (2026-12-31)
  *  · 이전 버전(캐시 없는 passthrough)은 그대로 두고, 버전 표시 + network-first(HTTP 캐시 무시)로
  *    새 배포가 폰에 바로 반영되게 한다. 실패 시 마지막으로 성공한 응답을 캐시에서 꺼낸다.
  *  · v7: 초심플·사진 중심(Hero) 개편
@@ -38,9 +38,11 @@
  *        ·      「15,994장 학습모델 통합」 · 출처 1줄에 NCCD-PF·BD3·Wang RC·DamSegment·J-STAGE 추가 · 3.0mm·두께 숫자 금지·주황 박리 면적·WebGPU 그대로
  *        · v26: 보안 강화 — 모바일 전용 게이트 · noindex·no-referrer · 게이트 통과 뒤에만 워커·모델 로드 ·
  *        ·      AI 모델 AES-256-GCM 암호문(crack_ai_v4.onnx.enc) + Apps Script 게이트 열쇠(mk) 복호화 · 구 v2/v3 평문 모델 삭제 · 검출 기준은 v25 그대로
+ *        · v27: 균열 누락·오탐 3종 수정 — 일직선 제외 문턱 완화(3063·/crack/ 실제 균열 검출 · lw9·coilD 유지) · AI 박리면 가늘고 긴 띠(균열 틈) 제외 · AI 박리면 1% 미만 미표시 ·
+ *        ·      게이트 차단 시 거친 박리면 미표시(3202) · 균열 연속성(lineCov<0.45) 미달 후보 제외(걸레받이 2494) · 붉은 녹 휴리스틱 질감 조건(천장 조명 2500) · 3.0mm 기준 그대로
  *        · 캐시 정리는 ws-v2- 접두사만 — 같은 도메인의 /scan/ 과 충돌하지 않는다
  */
-var WS_V2_SW_VERSION = '2026-12-31-v26';
+var WS_V2_SW_VERSION = '2026-12-31-v27';
 var WS_V2_CACHE = 'ws-v2-' + WS_V2_SW_VERSION;
 
 self.addEventListener('install', function () { self.skipWaiting(); });

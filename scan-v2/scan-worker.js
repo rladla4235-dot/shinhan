@@ -1406,6 +1406,7 @@
 
     // 2) 픽셀별 — 붉은 녹/방청페인트 마스크 · 밝고 질감 강한 픽셀(박리·노출면) 집계
     var redPix = 0, hiPix = 0;
+    var redGradSum = 0;   // 2026-12-31 v27: 붉은 픽셀의 밝기변화(질감) 합 — 매끈하게 번진 빛(천장 조명) 구분용
     var maxX = Wb * B, maxY = Hb * B;
     for (var y = 0; y < h; y++) {
       var row = y * w;
@@ -1425,6 +1426,9 @@
           if (d >= 0.42 * r) {
             var gb = gg - b; if (gb < 0) gb = -gb;
             if (gb <= 0.3667 * d) {
+              // 2026-12-31 v27: 붉은 픽셀의 밝기 변화(오른쪽·아래 차분) 누적
+              var grx = x < w - 1 ? row + x + 1 : row + x;
+              redGradSum += Math.abs(gray[grx] - gray[row + x]) + Math.abs(gray[rowDn + x] - gray[row + x]);
               redPix++;
               if (inGrid) redCnt[bi]++;
             }
@@ -1485,7 +1489,10 @@
     var redBig = rc.length ? rc[0].length * bArea / imgArea : 0;
     var texBig = tc.length ? tc[0].length * bArea / imgArea : 0;
     out.redBig = redBig; out.texBig = texBig;
-    var redDet = out.redFrac >= 0.005 && redBig >= 0.005;
+    // 2026-12-31 v27: 붉은 영역이 매끈(평균 밝기변화 < 4)하면 천장 조명·빛 번짐 같은 '번진 따뜻한 빛'으로 보고 녹·방청색으로 치지 않는다.
+    //  #051 실제 붉은 녹 = 34.35 · 2500 천장 조명 = 1.25
+    out.redGradMean = redPix ? redGradSum / redPix : 0;
+    var redDet = out.redFrac >= 0.005 && redBig >= 0.005 && out.redGradMean >= 4;
     var peelDet = out.peelFrac >= 0.10 && texBig >= 0.025;
     // 붉은 녹·방청색이 뚜렷하면 주변의 거친 박리면(조각)도 함께 '박리·철근노출 의심' 영역으로 묶는다
     var peelAroundRed = redDet && out.peelFrac >= 0.05 && texBig >= 0.01;

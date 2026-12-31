@@ -2551,6 +2551,13 @@ html.pc-block #mobileOnlyBlock {
  *     v26(2026-12-31): 보안 강화 — 모바일 전용 게이트(PC 차단 화면) · noindex·no-referrer · 게이트 통과 전에는 워커·모델을 전혀 받지 않음(지연 로딩)
  *        · AES-256-GCM 암호화 모델(crack_ai_v4.onnx.enc) + Apps Script 게이트 열쇠(mk) 복호화 · 구 v2/v3 평문 모델 삭제 ·
  *        · 게이트 통과 직후 불필요한 이중 검증 제거 · 검출 기준(3.0mm·두께 숫자 금지·박리 주황 면적·WebGPU 상시)은 v25 그대로
+ *     v27(2026-12-31): 균열 누락·오탐 3종 수정 — 3.0mm 기준·두께 숫자 금지·WebGPU·PC 차단·AES-GCM 암호문 그대로 ·
+ *        · 일직선 제외(measureArchStraight) 문턱을 '자로 잰 듯한 선' 수준으로 좁힘 — 가로·세로 실제 균열(CONCRETE 3063 10.6mm · /crack/ 수평 균열 3.3mm) 검출, lw9·coilD는 기존대로 차단 ·
+ *        · AI 박리면 평균 두께(2A/P) < 화면 폭 2.5% 의 가늘고 긴 띠는 균열 틈으로 보고 주황 면에서 제외(3063 주황 오분류 제거) ·
+ *        · AI 박리·파임 면이 화면의 1% 미만이면 미표시(자재 더미 0.6% 오탐 차단 — S-03 1.5%·에폭시 2.7% 유지) ·
+ *        · 벽면 게이트 차단('분석 건너뜀') 시 거친 질감 휴리스틱 박리면 미표시(CONCRETE 3202 58.2% 폭주 제거) ·
+ *        · 균열 점 연속성(lineCov < 0.45) 미달 후보는 제외(걸레받이 2494 오탐 제거) ·
+ *        · 붉은 녹·방청색 휴리스틱에 질감 조건(붉은 픽셀 평균 밝기변화 ≥ 4) — 매끈한 천장 조명 빛 번짐(2500) 오탐 제거(#051 21.2% 유지)
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
@@ -3793,13 +3800,23 @@ html.pc-block #mobileOnlyBlock {
       if (simp.length < 4) continue;
       var poly = [];
       for (i = 0; i < simp.length; i++) poly.push([simp[i][0] + bx0, simp[i][1] + by0]);
+      // 2026-12-31 v27: 평균 두께(2A/P)가 화면 폭의 2.5% 미만인 '가늘고 긴 띠'는 박리·파임 면이 아니라 균열 틈 자체다.
+      //  (CONCRETE 3063 — 넓은 가로 균열선을 AI가 박리로 읽어 주황으로 칠하던 것 제외. S-03 4.9% · D04 5.7% · 에폭시 5.2% 등 실제 박리는 유지)
+      var __pA = aiPolyArea(poly), __pPer = 0;
+      for (i = 0; i < poly.length; i++) {
+        var __j2 = (i + 1) % poly.length;
+        __pPer += Math.hypot(poly[__j2][0] - poly[i][0], poly[__j2][1] - poly[i][1]);
+      }
+      if (__pPer > 0 && (2 * __pA / __pPer) < w * 0.025) continue;
       polys.push(poly);
-      areaPx += aiPolyArea(poly);
+      areaPx += __pA;
       if (bx0 < ux1) ux1 = bx0; if (by0 < uy1) uy1 = by0;
       if (bx1 > ux2) ux2 = bx1; if (by1 > uy2) uy2 = by1;
     }
     if (!polys.length) return null;
     var areaFrac = Math.min(1, areaPx / n);
+    // 2026-12-31 v27: 화면의 1% 미만 미세 후보는 표시하지 않는다 (자재 더미 등 물체 오탐 차단 — 0.6% 탈락 · S-03 1.5% · 에폭시 2.7% 유지)
+    if (areaFrac < 0.01) return null;
     return {
       detected: true, label: '박리·철근노출 의심', action: '단면보수 확인',
       badge: '박리·철근노출 의심 · 단면보수 확인', cause: 'ai',
@@ -4250,6 +4267,8 @@ html.pc-block #mobileOnlyBlock {
       setKpiNote(NOTE_NOT_WALL);
       showToast("콘크리트 외벽면이 충분히 보이지 않아 분석을 건너뜁니다");
       if (autoZoom2x) setZoom(2);
+      // 2026-12-31 v27: 벽면 게이트에 막혀 '분석 건너뜀'이면 거친 질감 휴리스틱 박리면(CONCRETE 3202 58.2% 등)을 표시하지 않는다
+      if (window.__WS_CLEAR_SURFACE_FOR_BLOCK__) window.__WS_CLEAR_SURFACE_FOR_BLOCK__();
       if (window.__WS_HOOK__ && window.__WS_HOOK__.onBlocked) window.__WS_HOOK__.onBlocked(wallScene, w, h, w, img);
       if (window.__WS_HOOK__ && window.__WS_HOOK__.onDone) window.__WS_HOOK__.onDone({ blocked: true });
       return;
@@ -5026,8 +5045,11 @@ html.pc-block #mobileOnlyBlock {
       out.n = n; out.L = +L.toFixed(1); out.rms = +rms.toFixed(2); out.rmsRatio = +rmsRatio.toFixed(4);
       out.crms = +crms.toFixed(2); out.crmsRatio = +crmsRatio.toFixed(4);
       out.axisAlign = +axisAlign.toFixed(2); out.wCV = +wCV.toFixed(3); out.occ = +occ.toFixed(3); out.cntCV = +cntCV.toFixed(2);
+      // 2026-12-31 v27: 실제 가로·세로 균열(CONCRETE 3063 wCV 0.284 · /crack/ 수평 균열 crmsRatio 0.0085)이
+      //  '축에 평행하다'는 이유만으로 거부되던 것 수정 — 문턱을 자로 잰 듯한 선(ruler-like) 수준으로 좁힘.
+      //  lw9(wCV 0.048 · rmsRatio 0.0054) → ruler_line, coilD(crmsRatio 0.0004 · wCV 0.005 · 주기 줄무늬) → 기존대로 차단.
       if (wCV <= 0.30 && rmsRatio <= 0.008) { out.reject = true; out.reason = 'ruler_line'; }
-      else if (axisAlign <= 8 && (crmsRatio <= 0.018 || wCV <= 0.30)) { out.reject = true; out.reason = 'axis_line'; }
+      else if (axisAlign <= 8 && (crmsRatio <= 0.004 || wCV <= 0.10)) { out.reject = true; out.reason = 'axis_line'; }
       else if (axisAlign <= 10 && occ <= 0.6 && cntCV >= 1.2) { out.reject = true; out.reason = 'periodic_line'; }
       return out;
     }
@@ -5095,7 +5117,7 @@ html.pc-block #mobileOnlyBlock {
       window.__WS_LAST_STRAIGHT__ = archStraight;
 
       // 기존(근거리 대비) 게이트 — 기존 검출 기준은 그대로 둔다.
-      const nearAccepted = allPts.length > 0 && widthRaw >= MIN_WIDTH_MM && lenMm >= MIN_LEN_MM &&
+      let nearAccepted = allPts.length > 0 && widthRaw >= MIN_WIDTH_MM && lenMm >= MIN_LEN_MM &&
         conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC && darkFrac >= DARK_FRAC_MIN && darkCon >= DARK_CON_MIN &&
         !archStraight.reject;
       // 저대비 균열 전용 게이트: 근거리 대비가 낮은 대신 61x61 넓은 배경 대비가 뚜렷하고,
@@ -5118,13 +5140,17 @@ html.pc-block #mobileOnlyBlock {
           lineCov = c / bhr;
         }
       }
+      // 2026-12-31 v27: 균열 점이 긴 축을 따라 이어지지 않고 양 끝 등 몇 군데에만 뭉쳐 있으면(걸레받이·바닥 경계 오탐) 균열로 보지 않는다.
+      //  실제 균열의 lineCov = 0.66~1.00, 걸레받이 오탐(2494) = 0.28.
+      const __sparseLine = allPts.length > 0 && lineCov < 0.45;
+      if (__sparseLine) nearAccepted = false;
       const farAccepted = !nearAccepted && allPts.length > 0 && widthRawFar >= MIN_WIDTH_MM && lenMm >= LOWCON_MIN_LEN_MM &&
         farConMean >= FAR_CON_MEAN && farStrongFrac >= FAR_STRONG_FRAC && d120Frac >= LOWCON_DARK_FRAC && farDarkCon >= LOWCON_DARK_CON &&
         lineCov >= LOWCON_LINE_COV && !archStraight.reject;
       // v21 검수용 후보 요약(좌표 배열은 보관하지 않는다)
       window.__WS_LAST_CAND__ = { w: w, h: h, nPts: allPts.length, nBridge: bridgePts.length, minX: pMinX, minY: pMinY, maxX: pMaxX, maxY: pMaxY,
         nearAccepted: nearAccepted, farAccepted: farAccepted, archStraight: archStraight,
-        widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, lineCov: lineCov,
+        widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, lineCov: lineCov, sparseLine: __sparseLine,
         conMean: conMean, strongFrac: strongFrac, darkFrac: darkFrac, darkCon: darkCon,
         farConMean: farConMean, farStrongFrac: farStrongFrac, d120Frac: d120Frac, farDarkCon: farDarkCon };
       const accepted = nearAccepted || farAccepted;
@@ -6308,6 +6334,7 @@ html.pc-block #mobileOnlyBlock {
 
     // 2) 픽셀별 — 붉은 녹/방청페인트 마스크 · 밝고 질감 강한 픽셀(박리·노출면) 집계
     var redPix = 0, hiPix = 0;
+    var redGradSum = 0;   // 2026-12-31 v27: 붉은 픽셀의 밝기변화(질감) 합 — 매끈하게 번진 빛(천장 조명) 구분용
     var maxX = Wb * B, maxY = Hb * B;
     for (var y = 0; y < h; y++) {
       var row = y * w;
@@ -6327,6 +6354,9 @@ html.pc-block #mobileOnlyBlock {
           if (d >= 0.42 * r) {
             var gb = gg - b; if (gb < 0) gb = -gb;
             if (gb <= 0.3667 * d) {
+              // 2026-12-31 v27: 붉은 픽셀의 밝기 변화(오른쪽·아래 차분) 누적
+              var grx = x < w - 1 ? row + x + 1 : row + x;
+              redGradSum += Math.abs(gray[grx] - gray[row + x]) + Math.abs(gray[rowDn + x] - gray[row + x]);
               redPix++;
               if (inGrid) redCnt[bi]++;
             }
@@ -6387,7 +6417,10 @@ html.pc-block #mobileOnlyBlock {
     var redBig = rc.length ? rc[0].length * bArea / imgArea : 0;
     var texBig = tc.length ? tc[0].length * bArea / imgArea : 0;
     out.redBig = redBig; out.texBig = texBig;
-    var redDet = out.redFrac >= 0.005 && redBig >= 0.005;
+    // 2026-12-31 v27: 붉은 영역이 매끈(평균 밝기변화 < 4)하면 천장 조명·빛 번짐 같은 '번진 따뜻한 빛'으로 보고 녹·방청색으로 치지 않는다.
+    //  #051 실제 붉은 녹 = 34.35 · 2500 천장 조명 = 1.25
+    out.redGradMean = redPix ? redGradSum / redPix : 0;
+    var redDet = out.redFrac >= 0.005 && redBig >= 0.005 && out.redGradMean >= 4;
     var peelDet = out.peelFrac >= 0.10 && texBig >= 0.025;
     // 붉은 녹·방청색이 뚜렷하면 주변의 거친 박리면(조각)도 함께 '박리·철근노출 의심' 영역으로 묶는다
     var peelAroundRed = redDet && out.peelFrac >= 0.05 && texBig >= 0.01;
@@ -6842,6 +6875,8 @@ html.pc-block #mobileOnlyBlock {
   var cur = null;      // { w, h, rgb, seq, meta }  ← 900px 분석 프레임
   window.__WS_ORIG_SRC__ = function () { return photoImg; };   // v20: 2단계 SAHI 가 축소 전 원본 비트맵을 직접 잘라 쓴다
   window.__WS_SURFACE_FLAG__ = function () { return !!(curRes && curRes.surface && curRes.surface.detected); };
+  // 2026-12-31 v27: 벽면 게이트 차단 시 휴리스틱 박리면 결과를 지운다(분석을 건너뛴 사진에 주황 면적을 표시하지 않음)
+  window.__WS_CLEAR_SURFACE_FOR_BLOCK__ = function () { if (curRes && curRes.surface) { curRes.surface = null; return true; } return false; };
   // 2026-12-30 v23: 엔진(별도 스크립트 IIFE)이 만든 AI 박리·파임 surface 를 curRes 에 붙인다
   window.__WS_SET_AI_SURFACE__ = function (sf) {
     if (!curRes || !sf) return false;
@@ -9455,7 +9490,7 @@ html.pc-block #mobileOnlyBlock {
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261231-v26';
+  var SW_VERSION = '20261231-v27';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
