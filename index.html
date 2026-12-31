@@ -2034,6 +2034,222 @@
       .case-modal-body img { max-height: 58vh; }
       .case-modal-caption { padding: 8px 12px 12px; font-size: 12px; }
     }
+
+    /* ===== 🎙️ 말로 찾기 : 상단 작은 버튼 + 바텀시트 ===== */
+    .voice-find-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f08a3c 0%, #d46b1e 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(212, 107, 30, 0.4);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .voice-find-btn:hover { filter: brightness(1.06); }
+    .voice-find-btn:active { transform: scale(0.96); }
+    .voice-find-btn:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+    .voice-find-btn .vf-ic { font-size: 15px; line-height: 1; }
+
+    @media (max-width: 430px) {
+      .voice-find-btn { min-height: 36px; padding: 0 11px; font-size: 12.5px; gap: 4px; }
+      .voice-find-btn .vf-ic { font-size: 14px; }
+      .topbar-right:has(.top-scan.is-auth) .voice-find-btn .vf-tx { display: none; }
+      .topbar-right:has(.top-scan.is-auth) .voice-find-btn { padding: 0 9px; }
+    }
+    @media (min-width: 960px) and (max-width: 1119px) {
+      .voice-find-btn { min-height: 36px; padding: 0 11px; font-size: 12.5px; }
+    }
+
+    .vf-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10002;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(4, 10, 16, 0.76);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+    .vf-overlay.open { display: flex; }
+    .vf-overlay [hidden] { display: none !important; }
+    .vf-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #101d2b;
+      color: #f4f7fa;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.55);
+    }
+    @media (min-width: 720px) {
+      .vf-overlay { align-items: center; padding: 20px; }
+      .vf-sheet { border-radius: 22px; max-height: 86vh; padding: 22px; }
+    }
+    .vf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .vf-title { font-family: "Do Hyeon", "Pretendard", sans-serif; font-size: 24px; line-height: 1.2; color: #ffffff; }
+    .vf-sub { margin-top: 4px; font-size: 13.5px; color: rgba(255, 255, 255, 0.72); }
+    .vf-close {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vf-mic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 68px;
+      margin-top: 16px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f08a3c 0%, #d46b1e 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(212, 107, 30, 0.36);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .vf-mic:active { transform: scale(0.985); }
+    .vf-mic .vf-mic-ic { font-size: 24px; line-height: 1; }
+    .vf-mic.is-listening {
+      background: linear-gradient(180deg, #e0483e 0%, #b42318 100%);
+      animation: vfPulse 1.3s ease-out infinite;
+    }
+    @keyframes vfPulse {
+      0% { box-shadow: 0 0 0 0 rgba(224, 72, 62, 0.55); }
+      70% { box-shadow: 0 0 0 16px rgba(224, 72, 62, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(224, 72, 62, 0); }
+    }
+    .vf-status { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); text-align: center; }
+    .vf-heard {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .vf-heard-lbl { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; color: #f4a464; margin-bottom: 3px; }
+    .vf-heard-tx { display: block; font-size: 16px; font-weight: 700; line-height: 1.45; color: #ffffff; word-break: keep-all; }
+    .vf-form { margin-top: 14px; }
+    .vf-lbl { display: block; margin-bottom: 6px; font-size: 12.5px; color: rgba(255, 255, 255, 0.66); }
+    .vf-row { display: flex; gap: 8px; }
+    .vf-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 50px;
+      padding: 0 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      background: #0b1621;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .vf-input::placeholder { color: rgba(255, 255, 255, 0.42); }
+    .vf-input:focus { outline: none; border-color: #f08a3c; }
+    .vf-go-sm {
+      flex: 0 0 auto;
+      height: 50px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vf-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .vf-chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #f4f7fa;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vf-chip:active { transform: scale(0.97); }
+    .vf-result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #17293c;
+      border: 1px solid rgba(244, 164, 100, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+    }
+    .vf-result-top { display: flex; align-items: center; gap: 12px; }
+    .vf-result-ic { flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, 0.1); font-size: 24px; }
+    .vf-result-txt { min-width: 0; display: flex; flex-direction: column; }
+    .vf-result-txt strong { font-size: 18px; line-height: 1.3; color: #ffffff; }
+    .vf-result-txt span { margin-top: 2px; font-size: 13px; color: rgba(255, 255, 255, 0.72); }
+    .vf-preview { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(240, 138, 60, 0.14); font-size: 13px; font-weight: 700; line-height: 1.5; color: #ffd9b8; }
+    .vf-result-go {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 56px;
+      margin-top: 12px;
+      border-radius: 14px;
+      background: #f08a3c;
+      color: #10202e;
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .vf-result-go:active { transform: scale(0.985); }
+    .vf-result-note { margin-top: 7px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, 0.62); }
+    .vf-alt { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    .vf-alt-lbl { display: block; margin-bottom: 7px; font-size: 12.5px; color: rgba(255, 255, 255, 0.62); }
+    .vf-alt-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+    .vf-none { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); font-size: 14px; font-weight: 700; color: #ffd9b8; text-align: center; }
+    .vf-none p { margin: 0 0 10px; }
+    .vf-quick { justify-content: center; margin-top: 0; }
   </style>
 </head>
 <body>
@@ -2059,6 +2275,7 @@
           <a href="#faq">자주 묻는 질문</a>
           <a href="#contact">견적·오시는 길</a>
         </nav>
+        <button type="button" class="voice-find-btn" id="voiceFindBtn" aria-haspopup="dialog" aria-controls="vfOverlay" aria-label="말로 찾기 열기"><span class="vf-ic" aria-hidden="true">🎙️</span><span class="vf-tx">말로 찾기</span></button>
       </div>
     </div>
   </header>
@@ -3062,6 +3279,646 @@
     })();
   </script>
 
+  <!-- 🎙️ 말로 찾기 시트 -->
+  <div class="vf-overlay" id="vfOverlay" role="dialog" aria-modal="true" aria-labelledby="vfTitle" aria-hidden="true">
+    <div class="vf-sheet" role="document">
+      <div class="vf-head">
+        <div>
+          <div class="vf-title" id="vfTitle">🎙️ 말로 찾기</div>
+          <p class="vf-sub">말씀하시면 알맞은 곳으로 바로 안내해 드려요.</p>
+        </div>
+        <button type="button" class="vf-close" id="vfClose" aria-label="닫기">✕</button>
+      </div>
+
+      <button type="button" class="vf-mic" id="vfMic" aria-pressed="false">
+        <span class="vf-mic-ic" aria-hidden="true">🎙️</span>
+        <span class="vf-mic-tx" id="vfMicTx">말로 찾기</span>
+      </button>
+      <p class="vf-status" id="vfStatus" role="status" aria-live="polite">버튼을 누르고 찾으시는 걸 편하게 말씀해 주세요.</p>
+
+      <div class="vf-heard" id="vfHeard" hidden>
+        <span class="vf-heard-lbl">들린 말</span>
+        <span class="vf-heard-tx" id="vfHeardTx"></span>
+      </div>
+
+      <form class="vf-form" id="vfForm">
+        <label class="vf-lbl" for="vfInput">마이크가 안 되면 여기에 적어 주세요</label>
+        <div class="vf-row">
+          <input class="vf-input" id="vfInput" type="text" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="예: 옥상 누수, 회사 실적표">
+          <button type="submit" class="vf-go-sm">찾기</button>
+        </div>
+      </form>
+      <div class="vf-chips" id="vfChips" aria-label="예시">
+        <button type="button" class="vf-chip" data-q="옥상 누수">옥상 누수</button>
+        <button type="button" class="vf-chip" data-q="재도장 도색">재도장 도색</button>
+        <button type="button" class="vf-chip" data-q="회사 실적표">회사 실적표</button>
+        <button type="button" class="vf-chip" data-q="에폭시 바닥">에폭시 바닥</button>
+      </div>
+
+      <div class="vf-result" id="vfResult" hidden>
+        <div class="vf-result-top">
+          <span class="vf-result-ic" id="vfResIcon" aria-hidden="true">💧</span>
+          <div class="vf-result-txt">
+            <strong id="vfResTitle"></strong>
+            <span id="vfResSub"></span>
+          </div>
+        </div>
+        <p class="vf-preview" id="vfResPreview" hidden></p>
+        <a class="vf-result-go" id="vfResGo" href="#">바로 이동 →</a>
+        <p class="vf-result-note" id="vfResNote"></p>
+        <div class="vf-alt" id="vfAlt" hidden>
+          <span class="vf-alt-lbl">혹시 이쪽인가요?</span>
+          <div class="vf-alt-btns" id="vfAltBtns"></div>
+        </div>
+      </div>
+
+      <div class="vf-none" id="vfNone" hidden>
+        <p>잘 못 알아들었어요. 다르게 한 번 더 말씀해 주세요.</p>
+        <div class="vf-chips vf-quick" id="vfQuick"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* ==== SHVOICE-ENGINE-START ==== */
+var SHVoice = (function () {
+  'use strict';
+
+  var TEL_HREF = 'tel:0424877704';
+  var KAKAO_HREF = 'https://pf.kakao.com/_GfxcDX';
+  var PDF_HREF = '/shinhan-jimyungwon-2026.pdf';
+
+  var DEST = {
+    apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 7칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 7칸을 미리 채워 드려요.' },
+    pdf:        { icon: '📄', title: '공사도급지명원 (PDF)', sub: '회사 소개·실적·면허 서류를 PDF로 바로', note: '새 창에서 공사도급지명원 PDF가 열립니다.', href: PDF_HREF, newTab: true },
+    repaint:    { icon: '🎨', title: '재도장공사', sub: '외벽 도색·색 바램·가루·아시바(비계)', note: '재도장공사 페이지로 이동합니다.', href: '/repaint/' },
+    waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
+    crack:      { icon: '🧱', title: '외벽 균열·보수', sub: '균열·크랙·박리·들뜸·철근노출', note: '외벽 균열·보수 페이지로 이동합니다.', href: '/crack/' },
+    epoxy:      { icon: '🅿️', title: '에폭시도장공사', sub: '주차장 바닥·미끄럼·논슬립·차선', note: '에폭시도장공사 페이지로 이동합니다.', href: '/epoxy/' },
+    call:       { icon: '📞', title: '대표전화 연결', sub: '042-487-7704 로 바로 연결', note: '전화 앱이 열리며 042-487-7704로 연결됩니다.', href: TEL_HREF },
+    kakao:      { icon: '💬', title: '카카오톡 상담', sub: '카카오톡 채널에서 바로 상담', note: '새 창에서 카카오톡 채널 상담이 열립니다.', href: KAKAO_HREF, newTab: true }
+  };
+
+  /* ---------- normalization ---------- */
+  function norm(s) {
+    s = String(s == null ? '' : s).toLowerCase();
+    s = s.replace(/[“”"'‘’`~!?.,;:·…\-_/\\()\[\]{}<>@#$%^&*+=|]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s;
+  }
+  function compact(s) { return norm(s).replace(/\s+/g, ''); }
+
+  /* ---------- Korean numerals → digits (only right before a unit) ---------- */
+  var KO_D = { '영': 0, '공': 0, '일': 1, '한': 1, '이': 2, '두': 2, '삼': 3, '세': 3, '사': 4, '네': 4, '오': 5, '육': 6, '륙': 6, '칠': 7, '팔': 8, '구': 9 };
+  var KO_S = { '십': 10, '백': 100, '천': 1000 };
+  function koToken(tok) {
+    var total = 0, sec = 0, cur = 0, has = false, i, ch;
+    for (i = 0; i < tok.length; i++) {
+      ch = tok.charAt(i);
+      if (KO_D.hasOwnProperty(ch)) { cur = KO_D[ch]; has = true; }
+      else if (KO_S.hasOwnProperty(ch)) { if (!has) cur = 1; sec += cur * KO_S[ch]; cur = 0; has = true; }
+      else if (ch === '만') { sec += cur; if (!has) sec = 1; total += sec * 10000; sec = 0; cur = 0; has = true; }
+      else if (ch === '억') { sec += cur; if (!has) sec = 1; total += sec * 100000000; sec = 0; cur = 0; has = true; }
+      else return null;
+    }
+    return total + sec + cur;
+  }
+  function koAmounts(s) {
+    return String(s).replace(/(^|[^0-9])([영공일한두이삼세사네오육륙칠팔구십백천만억]{1,12})\s*(평형|평수|평|제곱미터|제곱|㎡|만원|억원|억|만|천원|원)/g, function (m, pre, tok, unit) {
+      var n = koToken(tok);
+      if (n === null || isNaN(n)) return m;
+      return pre + n + unit;
+    });
+  }
+  function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* ---------- fuzzy (Levenshtein on compact syllables) ---------- */
+  function lev(a, b) {
+    var m = a.length, n = b.length, prev = [], cur = [], i, j;
+    if (!m) return n;
+    if (!n) return m;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+  function fuzzy(text, term) {
+    if (!text || !term) return 0;
+    if (text.indexOf(term) !== -1) return 1;
+    var n = term.length;
+    if (n < 3 || text.length < n - 1) return 0;
+    var best = 0, i, L, w, sim, ks, k;
+    var lens = [n - 1, n, n + 1];
+    for (k = 0; k < lens.length; k++) {
+      L = lens[k];
+      if (L < 2 || L > text.length) continue;
+      for (i = 0; i + L <= text.length; i++) {
+        w = text.substr(i, L);
+        sim = 1 - lev(w, term) / Math.max(n, L);
+        if (sim > best) best = sim;
+      }
+    }
+    var need = n <= 3 ? 0.66 : (n === 4 ? 0.75 : 0.8);
+    return best >= need ? best * 0.8 : 0;
+  }
+
+  /* ---------- known 대전·세종 동 (city / district lookup) ---------- */
+  var DONG = {};
+  (function () {
+    var s = '도안동:서구,둔산동:서구,탄방동:서구,용문동:서구,괴정동:서구,내동:서구,가장동:서구,갈마동:서구,월평동:서구,관저동:서구,가수원동:서구,정림동:서구,도마동:서구,변동:서구,복수동:서구,만년동:서구,봉곡동:서구,원정동:서구,기성동:서구,장안동:서구,평촌동:서구,호동:서구,흑석동:서구,매노동:서구,산직동:서구,용촌동:서구,대정동:서구,용계동:서구,학하동:서구,계산동:서구,성북동:서구,세동:서구,송정동:서구,방동:서구,우명동:서구,' +
+      '봉명동:유성구,구암동:유성구,장대동:유성구,궁동:유성구,어은동:유성구,구성동:유성구,도룡동:유성구,신성동:유성구,가정동:유성구,관평동:유성구,용산동:유성구,송강동:유성구,전민동:유성구,문지동:유성구,반석동:유성구,노은동:유성구,지족동:유성구,죽동:유성구,원촌동:유성구,화암동:유성구,덕진동:유성구,하기동:유성구,상대동:유성구,구즉동:유성구,봉산동:유성구,외삼동:유성구,신동:유성구,탑립동:유성구,자운동:유성구,추목동:유성구,수남동:유성구,안산동:유성구,금고동:유성구,' +
+      '은행동:중구,선화동:중구,대흥동:중구,문화동:중구,태평동:중구,유천동:중구,산성동:중구,사정동:중구,용두동:중구,중촌동:중구,목동:중구,오류동:중구,안영동:중구,침산동:중구,무수동:중구,구도동:중구,대사동:중구,부사동:중구,석교동:중구,효동:중구,신안동:중구,소제동:중구,정동:중구,원동:중구,중앙동:중구,삼성동:중구,' +
+      '용전동:동구,성남동:동구,홍도동:동구,가양동:동구,용운동:동구,자양동:동구,신흥동:동구,판암동:동구,삼정동:동구,대동:동구,대청동:동구,산내동:동구,낭월동:동구,세천동:동구,주촌동:동구,비룡동:동구,신상동:동구,신하동:동구,추동:동구,상소동:동구,하소동:동구,삼괴동:동구,직동:동구,마산동:동구,' +
+      '송촌동:대덕구,중리동:대덕구,법동:대덕구,비래동:대덕구,오정동:대덕구,대화동:대덕구,와동:대덕구,신대동:대덕구,연축동:대덕구,장동:대덕구,용호동:대덕구,이현동:대덕구,읍내동:대덕구,교촌동:대덕구,덕암동:대덕구,목상동:대덕구,신탄진동:대덕구,회덕동:대덕구';
+    var arr = s.split(','), i, kv;
+    for (i = 0; i < arr.length; i++) {
+      kv = arr[i].split(':');
+      if (kv[0] && kv[1]) DONG[kv[0]] = ['대전', kv[1]];
+    }
+    var sj = '다정동,고운동,아름동,종촌동,도담동,한솔동,새롬동,나성동,어진동,보람동,대평동,소담동,반곡동,집현동,합강동,누리동,한별동,다솜동,산울동,해밀동';
+    arr = sj.split(',');
+    for (i = 0; i < arr.length; i++) DONG[arr[i]] = ['세종', ''];
+    var eup = ['조치원읍', '부강면', '금남면', '장군면', '연서면', '연기면', '전의면', '전동면', '소정면'];
+    for (i = 0; i < eup.length; i++) DONG[eup[i]] = ['세종', ''];
+  })();
+  var DONG_STOP = { '운동': 1, '행동': 1, '공동': 1, '노동': 1, '자동': 1, '진동': 1, '변동': 1, '이동': 1, '활동': 1, '감동': 1, '합동': 1, '아동': 1, '유동': 1, '부동': 1, '동네': 1, '동안': 1, '동시': 1, '동일': 1, '동생': 1, '동료': 1, '동작': 1, '동의': 1, '동원': 1, '소동': 1 };
+  var OTHER_CITY = /(서울|부산|대구|인천|광주|울산|경기|수원|성남|천안|청주|전주|포항|창원|제주|강원|충북|충남|전북|전남|경북|경남|아산|오산|평택)/;
+
+  /* ---------- 7-slot parsers (region / work / building / area / budget / when / place) ---------- */
+  function parseWork(c) {
+    if (/(옥상|지붕|루프|파라펫|파라핏|옥탑)/.test(c) && /(방수|누수|우레탄|물|새|폴리우레아|시트|도막|코킹|메지)/.test(c)) return { chip: '옥상방수', value: '옥상방수' };
+    if (/(방수|우레탄|폴리우레아|폴리유레아|시트방수|도막방수)/.test(c)) return { chip: '옥상방수', value: '옥상방수' };
+    if (/(누수|결로|물이새|물새|물샘|새유|새요|새여|비가새|비샘|빗물|천장얼룩|물자국|물얼룩|곰팡이|샌다|새고|새서|새는|코킹|메지|줄눈)/.test(c)) return { chip: '누수·결로', value: '누수·결로' };
+    if (/(에폭시|주차장|논슬립|차선|미끄러|미끄럼|미끄럽|까짐|까졌|패임|패여|라이닝|바닥도장|바닥코팅|코팅)/.test(c)) return { chip: '에폭시', value: '에폭시' };
+    if (/(재도장|외벽도장|도장|도색|페인트|색바램|색바래|바랬|바래|변색|가루|분진|백화|백태|아시바|사비|비계|곤도라|곤돌라|외벽칠|페인트칠|새로칠|다시칠|칠해야|칠좀|칠새로)/.test(c)) return { chip: '재도장', value: '재도장' };
+    if (/(균열|크랙|금갔|금이가|금이갔|금가|금감|갈라|벌어|박리|들뜸|들떠|부풀|철근노출|철근|시멘트떨어|콘크리트떨어|탈락|떨어져|떨어지|깨짐|깨져|파손|보강|단면복구|몰탈|모르타르)/.test(c)) return { chip: '외벽균열', value: '외벽균열' };
+    if (/(보수|공사|수리|시공|고쳐|기타)/.test(c)) return { chip: '기타', value: '기타' };
+    return null;
+  }
+
+  function parseBuilding(c) {
+    if (/(관공서|공공기관|관청|구청|시청|도청|주민센터|행정복지|파출소|우체국|소방서|경찰서)/.test(c)) return { chip: '관공서', value: '관공서' };
+    if (/(학교|초등|중학교|고등|대학교|유치원|어린이집)/.test(c)) return { chip: '학교', value: '학교' };
+    if (/(창고|물류|보관소)/.test(c)) return { chip: '창고', value: '창고' };
+    if (/(공장|제조|작업장)/.test(c)) return { chip: '공장', value: '공장' };
+    if (/(상가|가게|매장|점포|상점|식당|술집|카페|학원|약국|미용실|마트)/.test(c)) return { chip: '상가', value: '상가' };
+    if (/(빌딩|오피스텔|오피스|사무실|근린생활|근생|프라자|타워)/.test(c)) return { chip: '빌딩', value: '빌딩' };
+    if (/(아파트|공동주택|단지|재건축|입주민)/.test(c)) return { chip: '아파트', value: '아파트' };
+    if (/(빌라|주택|가정집|단독주택|원룸|다세대|다가구|우리집|내집|살림집|집)/.test(c)) return { chip: '주택', value: '주택' };
+    return null;
+  }
+
+  function parseArea(t) {
+    var m = t.match(/(\d+(?:\.\d+)?)\s*(평형|평수|평|제곱미터|제곱|㎡|m2|m²)/i);
+    if (!m) return null;
+    var n = parseFloat(m[1]);
+    if (!n || n <= 0 || n > 100000) return null;
+    var u = m[2].toLowerCase();
+    if (u === '평' || u === '평형' || u === '평수') {
+      return { value: n + '평' + (/평형/.test(m[2]) ? '형' : ''), num: n };
+    }
+    var py = Math.round(n / 3.3058);
+    return { value: n + '㎡' + (py ? ' (약 ' + py + '평)' : ''), num: py || null, m2: n };
+  }
+
+  function fmtWon(w) {
+    if (w >= 100000000) {
+      var e = Math.floor(w / 100000000), r = w % 100000000;
+      return e + '억' + (r >= 10000 ? ' ' + commas(Math.round(r / 10000)) + '만원' : '원');
+    }
+    if (w >= 10000) return commas(Math.round(w / 10000 * 10) / 10) + '만원';
+    return commas(w) + '원';
+  }
+  function parseBudget(t) {
+    var m = t.match(/(\d+(?:\.\d+)?)\s*억(?:\s*(\d[\d,]*)\s*만\s*원?)?/);
+    if (m) {
+      var eok = parseFloat(m[1]);
+      if (eok > 0 && eok < 10000) {
+        var restNum = m[2] ? Number(m[2].replace(/,/g, '')) : 0;
+        return { value: m[1] + '억' + (restNum ? ' ' + commas(restNum) + '만원' : '원'), won: eok * 100000000 + restNum * 10000 };
+      }
+    }
+    m = t.match(/(\d[\d,]*(?:\.\d+)?)\s*만\s*원?/);
+    if (m) {
+      var man = parseFloat(m[1].replace(/,/g, ''));
+      if (man > 0 && man < 100000) return { value: commas(man) + '만원', won: man * 10000 };
+    }
+    m = t.match(/(\d[\d,]{3,})\s*원/);
+    if (m) {
+      var w = Number(m[1].replace(/,/g, ''));
+      if (w >= 1000) return { value: fmtWon(w), won: w };
+    }
+    m = t.match(/(?:예산|비용|가격|돈)(?:은|이|을|으로|쯤|정도|은요|이요)?\s*(\d{1,6})(?:\s*(만\s*원|만|원))?/);
+    if (m) {
+      var v = Number(m[1]);
+      if (v > 0) {
+        if (m[2] && /원/.test(m[2]) && !/만/.test(m[2])) return { value: fmtWon(v), won: v };
+        return { value: commas(v) + '만원', won: v * 10000 };
+      }
+    }
+    return null;
+  }
+
+  function parseWhen(t) {
+    var m;
+    if ((m = t.match(/(이번|다음|내년|올해|금년|명년|내후년)\s*(달|월|주말|주|봄|여름|가을|겨울|연말|연초|초순|중순|말|상반기|하반기)/))) return { value: m[1] + ' ' + m[2] };
+    if ((m = t.match(/(\d{1,2})\s*월(?:\s*(초|중순|중반|말|하순|까지))?/))) return { value: m[1] + '월' + (m[2] ? (m[2] === '까지' ? '까지' : ' ' + m[2]) : '') };
+    if ((m = t.match(/(내년|올해|금년)\s*(초|중순|말)/))) return { value: m[1] + ' ' + m[2] };
+    if ((m = t.match(/(연말|연초|연중|상반기|하반기|장마\s*(?:전|철|때|이전|지나)|장마|추석|설\s*(?:전|후|연휴)|명절|방학|성수기|비수기|한가위)/))) return { value: m[1].replace(/\s+/g, ' ') };
+    if ((m = t.match(/(봄|여름|가을|겨울)(?:\s*(?:전|까지|쯤|안|내))?/))) return { value: m[0].trim() };
+    if ((m = t.match(/(올해|내년|금년)(?:에|안에|까지|중)?(?!\s*(?:달|월|주|봄|여름|가을|겨울|초|말))/))) return { value: m[1] };
+    if ((m = t.match(/(빨리|급하게|급해|급함|당장|최대한\s*빨리|얼른|언능)/))) return { value: '가능한 빨리' };
+    return null;
+  }
+
+  var P2_RE = /(지하\s*\d+\s*층|지하\s*주차장|지하|옥탑방|옥탑|옥상|루프|테라스|베란다|발코니|화장실|계단실|계단|복도|주차장|기계실|전기실|물탱크|파라펫|파라핏|외벽|창틀|창가|천장|벽면|바닥|담장|보일러실|정문|후문|측면|뒷면|앞면|모서리|모퉁이|처마|물홈통|홈통|배수구|드레인|주방|욕실|거실|현관|\d+\s*동|\d+\s*층|\d+\s*호)/g;
+  function parsePlace2(t) {
+    var out = [], m;
+    P2_RE.lastIndex = 0;
+    while ((m = P2_RE.exec(t))) {
+      var v = m[1].replace(/\s+/g, ' ').trim();
+      if (out.indexOf(v) === -1) out.push(v);
+    }
+    if (!out.length) return null;
+    return { value: out.join(' ') };
+  }
+
+  function parse7From(text) {
+    var t = koAmounts(norm(text));
+    var c = t.replace(/\s+/g, '');
+    var out = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+
+    /* ---- region ---- */
+    var city = null, dist = null, dong = null, bname = null;
+    if (/대전/.test(c)) city = '대전';
+    else if (/세종/.test(c)) city = '세종';
+    var dm = c.match(/(유성구|대덕구|서구|중구|동구)/);
+    if (dm) { dist = dm[1]; if (!city && !OTHER_CITY.test(c)) city = '대전'; }
+    var dongRe = /([가-힣]{2,5}동)(?![가-힣])/g, mm;
+    while ((mm = dongRe.exec(t))) {
+      var w = mm[1];
+      if (DONG_STOP[w]) continue;
+      if (/(아파트|빌딩|상가|학교|공장|창고|주택|빌라)동$/.test(w)) continue;
+      dong = w;
+      if (DONG[w] && !OTHER_CITY.test(c)) {
+        if (!city) city = DONG[w][0];
+        if (!dist && DONG[w][1]) dist = DONG[w][1];
+      }
+      break;
+    }
+    if (!dong) {
+      var em = t.match(/(조치원읍|부강면|금남면|장군면|연서면|연기면|전의면|전동면|소정면)/);
+      if (em) { dong = em[1]; if (!city) city = '세종'; }
+    }
+    var bn = t.match(/([가-힣a-z0-9]{2,12}(?:아파트|빌딩|빌라|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공))/);
+    if (bn) {
+      var b = bn[1];
+      var pre = b.replace(/(아파트|빌딩|빌라|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공)$/, '');
+      if (!/(동|읍|면|구|시)$/.test(pre)) bname = b;
+    }
+    var regVal = [city, dist, dong].filter(Boolean).join(' ');
+    if (bname) regVal = (regVal ? regVal + ' ' : '') + bname;
+    if (regVal) {
+      out.region = { value: regVal, city: city, dist: dist, dong: dong, bname: bname, place: [dist, dong, bname].filter(Boolean).join(' ') };
+    }
+
+    out.work = parseWork(c);
+    out.building = parseBuilding(c);
+    out.area = parseArea(t);
+    out.budget = parseBudget(t);
+    out.when = parseWhen(t);
+    out.place = parsePlace2(t);
+    return out;
+  }
+
+  function parseSlot(id, text) {
+    var tx = koAmounts(norm(text));
+    var p = parse7From(tx);
+    if (p[id]) return p[id];
+    var nums = tx.match(/\d+(?:\.\d+)?/);
+    if (id === 'area' && nums) { var a = parseFloat(nums[0]); if (a > 0) return { value: a + '평', num: a }; }
+    if (id === 'budget' && nums) { var b = parseFloat(nums[0]); if (b > 0) return { value: commas(b) + '만원', won: b * 10000 }; }
+    if (id === 'region') {
+      var s = norm(text).trim();
+      if (s.length >= 2) return { value: s, city: /세종/.test(s) ? '세종' : (/대전/.test(s) ? '대전' : null), dist: null, dong: null, bname: null, place: s.replace(/^(대전|세종)\s*/, '').trim() };
+    }
+    return null;
+  }
+
+  /* ---------- homepage intent matching ---------- */
+  var TERMS = {
+    call: [['대표번호', 12], ['전화번호', 11], ['전화연결', 11], ['전화상담', 11], ['전화걸', 11], ['전화주', 10], ['전화', 10], ['통화', 10], ['상담원', 9], ['번호', 6], ['전화기', 6], ['연결', 5], ['직원', 4]],
+    kakao: [['카카오톡', 13], ['카카오채널', 13], ['카톡상담', 13], ['카카오', 11], ['카톡', 11], ['채팅', 10], ['상담', 7], ['문의', 6], ['채널', 6], ['메시지', 5]],
+    pdf: [['도급지명원', 13], ['지명원', 12], ['지명서', 10], ['회사서류', 12], ['실적표', 12], ['회사소개서', 11], ['제출서류', 10], ['회사자료', 10], ['입찰', 10], ['회사소개', 8], ['면허', 8], ['등록증', 8], ['소개서', 7], ['회사정보', 7], ['실적', 7], ['증빙', 6], ['도급', 6], ['서류', 6], ['회사', 5], ['자료', 4]],
+    repaint: [['재도장', 13], ['외벽도장', 13], ['도장공사', 12], ['재도색', 11], ['다시칠', 10], ['새로칠', 10], ['칠새로', 10], ['외벽칠', 10], ['페인트칠', 10], ['색바램', 10], ['색바래', 10], ['페인트', 10], ['도색', 10], ['곤돌라', 10], ['아시바', 9], ['비계', 9], ['곤도라', 9], ['가루묻', 9], ['칠해야', 9], ['바랬', 8], ['변색', 8], ['가루', 8], ['도장', 8], ['바래', 7], ['백화', 7], ['백태', 7], ['벗겨', 7], ['묻어나', 7], ['분진', 6], ['사비', 6], ['낡아', 6]],
+    waterproof: [['옥상방수', 14], ['방수공사', 13], ['우레탄방수', 13], ['도막방수', 11], ['시트방수', 10], ['폴리우레아', 10], ['방수층', 9], ['방수', 9], ['누수', 11], ['물이새', 11], ['물새', 10], ['새유', 10], ['새요', 9], ['새여', 9], ['비가새', 10], ['비샘', 9], ['새네', 8], ['새서', 8], ['새는', 8], ['샌다', 8], ['새고', 7], ['빗물', 9], ['비오면', 8], ['비올때', 8], ['우레탄', 11], ['코킹', 10], ['메지', 10], ['곰팡이', 9], ['결로', 9], ['천장얼룩', 9], ['천장물', 9], ['물자국', 9], ['물얼룩', 9], ['물떨어', 9], ['줄눈', 8], ['지붕', 8], ['테라스', 7], ['침수', 7], ['베란다', 6], ['옥상', 5]],
+    crack: [['철근노출', 13], ['균열보수', 12], ['시멘트떨어', 10], ['콘크리트떨어', 10], ['금이갔', 10], ['균열', 11], ['크랙', 11], ['금갔', 10], ['박리', 10], ['들뜸', 10], ['금감', 9], ['금이가', 9], ['갈라졌', 9], ['갈라진', 9], ['탈락', 9], ['외벽보수', 9], ['금가', 8], ['갈라', 8], ['벌어', 8], ['들떠', 8], ['철근', 8], ['깨짐', 8], ['단면복구', 8], ['구조보수', 8], ['부풀', 7], ['깨져', 7], ['파손', 7], ['떨어져', 6], ['떨어지', 6], ['보강', 6], ['모르타르', 6], ['몰탈', 6]],
+    epoxy: [['에폭시도장', 14], ['주차장바닥', 14], ['주차장도장', 13], ['주차장공사', 11], ['에폭시', 13], ['차선도색', 11], ['바닥까짐', 11], ['논슬립', 11], ['바닥도장', 11], ['주차선', 10], ['미끄럽', 10], ['미끄러', 10], ['미끄럼', 10], ['차선', 9], ['까짐', 9], ['까졌', 9], ['패임', 9], ['패여', 9], ['라이닝', 9], ['바닥코팅', 9], ['지하주차장', 9], ['주차장', 8], ['코팅', 5], ['바닥', 5]]
+  };
+  var ORDER = ['call', 'kakao', 'pdf', 'repaint', 'waterproof', 'crack', 'epoxy'];
+
+  function applyResult(raw, p) {
+    var pv = [];
+    if (p.region) pv.push('📍 ' + p.region.value);
+    if (p.work) pv.push('🔧 ' + p.work.value);
+    if (p.building) pv.push('🏠 ' + p.building.value);
+    if (p.area) pv.push('📐 ' + p.area.value);
+    if (p.budget) pv.push('💰 ' + p.budget.value);
+    if (p.when) pv.push('📅 ' + p.when.value);
+    if (p.place) pv.push('📌 ' + p.place.value);
+    return { id: 'apply', raw: raw, href: '/apply/?q=' + encodeURIComponent(raw), preview: pv.join(' · '), score: 99, alternates: [] };
+  }
+
+  function match(raw) {
+    raw = String(raw == null ? '' : raw).trim();
+    if (!raw) return null;
+    var t = koAmounts(norm(raw));
+    var c = t.replace(/\s+/g, '');
+    var p = parse7From(t);
+    var quote = /(견적|접수|신청|진단|방문|예약|현장확인)/.test(c);
+    if (quote || p.area || p.budget) return applyResult(raw, p);
+    var scores = {}, k, i, s;
+    for (k in TERMS) {
+      if (!TERMS.hasOwnProperty(k)) continue;
+      s = 0;
+      for (i = 0; i < TERMS[k].length; i++) {
+        var w = fuzzy(c, TERMS[k][i][0]);
+        if (w > 0) s += TERMS[k][i][1] * w;
+      }
+      scores[k] = s;
+    }
+    var best = null;
+    for (i = 0; i < ORDER.length; i++) {
+      var id = ORDER[i];
+      if (!best || scores[id] > best.score) best = { id: id, score: scores[id] };
+    }
+    if (!best || best.score < 5) return { id: 'none', raw: raw, score: best ? best.score : 0, alternates: [] };
+    var alts = [];
+    var sorted = ORDER.slice().sort(function (a, b) { return scores[b] - scores[a]; });
+    for (i = 0; i < sorted.length && alts.length < 2; i++) {
+      if (sorted[i] === best.id) continue;
+      if (scores[sorted[i]] >= 5) alts.push({ id: sorted[i], score: scores[sorted[i]] });
+    }
+    return { id: best.id, raw: raw, score: best.score, alternates: alts };
+  }
+
+  return {
+    DEST: DEST,
+    norm: norm,
+    compact: compact,
+    koAmounts: koAmounts,
+    fuzzy: fuzzy,
+    parse7: function (text) { return parse7From(text); },
+    parseSlot: parseSlot,
+    match: match
+  };
+})();
+/* ==== SHVOICE-ENGINE-END ==== */
+
+  (function () {
+    'use strict';
+    var overlay = document.getElementById('vfOverlay');
+    var openBtn = document.getElementById('voiceFindBtn');
+    if (!overlay || !openBtn || !window.SHVoice) return;
+    var closeBtn = document.getElementById('vfClose');
+    var micBtn = document.getElementById('vfMic');
+    var micTx = document.getElementById('vfMicTx');
+    var statusEl = document.getElementById('vfStatus');
+    var heardBox = document.getElementById('vfHeard');
+    var heardTx = document.getElementById('vfHeardTx');
+    var form = document.getElementById('vfForm');
+    var input = document.getElementById('vfInput');
+    var chips = document.getElementById('vfChips');
+    var resBox = document.getElementById('vfResult');
+    var resIcon = document.getElementById('vfResIcon');
+    var resTitle = document.getElementById('vfResTitle');
+    var resSub = document.getElementById('vfResSub');
+    var resPrev = document.getElementById('vfResPreview');
+    var resGo = document.getElementById('vfResGo');
+    var resNote = document.getElementById('vfResNote');
+    var altBox = document.getElementById('vfAlt');
+    var altBtns = document.getElementById('vfAltBtns');
+    var noneBox = document.getElementById('vfNone');
+    var quickBox = document.getElementById('vfQuick');
+
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    var rec = null, listening = false, finalText = '', gotFinal = false;
+
+    function setListening(on) {
+      listening = on;
+      micBtn.classList.toggle('is-listening', on);
+      micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) micTx.textContent = '듣고 있어요… 누르면 멈춰요';
+      else micTx.textContent = heardTx.textContent ? '다시 말씀하기' : '말로 찾기';
+    }
+    function setStatus(t) { statusEl.textContent = t; }
+    function setHeard(text) {
+      var t = String(text || '').trim();
+      heardTx.textContent = t;
+      heardBox.hidden = !t;
+    }
+
+    var QUICK = ['repaint', 'waterproof', 'crack', 'epoxy', 'pdf', 'call', 'kakao', 'apply'];
+    var QUICK_LABEL = { repaint: '재도장', waterproof: '옥상방수', crack: '균열·보수', epoxy: '에폭시', pdf: '공사도급지명원', call: '전화', kakao: '카톡', apply: '견적 접수' };
+
+    function showResult(res) {
+      if (!res || res.id === 'none') {
+        resBox.hidden = true;
+        noneBox.hidden = false;
+        return;
+      }
+      var d = SHVoice.DEST[res.id];
+      if (!d) return;
+      noneBox.hidden = true;
+      resIcon.textContent = d.icon;
+      resTitle.textContent = d.title;
+      resSub.textContent = d.sub;
+      if (res.id === 'apply' && res.preview) {
+        resPrev.hidden = false;
+        resPrev.textContent = '미리 채워질 내용 · ' + res.preview;
+      } else {
+        resPrev.hidden = true;
+        resPrev.textContent = '';
+      }
+      resGo.textContent = '바로 이동 →';
+      resGo.href = res.id === 'apply' ? (res.href || '/apply/') : d.href;
+      resGo.setAttribute('data-dest', res.id);
+      if (res.id !== 'apply' && d.newTab) {
+        resGo.target = '_blank';
+        resGo.rel = 'noopener';
+      } else {
+        resGo.removeAttribute('target');
+        resGo.removeAttribute('rel');
+      }
+      resNote.textContent = d.note || '';
+      altBtns.innerHTML = '';
+      var alts = res.alternates || [];
+      altBox.hidden = !alts.length;
+      for (var i = 0; i < alts.length; i++) {
+        (function (aid) {
+          var ad = SHVoice.DEST[aid];
+          if (!ad) return;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'vf-chip';
+          b.textContent = ad.icon + ' ' + ad.title;
+          b.addEventListener('click', function () { showResult({ id: aid, alternates: [] }); });
+          altBtns.appendChild(b);
+        })(alts[i].id);
+      }
+      resBox.hidden = false;
+      try { resBox.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+
+    function runMatch(text) {
+      var raw = String(text || '').trim();
+      if (!raw) { resBox.hidden = true; noneBox.hidden = true; return; }
+      var res = SHVoice.match(raw);
+      showResult(res);
+    }
+
+    function stopRec() {
+      if (rec) { try { rec.stop(); } catch (e) {} }
+    }
+
+    function startListening() {
+      if (!SR) {
+        setStatus('이 브라우저에서는 마이크를 쓸 수 없어요. 아래에 적어 주세요.');
+        try { input.focus(); } catch (e) {}
+        return;
+      }
+      finalText = ''; gotFinal = false;
+      setHeard('');
+      resBox.hidden = true; noneBox.hidden = true;
+      rec = null;
+      try { rec = new SR(); } catch (e) { rec = null; }
+      if (!rec) { setStatus('마이크를 열지 못했어요. 아래에 적어 주세요.'); return; }
+      rec.lang = 'ko-KR';
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onresult = function (e) {
+        var interim = '', fin = '';
+        for (var i = 0; i < e.results.length; i++) {
+          var r = e.results[i];
+          if (r.isFinal) fin += r[0].transcript + ' ';
+          else interim += r[0].transcript;
+        }
+        if (fin) { finalText = fin.replace(/\s+/g, ' ').trim() + ' '; gotFinal = true; }
+        var shown = (finalText + interim).replace(/\s+/g, ' ').trim();
+        setHeard(shown);
+        runMatch(shown);
+        if (gotFinal) {
+          setStatus('이렇게 알아들었어요. 아래 버튼을 누르면 바로 이동해요.');
+          stopRec();
+        }
+      };
+      rec.onerror = function (e) {
+        var err = e && e.error;
+        setListening(false);
+        if (err === 'no-speech') setStatus('잘 안 들렸어요. 버튼을 다시 누르고 말씀해 주세요.');
+        else if (err === 'not-allowed' || err === 'service-not-allowed') setStatus('마이크 권한이 막혀 있어요. 아래에 적어 주시면 바로 찾아 드려요.');
+        else if (err === 'aborted') { /* user stopped */ }
+        else setStatus('마이크를 쓰기 어려워요. 아래에 적어 주세요.');
+      };
+      rec.onend = function () {
+        setListening(false);
+        if (!heardTx.textContent) setStatus('아직 못 들었어요. 버튼을 누르고 다시 말씀해 주세요.');
+      };
+      try {
+        rec.start();
+        setListening(true);
+        setStatus('듣고 있어요. 찾으시는 걸 편하게 말씀해 주세요.');
+      } catch (e) {
+        setListening(false);
+        setStatus('마이크를 열지 못했어요. 아래에 적어 주세요.');
+      }
+    }
+
+    micBtn.addEventListener('click', function () {
+      if (listening) {
+        stopRec();
+        setListening(false);
+        setStatus('멈췄어요. 다시 누르면 이어서 들을 수 있어요.');
+      } else {
+        startListening();
+      }
+    });
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = input.value.trim();
+      if (!v) { try { input.focus(); } catch (e) {} return; }
+      setHeard(v);
+      runMatch(v);
+      setStatus('이렇게 알아들었어요. 아래 버튼을 누르면 바로 이동해요.');
+      try { input.blur(); } catch (e) {}
+    });
+
+    chips.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.vf-chip[data-q]') : null;
+      if (!b) return;
+      var q = b.getAttribute('data-q');
+      input.value = q;
+      setHeard(q);
+      runMatch(q);
+      setStatus('이렇게 알아들었어요. 아래 버튼을 누르면 바로 이동해요.');
+    });
+
+    for (var qi = 0; qi < QUICK.length; qi++) {
+      (function (id) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-chip';
+        b.setAttribute('data-dest', id);
+        b.textContent = SHVoice.DEST[id].icon + ' ' + QUICK_LABEL[id];
+        b.addEventListener('click', function () {
+          showResult({ id: id, href: id === 'apply' ? '/apply/' : undefined, alternates: [] });
+        });
+        quickBox.appendChild(b);
+      })(QUICK[qi]);
+    }
+
+    function resetSheet() {
+      finalText = ''; gotFinal = false;
+      setHeard('');
+      input.value = '';
+      resBox.hidden = true;
+      noneBox.hidden = true;
+      setListening(false);
+      micTx.textContent = '말로 찾기';
+      setStatus('버튼을 누르고 찾으시는 걸 편하게 말씀해 주세요.');
+    }
+
+    function openSheet() {
+      resetSheet();
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () { try { micBtn.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    function closeSheet() {
+      stopRec();
+      setListening(false);
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      try { openBtn.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    openBtn.addEventListener('click', openSheet);
+    closeBtn.addEventListener('click', closeSheet);
+    overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeSheet(); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && overlay.classList.contains('open')) closeSheet();
+    });
+  })();
+  </script>
   <a href="https://pf.kakao.com/_GfxcDX" class="kakao-float" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 상담 바로가기">
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
     <span>카톡 상담</span>

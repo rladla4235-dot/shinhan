@@ -113,6 +113,57 @@
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important}
   }
+
+  /* ===== 🎙️ 말로 편하게 견적 넣기 (7칸 실시간) ===== */
+  .voice{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px 14px}
+  .voice-top{display:flex;align-items:flex-start;gap:9px}
+  .voice-ico{font-size:22px;line-height:1.25}
+  .voice h2{margin:0;font-size:19px;font-weight:800;line-height:1.3;letter-spacing:-.01em;color:var(--navy-deep)}
+  .voice-lead{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-muted)}
+  .voice-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:62px;margin-top:12px;padding:0 14px;border:0;border-radius:14px;background:linear-gradient(180deg,#c9570f 0%,#a8460b 100%);color:#fff;font-family:inherit;font-size:18px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 8px 20px rgba(168,70,11,.26);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .voice-btn:active{transform:scale(.985)}
+  .voice-btn-ic{font-size:22px;line-height:1}
+  .voice-btn.is-listening{background:linear-gradient(180deg,#c8382e 0%,#9f1f16 100%);animation:vPulse 1.3s ease-out infinite}
+  @keyframes vPulse{0%{box-shadow:0 0 0 0 rgba(200,56,46,.5)}70%{box-shadow:0 0 0 14px rgba(200,56,46,0)}100%{box-shadow:0 0 0 0 rgba(200,56,46,0)}}
+  .voice-live{display:flex;align-items:baseline;gap:7px;margin:10px 2px 0;padding:9px 11px;border-radius:11px;background:#fbf6f0;border:1px solid rgba(168,70,11,.2);font-size:14px;line-height:1.45}
+  .voice-live-lbl{flex:0 0 auto;padding-top:1px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--accent-deep)}
+  .voice-live-tx{min-width:0;font-weight:700;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .slots{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:#fbfaf8;padding:8px 8px 8px}
+  .slots-head{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 6px;font-size:13.5px;color:var(--navy)}
+  .slots-count{padding:3px 9px;border-radius:999px;background:#e6f6ec;color:#0b6b35;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .slot-list{display:flex;flex-direction:column}
+  .slot{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;padding:7px 8px;border-radius:10px;border-bottom:1px dashed rgba(21,28,36,.1);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:background .2s}
+  .slot:last-child{border-bottom:0}
+  .slot:active{background:#f0ece5}
+  .slot-ico{flex:0 0 auto;width:24px;text-align:center;font-size:17px;line-height:1}
+  .slot-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .slot-name{font-size:12px;font-weight:700;line-height:1.25;color:var(--ink-muted)}
+  .slot-val{font-size:15.5px;font-weight:800;line-height:1.35;color:#8b95a1;word-break:keep-all;overflow-wrap:anywhere}
+  .slot-badge{display:none;flex:0 0 auto;align-items:center;padding:4px 9px;border-radius:999px;background:#0b7a3b;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+  .slot.is-filled{background:#f0faf3}
+  .slot.is-filled .slot-val{color:#0b5f30}
+  .slot.is-filled .slot-badge{display:inline-flex}
+  .slot.pulse{animation:slotPulse .9s ease}
+  @keyframes slotPulse{0%{box-shadow:0 0 0 0 rgba(11,122,59,.45);transform:scale(1.015);background:#d6f2e0}60%{box-shadow:0 0 0 8px rgba(11,122,59,0);transform:scale(1)}100%{box-shadow:0 0 0 0 rgba(11,122,59,0)}}
+  .slot.is-editing{background:#fff;box-shadow:inset 0 0 0 2px rgba(20,34,48,.22)}
+  .slot span.slot-edit-wrap{display:flex;flex:1 1 auto;min-width:0;gap:6px}
+  .slot input.slot-edit{flex:1 1 auto;width:auto;min-width:0;min-height:44px;height:44px;padding:0 10px;border:1.5px solid var(--navy);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;appearance:none;-webkit-appearance:none}
+  .slot input.slot-edit:focus{outline:none;box-shadow:0 0 0 3px rgba(20,34,48,.12)}
+  .slot-edit-btns{display:flex;gap:6px;flex:0 0 auto}
+  .slot-edit-btn{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:10px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .slot-edit-btn.save{background:var(--navy);color:#fff}
+  .slot-edit-btn.cancel{background:var(--surface-alt);color:var(--ink)}
+  .slot-prompt{margin:8px 4px 2px;font-size:13.5px;font-weight:800;line-height:1.45;color:var(--accent-deep)}
+  .slot-prompt:empty{display:none}
+  .slot-prompt.ok{color:#0b6b35}
+  .voice-manual{margin-top:11px}
+  .vm-lbl{display:block;margin-bottom:5px;font-size:12.5px;color:var(--ink-muted)}
+  .vm-row{display:flex;gap:7px}
+  .vm-row input[type="text"]{flex:1 1 auto;width:auto;min-width:0;min-height:46px;height:46px;padding:0 12px;border:1.5px solid rgba(21,28,36,.2);border-radius:11px;background:#fbfaf8;font-size:16px;color:var(--ink)}
+  .vm-row input[type="text"]:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(20,34,48,.12)}
+  .vm-row button{flex:0 0 auto;height:46px;padding:0 14px;border:0;border-radius:11px;background:var(--surface-alt);color:var(--navy);font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .vm-row button:active{transform:scale(.97)}
+  .vtag{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:2px 8px;border-radius:999px;background:#e6f6ec;color:#0b6b35;font-size:11.5px;font-weight:800;vertical-align:1px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -132,6 +183,35 @@
         <li>30초 간단 접수</li>
       </ul>
     </div>
+
+    <section class="voice" id="voiceCard" aria-labelledby="voiceTitle">
+      <div class="voice-top">
+        <span class="voice-ico" aria-hidden="true">🎙️</span>
+        <div>
+          <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
+          <p class="voice-lead">성함·전화번호는 빼고, 아시는 대로 말씀만 해 주세요. 7칸에 자동으로 정리해 드려요.</p>
+        </div>
+      </div>
+      <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false">
+        <span class="voice-btn-ic" aria-hidden="true">🎙️</span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
+      </button>
+      <p class="voice-live" id="voiceLive" hidden><span class="voice-live-lbl" id="voiceLiveLbl">듣는 중</span><span class="voice-live-tx" id="voiceLiveTx"></span></p>
+      <div class="slots" id="slotCard" hidden>
+        <div class="slots-head">
+          <strong>말로 정리한 내용</strong>
+          <span class="slots-count" id="slotCount">0/7 칸</span>
+        </div>
+        <div class="slot-list" id="slotList"></div>
+        <p class="slot-prompt" id="slotPrompt" role="status" aria-live="polite"></p>
+      </div>
+      <div class="voice-manual">
+        <label class="vm-lbl" for="voiceText">마이크가 안 되면 여기에 적어 주세요</label>
+        <div class="vm-row">
+          <input id="voiceText" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 서구 도안동 아파트 32평 옥상 누수">
+          <button type="button" id="voiceTextBtn">정리하기</button>
+        </div>
+      </div>
+    </section>
 
     <form id="applyForm" novalidate>
       <div class="card">
@@ -236,6 +316,348 @@
   </footer>
 </div>
 
+<script>
+/* ==== SHVOICE-ENGINE-START ==== */
+var SHVoice = (function () {
+  'use strict';
+
+  var TEL_HREF = 'tel:0424877704';
+  var KAKAO_HREF = 'https://pf.kakao.com/_GfxcDX';
+  var PDF_HREF = '/shinhan-jimyungwon-2026.pdf';
+
+  var DEST = {
+    apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 7칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 7칸을 미리 채워 드려요.' },
+    pdf:        { icon: '📄', title: '공사도급지명원 (PDF)', sub: '회사 소개·실적·면허 서류를 PDF로 바로', note: '새 창에서 공사도급지명원 PDF가 열립니다.', href: PDF_HREF, newTab: true },
+    repaint:    { icon: '🎨', title: '재도장공사', sub: '외벽 도색·색 바램·가루·아시바(비계)', note: '재도장공사 페이지로 이동합니다.', href: '/repaint/' },
+    waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
+    crack:      { icon: '🧱', title: '외벽 균열·보수', sub: '균열·크랙·박리·들뜸·철근노출', note: '외벽 균열·보수 페이지로 이동합니다.', href: '/crack/' },
+    epoxy:      { icon: '🅿️', title: '에폭시도장공사', sub: '주차장 바닥·미끄럼·논슬립·차선', note: '에폭시도장공사 페이지로 이동합니다.', href: '/epoxy/' },
+    call:       { icon: '📞', title: '대표전화 연결', sub: '042-487-7704 로 바로 연결', note: '전화 앱이 열리며 042-487-7704로 연결됩니다.', href: TEL_HREF },
+    kakao:      { icon: '💬', title: '카카오톡 상담', sub: '카카오톡 채널에서 바로 상담', note: '새 창에서 카카오톡 채널 상담이 열립니다.', href: KAKAO_HREF, newTab: true }
+  };
+
+  /* ---------- normalization ---------- */
+  function norm(s) {
+    s = String(s == null ? '' : s).toLowerCase();
+    s = s.replace(/[“”"'‘’`~!?.,;:·…\-_/\\()\[\]{}<>@#$%^&*+=|]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s;
+  }
+  function compact(s) { return norm(s).replace(/\s+/g, ''); }
+
+  /* ---------- Korean numerals → digits (only right before a unit) ---------- */
+  var KO_D = { '영': 0, '공': 0, '일': 1, '한': 1, '이': 2, '두': 2, '삼': 3, '세': 3, '사': 4, '네': 4, '오': 5, '육': 6, '륙': 6, '칠': 7, '팔': 8, '구': 9 };
+  var KO_S = { '십': 10, '백': 100, '천': 1000 };
+  function koToken(tok) {
+    var total = 0, sec = 0, cur = 0, has = false, i, ch;
+    for (i = 0; i < tok.length; i++) {
+      ch = tok.charAt(i);
+      if (KO_D.hasOwnProperty(ch)) { cur = KO_D[ch]; has = true; }
+      else if (KO_S.hasOwnProperty(ch)) { if (!has) cur = 1; sec += cur * KO_S[ch]; cur = 0; has = true; }
+      else if (ch === '만') { sec += cur; if (!has) sec = 1; total += sec * 10000; sec = 0; cur = 0; has = true; }
+      else if (ch === '억') { sec += cur; if (!has) sec = 1; total += sec * 100000000; sec = 0; cur = 0; has = true; }
+      else return null;
+    }
+    return total + sec + cur;
+  }
+  function koAmounts(s) {
+    return String(s).replace(/(^|[^0-9])([영공일한두이삼세사네오육륙칠팔구십백천만억]{1,12})\s*(평형|평수|평|제곱미터|제곱|㎡|만원|억원|억|만|천원|원)/g, function (m, pre, tok, unit) {
+      var n = koToken(tok);
+      if (n === null || isNaN(n)) return m;
+      return pre + n + unit;
+    });
+  }
+  function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* ---------- fuzzy (Levenshtein on compact syllables) ---------- */
+  function lev(a, b) {
+    var m = a.length, n = b.length, prev = [], cur = [], i, j;
+    if (!m) return n;
+    if (!n) return m;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+  function fuzzy(text, term) {
+    if (!text || !term) return 0;
+    if (text.indexOf(term) !== -1) return 1;
+    var n = term.length;
+    if (n < 3 || text.length < n - 1) return 0;
+    var best = 0, i, L, w, sim, ks, k;
+    var lens = [n - 1, n, n + 1];
+    for (k = 0; k < lens.length; k++) {
+      L = lens[k];
+      if (L < 2 || L > text.length) continue;
+      for (i = 0; i + L <= text.length; i++) {
+        w = text.substr(i, L);
+        sim = 1 - lev(w, term) / Math.max(n, L);
+        if (sim > best) best = sim;
+      }
+    }
+    var need = n <= 3 ? 0.66 : (n === 4 ? 0.75 : 0.8);
+    return best >= need ? best * 0.8 : 0;
+  }
+
+  /* ---------- known 대전·세종 동 (city / district lookup) ---------- */
+  var DONG = {};
+  (function () {
+    var s = '도안동:서구,둔산동:서구,탄방동:서구,용문동:서구,괴정동:서구,내동:서구,가장동:서구,갈마동:서구,월평동:서구,관저동:서구,가수원동:서구,정림동:서구,도마동:서구,변동:서구,복수동:서구,만년동:서구,봉곡동:서구,원정동:서구,기성동:서구,장안동:서구,평촌동:서구,호동:서구,흑석동:서구,매노동:서구,산직동:서구,용촌동:서구,대정동:서구,용계동:서구,학하동:서구,계산동:서구,성북동:서구,세동:서구,송정동:서구,방동:서구,우명동:서구,' +
+      '봉명동:유성구,구암동:유성구,장대동:유성구,궁동:유성구,어은동:유성구,구성동:유성구,도룡동:유성구,신성동:유성구,가정동:유성구,관평동:유성구,용산동:유성구,송강동:유성구,전민동:유성구,문지동:유성구,반석동:유성구,노은동:유성구,지족동:유성구,죽동:유성구,원촌동:유성구,화암동:유성구,덕진동:유성구,하기동:유성구,상대동:유성구,구즉동:유성구,봉산동:유성구,외삼동:유성구,신동:유성구,탑립동:유성구,자운동:유성구,추목동:유성구,수남동:유성구,안산동:유성구,금고동:유성구,' +
+      '은행동:중구,선화동:중구,대흥동:중구,문화동:중구,태평동:중구,유천동:중구,산성동:중구,사정동:중구,용두동:중구,중촌동:중구,목동:중구,오류동:중구,안영동:중구,침산동:중구,무수동:중구,구도동:중구,대사동:중구,부사동:중구,석교동:중구,효동:중구,신안동:중구,소제동:중구,정동:중구,원동:중구,중앙동:중구,삼성동:중구,' +
+      '용전동:동구,성남동:동구,홍도동:동구,가양동:동구,용운동:동구,자양동:동구,신흥동:동구,판암동:동구,삼정동:동구,대동:동구,대청동:동구,산내동:동구,낭월동:동구,세천동:동구,주촌동:동구,비룡동:동구,신상동:동구,신하동:동구,추동:동구,상소동:동구,하소동:동구,삼괴동:동구,직동:동구,마산동:동구,' +
+      '송촌동:대덕구,중리동:대덕구,법동:대덕구,비래동:대덕구,오정동:대덕구,대화동:대덕구,와동:대덕구,신대동:대덕구,연축동:대덕구,장동:대덕구,용호동:대덕구,이현동:대덕구,읍내동:대덕구,교촌동:대덕구,덕암동:대덕구,목상동:대덕구,신탄진동:대덕구,회덕동:대덕구';
+    var arr = s.split(','), i, kv;
+    for (i = 0; i < arr.length; i++) {
+      kv = arr[i].split(':');
+      if (kv[0] && kv[1]) DONG[kv[0]] = ['대전', kv[1]];
+    }
+    var sj = '다정동,고운동,아름동,종촌동,도담동,한솔동,새롬동,나성동,어진동,보람동,대평동,소담동,반곡동,집현동,합강동,누리동,한별동,다솜동,산울동,해밀동';
+    arr = sj.split(',');
+    for (i = 0; i < arr.length; i++) DONG[arr[i]] = ['세종', ''];
+    var eup = ['조치원읍', '부강면', '금남면', '장군면', '연서면', '연기면', '전의면', '전동면', '소정면'];
+    for (i = 0; i < eup.length; i++) DONG[eup[i]] = ['세종', ''];
+  })();
+  var DONG_STOP = { '운동': 1, '행동': 1, '공동': 1, '노동': 1, '자동': 1, '진동': 1, '변동': 1, '이동': 1, '활동': 1, '감동': 1, '합동': 1, '아동': 1, '유동': 1, '부동': 1, '동네': 1, '동안': 1, '동시': 1, '동일': 1, '동생': 1, '동료': 1, '동작': 1, '동의': 1, '동원': 1, '소동': 1 };
+  var OTHER_CITY = /(서울|부산|대구|인천|광주|울산|경기|수원|성남|천안|청주|전주|포항|창원|제주|강원|충북|충남|전북|전남|경북|경남|아산|오산|평택)/;
+
+  /* ---------- 7-slot parsers (region / work / building / area / budget / when / place) ---------- */
+  function parseWork(c) {
+    if (/(옥상|지붕|루프|파라펫|파라핏|옥탑)/.test(c) && /(방수|누수|우레탄|물|새|폴리우레아|시트|도막|코킹|메지)/.test(c)) return { chip: '옥상방수', value: '옥상방수' };
+    if (/(방수|우레탄|폴리우레아|폴리유레아|시트방수|도막방수)/.test(c)) return { chip: '옥상방수', value: '옥상방수' };
+    if (/(누수|결로|물이새|물새|물샘|새유|새요|새여|비가새|비샘|빗물|천장얼룩|물자국|물얼룩|곰팡이|샌다|새고|새서|새는|코킹|메지|줄눈)/.test(c)) return { chip: '누수·결로', value: '누수·결로' };
+    if (/(에폭시|주차장|논슬립|차선|미끄러|미끄럼|미끄럽|까짐|까졌|패임|패여|라이닝|바닥도장|바닥코팅|코팅)/.test(c)) return { chip: '에폭시', value: '에폭시' };
+    if (/(재도장|외벽도장|도장|도색|페인트|색바램|색바래|바랬|바래|변색|가루|분진|백화|백태|아시바|사비|비계|곤도라|곤돌라|외벽칠|페인트칠|새로칠|다시칠|칠해야|칠좀|칠새로)/.test(c)) return { chip: '재도장', value: '재도장' };
+    if (/(균열|크랙|금갔|금이가|금이갔|금가|금감|갈라|벌어|박리|들뜸|들떠|부풀|철근노출|철근|시멘트떨어|콘크리트떨어|탈락|떨어져|떨어지|깨짐|깨져|파손|보강|단면복구|몰탈|모르타르)/.test(c)) return { chip: '외벽균열', value: '외벽균열' };
+    if (/(보수|공사|수리|시공|고쳐|기타)/.test(c)) return { chip: '기타', value: '기타' };
+    return null;
+  }
+
+  function parseBuilding(c) {
+    if (/(관공서|공공기관|관청|구청|시청|도청|주민센터|행정복지|파출소|우체국|소방서|경찰서)/.test(c)) return { chip: '관공서', value: '관공서' };
+    if (/(학교|초등|중학교|고등|대학교|유치원|어린이집)/.test(c)) return { chip: '학교', value: '학교' };
+    if (/(창고|물류|보관소)/.test(c)) return { chip: '창고', value: '창고' };
+    if (/(공장|제조|작업장)/.test(c)) return { chip: '공장', value: '공장' };
+    if (/(상가|가게|매장|점포|상점|식당|술집|카페|학원|약국|미용실|마트)/.test(c)) return { chip: '상가', value: '상가' };
+    if (/(빌딩|오피스텔|오피스|사무실|근린생활|근생|프라자|타워)/.test(c)) return { chip: '빌딩', value: '빌딩' };
+    if (/(아파트|공동주택|단지|재건축|입주민)/.test(c)) return { chip: '아파트', value: '아파트' };
+    if (/(빌라|주택|가정집|단독주택|원룸|다세대|다가구|우리집|내집|살림집|집)/.test(c)) return { chip: '주택', value: '주택' };
+    return null;
+  }
+
+  function parseArea(t) {
+    var m = t.match(/(\d+(?:\.\d+)?)\s*(평형|평수|평|제곱미터|제곱|㎡|m2|m²)/i);
+    if (!m) return null;
+    var n = parseFloat(m[1]);
+    if (!n || n <= 0 || n > 100000) return null;
+    var u = m[2].toLowerCase();
+    if (u === '평' || u === '평형' || u === '평수') {
+      return { value: n + '평' + (/평형/.test(m[2]) ? '형' : ''), num: n };
+    }
+    var py = Math.round(n / 3.3058);
+    return { value: n + '㎡' + (py ? ' (약 ' + py + '평)' : ''), num: py || null, m2: n };
+  }
+
+  function fmtWon(w) {
+    if (w >= 100000000) {
+      var e = Math.floor(w / 100000000), r = w % 100000000;
+      return e + '억' + (r >= 10000 ? ' ' + commas(Math.round(r / 10000)) + '만원' : '원');
+    }
+    if (w >= 10000) return commas(Math.round(w / 10000 * 10) / 10) + '만원';
+    return commas(w) + '원';
+  }
+  function parseBudget(t) {
+    var m = t.match(/(\d+(?:\.\d+)?)\s*억(?:\s*(\d[\d,]*)\s*만\s*원?)?/);
+    if (m) {
+      var eok = parseFloat(m[1]);
+      if (eok > 0 && eok < 10000) {
+        var restNum = m[2] ? Number(m[2].replace(/,/g, '')) : 0;
+        return { value: m[1] + '억' + (restNum ? ' ' + commas(restNum) + '만원' : '원'), won: eok * 100000000 + restNum * 10000 };
+      }
+    }
+    m = t.match(/(\d[\d,]*(?:\.\d+)?)\s*만\s*원?/);
+    if (m) {
+      var man = parseFloat(m[1].replace(/,/g, ''));
+      if (man > 0 && man < 100000) return { value: commas(man) + '만원', won: man * 10000 };
+    }
+    m = t.match(/(\d[\d,]{3,})\s*원/);
+    if (m) {
+      var w = Number(m[1].replace(/,/g, ''));
+      if (w >= 1000) return { value: fmtWon(w), won: w };
+    }
+    m = t.match(/(?:예산|비용|가격|돈)(?:은|이|을|으로|쯤|정도|은요|이요)?\s*(\d{1,6})(?:\s*(만\s*원|만|원))?/);
+    if (m) {
+      var v = Number(m[1]);
+      if (v > 0) {
+        if (m[2] && /원/.test(m[2]) && !/만/.test(m[2])) return { value: fmtWon(v), won: v };
+        return { value: commas(v) + '만원', won: v * 10000 };
+      }
+    }
+    return null;
+  }
+
+  function parseWhen(t) {
+    var m;
+    if ((m = t.match(/(이번|다음|내년|올해|금년|명년|내후년)\s*(달|월|주말|주|봄|여름|가을|겨울|연말|연초|초순|중순|말|상반기|하반기)/))) return { value: m[1] + ' ' + m[2] };
+    if ((m = t.match(/(\d{1,2})\s*월(?:\s*(초|중순|중반|말|하순|까지))?/))) return { value: m[1] + '월' + (m[2] ? (m[2] === '까지' ? '까지' : ' ' + m[2]) : '') };
+    if ((m = t.match(/(내년|올해|금년)\s*(초|중순|말)/))) return { value: m[1] + ' ' + m[2] };
+    if ((m = t.match(/(연말|연초|연중|상반기|하반기|장마\s*(?:전|철|때|이전|지나)|장마|추석|설\s*(?:전|후|연휴)|명절|방학|성수기|비수기|한가위)/))) return { value: m[1].replace(/\s+/g, ' ') };
+    if ((m = t.match(/(봄|여름|가을|겨울)(?:\s*(?:전|까지|쯤|안|내))?/))) return { value: m[0].trim() };
+    if ((m = t.match(/(올해|내년|금년)(?:에|안에|까지|중)?(?!\s*(?:달|월|주|봄|여름|가을|겨울|초|말))/))) return { value: m[1] };
+    if ((m = t.match(/(빨리|급하게|급해|급함|당장|최대한\s*빨리|얼른|언능)/))) return { value: '가능한 빨리' };
+    return null;
+  }
+
+  var P2_RE = /(지하\s*\d+\s*층|지하\s*주차장|지하|옥탑방|옥탑|옥상|루프|테라스|베란다|발코니|화장실|계단실|계단|복도|주차장|기계실|전기실|물탱크|파라펫|파라핏|외벽|창틀|창가|천장|벽면|바닥|담장|보일러실|정문|후문|측면|뒷면|앞면|모서리|모퉁이|처마|물홈통|홈통|배수구|드레인|주방|욕실|거실|현관|\d+\s*동|\d+\s*층|\d+\s*호)/g;
+  function parsePlace2(t) {
+    var out = [], m;
+    P2_RE.lastIndex = 0;
+    while ((m = P2_RE.exec(t))) {
+      var v = m[1].replace(/\s+/g, ' ').trim();
+      if (out.indexOf(v) === -1) out.push(v);
+    }
+    if (!out.length) return null;
+    return { value: out.join(' ') };
+  }
+
+  function parse7From(text) {
+    var t = koAmounts(norm(text));
+    var c = t.replace(/\s+/g, '');
+    var out = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+
+    /* ---- region ---- */
+    var city = null, dist = null, dong = null, bname = null;
+    if (/대전/.test(c)) city = '대전';
+    else if (/세종/.test(c)) city = '세종';
+    var dm = c.match(/(유성구|대덕구|서구|중구|동구)/);
+    if (dm) { dist = dm[1]; if (!city && !OTHER_CITY.test(c)) city = '대전'; }
+    var dongRe = /([가-힣]{2,5}동)(?![가-힣])/g, mm;
+    while ((mm = dongRe.exec(t))) {
+      var w = mm[1];
+      if (DONG_STOP[w]) continue;
+      if (/(아파트|빌딩|상가|학교|공장|창고|주택|빌라)동$/.test(w)) continue;
+      dong = w;
+      if (DONG[w] && !OTHER_CITY.test(c)) {
+        if (!city) city = DONG[w][0];
+        if (!dist && DONG[w][1]) dist = DONG[w][1];
+      }
+      break;
+    }
+    if (!dong) {
+      var em = t.match(/(조치원읍|부강면|금남면|장군면|연서면|연기면|전의면|전동면|소정면)/);
+      if (em) { dong = em[1]; if (!city) city = '세종'; }
+    }
+    var bn = t.match(/([가-힣a-z0-9]{2,12}(?:아파트|빌딩|빌라|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공))/);
+    if (bn) {
+      var b = bn[1];
+      var pre = b.replace(/(아파트|빌딩|빌라|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공)$/, '');
+      if (!/(동|읍|면|구|시)$/.test(pre)) bname = b;
+    }
+    var regVal = [city, dist, dong].filter(Boolean).join(' ');
+    if (bname) regVal = (regVal ? regVal + ' ' : '') + bname;
+    if (regVal) {
+      out.region = { value: regVal, city: city, dist: dist, dong: dong, bname: bname, place: [dist, dong, bname].filter(Boolean).join(' ') };
+    }
+
+    out.work = parseWork(c);
+    out.building = parseBuilding(c);
+    out.area = parseArea(t);
+    out.budget = parseBudget(t);
+    out.when = parseWhen(t);
+    out.place = parsePlace2(t);
+    return out;
+  }
+
+  function parseSlot(id, text) {
+    var tx = koAmounts(norm(text));
+    var p = parse7From(tx);
+    if (p[id]) return p[id];
+    var nums = tx.match(/\d+(?:\.\d+)?/);
+    if (id === 'area' && nums) { var a = parseFloat(nums[0]); if (a > 0) return { value: a + '평', num: a }; }
+    if (id === 'budget' && nums) { var b = parseFloat(nums[0]); if (b > 0) return { value: commas(b) + '만원', won: b * 10000 }; }
+    if (id === 'region') {
+      var s = norm(text).trim();
+      if (s.length >= 2) return { value: s, city: /세종/.test(s) ? '세종' : (/대전/.test(s) ? '대전' : null), dist: null, dong: null, bname: null, place: s.replace(/^(대전|세종)\s*/, '').trim() };
+    }
+    return null;
+  }
+
+  /* ---------- homepage intent matching ---------- */
+  var TERMS = {
+    call: [['대표번호', 12], ['전화번호', 11], ['전화연결', 11], ['전화상담', 11], ['전화걸', 11], ['전화주', 10], ['전화', 10], ['통화', 10], ['상담원', 9], ['번호', 6], ['전화기', 6], ['연결', 5], ['직원', 4]],
+    kakao: [['카카오톡', 13], ['카카오채널', 13], ['카톡상담', 13], ['카카오', 11], ['카톡', 11], ['채팅', 10], ['상담', 7], ['문의', 6], ['채널', 6], ['메시지', 5]],
+    pdf: [['도급지명원', 13], ['지명원', 12], ['지명서', 10], ['회사서류', 12], ['실적표', 12], ['회사소개서', 11], ['제출서류', 10], ['회사자료', 10], ['입찰', 10], ['회사소개', 8], ['면허', 8], ['등록증', 8], ['소개서', 7], ['회사정보', 7], ['실적', 7], ['증빙', 6], ['도급', 6], ['서류', 6], ['회사', 5], ['자료', 4]],
+    repaint: [['재도장', 13], ['외벽도장', 13], ['도장공사', 12], ['재도색', 11], ['다시칠', 10], ['새로칠', 10], ['칠새로', 10], ['외벽칠', 10], ['페인트칠', 10], ['색바램', 10], ['색바래', 10], ['페인트', 10], ['도색', 10], ['곤돌라', 10], ['아시바', 9], ['비계', 9], ['곤도라', 9], ['가루묻', 9], ['칠해야', 9], ['바랬', 8], ['변색', 8], ['가루', 8], ['도장', 8], ['바래', 7], ['백화', 7], ['백태', 7], ['벗겨', 7], ['묻어나', 7], ['분진', 6], ['사비', 6], ['낡아', 6]],
+    waterproof: [['옥상방수', 14], ['방수공사', 13], ['우레탄방수', 13], ['도막방수', 11], ['시트방수', 10], ['폴리우레아', 10], ['방수층', 9], ['방수', 9], ['누수', 11], ['물이새', 11], ['물새', 10], ['새유', 10], ['새요', 9], ['새여', 9], ['비가새', 10], ['비샘', 9], ['새네', 8], ['새서', 8], ['새는', 8], ['샌다', 8], ['새고', 7], ['빗물', 9], ['비오면', 8], ['비올때', 8], ['우레탄', 11], ['코킹', 10], ['메지', 10], ['곰팡이', 9], ['결로', 9], ['천장얼룩', 9], ['천장물', 9], ['물자국', 9], ['물얼룩', 9], ['물떨어', 9], ['줄눈', 8], ['지붕', 8], ['테라스', 7], ['침수', 7], ['베란다', 6], ['옥상', 5]],
+    crack: [['철근노출', 13], ['균열보수', 12], ['시멘트떨어', 10], ['콘크리트떨어', 10], ['금이갔', 10], ['균열', 11], ['크랙', 11], ['금갔', 10], ['박리', 10], ['들뜸', 10], ['금감', 9], ['금이가', 9], ['갈라졌', 9], ['갈라진', 9], ['탈락', 9], ['외벽보수', 9], ['금가', 8], ['갈라', 8], ['벌어', 8], ['들떠', 8], ['철근', 8], ['깨짐', 8], ['단면복구', 8], ['구조보수', 8], ['부풀', 7], ['깨져', 7], ['파손', 7], ['떨어져', 6], ['떨어지', 6], ['보강', 6], ['모르타르', 6], ['몰탈', 6]],
+    epoxy: [['에폭시도장', 14], ['주차장바닥', 14], ['주차장도장', 13], ['주차장공사', 11], ['에폭시', 13], ['차선도색', 11], ['바닥까짐', 11], ['논슬립', 11], ['바닥도장', 11], ['주차선', 10], ['미끄럽', 10], ['미끄러', 10], ['미끄럼', 10], ['차선', 9], ['까짐', 9], ['까졌', 9], ['패임', 9], ['패여', 9], ['라이닝', 9], ['바닥코팅', 9], ['지하주차장', 9], ['주차장', 8], ['코팅', 5], ['바닥', 5]]
+  };
+  var ORDER = ['call', 'kakao', 'pdf', 'repaint', 'waterproof', 'crack', 'epoxy'];
+
+  function applyResult(raw, p) {
+    var pv = [];
+    if (p.region) pv.push('📍 ' + p.region.value);
+    if (p.work) pv.push('🔧 ' + p.work.value);
+    if (p.building) pv.push('🏠 ' + p.building.value);
+    if (p.area) pv.push('📐 ' + p.area.value);
+    if (p.budget) pv.push('💰 ' + p.budget.value);
+    if (p.when) pv.push('📅 ' + p.when.value);
+    if (p.place) pv.push('📌 ' + p.place.value);
+    return { id: 'apply', raw: raw, href: '/apply/?q=' + encodeURIComponent(raw), preview: pv.join(' · '), score: 99, alternates: [] };
+  }
+
+  function match(raw) {
+    raw = String(raw == null ? '' : raw).trim();
+    if (!raw) return null;
+    var t = koAmounts(norm(raw));
+    var c = t.replace(/\s+/g, '');
+    var p = parse7From(t);
+    var quote = /(견적|접수|신청|진단|방문|예약|현장확인)/.test(c);
+    if (quote || p.area || p.budget) return applyResult(raw, p);
+    var scores = {}, k, i, s;
+    for (k in TERMS) {
+      if (!TERMS.hasOwnProperty(k)) continue;
+      s = 0;
+      for (i = 0; i < TERMS[k].length; i++) {
+        var w = fuzzy(c, TERMS[k][i][0]);
+        if (w > 0) s += TERMS[k][i][1] * w;
+      }
+      scores[k] = s;
+    }
+    var best = null;
+    for (i = 0; i < ORDER.length; i++) {
+      var id = ORDER[i];
+      if (!best || scores[id] > best.score) best = { id: id, score: scores[id] };
+    }
+    if (!best || best.score < 5) return { id: 'none', raw: raw, score: best ? best.score : 0, alternates: [] };
+    var alts = [];
+    var sorted = ORDER.slice().sort(function (a, b) { return scores[b] - scores[a]; });
+    for (i = 0; i < sorted.length && alts.length < 2; i++) {
+      if (sorted[i] === best.id) continue;
+      if (scores[sorted[i]] >= 5) alts.push({ id: sorted[i], score: scores[sorted[i]] });
+    }
+    return { id: best.id, raw: raw, score: best.score, alternates: alts };
+  }
+
+  return {
+    DEST: DEST,
+    norm: norm,
+    compact: compact,
+    koAmounts: koAmounts,
+    fuzzy: fuzzy,
+    parse7: function (text) { return parse7From(text); },
+    parseSlot: parseSlot,
+    match: match
+  };
+})();
+/* ==== SHVOICE-ENGINE-END ==== */
+
+</script>
 <script>
 (function () {
   "use strict";
@@ -524,6 +946,437 @@
     formView.hidden = false;
     window.scrollTo(0, 0);
   });
+
+  /* ================= 🎙️ 말로 편하게 견적 넣기 (7칸 실시간) ================= */
+  (function () {
+    var voiceCard = document.getElementById('voiceCard');
+    if (!voiceCard || !window.SHVoice) return;
+
+    var SLOTS = [
+      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전 서구 도안동', prompt: '지역만 한마디 더 말씀해 주세요 (예: 대전 서구 도안동)' },
+      { id: 'work', ico: '🔧', name: '공종', ph: '예: 옥상 누수, 재도장', prompt: '어떤 공사인지 한마디 더 말씀해 주세요 (예: 옥상 누수, 재도장)' },
+      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류만 한마디 더 말씀해 주세요 (예: 아파트, 상가)' },
+      { id: 'area', ico: '📐', name: '평수/면적', ph: '예: 32평', prompt: '평수만 한마디 더 말씀해 주세요 (예: 32평)' },
+      { id: 'budget', ico: '💰', name: '희망 예산', ph: '예: 500만원', prompt: '희망 예산만 한마디 더 말씀해 주세요 (예: 500만원)' },
+      { id: 'when', ico: '📅', name: '희망 시기', ph: '예: 내년 봄, 다음 달', prompt: '희망 시기만 한마디 더 말씀해 주세요 (예: 내년 봄)' },
+      { id: 'place', ico: '📌', name: '층수/세부 위치', ph: '예: 5층, 101동 502호, 옥상', prompt: '층수나 세부 위치만 한마디 더 말씀해 주세요 (예: 5층, 옥상)' }
+    ];
+    var SLOT_MAP = {};
+    for (var si = 0; si < SLOTS.length; si++) SLOT_MAP[SLOTS[si].id] = SLOTS[si];
+
+    var voiceBtn = document.getElementById('voiceBtn');
+    var voiceBtnTx = document.getElementById('voiceBtnTx');
+    var voiceLive = document.getElementById('voiceLive');
+    var voiceLiveLbl = document.getElementById('voiceLiveLbl');
+    var voiceLiveTx = document.getElementById('voiceLiveTx');
+    var slotCard = document.getElementById('slotCard');
+    var slotList = document.getElementById('slotList');
+    var slotPrompt = document.getElementById('slotPrompt');
+    var slotCount = document.getElementById('slotCount');
+    var voiceText = document.getElementById('voiceText');
+    var voiceTextBtn = document.getElementById('voiceTextBtn');
+
+    var state = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+    var manual = {};
+    var editing = null;
+    var voiceLines = [];
+    var memoBase = '';
+    var memoWriting = false;
+    var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
+
+    function slotVal(id) { return state[id] ? state[id].value : ''; }
+    function el(tag, cls, txt) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt != null) e.textContent = txt;
+      return e;
+    }
+
+    (function buildRows() {
+      for (var i = 0; i < SLOTS.length; i++) {
+        var s = SLOTS[i];
+        var row = el('div', 'slot');
+        row.setAttribute('data-slot', s.id);
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('aria-label', s.name + ' 칸 수정');
+        slotList.appendChild(row);
+      }
+    })();
+
+    function renderSlot(id) {
+      var s = SLOT_MAP[id];
+      var row = slotList.querySelector('.slot[data-slot="' + id + '"]');
+      if (!row) return;
+      var filled = !!state[id];
+      row.className = 'slot' + (filled ? ' is-filled' : '') + (editing === id ? ' is-editing' : '');
+      row.innerHTML = '';
+      row.appendChild(el('span', 'slot-ico', s.ico));
+      if (editing === id) {
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'slot-edit';
+        inp.setAttribute('data-slot-edit', id);
+        inp.value = filled ? state[id].value : '';
+        inp.placeholder = s.ph;
+        inp.maxLength = 40;
+        inp.setAttribute('enterkeyhint', 'done');
+        inp.setAttribute('aria-label', s.name + ' 입력');
+        row.appendChild(inp);
+        var btns = el('span', 'slot-edit-btns');
+        var ok = el('button', 'slot-edit-btn save', '저장');
+        ok.type = 'button';
+        ok.setAttribute('data-slot-act', 'save');
+        var no = el('button', 'slot-edit-btn cancel', '취소');
+        no.type = 'button';
+        no.setAttribute('data-slot-act', 'cancel');
+        btns.appendChild(ok);
+        btns.appendChild(no);
+        row.appendChild(btns);
+        return;
+      }
+      var body = el('span', 'slot-body');
+      body.appendChild(el('span', 'slot-name', s.name));
+      body.appendChild(el('span', 'slot-val', filled ? state[id].value : '아직 없음'));
+      row.appendChild(body);
+      row.appendChild(el('span', 'slot-badge', '✓ 적용됨'));
+    }
+
+    function updatePrompt() {
+      var n = 0, first = null;
+      for (var i = 0; i < SLOTS.length; i++) {
+        if (state[SLOTS[i].id]) n++;
+        else if (!first) first = SLOTS[i];
+      }
+      slotCount.textContent = n + '/7 칸';
+      if (!first) {
+        slotPrompt.className = 'slot-prompt ok';
+        slotPrompt.textContent = '7칸 모두 채웠어요! 아래 접수 버튼으로 보내 주시면 됩니다.';
+      } else {
+        slotPrompt.className = 'slot-prompt';
+        slotPrompt.textContent = first.prompt;
+      }
+    }
+
+    function renderSlots() {
+      for (var i = 0; i < SLOTS.length; i++) renderSlot(SLOTS[i].id);
+      updatePrompt();
+    }
+
+    function pulse(id) {
+      var row = slotList.querySelector('.slot[data-slot="' + id + '"]');
+      if (!row) return;
+      row.classList.remove('pulse');
+      void row.offsetWidth;
+      row.classList.add('pulse');
+      setTimeout(function () { if (row.classList) row.classList.remove('pulse'); }, 950);
+    }
+
+    function setVTag(field, on) {
+      var fs = form.querySelector('[data-field="' + field + '"]');
+      if (!fs) return;
+      var lg = fs.querySelector('legend');
+      if (!lg) return;
+      var t = lg.querySelector('.vtag');
+      if (on && !t) { t = el('span', 'vtag', '🎙 음성 적용'); lg.appendChild(t); }
+      if (!on && t && t.parentNode) t.parentNode.removeChild(t);
+    }
+
+    function clearPicked(group) {
+      picked[group] = '';
+      var chips = form.querySelectorAll('.chip[data-group="' + group + '"]');
+      for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'false');
+    }
+
+    function buildPlace() {
+      var p = [];
+      if (state.region && state.region.place) p.push(state.region.place);
+      if (state.place && state.place.value) p.push(state.place.value);
+      return p.join(' ').trim();
+    }
+
+    function syncMemo() {
+      var block = voiceLines.join('\n');
+      memoWriting = true;
+      memoInput.value = [memoBase, block].filter(Boolean).join('\n');
+      memoWriting = false;
+    }
+
+    function syncForm() {
+      var r = state.region;
+      if (r) {
+        if (r.city) setPicked('city', r.city);
+        else clearPicked('city');
+      }
+      if (state.building && state.building.chip) setPicked('building', state.building.chip);
+      if (state.work && state.work.chip) setPicked('concern', state.work.chip);
+      var bp = buildPlace();
+      if (bp) { placeInput.value = bp; showErr('place', ''); markInvalid(placeInput, false); }
+      voiceLines = [];
+      if (state.area) voiceLines.push('면적: ' + state.area.value);
+      if (state.budget) voiceLines.push('희망 예산: ' + state.budget.value);
+      if (state.when) voiceLines.push('희망 시기: ' + state.when.value);
+      syncMemo();
+      setVTag('city', !!(state.region || state.place));
+      setVTag('building', !!(state.building && state.building.chip));
+      setVTag('concern', !!(state.work && state.work.chip));
+      setVTag('memo', !!(state.area || state.budget || state.when));
+    }
+
+    function applySlot(id, val, pulseIt) {
+      var prev = slotVal(id);
+      state[id] = val || null;
+      renderSlot(id);
+      if (val && pulseIt && val.value !== prev) pulse(id);
+      syncForm();
+      updatePrompt();
+    }
+
+    function applyParsed(p) {
+      var changed = false;
+      for (var i = 0; i < SLOTS.length; i++) {
+        var id = SLOTS[i].id;
+        if (manual[id]) continue;
+        var v = p[id];
+        if (!v) continue;
+        var prev = slotVal(id);
+        state[id] = v;
+        if (v.value !== prev) { renderSlot(id); pulse(id); changed = true; }
+      }
+      if (changed) { syncForm(); updatePrompt(); }
+      return changed;
+    }
+
+    /* ---- inline slot edit ---- */
+    function startEdit(id) {
+      editing = id;
+      renderSlot(id);
+      var inp = slotList.querySelector('.slot-edit');
+      if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
+    }
+    function cancelEdit() {
+      var id = editing;
+      editing = null;
+      if (id) renderSlot(id);
+    }
+    function commitEdit() {
+      var id = editing;
+      if (!id) return;
+      var inp = slotList.querySelector('.slot-edit');
+      var txt = inp ? inp.value.trim() : '';
+      editing = null;
+      if (!txt) { manual[id] = false; applySlot(id, null, false); return; }
+      var parsed = SHVoice.parseSlot(id, txt);
+      manual[id] = true;
+      applySlot(id, parsed || { value: txt }, true);
+    }
+
+    slotList.addEventListener('click', function (ev) {
+      var act = ev.target && ev.target.closest ? ev.target.closest('[data-slot-act]') : null;
+      if (act) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (act.getAttribute('data-slot-act') === 'save') commitEdit();
+        else cancelEdit();
+        return;
+      }
+      var row = ev.target && ev.target.closest ? ev.target.closest('.slot') : null;
+      if (!row) return;
+      var sid = row.getAttribute('data-slot');
+      if (editing) {
+        if (editing === sid) return;
+        commitEdit();
+      }
+      startEdit(sid);
+    });
+    slotList.addEventListener('keydown', function (ev) {
+      var t = ev.target;
+      if (t && t.classList && t.classList.contains('slot-edit')) {
+        if (ev.key === 'Enter') { ev.preventDefault(); commitEdit(); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); cancelEdit(); }
+        return;
+      }
+      if ((ev.key === 'Enter' || ev.key === ' ') && t && t.classList && t.classList.contains('slot')) {
+        ev.preventDefault();
+        if (!editing) startEdit(t.getAttribute('data-slot'));
+      }
+    });
+
+    /* ---- memo: keep manual text separate from voice-filled lines ---- */
+    memoInput.addEventListener('input', function () {
+      if (memoWriting) return;
+      var block = voiceLines.join('\n');
+      var v = memoInput.value;
+      if (block && v.slice(-block.length) === block) {
+        memoBase = v.slice(0, v.length - block.length).replace(/\n+$/, '');
+      } else {
+        memoBase = v;
+      }
+    });
+
+    /* ---- manual chip click clears that field's voice tag ---- */
+    form.addEventListener('click', function (ev) {
+      var c = ev.target && ev.target.closest ? ev.target.closest('.chip') : null;
+      if (!c) return;
+      var g = c.getAttribute('data-group');
+      if (g === 'building') setVTag('building', false);
+      else if (g === 'concern') setVTag('concern', false);
+      else if (g === 'city') setVTag('city', false);
+    });
+
+    /* ---- speech recognition (streams interim + final) ---- */
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+    function showCard() { slotCard.hidden = false; }
+
+    function setListening(on) {
+      listening = on;
+      voiceBtn.classList.toggle('is-listening', on);
+      voiceBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      voiceBtnTx.textContent = on ? '듣고 있어요… 누르면 멈춰요' : '말로 편하게 견적 넣기';
+    }
+    function showLive(lbl, text) {
+      voiceLive.hidden = !text;
+      voiceLiveLbl.textContent = lbl;
+      voiceLiveTx.textContent = text || '';
+    }
+
+    function startVoice() {
+      if (!SR) {
+        showCard();
+        showLive('안내', '이 브라우저에서는 마이크를 못 써요. 아래 입력칸에 적어 주세요.');
+        try { voiceText.focus(); } catch (e) {}
+        return;
+      }
+      if (!rec) {
+        try { rec = new SR(); } catch (e) { rec = null; }
+        if (!rec) { showLive('안내', '마이크를 열지 못했어요. 아래 입력칸에 적어 주세요.'); return; }
+        rec.lang = 'ko-KR';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.onresult = function (e) {
+          var fin = '', interim = '';
+          for (var i = 0; i < e.results.length; i++) {
+            var r = e.results[i];
+            if (r.isFinal) fin += r[0].transcript + ' ';
+            else interim += r[0].transcript;
+          }
+          sessionFinal = fin.replace(/\s+/g, ' ').trim();
+          var shown = (finalLocked + ' ' + sessionFinal + ' ' + interim).replace(/\s+/g, ' ').trim();
+          if (!shown) return;
+          showLive('듣는 중', shown);
+          applyParsed(SHVoice.parse7(shown));
+        };
+        rec.onerror = function (e) {
+          var err = e && e.error;
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            listenWanted = false;
+            clearTimeout(restartTimer);
+            setListening(false);
+            showLive('안내', '마이크 권한이 막혀 있어요. 아래 입력칸에 적어 주세요.');
+          } else if (err === 'aborted' || err === 'no-speech') {
+            /* keep waiting / auto restart in onend */
+          } else {
+            listenWanted = false;
+            clearTimeout(restartTimer);
+            setListening(false);
+            showLive('안내', '마이크를 쓰기 어려워요. 아래 입력칸에 적어 주세요.');
+          }
+        };
+        rec.onend = function () {
+          if (sessionFinal) { finalLocked = (finalLocked + ' ' + sessionFinal).replace(/\s+/g, ' ').trim(); sessionFinal = ''; }
+          if (listenWanted) {
+            clearTimeout(restartTimer);
+            restartTimer = setTimeout(function () {
+              if (!listenWanted) return;
+              try { rec.start(); } catch (e) {}
+            }, 250);
+          } else {
+            setListening(false);
+          }
+        };
+      }
+      listening = true;
+      listenWanted = true;
+      sessionFinal = '';
+      finalLocked = '';
+      showCard();
+      renderSlots();
+      syncForm();
+      try { rec.start(); } catch (e) {}
+      setListening(true);
+      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 7칸을 확인해 주세요.');
+    }
+
+    function stopVoice() {
+      listenWanted = false;
+      clearTimeout(restartTimer);
+      if (rec) { try { rec.stop(); } catch (e) {} }
+      setListening(false);
+    }
+
+    voiceBtn.addEventListener('click', function () {
+      if (listening) {
+        stopVoice();
+        var now = (finalLocked + ' ' + sessionFinal).replace(/\s+/g, ' ').trim();
+        if (now) showLive('들린 말', now);
+        else showLive('안내', '멈췄어요. 다시 누르면 이어서 들을 수 있어요.');
+      } else {
+        startVoice();
+      }
+    });
+
+    /* ---- text fallback + ?q= from homepage 말로 찾기 ---- */
+    function runText(t, lbl) {
+      var raw = String(t || '').trim();
+      if (!raw) { try { voiceText.focus(); } catch (e) {} return; }
+      showCard();
+      renderSlots();
+      showLive(lbl || '정리한 말', raw);
+      applyParsed(SHVoice.parse7(raw));
+      syncForm();
+      updatePrompt();
+    }
+    voiceTextBtn.addEventListener('click', function () { runText(voiceText.value); });
+    voiceText.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); runText(voiceText.value); }
+    });
+
+    function clearVoice() {
+      stopVoice();
+      sessionFinal = '';
+      finalLocked = '';
+      editing = null;
+      manual = {};
+      state = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+      voiceLines = [];
+      memoBase = '';
+      slotCard.hidden = true;
+      voiceLive.hidden = true;
+      voiceText.value = '';
+      slotPrompt.textContent = '';
+      setVTag('city', false);
+      setVTag('building', false);
+      setVTag('concern', false);
+      setVTag('memo', false);
+      renderSlots();
+    }
+
+    resetBtn.addEventListener('click', clearVoice);
+
+    (function initFromQuery() {
+      try {
+        var q = new URLSearchParams(location.search).get('q');
+        if (q && q.trim()) {
+          var raw = q.trim();
+          voiceText.value = raw;
+          runText(raw, '가져온 말');
+        }
+      } catch (e) {}
+    })();
+  })();
+
 })();
 </script>
 </body>
