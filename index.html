@@ -342,7 +342,7 @@ body.fhh-badge .guide-pop{bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 
 /* 회사 소개 · 연혁 */
 .about-photo{margin:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#f4f4f5}
-.about-photo img{width:100%;aspect-ratio:16/10;object-fit:cover;height:auto}
+.about-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .about-photo figcaption{padding:10px 12px;background:var(--yl-soft);font-size:11.5px;line-height:1.5;color:var(--ink-2)}
 .about-photo figcaption span{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:#7a5c00;margin-bottom:3px}
 .about-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -394,8 +394,8 @@ body.fhh-badge .guide-pop{bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 /* 보수공사 전문 분야 */
 .services-grid{display:grid;gap:12px}
 .service-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
-.service-media{position:relative;aspect-ratio:16/9;background:#f4f4f5}
-.service-media img{width:100%;height:100%;object-fit:cover}
+.service-media{position:relative;background:#f4f4f5}
+.service-media img{width:100%;height:auto;display:block}
 .service-num-badge{position:absolute;left:10px;top:10px;background:var(--yl);color:var(--ink);font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.04em}
 .service-body{padding:12px 14px 14px}
 .service-body h3{margin:0 0 6px;font-size:16.5px;font-weight:800;letter-spacing:-.5px}
@@ -455,7 +455,7 @@ body.fhh-badge .guide-pop{bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .case-site{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
 .case-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .case-pane{position:relative;display:block;width:100%;margin:0;border-radius:12px;overflow:hidden;background:#f4f4f5;padding:0;border:0;text-align:left}
-.case-pane img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.case-pane img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .case-flag{position:absolute;left:6px;top:6px;font-size:10px;font-weight:800;border-radius:999px;padding:3px 7px}
 .flag-before{background:#18181b;color:#fff}
 .flag-after{background:var(--yl);color:#18181b}
@@ -1162,11 +1162,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
             <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);">
-              <img loading="lazy" decoding="async" src="/crack-sample1.png" alt="아파트 외벽 균열 점검 샘플" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+              <img loading="lazy" decoding="async" src="/crack-sample1.png" alt="아파트 외벽 균열 점검 샘플" style="width:100%;height:auto;" />
               <div style="padding:10px 12px;font-size:13px;font-weight:600;">샘플 ① 아파트 외벽·창틀 균열 진단 예시</div>
             </div>
             <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);">
-              <img loading="lazy" decoding="async" src="/crack-sample2.png" alt="옥상 바닥 방수층 균열 점검 샘플" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+              <img loading="lazy" decoding="async" src="/crack-sample2.png" alt="옥상 바닥 방수층 균열 점검 샘플" style="width:100%;height:auto;" />
               <div style="padding:10px 12px;font-size:13px;font-weight:600;">샘플 ② 옥상 바닥·파라펫 균열 진단 예시</div>
             </div>
           </div>
