@@ -2250,6 +2250,122 @@
     .vf-none { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); font-size: 14px; font-weight: 700; color: #ffd9b8; text-align: center; }
     .vf-none p { margin: 0 0 10px; }
     .vf-quick { justify-content: center; margin-top: 0; }
+
+    /* ===== 25초 안내 영상 팝업 (작은 하단 좌측 카드 · 오늘 하루 안 보기 · X) ===== */
+    .guide-pop {
+      display: none;
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 9998;
+      width: min(176px, calc(100vw - 158px));
+      padding: 8px 8px 6px;
+      border-radius: 16px;
+      background: #0e1c2e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 3px 8px rgba(0, 0, 0, 0.3);
+      color: #f4f7fa;
+      font-family: inherit;
+    }
+    .guide-pop.is-open { display: block; animation: gpIn 0.35s cubic-bezier(.2, .8, .3, 1) both; }
+    @keyframes gpIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .gp-media { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 11px; overflow: hidden; background: #07121f; }
+    .gp-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #07121f; }
+    .gp-x {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      background: rgba(6, 13, 24, 0.8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .gp-x:hover { background: rgba(6, 13, 24, 0.96); }
+    .gp-x:focus-visible, .gp-btn:focus-visible, .gp-cta:focus-visible, .gp-hide:focus-visible { outline: 2px solid #ffb066; outline-offset: 2px; }
+    .gp-ctrl { display: flex; gap: 4px; margin-top: 6px; }
+    .gp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .gp-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .gp-play { flex: 0 0 auto; width: 34px; padding: 0; font-size: 12px; }
+    .gp-sound { flex: 1 1 auto; min-width: 0; }
+    .gp-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 34px;
+      margin-top: 5px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f08a3c 0%, #d46b1e 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(212, 107, 30, 0.4);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .gp-cta:hover { filter: brightness(1.06); }
+    .gp-cta:active { transform: scale(0.98); }
+    .gp-hide {
+      display: block;
+      width: 100%;
+      height: 24px;
+      margin-top: 4px;
+      padding: 0;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: rgba(255, 255, 255, 0.74);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .gp-hide:hover { color: #ffffff; text-decoration: underline; }
+    @media (min-width: 720px) {
+      .guide-pop { left: 24px; bottom: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); width: 232px; padding: 10px 10px 8px; border-radius: 18px; }
+      .gp-btn { height: 32px; font-size: 12.5px; }
+      .gp-play { width: 40px; font-size: 13px; }
+      .gp-cta { height: 38px; font-size: 13.5px; }
+      .gp-hide { font-size: 12px; height: 26px; }
+      .gp-x { width: 30px; height: 30px; font-size: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -3923,5 +4039,76 @@ var SHVoice = (function () {
     <svg class="kakao-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="10.9" rx="9.7" ry="7.7" fill="currentColor"/><path d="M8.2 17.1 5.9 21.6c-.12.24.08.48.32.36l4.9-2.7Z" fill="currentColor"/></svg>
     <span>카톡 상담</span>
   </a>
+
+  <!-- 25초 안내 영상 팝업 (작은 하단 좌측 카드) -->
+  <aside class="guide-pop" id="guidePop" role="complementary" aria-label="신한건설산업 25초 안내 영상">
+    <div class="gp-media">
+      <video id="gpVideo" class="gp-video" src="assets/shinhan-guide-25s.mp4" poster="assets/shinhan-guide-25s-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
+      <button type="button" class="gp-x" id="gpClose" aria-label="안내 영상 닫기">✕</button>
+    </div>
+    <div class="gp-ctrl">
+      <button type="button" class="gp-btn gp-play" id="gpPlay" aria-label="영상 일시정지">⏸</button>
+      <button type="button" class="gp-btn gp-sound" id="gpSound" aria-pressed="false">🔇 소리 켜기</button>
+    </div>
+    <a class="gp-cta" id="gpCta" href="/apply/">무료 현장진단 바로 가기 →</a>
+    <button type="button" class="gp-hide" id="gpHideDay">오늘 하루 안 보기</button>
+  </aside>
+  <script>
+  (function () {
+    var KEY = 'shinhan.guidePop.hideDay';
+    var pop = document.getElementById('guidePop');
+    if (!pop) return;
+    var video = document.getElementById('gpVideo');
+    var btnPlay = document.getElementById('gpPlay');
+    var btnSound = document.getElementById('gpSound');
+    var btnClose = document.getElementById('gpClose');
+    var btnHide = document.getElementById('gpHideDay');
+    function todayKey() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    var hiddenToday = false;
+    try { hiddenToday = localStorage.getItem(KEY) === todayKey(); } catch (e) {}
+    if (hiddenToday) return;
+    function syncPlay() {
+      var paused = video.paused;
+      btnPlay.textContent = paused ? '▶' : '⏸';
+      btnPlay.setAttribute('aria-label', paused ? '영상 재생' : '영상 일시정지');
+    }
+    function showPop() {
+      pop.classList.add('is-open');
+      try {
+        var pr = video.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+      syncPlay();
+    }
+    setTimeout(showPop, 900);
+    video.addEventListener('play', syncPlay);
+    video.addEventListener('pause', syncPlay);
+    btnPlay.addEventListener('click', function () {
+      if (video.paused) { try { var p = video.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      else { video.pause(); }
+      setTimeout(syncPlay, 0);
+    });
+    btnSound.addEventListener('click', function () {
+      var turnOn = video.muted;
+      video.muted = !turnOn;
+      if (turnOn) { video.volume = 1; }
+      btnSound.textContent = turnOn ? '🔊 소리 끄기' : '🔇 소리 켜기';
+      btnSound.setAttribute('aria-pressed', turnOn ? 'true' : 'false');
+      if (turnOn && video.paused) { try { var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {} }
+    });
+    function closePop() {
+      pop.classList.remove('is-open');
+      try { video.pause(); } catch (e) {}
+    }
+    btnClose.addEventListener('click', closePop);
+    btnHide.addEventListener('click', function () {
+      try { localStorage.setItem(KEY, todayKey()); } catch (e) {}
+      closePop();
+    });
+  })();
+  </script>
 </body>
 </html>
