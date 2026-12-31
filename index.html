@@ -2294,30 +2294,68 @@
       touch-action: manipulation;
     }
     .gp-x:hover { background: rgba(6, 13, 24, 0.96); }
-    .gp-x:focus-visible, .gp-btn:focus-visible, .gp-cta:focus-visible, .gp-hide:focus-visible { outline: 2px solid #ffb066; outline-offset: 2px; }
-    .gp-ctrl { display: flex; gap: 4px; margin-top: 6px; }
-    .gp-btn {
-      display: inline-flex;
+    .gp-x:focus-visible, .gp-play:focus-visible, .gp-sound:focus-visible, .gp-cta:focus-visible, .gp-hide:focus-visible { outline: 2px solid #ffb066; outline-offset: 2px; }
+    .gp-play {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 32px;
+      height: 32px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      height: 28px;
-      padding: 0 6px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 50%;
+      background: rgba(6, 13, 24, 0.78);
       color: #ffffff;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
+      line-height: 1;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    .gp-btn:hover { background: rgba(255, 255, 255, 0.18); }
-    .gp-play { flex: 0 0 auto; width: 34px; padding: 0; font-size: 12px; }
-    .gp-sound { flex: 1 1 auto; min-width: 0; }
+    .gp-play:hover { background: rgba(6, 13, 24, 0.96); }
+    .gp-sound {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      height: 44px;
+      margin-top: 7px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffd53d 0%, #ff9d0a 100%);
+      color: #221607;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 160, 0, 0.45);
+      animation: gpPulse 1.3s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .gp-sound:hover { filter: brightness(1.05); }
+    .gp-sound:active { transform: scale(0.98); }
+    .gp-sound.is-on {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      box-shadow: none;
+      animation: none;
+    }
+    @keyframes gpPulse {
+      0%, 100% { box-shadow: 0 4px 14px rgba(255, 160, 0, 0.45), 0 0 0 0 rgba(255, 205, 60, 0.7); }
+      50% { box-shadow: 0 4px 14px rgba(255, 160, 0, 0.45), 0 0 0 6px rgba(255, 205, 60, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .gp-sound { animation: none; } }
     .gp-cta {
       display: flex;
       align-items: center;
@@ -4043,13 +4081,11 @@ var SHVoice = (function () {
   <!-- 25초 안내 영상 팝업 (작은 하단 좌측 카드) -->
   <aside class="guide-pop" id="guidePop" role="complementary" aria-label="신한건설산업 25초 안내 영상">
     <div class="gp-media">
-      <video id="gpVideo" class="gp-video" src="assets/shinhan-guide-25s.mp4" poster="assets/shinhan-guide-25s-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
+      <video id="gpVideo" class="gp-video" src="assets/shinhan-guide-25s.mp4" poster="assets/shinhan-guide-25s-poster.jpg" muted loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
       <button type="button" class="gp-x" id="gpClose" aria-label="안내 영상 닫기">✕</button>
+      <button type="button" class="gp-play" id="gpPlay" aria-label="영상 일시정지">⏸</button>
     </div>
-    <div class="gp-ctrl">
-      <button type="button" class="gp-btn gp-play" id="gpPlay" aria-label="영상 일시정지">⏸</button>
-      <button type="button" class="gp-btn gp-sound" id="gpSound" aria-pressed="false">🔇 소리 켜기</button>
-    </div>
+    <button type="button" class="gp-sound" id="gpSound" aria-pressed="false">🔇 소리 켜기</button>
     <a class="gp-cta" id="gpCta" href="/apply/">무료 현장진단 바로 가기 →</a>
     <button type="button" class="gp-hide" id="gpHideDay">오늘 하루 안 보기</button>
   </aside>
@@ -4075,31 +4111,103 @@ var SHVoice = (function () {
       btnPlay.textContent = paused ? '▶' : '⏸';
       btnPlay.setAttribute('aria-label', paused ? '영상 재생' : '영상 일시정지');
     }
-    function showPop() {
-      pop.classList.add('is-open');
+    function syncSound() {
+      var on = !video.muted;
+      btnSound.textContent = on ? '🔊 소리 끄기' : '🔇 소리 켜기';
+      btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btnSound.classList.toggle('is-on', on);
+    }
+    function startPlay() {
       try {
         var pr = video.play();
         if (pr && pr.catch) pr.catch(function () {});
-      } catch (e) {}
+        return pr;
+      } catch (e) { return null; }
+    }
+    var isOpen = false;
+    var soundOptOut = false;
+    var gestureArmed = false;
+    var GESTURES = ['pointerdown', 'touchstart', 'click'];
+    function unmuteNow() {
+      video.muted = false;
+      try { video.volume = 1; } catch (e) {}
+      syncSound();
+      if (video.paused) {
+        try {
+          var pr = video.play();
+          if (pr && pr.catch) pr.catch(function () { video.muted = true; syncSound(); });
+        } catch (e) { video.muted = true; syncSound(); }
+      }
+    }
+    function onFirstGesture(ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest('#gpSound, #gpClose, #gpHideDay, #gpPlay')) { disarmGesture(); return; }
+      if (!isOpen || soundOptOut) { disarmGesture(); return; }
+      if (!video.muted && !video.paused) { disarmGesture(); return; }
+      unmuteNow();
+    }
+    function armGesture() {
+      if (gestureArmed) return;
+      gestureArmed = true;
+      for (var i = 0; i < GESTURES.length; i++) {
+        document.addEventListener(GESTURES[i], onFirstGesture, { capture: true, once: true, passive: true });
+      }
+    }
+    function disarmGesture() {
+      if (!gestureArmed) return;
+      gestureArmed = false;
+      for (var j = 0; j < GESTURES.length; j++) {
+        document.removeEventListener(GESTURES[j], onFirstGesture, true);
+      }
+    }
+    function showPop() {
+      pop.classList.add('is-open');
+      isOpen = true;
+      armGesture();
+      // 소리 켠 재생을 먼저 시도하고, 브라우저가 막으면 즉시 음소거 자동재생으로 넘어간다
+      video.muted = false;
+      try { video.volume = 1; } catch (e) {}
+      syncSound();
+      var pr = startPlay();
+      if (pr && pr.then) {
+        pr.then(function () {
+          syncSound();
+          syncPlay();
+        }, function () {
+          video.muted = true;
+          syncSound();
+          startPlay();
+          syncPlay();
+        });
+      } else {
+        setTimeout(function () {
+          if (video.paused) { video.muted = true; syncSound(); startPlay(); }
+          else { syncSound(); }
+          syncPlay();
+        }, 120);
+      }
       syncPlay();
     }
     setTimeout(showPop, 900);
     video.addEventListener('play', syncPlay);
     video.addEventListener('pause', syncPlay);
     btnPlay.addEventListener('click', function () {
-      if (video.paused) { try { var p = video.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      if (video.paused) { startPlay(); }
       else { video.pause(); }
       setTimeout(syncPlay, 0);
     });
     btnSound.addEventListener('click', function () {
       var turnOn = video.muted;
-      video.muted = !turnOn;
-      if (turnOn) { video.volume = 1; }
-      btnSound.textContent = turnOn ? '🔊 소리 끄기' : '🔇 소리 켜기';
-      btnSound.setAttribute('aria-pressed', turnOn ? 'true' : 'false');
-      if (turnOn && video.paused) { try { var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {} }
+      soundOptOut = !turnOn;
+      if (turnOn) { unmuteNow(); }
+      else {
+        video.muted = true;
+        syncSound();
+      }
     });
     function closePop() {
+      isOpen = false;
+      disarmGesture();
       pop.classList.remove('is-open');
       try { video.pause(); } catch (e) {}
     }
