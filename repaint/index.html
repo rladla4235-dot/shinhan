@@ -554,6 +554,14 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   *{transition:none !important;animation:none !important}
 }
 </style>
+<style id="dualPhoneCss">
+/* ══════════ 2027-01-01 공식 연락처 병기 — 왼쪽 담당자(010-5438-2617) · 오른쪽 회사(042-487-7704) ══════════ */
+.t-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 10px;max-width:448px}
+.t-callb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:5px 6px;border-radius:16px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.3px;line-height:1.2;box-shadow:0 4px 12px rgba(24,24,27,.16);text-align:center}
+.t-callb b{font-size:13px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.t-callb span{font-size:12.5px;font-weight:800;color:var(--yl);letter-spacing:-.25px;white-space:nowrap}
+.t-callb:active{transform:scale(.985)}
+</style>
 </head>
 <body data-view="repaint">
 
@@ -810,9 +818,14 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </div>
   </section>
   <a class="t-cta" href="/apply/"><span><b>무료 현장진단 신청하기</b><span>사진·말로 편하게 견적 문의</span></span><em aria-hidden="true">›</em></a>
+
+  <div class="t-calls" role="group" aria-label="전화 상담">
+    <a class="t-callb mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+    <a class="t-callb co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+  </div>
   <div class="trade-bottom">
     <a class="trade-home-back" href="/" aria-label="신한건설산업 홈페이지 첫 화면으로 돌아가기">← 본사 홈페이지로 돌아가기</a>
-    <p class="trade-co-line">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. 042-487-7704</p>
+    <p class="trade-co-line">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. <span style="white-space:nowrap">042-487-7704</span> · 담당 <span style="white-space:nowrap">010-5438-2617</span>(천성진 이사)</p>
     <p class="trade-co-copy">© 2026 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
   </div>
 

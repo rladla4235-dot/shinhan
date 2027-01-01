@@ -66,7 +66,15 @@
       {
         "@type": "ContactPoint",
         "telephone": "+82-42-487-7704",
-        "contactType": "상담·견적 문의",
+        "contactType": "대표전화 상담·견적 문의",
+        "areaServed": "KR",
+        "availableLanguage": "ko"
+      },
+      {
+        "@type": "ContactPoint",
+        "telephone": "+82-10-5438-2617",
+        "contactType": "담당자 직통 (천성진 이사)",
+        "name": "천성진",
         "areaServed": "KR",
         "availableLanguage": "ko"
       }
@@ -77,7 +85,10 @@
       { "@type": "PropertyValue", "name": "사업자등록번호", "value": "416-81-82093" },
       { "@type": "PropertyValue", "name": "법인등록번호", "value": "201311-0048298" }
     ],
-    "employee": { "@type": "Person", "name": "김동성", "jobTitle": "대표이사" },
+    "employee": [
+      { "@type": "Person", "name": "김동성", "jobTitle": "대표이사" },
+      { "@type": "Person", "name": "천성진", "jobTitle": "관리이사" }
+    ],
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "산서로 71번길 13",
@@ -823,6 +834,62 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 .ny-snd{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 24px;border-radius:999px;background:#27272a;border:1.5px solid rgba(255,255,255,.28);color:#fff;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.3px;line-height:1;white-space:nowrap}
 .ny-snd.is-on{background:#FFD400;border-color:#FFD400;color:#18181b}
 </style>
+<style id="dualPhoneCss">
+/* ══════════ 2027-01-01 공식 연락처 병기 — 왼쪽 담당자(010-5438-2617) · 오른쪽 회사(042-487-7704) ══════════ */
+/* 첫 화면 하단 바로가기 4칸: 지명원 | 담당자 | 회사 | 카톡 */
+.f-quick{grid-template-columns:1fr 1.06fr 1.06fr 1fr}
+.f-quick a.fq-tel{gap:1px;padding:2px 1px}
+.f-quick .fq-k{display:block;font-size:10px;font-weight:800;color:#52525b;letter-spacing:-.3px;line-height:1.15;white-space:nowrap}
+.f-quick .fq-n{display:block;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.45px;line-height:1.15;white-space:nowrap}
+.f-quick a.fq-mgr .fq-k{color:#7a5c00}
+@media (max-width:374px){
+  .f-quick .fq-n{font-size:11px;letter-spacing:-.5px}
+  .f-quick .fq-k{font-size:9.5px}
+}
+@media (max-width:339px){
+  .f-quick .fq-n{font-size:10px;letter-spacing:-.6px}
+  .f-quick .fq-k{font-size:9px}
+  .f-quick span{letter-spacing:-.5px}
+}
+/* 회사소개 버튼: 담당자·대표전화 한 줄 2칸 */
+.about-calls{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.about-calls .about-btn{padding:6px 4px;font-size:11.5px;letter-spacing:-.45px;white-space:nowrap}
+/* 오시는 길 상담 CTA: 담당자·회사 2열 전화 버튼 */
+.cta-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cta-call{flex-direction:column;gap:1px;height:auto;min-height:50px;padding:5px 6px;line-height:1.2}
+.cta-call b{font-size:12.5px;font-weight:800;letter-spacing:-.3px}
+.cta-call span{font-size:12px;font-weight:800;color:#3f3f46;letter-spacing:-.3px}
+/* 말로 찾기 '전화' 결과: 2열 전화 버튼 */
+.vf-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vf-call{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 6px;border-radius:12px;line-height:1.2;text-align:center}
+.vf-call.mgr{background:var(--ink);color:#fff}
+.vf-call.co{background:var(--yl);color:var(--ink)}
+.vf-call b{font-size:13px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.vf-call span{font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.vf-call.mgr span{color:var(--yl)}
+/* 25초 안내 영상 팝업: 상시 전화 버튼 2개(담당자 왼쪽·회사 오른쪽) + 19.5초 터치-투-콜 오버레이 */
+.gp-calls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.gp-call{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:4px 2px;border-radius:12px;line-height:1.15;text-align:center;white-space:nowrap}
+.gp-call b{font-size:10.5px;font-weight:800;letter-spacing:-.3px}
+.gp-call span{font-size:10.5px;font-weight:800;letter-spacing:-.25px}
+.gp-call.mgr{background:var(--yl);color:var(--ink)}
+.gp-call.co{background:#f4f4f5;color:var(--ink)}
+.gp-call:active{transform:scale(.97)}
+.gp-touch{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:10px 7px 9px;
+  background:linear-gradient(180deg,rgba(10,10,12,.08) 0%,rgba(10,10,12,.58) 30%,rgba(10,10,12,.93) 100%);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s ease}
+.gp-media.is-live .gp-touch{opacity:1;visibility:visible;pointer-events:auto}
+.gp-touch-lbl{align-self:center;display:block;text-align:center;font-size:9.5px;font-weight:800;color:#FFD400;letter-spacing:-.2px;line-height:1.2;padding:4px 9px;border-radius:999px;background:rgba(24,24,27,.78);box-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap}
+.gp-touch-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.gp-tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:42px;padding:4px 2px;border-radius:11px;line-height:1.15;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.gp-tbtn b{font-size:10.5px;font-weight:800;letter-spacing:-.3px}
+.gp-tbtn span{font-size:10px;font-weight:800;letter-spacing:-.25px}
+.gp-tbtn.mgr{background:var(--yl);color:var(--ink)}
+.gp-tbtn.co{background:#fff;color:var(--ink)}
+.gp-tbtn.apply{min-height:34px;background:rgba(255,212,0,.92);color:var(--ink)}
+.gp-tbtn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.gp-touch{transition:none}}
+</style>
 </head>
 <body data-view="home">
 
@@ -904,10 +971,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <svg viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
       <span>지명원 보기</span>
     </a>
-    <a href="tel:042-487-7704">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg>
-      <span>전화 상담</span>
-    </a>
+    <a class="fq-tel fq-mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 직통 010-5438-2617로 전화 연결"><span class="fq-k">📱 담당자</span><span class="fq-n">010-5438-2617</span></a>
+    <a class="fq-tel fq-co" href="tel:0424877704" aria-label="신한건설산업 대표전화 042-487-7704로 전화 연결"><span class="fq-k">📞 회사</span><span class="fq-n">042-487-7704</span></a>
     <a href="https://pf.kakao.com/_GfxcDX" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       <span>카톡 상담</span>
@@ -954,7 +1019,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <figcaption><span>CONSTRUCTION SPECIALIST · 대전광역시 중구</span>아파트·상가·공장·근린생활시설까지, 현장 여건에 맞는 공법으로 직접 시공하고 관리합니다.</figcaption>
     </figure>
     <div class="about-actions">
-      <a href="tel:042-487-7704" class="about-btn dark">📞 대표전화 042-487-7704</a>
+      <div class="about-calls" role="group" aria-label="전화 상담">
+        <a href="tel:01054382617" class="about-btn dark" aria-label="담당자 천성진 이사 직통 010-5438-2617">📱 담당자 010-5438-2617</a>
+        <a href="tel:0424877704" class="about-btn dark" aria-label="대표전화 042-487-7704">📞 대표전화 042-487-7704</a>
+      </div>
       <a href="/apply/" class="about-btn yl">📋 무료 현장진단 접수</a>
       <a href="/jimyungwon/" class="about-btn" target="_self">📄 공사도급지명원 보기</a>
       <a href="#services" class="about-btn">보수공사 분야 보기</a>
@@ -969,6 +1037,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <div class="info-row"><span class="info-label">전문면허</span><span class="info-val">도장·습식·방수·석공사업 / 건축공사업 / 시설물 유지관리업</span></div>
         <div class="info-row"><span class="info-label">본사</span><span class="info-val">대전광역시 중구 산서로 71번길 13(사정동)</span></div>
         <div class="info-row"><span class="info-label">세종사무소</span><span class="info-val">세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</span></div>
+        <div class="info-row"><span class="info-label">대표전화</span><span class="info-val"><a href="tel:0424877704">042-487-7704</a></span></div>
+        <div class="info-row"><span class="info-label">담당자 직통</span><span class="info-val"><a href="tel:01054382617">010-5438-2617</a> (천성진 이사)</span></div>
       </div>
     </div>
     <div class="about-card">
@@ -1536,8 +1606,12 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
                 <span class="info-val">세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</span>
               </div>
               <div class="info-row">
-                <span class="info-label">전화</span>
-                <span class="info-val"><a href="tel:042-487-7704">042-487-7704</a></span>
+                <span class="info-label">대표전화</span>
+                <span class="info-val"><a href="tel:0424877704">042-487-7704</a></span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">담당자 직통</span>
+                <span class="info-val"><a href="tel:01054382617">010-5438-2617</a> (천성진 이사)</span>
               </div>
               <div class="info-row">
                 <span class="info-label">팩스</span>
@@ -1586,7 +1660,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
             </div>
 
             <div class="cta-buttons">
-              <a href="tel:042-487-7704" class="btn-white">📞 대표전화 · 042-487-7704</a>
+              <div class="cta-calls" role="group" aria-label="전화 상담">
+                <a href="tel:01054382617" class="btn-white cta-call" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+                <a href="tel:0424877704" class="btn-white cta-call" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+              </div>
               <a href="/apply/" class="btn-apply-cta">📋 무료 현장진단 접수</a>
               <div class="email-pill">이메일 · shinhan093@hanmail.net</div>
             </div>
@@ -1607,8 +1684,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           <span>대전광역시 중구 산서로 71번길 13(사정동)</span>
         </div>
         <div class="footer-row">
-          <span>T. <a href="tel:042-487-7704" style="color:inherit;text-decoration:none;">042-487-7704</a></span>
+          <span>T. 대표전화 <a href="tel:0424877704" style="color:inherit;text-decoration:none;">042-487-7704</a></span>
           <span class="sep">|</span>
+          <span>담당자 직통 <a href="tel:01054382617" style="color:inherit;text-decoration:none;">010-5438-2617</a> (천성진 이사)</span>
+        </div>
+        <div class="footer-row">
           <span>F. 042-672-0477</span>
           <span class="sep">|</span>
           <span>E. shinhan093@hanmail.net</span>
@@ -1691,6 +1771,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         </div>
         <p class="vf-preview" id="vfResPreview" hidden></p>
         <a class="vf-result-go" id="vfResGo" href="#">바로 이동 →</a>
+        <div class="vf-calls" id="vfCalls" hidden role="group" aria-label="전화 상담 연결">
+          <a class="vf-call mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+          <a class="vf-call co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+        </div>
         <p class="vf-result-note" id="vfResNote"></p>
         <div class="vf-alt" id="vfAlt" hidden>
           <span class="vf-alt-lbl">혹시 이쪽인가요?</span>
@@ -1711,12 +1795,24 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <span class="gp-title">25초 안내 영상</span>
       <button type="button" class="gp-x" id="gpClose" aria-label="안내 영상 닫기">✕</button>
     </div>
-    <div class="gp-media">
+    <div class="gp-media" id="gpMedia">
       <video id="gpVideo" class="gp-video" src="/assets/shinhan-guide-25s.mp4" poster="/assets/shinhan-guide-25s-poster.jpg" muted loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
+      <div class="gp-touch" id="gpTouch" aria-hidden="true">
+        <span class="gp-touch-lbl">📲 화면을 누르면 바로 연결돼요</span>
+        <div class="gp-touch-row">
+          <a class="gp-tbtn mgr" href="tel:01054382617" tabindex="-1" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+          <a class="gp-tbtn co" href="tel:0424877704" tabindex="-1" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+        </div>
+        <a class="gp-tbtn apply" href="/apply/" tabindex="-1" aria-label="무료 현장진단 신청"><b>📋 무료진단 신청 →</b></a>
+      </div>
     </div>
     <div class="gp-ctl">
       <button type="button" class="gp-play" id="gpPlay" aria-label="영상 일시정지">⏸</button>
       <button type="button" class="gp-sound" id="gpSound" aria-pressed="false">🔇 소리 켜기</button>
+    </div>
+    <div class="gp-calls" id="gpCalls" role="group" aria-label="전화 상담">
+      <a class="gp-call mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+      <a class="gp-call co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
     </div>
     <a class="gp-cta" id="gpCta" href="/apply/">무료 현장진단 바로 가기 →</a>
     <button type="button" class="gp-hide" id="gpHideDay">오늘 하루 안 보기</button>
@@ -2164,6 +2260,7 @@ var SHVoice = (function () {
   'use strict';
 
   var TEL_HREF = 'tel:0424877704';
+  var MGR_HREF = 'tel:01054382617';
   var KAKAO_HREF = 'https://pf.kakao.com/_GfxcDX/chat';
   var PDF_HREF = '/jimyungwon/';
 
@@ -2174,7 +2271,8 @@ var SHVoice = (function () {
     waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
     crack:      { icon: '🧱', title: '외벽 균열·보수', sub: '균열·크랙·박리·들뜸·철근노출', note: '외벽 균열·보수 페이지로 이동합니다.', href: '/crack/' },
     epoxy:      { icon: '🅿️', title: '에폭시도장공사', sub: '주차장 바닥·미끄럼·논슬립·차선', note: '에폭시도장공사 페이지로 이동합니다.', href: '/epoxy/' },
-    call:       { icon: '📞', title: '대표전화 연결', sub: '042-487-7704 로 바로 연결', note: '전화 앱이 열리며 042-487-7704로 연결됩니다.', href: TEL_HREF },
+    call:       { icon: '📞', title: '전화 상담 연결', sub: '담당자 010-5438-2617 · 대표전화 042-487-7704', note: '원하시는 번호를 누르면 전화 앱이 열리고 바로 연결됩니다.', href: TEL_HREF },
+    mgr:        { icon: '📱', title: '담당자 직통 연결', sub: '천성진 이사 010-5438-2617', note: '전화 앱이 열리며 담당자 010-5438-2617로 연결됩니다.', href: MGR_HREF },
     kakao:      { icon: '💬', title: '카카오톡 상담', sub: '카카오톡 채널에서 바로 상담', note: '새 창에서 카카오톡 채널 상담이 열립니다.', href: KAKAO_HREF, newTab: true },
     cases:      { icon: '📸', title: '시공사례', sub: '실제 시공 전·후 사진과 현장 영상', note: '시공사례 섹션을 바로 엽니다.', href: '#cases' },
     arch:       { icon: '🏗️', title: '건축공사업', sub: '신축 · 증축 · 리모델링', note: '건축공사업 면허·작업내용을 바로 엽니다.', href: '#lic-arch' },
@@ -2440,6 +2538,7 @@ var SHVoice = (function () {
   /* ---------- homepage intent matching ---------- */
   var TERMS = {
     call: [['대표번호', 12], ['전화번호', 11], ['전화연결', 11], ['전화상담', 11], ['전화걸', 11], ['전화주', 10], ['전화', 10], ['통화', 10], ['상담원', 9], ['번호', 6], ['전화기', 6], ['연결', 5], ['직원', 4]],
+    mgr: [['담당자', 13], ['천성진', 13], ['직통', 12], ['핸드폰', 10], ['휴대폰', 10], ['휴대전화', 10], ['담당', 8]],
     kakao: [['카카오톡', 13], ['카카오채널', 13], ['카톡상담', 13], ['카카오', 11], ['카톡', 11], ['채팅', 10], ['상담', 7], ['문의', 6], ['채널', 6], ['메시지', 5]],
     pdf: [['도급지명원', 13], ['지명원', 12], ['지명서', 10], ['회사서류', 12], ['실적표', 12], ['회사소개서', 11], ['제출서류', 10], ['회사자료', 10], ['입찰', 10], ['등록증', 8], ['소개서', 7], ['실적', 7], ['증빙', 6], ['도급', 6], ['서류', 6], ['회사', 5], ['자료', 4]],
     repaint: [['재도장', 13], ['외벽도장', 13], ['도장공사', 12], ['도막', 5], ['재도색', 11], ['다시칠', 10], ['새로칠', 10], ['칠새로', 10], ['외벽칠', 10], ['페인트칠', 10], ['색바램', 10], ['색바래', 10], ['페인트', 10], ['도색', 10], ['곤돌라', 10], ['아시바', 9], ['비계', 9], ['곤도라', 9], ['가루묻', 9], ['칠해야', 9], ['바랬', 8], ['변색', 8], ['가루', 8], ['도장', 8], ['바래', 7], ['백화', 7], ['백태', 7], ['벗겨', 7], ['묻어나', 7], ['분진', 6], ['사비', 6], ['낡아', 6]],
@@ -2454,13 +2553,14 @@ var SHVoice = (function () {
     licmaint: [['유지관리', 13], ['정밀진단', 12], ['보수보강', 11], ['보강', 10], ['시설물', 8]],
     contact: [['오시는길', 14], ['찾아오는길', 13], ['약도', 11], ['주소', 11], ['위치', 10], ['지도', 10]]
   };
-  var ORDER = ['call', 'kakao', 'pdf', 'repaint', 'waterproof', 'crack', 'epoxy', 'cases', 'arch', 'patents', 'about', 'licdo', 'licmaint', 'contact'];
+  var ORDER = ['call', 'mgr', 'kakao', 'pdf', 'repaint', 'waterproof', 'crack', 'epoxy', 'cases', 'arch', 'patents', 'about', 'licdo', 'licmaint', 'contact'];
 
   /* 한 단어 직행 키워드: 이 단어만 말하거나 입력하면 바로 그 목적지로 간다 */
   var DIRECT = {
     apply: ['견적', '접수', '상담', '의뢰', '문의', '신청', '견적문의', '상담신청', '가격', '비용', '얼마', '단가', '하자', 'as', '에이에스', '보수'],
     pdf: ['지명', '지명원', '도급지명원', '공사도급지명원', '지명서', '소개서', '회사소개서', '실적', '실적표', '회사서류', '제출서류', '회사자료', '입찰', '등록증'],
     call: ['통화', '전화', '연락', '연락처', '번호', '전화번호', '대표번호', '전화연결'],
+    mgr: ['담당자', '담당', '천성진', '직통', '핸드폰', '휴대폰', '휴대전화', '이사'],
     kakao: ['카톡', '카카오', '카카오톡', '카카오채널', '카톡상담', '채팅', '채널'],
     cases: ['사례', '시공사례', '공사사례', '사진', '전후사진', '영상', '시공', '시공영상'],
     waterproof: ['누수', '방수', '옥상', '옥상방수', '우레탄', '빗물', '천장누수'],
@@ -2582,6 +2682,7 @@ var SHVoice = (function () {
     var resNote = document.getElementById('vfResNote');
     var altBox = document.getElementById('vfAlt');
     var altBtns = document.getElementById('vfAltBtns');
+    var callsBox = document.getElementById('vfCalls');
     var noneBox = document.getElementById('vfNone');
     var quickBox = document.getElementById('vfQuick');
 
@@ -2624,9 +2725,13 @@ var SHVoice = (function () {
         resPrev.hidden = true;
         resPrev.textContent = '';
       }
+      var isCall = (res.id === 'call' || res.id === 'mgr');
+      if (callsBox) callsBox.hidden = !isCall;
       resGo.textContent = '바로 이동 →';
       resGo.href = res.id === 'apply' ? (res.href || '/apply/') : d.href;
       resGo.setAttribute('data-dest', res.id);
+      if (isCall) { resGo.hidden = true; resGo.setAttribute('tabindex', '-1'); }
+      else { resGo.hidden = false; resGo.removeAttribute('tabindex'); }
       if (res.id !== 'apply' && d.newTab) {
         resGo.target = '_blank';
         resGo.rel = 'noopener';
@@ -2827,6 +2932,18 @@ var SHVoice = (function () {
     var btnSound = document.getElementById('gpSound');
     var btnClose = document.getElementById('gpClose');
     var btnHide = document.getElementById('gpHideDay');
+    var gpMedia = document.getElementById('gpMedia');
+    var gpTouch = document.getElementById('gpTouch');
+    var TOUCH_AT = 19.5; /* 장면 5(20~25초 연락처) 직전부터 터치-투-콜 오버레이 */
+    function syncTouch() {
+      if (!gpMedia || !gpTouch) return;
+      var on = false;
+      try { on = video.currentTime >= TOUCH_AT; } catch (e) {}
+      gpMedia.classList.toggle('is-live', on);
+      gpTouch.setAttribute('aria-hidden', on ? 'false' : 'true');
+      var as = gpTouch.querySelectorAll('a');
+      for (var i = 0; i < as.length; i++) as[i].setAttribute('tabindex', on ? '0' : '-1');
+    }
     function todayKey() {
       var d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -2874,7 +2991,7 @@ var SHVoice = (function () {
     }
     function onFirstGesture(ev) {
       var t = ev.target;
-      if (t && t.closest && t.closest('#gpSound, #gpClose, #gpHideDay, #gpPlay')) { disarmGesture(); return; }
+      if (t && t.closest && t.closest('#gpSound, #gpClose, #gpHideDay, #gpPlay, #gpCalls, #gpTouch, #gpCta')) { disarmGesture(); return; }
       if (!isOpen || soundOptOut) { disarmGesture(); return; }
       if (!video.muted && !video.paused) { disarmGesture(); return; }
       unmuteNow();
@@ -2939,8 +3056,20 @@ var SHVoice = (function () {
         showPop();
       });
     }
-    video.addEventListener('play', syncPlay);
-    video.addEventListener('pause', syncPlay);
+    video.addEventListener('play', function () { syncPlay(); syncTouch(); });
+    video.addEventListener('pause', function () { syncPlay(); syncTouch(); });
+    video.addEventListener('timeupdate', syncTouch);
+    video.addEventListener('seeked', syncTouch);
+    video.addEventListener('loadedmetadata', syncTouch);
+    /* 오버레이 빈 곳을 눌러도 담당자(010-5438-2617)로 바로 연결 */
+    if (gpTouch) {
+      gpTouch.addEventListener('click', function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+        if (a) return; /* 버튼은 각자 tel:/apply 링크 그대로 */
+        try { window.location.href = 'tel:01054382617'; } catch (e) {}
+      });
+    }
+    syncTouch();
     btnPlay.addEventListener('click', function () {
       if (video.paused) { startPlay(); }
       else { video.pause(); }

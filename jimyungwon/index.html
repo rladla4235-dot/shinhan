@@ -59,6 +59,12 @@ img{display:block;max-width:100%}
 .jm-co{margin:12px 0 0;font-size:10.5px;color:var(--muted);line-height:1.6}
 .jm-copy{margin:4px 0 0;font-size:10px;color:#a1a1aa}
 
+/* ── 2027-01-01 전화 두 번호 병기(왼쪽 담당자 · 오른쪽 회사) ── */
+.jm-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jm-calls .jm-btn{flex-direction:column;gap:1px;min-height:54px;padding:5px 6px;line-height:1.2;font-size:12.5px;letter-spacing:-.3px}
+.jm-calls .jm-btn span{font-size:12.5px;font-weight:800;letter-spacing:-.25px;white-space:nowrap}
+.jm-calls .jm-btn.mgr span{color:var(--yl)}
+.jm-co a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media (max-width:359px){
   .jm-h{font-size:14.5px}
   .jm-h span{font-size:11.5px}
@@ -113,14 +119,17 @@ img{display:block;max-width:100%}
     <div class="jm-btns">
       <a class="jm-btn yl" href="/apply/">📋 무료 현장진단 접수</a>
       <a class="jm-btn kakao" href="https://pf.kakao.com/_GfxcDX" target="_blank" rel="noopener">💬 카톡 상담</a>
-      <a class="jm-btn dark" href="tel:042-487-7704">📞 전화 042-487-7704</a>
+      <div class="jm-calls" role="group" aria-label="전화 상담">
+        <a class="jm-btn dark mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+        <a class="jm-btn dark co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="jm-foot">
   <a class="jm-home" href="/">← 본사 홈페이지로 돌아가기</a>
-  <p class="jm-co">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. 042-487-7704</p>
+  <p class="jm-co">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. <a href="tel:0424877704">대표전화 042-487-7704</a> · <a href="tel:01054382617">담당자 010-5438-2617</a>(천성진 이사)</p>
   <p class="jm-copy">© 2026 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
 </footer>
 </body>

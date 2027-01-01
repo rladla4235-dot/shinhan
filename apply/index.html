@@ -532,6 +532,17 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .perm-guide{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #ffe58a;font-size:11.5px;font-weight:800;color:#7a5c00;line-height:1.45;text-align:center;letter-spacing:-.2px}
 #view-apply .perm-guide.is-denied{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 </style>
+<style id="dualPhoneCss">
+/* ══════════ 2027-01-01 공식 연락처 병기 — 왼쪽 담당자(010-5438-2617) · 오른쪽 회사(042-487-7704) ══════════ */
+#view-apply .contact-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#view-apply .btn.callp{flex-direction:column;gap:1px;height:auto;min-height:52px;padding:6px 4px;line-height:1.2}
+#view-apply .btn.callp b{font-size:13px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+#view-apply .btn.callp span{font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+#view-apply .btn.callp.mgr{background:var(--ink);color:#fff}
+#view-apply .btn.callp.mgr span{color:var(--yl)}
+#view-apply .btn.callp.co{background:#fff;border:1px solid var(--line);color:var(--ink)}
+#view-apply .foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+</style>
 </head>
 <body data-view="apply">
 
@@ -649,8 +660,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </form>
 
     <div class="contact">
-      <p class="contact-t">전화가 더 편하시면 바로 연락 주세요.</p>
-      <a class="btn light" href="tel:0424877704">전화 상담 <span class="telno">042-487-7704</span></a>
+      <p class="contact-t">전화가 더 편하시면 바로 연락 주세요. 담당자 직통으로 바로 연결됩니다.</p>
+      <div class="contact-calls" role="group" aria-label="전화 상담">
+        <a class="btn callp mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+        <a class="btn callp co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+      </div>
       <a class="btn kakao" href="https://pf.kakao.com/_GfxcDX" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담</a>
     </div>
   </div>
@@ -664,7 +678,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <strong class="receipt-no" id="receiptNo"></strong>
         <span class="receipt-note">상담 시 이 번호를 알려 주시면 빠릅니다.</span>
       </div>
-      <a class="btn light" href="tel:0424877704">전화 상담 <span class="telno">042-487-7704</span></a>
+      <div class="contact-calls" role="group" aria-label="전화 상담">
+        <a class="btn callp mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
+        <a class="btn callp co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
+      </div>
       <a class="btn kakao" href="https://pf.kakao.com/_GfxcDX" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담</a>
       <button type="button" class="btn ghost" id="resetBtn">새 접수 작성</button>
     </div>
@@ -673,7 +690,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <p class="foot-name">신한건설산업주식회사</p>
     <p>대전광역시 중구 산서로 71번길 13(사정동)</p>
     <p>세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</p>
-    <p>대표 상담 042-487-7704 · 카카오톡 채널</p>
+    <p>T. <a href="tel:0424877704">대표전화 042-487-7704</a> · <a href="tel:01054382617">담당자 010-5438-2617</a>(천성진 이사) · 카카오톡 채널</p>
   </footer>
 </div>
 
@@ -708,6 +725,7 @@ var SHVoice = (function () {
   'use strict';
 
   var TEL_HREF = 'tel:0424877704';
+  var MGR_HREF = 'tel:01054382617';
   var KAKAO_HREF = 'https://pf.kakao.com/_GfxcDX';
   var PDF_HREF = '/shinhan-jimyungwon-2026.pdf';
 
@@ -718,7 +736,8 @@ var SHVoice = (function () {
     waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
     crack:      { icon: '🧱', title: '외벽 균열·보수', sub: '균열·크랙·박리·들뜸·철근노출', note: '외벽 균열·보수 페이지로 이동합니다.', href: '/crack/' },
     epoxy:      { icon: '🅿️', title: '에폭시도장공사', sub: '주차장 바닥·미끄럼·논슬립·차선', note: '에폭시도장공사 페이지로 이동합니다.', href: '/epoxy/' },
-    call:       { icon: '📞', title: '대표전화 연결', sub: '042-487-7704 로 바로 연결', note: '전화 앱이 열리며 042-487-7704로 연결됩니다.', href: TEL_HREF },
+    call:       { icon: '📞', title: '전화 상담 연결', sub: '담당자 010-5438-2617 · 대표전화 042-487-7704', note: '원하시는 번호를 누르면 전화 앱이 열리고 바로 연결됩니다.', href: TEL_HREF },
+    mgr:        { icon: '📱', title: '담당자 직통 연결', sub: '천성진 이사 010-5438-2617', note: '전화 앱이 열리며 담당자 010-5438-2617로 연결됩니다.', href: MGR_HREF },
     kakao:      { icon: '💬', title: '카카오톡 상담', sub: '카카오톡 채널에서 바로 상담', note: '새 창에서 카카오톡 채널 상담이 열립니다.', href: KAKAO_HREF, newTab: true }
   };
 
@@ -1293,7 +1312,7 @@ var SHVoice = (function () {
     }).catch(function (err) {
       setBusy(false);
       var m = (err && err.userMessage) ? err.userMessage : "";
-      if (!m) m = "접수에 실패했습니다. 잠시 후 다시 시도하시거나 042-487-7704로 전화 주세요.";
+      if (!m) m = "접수에 실패했습니다. 잠시 후 다시 시도하시거나 대표전화 042-487-7704 · 담당자 010-5438-2617로 전화 주세요.";
       formError.textContent = m;
       formError.classList.add("show");
       formError.scrollIntoView({ behavior: "smooth", block: "center" });
