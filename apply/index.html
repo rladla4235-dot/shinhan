@@ -1017,6 +1017,8 @@ var SHVoice = (function () {
 
   var FB_URL = "https://shinhan-wallscan-default-rtdb.firebaseio.com";
   var FB_PATH = "/apply.json";
+  var NOTIFY_URL = "https://script.google.com/macros/s/AKfycbwm6YGcXLU61zTXYydc5kEMPoLgJjzg71j3ZJnBwwaCOSMTL7dfaE0UjAUvEIqGkmMu/exec";
+  var NOTIFY_TOKEN = "shap2742842319e09ae06439e86d";
   var RECEIPT_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   var formView = document.getElementById("formView");
@@ -1215,8 +1217,32 @@ var SHVoice = (function () {
       body: JSON.stringify(record)
     }).then(function (r) {
       if (!r.ok) throw new Error("submit_error");
+      notifyApply(record);
       return { receipt: receipt };
     });
+  }
+
+  function notifyApply(record) {
+    try {
+      var body = {
+        token: NOTIFY_TOKEN,
+        receipt: record.receipt,
+        city: record.city,
+        building: record.building,
+        concern: record.concern,
+        name: record.name,
+        phone: record.phone,
+        memo: record.memo,
+        createdAt: record.createdAt
+      };
+      fetch(NOTIFY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   function send(payload) {
