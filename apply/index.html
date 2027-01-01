@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="신한건설산업주식회사 무료 현장진단 접수. 대전·세종 상가, 빌딩, 공장, 창고, 주택, 관공서, 학교, 아파트의 누수·결로, 옥상방수, 외벽균열, 재도장, 에폭시 상담을 30초 만에 신청하세요.">
+<meta name="description" content="신한건설산업주식회사 무료 현장진단 접수. 대전·세종 아파트·공동주택, 상가·빌딩, 공장·창고, 관공서·시설물 큰 공사의 누수·결로, 옥상방수, 외벽균열, 재도장, 에폭시 상담을 30초 만에 신청하세요.">
 <title>무료 현장진단 접수 | 신한건설산업주식회사</title>
 <style>
 :root{
@@ -413,6 +413,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .chips{display:flex;flex-wrap:wrap;gap:6px}
 #view-apply .chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--ink-2)}
 #view-apply .chip[aria-pressed="true"]{background:var(--yl);border-color:var(--yl);color:var(--ink);font-weight:800}
+#view-apply .chips.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#view-apply .chips.big2 .chip{display:flex;align-items:center;justify-content:center;height:60px;padding:0 6px;border-radius:14px;border:1.5px solid var(--line);font-size:19px;font-weight:800;letter-spacing:-.5px;line-height:1.2;white-space:nowrap;text-align:center}
+#view-apply .chips.big2 .chip[aria-pressed="true"]{background:var(--yl);border-color:var(--yl);color:var(--ink);box-shadow:0 4px 12px rgba(250,204,21,.28)}
+#view-apply .chips.big2.b4 .chip{height:52px;font-size:14.5px}
+@media (max-width:359px){#view-apply .chips.big2 .chip{height:56px;font-size:17px}#view-apply .chips.big2.b4 .chip{height:48px;font-size:13px}}
 #view-apply .lbl{display:block;font-size:12px;font-weight:800;margin:10px 0 5px}
 #view-apply input[type=text],#view-apply input[type=tel],#view-apply textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:14px;background:#fff}
 #view-apply textarea{resize:vertical;min-height:72px}
@@ -524,28 +529,6 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   *{transition:none !important;animation:none !important}
 }
 
-/* ══════════ 시공 면적(평 ↔ ㎡·회배) 자동 환산 + 업계 평균 참고 견적 ══════════ */
-#view-apply .areapair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
-#view-apply .areabox{position:relative;display:flex;align-items:center;gap:4px;height:54px;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 10px}
-#view-apply .areabox:focus-within{border-color:var(--yl-2);box-shadow:0 0 0 3px rgba(250,204,21,.35)}
-#view-apply .areabox input[type=text]{flex:1 1 auto;min-width:0;width:100%;height:44px;border:0;border-radius:0;padding:0;background:transparent;font-size:20px;font-weight:800;letter-spacing:-.4px;text-align:right;outline:none}
-#view-apply .areabox input[type=text]:disabled{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:1}
-#view-apply .areabox span{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
-#view-apply .areaarrow{font-size:15px;font-weight:800;color:var(--yl-2);line-height:1}
-#view-apply .areaunk{display:flex;align-items:center;justify-content:center;width:100%;height:42px;margin-top:8px;border-radius:11px;border:1px dashed #d4d4d8;background:var(--soft);font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.2px}
-#view-apply .areaunk[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--yl)}
-#view-apply .areaunkmsg{margin:8px 0 0;padding:10px 11px;border-radius:11px;background:var(--soft);font-size:12.5px;font-weight:800;color:var(--ink-2);text-align:center;line-height:1.45}
-#view-apply .estcard{margin-top:10px;border-radius:14px;border:1px solid #ffe58a;background:var(--yl-bg);padding:11px 12px;display:grid;gap:5px}
-#view-apply .estcard:empty{display:none}
-#view-apply .est-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#view-apply .est-badge{display:inline-flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--yl);font-size:10.5px;font-weight:800;padding:3px 8px;white-space:nowrap}
-#view-apply .est-work{font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.4}
-#view-apply .est-range{margin:0;font-size:16px;font-weight:800;letter-spacing:-.4px;color:var(--ink);line-height:1.35}
-#view-apply .est-range strong{background:linear-gradient(transparent 58%, var(--yl) 58%);padding:0 1px;font-weight:800}
-#view-apply .est-unit{margin:0;font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.55}
-#view-apply .est-warn{margin:0;font-size:11px;font-weight:800;color:#92400e;line-height:1.45}
-#view-apply .est-note{margin:0;font-size:11px;font-weight:700;color:#7a5c00;line-height:1.5}
-#view-apply .est-src{margin:0;font-size:10.5px;color:var(--muted);line-height:1.45}
 #view-apply .perm-guide{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #ffe58a;font-size:11.5px;font-weight:800;color:#7a5c00;line-height:1.45;text-align:center;letter-spacing:-.2px}
 #view-apply .perm-guide.is-denied{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 </style>
@@ -563,7 +546,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 <div id="formView">
     <div class="hero">
       <h1>무료 현장진단 접수</h1>
-      <p class="lead">누수, 옥상방수, 외벽균열, 재도장. 어디서부터 손봐야 할지 막막하실 때, 지금 건물 상태를 먼저 확인해 드립니다.</p>
+      <p class="lead">아파트·상가·빌딩·공장·관공서 큰 공사 현장의 누수, 옥상방수, 외벽균열, 재도장. 어디서부터 손봐야 할지 막막하실 때, 지금 건물 상태를 먼저 확인해 드립니다.</p>
       <ul class="points">
         <li>대전·세종 방문</li>
         <li>무료 현장 확인</li>
@@ -576,7 +559,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <span class="voice-ico" aria-hidden="true">🎙️</span>
         <div>
           <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
-          <p class="voice-lead">성함·전화번호는 빼고, 아시는 대로 말씀만 해 주세요. 7칸에 자동으로 정리해 드려요.</p>
+          <p class="voice-lead">성함·전화번호는 빼고, 아시는 대로 말씀만 해 주세요. 5칸에 자동으로 정리해 드려요.</p>
         </div>
       </div>
       <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false">
@@ -587,7 +570,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <div class="slots" id="slotCard" hidden>
         <div class="slots-head">
           <strong>말로 정리한 내용</strong>
-          <span class="slots-count" id="slotCount">0/7 칸</span>
+          <span class="slots-count" id="slotCount">0/5 칸</span>
         </div>
         <div class="slot-list" id="slotList"></div>
         <p class="slot-prompt" id="slotPrompt" role="status" aria-live="polite"></p>
@@ -595,7 +578,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <div class="voice-manual">
         <label class="vm-lbl" for="voiceText">마이크가 안 되면 여기에 적어 주세요</label>
         <div class="vm-row">
-          <input id="voiceText" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 서구 도안동 아파트 32평 옥상 누수">
+          <input id="voiceText" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 대전 아파트 옥상 누수 재도장">
           <button type="button" id="voiceTextBtn">정리하기</button>
         </div>
       </div>
@@ -603,32 +586,24 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
     <form id="applyForm" novalidate>
       <div class="card">
-        <fieldset data-field="building">
-          <legend>건물 종류 <span class="req">필수</span></legend>
-          <div class="chips">
-            <button type="button" class="chip" data-group="building" data-value="상가" aria-pressed="false">상가</button>
-            <button type="button" class="chip" data-group="building" data-value="빌딩" aria-pressed="false">빌딩</button>
-            <button type="button" class="chip" data-group="building" data-value="공장" aria-pressed="false">공장</button>
-            <button type="button" class="chip" data-group="building" data-value="창고" aria-pressed="false">창고</button>
-            <button type="button" class="chip" data-group="building" data-value="주택" aria-pressed="false">주택</button>
-            <button type="button" class="chip" data-group="building" data-value="관공서" aria-pressed="false">관공서</button>
-            <button type="button" class="chip" data-group="building" data-value="학교" aria-pressed="false">학교</button>
-            <button type="button" class="chip" data-group="building" data-value="아파트" aria-pressed="false">아파트</button>
-          </div>
-          <p class="err" data-err="building"></p>
-        </fieldset>
-
         <fieldset data-field="city">
           <legend>지역 <span class="req">필수</span></legend>
-          <div class="chips">
-            <button type="button" class="chip" data-group="city" data-value="대전" aria-pressed="false">대전</button>
-            <button type="button" class="chip" data-group="city" data-value="세종" aria-pressed="false">세종</button>
+          <div class="chips big2">
+            <button type="button" class="chip big" data-group="city" data-value="대전" aria-pressed="false">대전</button>
+            <button type="button" class="chip big" data-group="city" data-value="세종" aria-pressed="false">세종</button>
           </div>
           <p class="err" data-err="city"></p>
-          <label class="lbl" for="placeInput">상세 위치 <span class="req">필수</span></label>
-          <input id="placeInput" name="place" type="text" maxlength="80" autocomplete="off" placeholder="예: 서구 둔산동 ○○빌딩 5층, ○○아파트 ○동">
-          <p class="hint">동·번지·건물명까지 적어 주시면 찾아가기 쉽습니다.</p>
-          <p class="err" data-err="place"></p>
+        </fieldset>
+
+        <fieldset data-field="building">
+          <legend>건물 종류 <span class="req">필수</span></legend>
+          <div class="chips big2 b4">
+            <button type="button" class="chip big" data-group="building" data-value="아파트·공동주택" aria-pressed="false">아파트·공동주택</button>
+            <button type="button" class="chip big" data-group="building" data-value="상가·빌딩" aria-pressed="false">상가·빌딩</button>
+            <button type="button" class="chip big" data-group="building" data-value="공장·창고" aria-pressed="false">공장·창고</button>
+            <button type="button" class="chip big" data-group="building" data-value="관공서·시설물" aria-pressed="false">관공서·시설물</button>
+          </div>
+          <p class="err" data-err="building"></p>
         </fieldset>
 
         <fieldset data-field="concern">
@@ -642,25 +617,6 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
             <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false">기타</button>
           </div>
           <p class="err" data-err="concern"></p>
-        </fieldset>
-
-        <fieldset data-field="area" id="areaField">
-          <legend>시공 면적 <span class="opt">선택</span></legend>
-          <div class="areapair" id="areaPair">
-            <label class="areabox" for="areaPyeong">
-              <input id="areaPyeong" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 30" aria-label="시공 면적 평">
-              <span>평</span>
-            </label>
-            <span class="areaarrow" aria-hidden="true">⇄</span>
-            <label class="areabox" for="areaM2">
-              <input id="areaM2" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 99.2" aria-label="시공 면적 제곱미터 회배">
-              <span>㎡(회배)</span>
-            </label>
-          </div>
-          <button type="button" class="areaunk" id="areaUnknownBtn" aria-pressed="false">🤔 잘 모르겠어요 · 실측 요청</button>
-          <p class="areaunkmsg" id="areaUnknownMsg" hidden>현장 실측 후 정확히 산출합니다.</p>
-          <p class="hint">평이나 ㎡(회배) 중 아는 쪽만 적어도 서로 자동으로 바뀝니다. (1평 = 3.3058㎡)</p>
-          <div class="estcard" id="estCard" role="status" aria-live="polite"></div>
         </fieldset>
 
         <fieldset data-field="contact">
@@ -682,7 +638,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
         <div class="consent" data-field="consent">
           <input id="consentBox" type="checkbox">
-          <label for="consentBox"><b>[필수]</b> 입력하신 성함·연락처·위치 정보는 무료 현장진단 상담 연락 목적으로만 사용하며, 다른 곳에 공개하거나 다른 목적으로 쓰지 않습니다.</label>
+          <label for="consentBox"><b>[필수]</b> 입력하신 성함·연락처·지역 정보는 무료 현장진단 상담 연락 목적으로만 사용하며, 다른 곳에 공개하거나 다른 목적으로 쓰지 않습니다.</label>
         </div>
         <p class="err" data-err="consent"></p>
 
@@ -756,7 +712,7 @@ var SHVoice = (function () {
   var PDF_HREF = '/shinhan-jimyungwon-2026.pdf';
 
   var DEST = {
-    apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 7칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 7칸을 미리 채워 드려요.' },
+    apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 5칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 5칸을 미리 채워 드려요.' },
     pdf:        { icon: '📄', title: '공사도급지명원 (PDF)', sub: '회사 소개·실적·면허 서류를 PDF로 바로', note: '새 창에서 공사도급지명원 PDF가 열립니다.', href: PDF_HREF, newTab: true },
     repaint:    { icon: '🎨', title: '재도장공사', sub: '외벽 도색·색 바램·가루·아시바(비계)', note: '재도장공사 페이지로 이동합니다.', href: '/repaint/' },
     waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
@@ -791,7 +747,7 @@ var SHVoice = (function () {
     return total + sec + cur;
   }
   function koAmounts(s) {
-    return String(s).replace(/(^|[^0-9])([영공일한두이삼세사네오육륙칠팔구십백천만억]{1,12})\s*(평방미터|평형|평수|평|제곱미터|제곱|스퀘어|회배|헤베|루베|㎡|만원|억원|억|만|천원|원)/g, function (m, pre, tok, unit) {
+    return String(s).replace(/(^|[^0-9])([영공일한두이삼세사네오육륙칠팔구십백천만억]{1,12})\s*(만원|억원|억|만|천원|원)/g, function (m, pre, tok, unit) {
       var n = koToken(tok);
       if (n === null || isNaN(n)) return m;
       return pre + n + unit;
@@ -856,7 +812,7 @@ var SHVoice = (function () {
   var DONG_STOP = { '운동': 1, '행동': 1, '공동': 1, '노동': 1, '자동': 1, '진동': 1, '변동': 1, '이동': 1, '활동': 1, '감동': 1, '합동': 1, '아동': 1, '유동': 1, '부동': 1, '동네': 1, '동안': 1, '동시': 1, '동일': 1, '동생': 1, '동료': 1, '동작': 1, '동의': 1, '동원': 1, '소동': 1 };
   var OTHER_CITY = /(서울|부산|대구|인천|광주|울산|경기|수원|성남|천안|청주|전주|포항|창원|제주|강원|충북|충남|전북|전남|경북|경남|아산|오산|평택)/;
 
-  /* ---------- 7-slot parsers (region / work / building / area / budget / when / place) ---------- */
+  /* ---------- 5-slot parsers (region / work / building / budget / when) ---------- */
   function parseWork(c) {
     if (/(옥상|지붕|루프|파라펫|파라핏|옥탑)/.test(c) && /(방수|누수|우레탄|물|새|폴리우레아|시트|도막|코킹|메지)/.test(c)) return { chip: '옥상방수', value: '옥상방수' };
     if (/(방수|우레탄|폴리우레아|폴리유레아|시트방수|도막방수)/.test(c)) return { chip: '옥상방수', value: '옥상방수' };
@@ -869,35 +825,11 @@ var SHVoice = (function () {
   }
 
   function parseBuilding(c) {
-    if (/(관공서|공공기관|관청|구청|시청|도청|주민센터|행정복지|파출소|우체국|소방서|경찰서)/.test(c)) return { chip: '관공서', value: '관공서' };
-    if (/(학교|초등|중학교|고등|대학교|유치원|어린이집)/.test(c)) return { chip: '학교', value: '학교' };
-    if (/(창고|물류|보관소)/.test(c)) return { chip: '창고', value: '창고' };
-    if (/(공장|제조|작업장)/.test(c)) return { chip: '공장', value: '공장' };
-    if (/(상가|가게|매장|점포|상점|식당|술집|카페|학원|약국|미용실|마트)/.test(c)) return { chip: '상가', value: '상가' };
-    if (/(빌딩|오피스텔|오피스|사무실|근린생활|근생|프라자|타워)/.test(c)) return { chip: '빌딩', value: '빌딩' };
-    if (/(아파트|공동주택|단지|재건축|입주민)/.test(c)) return { chip: '아파트', value: '아파트' };
-    if (/(빌라|주택|가정집|단독주택|원룸|다세대|다가구|우리집|내집|살림집|집)/.test(c)) return { chip: '주택', value: '주택' };
+    if (/(관공서|공공기관|관청|구청|시청|도청|주민센터|행정복지|파출소|우체국|소방서|경찰서|학교|초등|중학교|고등|대학교|유치원|어린이집|도서관|체육관|공공시설|시설물|교량|터널|하수|상수도)/.test(c)) return { chip: '관공서·시설물', value: '관공서·시설물' };
+    if (/(창고|물류|보관소|공장|제조|작업장|산업단지)/.test(c)) return { chip: '공장·창고', value: '공장·창고' };
+    if (/(아파트|공동주택|단지|재건축|입주민|맨션|자이|푸르지오|래미안|아이파크|휴먼시아|주공)/.test(c)) return { chip: '아파트·공동주택', value: '아파트·공동주택' };
+    if (/(상가|가게|매장|점포|상점|식당|술집|카페|학원|약국|미용실|마트|빌딩|오피스텔|오피스|사무실|근린생활|근생|프라자|타워|병원|호텔|백화점|쇼핑몰)/.test(c)) return { chip: '상가·빌딩', value: '상가·빌딩' };
     return null;
-  }
-
-  var PYEONG_TO_M2 = 3.3058, M2_TO_PYEONG = 0.3025;
-  function round1(n) { return Math.round(Number(n) * 10) / 10; }
-  function pyeongToM2(p) { return round1(p * PYEONG_TO_M2); }
-  function m2ToPyeong(m) { return round1(m * M2_TO_PYEONG); }
-  function areaTextPyeong(p, m) { return round1(p) + '평 · ' + round1(m == null ? pyeongToM2(p) : m) + '㎡'; }
-  function areaTextM2(m, p) { return round1(m) + '㎡ · ' + round1(p == null ? m2ToPyeong(m) : p) + '평'; }
-  function parseArea(t) {
-    var m = t.match(/(\d+(?:\.\d+)?)\s*(평방미터|평형|평수|평|제곱미터|제곱|스퀘어|회배|헤베|루베|㎡|m2|m²)/i);
-    if (!m) return null;
-    var n = parseFloat(m[1]);
-    if (!n || n <= 0 || n > 100000) return null;
-    var u = m[2].toLowerCase();
-    if (u === '평' || u === '평형' || u === '평수') {
-      var mt = pyeongToM2(n);
-      return { value: (u === '평형' ? (round1(n) + '평형 · ' + mt + '㎡') : areaTextPyeong(n, mt)), pyeong: round1(n), m2: mt, num: round1(n) };
-    }
-    var py = m2ToPyeong(n);
-    return { value: areaTextM2(n, py), pyeong: py, m2: round1(n), num: py };
   }
 
   function fmtWon(w) {
@@ -950,22 +882,10 @@ var SHVoice = (function () {
     return null;
   }
 
-  var P2_RE = /(지하\s*\d+\s*층|지하\s*주차장|지하|옥탑방|옥탑|옥상|루프|테라스|베란다|발코니|화장실|계단실|계단|복도|주차장|기계실|전기실|물탱크|파라펫|파라핏|외벽|창틀|창가|천장|벽면|바닥|담장|보일러실|정문|후문|측면|뒷면|앞면|모서리|모퉁이|처마|물홈통|홈통|배수구|드레인|주방|욕실|거실|현관|\d+\s*동|\d+\s*층|\d+\s*호)/g;
-  function parsePlace2(t) {
-    var out = [], m;
-    P2_RE.lastIndex = 0;
-    while ((m = P2_RE.exec(t))) {
-      var v = m[1].replace(/\s+/g, ' ').trim();
-      if (out.indexOf(v) === -1) out.push(v);
-    }
-    if (!out.length) return null;
-    return { value: out.join(' ') };
-  }
-
   function parse7From(text) {
     var t = koAmounts(norm(text));
     var c = t.replace(/\s+/g, '');
-    var out = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+    var out = { region: null, work: null, building: null, budget: null, when: null };
 
     /* ---- region ---- */
     var city = null, dist = null, dong = null, bname = null;
@@ -977,7 +897,7 @@ var SHVoice = (function () {
     while ((mm = dongRe.exec(t))) {
       var w = mm[1];
       if (DONG_STOP[w]) continue;
-      if (/(아파트|빌딩|상가|학교|공장|창고|주택|빌라)동$/.test(w)) continue;
+      if (/(아파트|빌딩|상가|학교|공장|창고)동$/.test(w)) continue;
       dong = w;
       if (DONG[w] && !OTHER_CITY.test(c)) {
         if (!city) city = DONG[w][0];
@@ -989,24 +909,20 @@ var SHVoice = (function () {
       var em = t.match(/(조치원읍|부강면|금남면|장군면|연서면|연기면|전의면|전동면|소정면)/);
       if (em) { dong = em[1]; if (!city) city = '세종'; }
     }
-    var bn = t.match(/([가-힣a-z0-9]{2,12}(?:아파트|빌딩|빌라|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공))/);
+    var bn = t.match(/([가-힣a-z0-9]{2,12}(?:아파트|빌딩|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공))/);
     if (bn) {
       var b = bn[1];
-      var pre = b.replace(/(아파트|빌딩|빌라|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공)$/, '');
+      var pre = b.replace(/(아파트|빌딩|프라자|타워|오피스텔|맨션|캐슬|자이|푸르지오|래미안|아이파크|휴먼시아|주공)$/, '');
       if (!/(동|읍|면|구|시)$/.test(pre)) bname = b;
     }
-    var regVal = [city, dist, dong].filter(Boolean).join(' ');
-    if (bname) regVal = (regVal ? regVal + ' ' : '') + bname;
-    if (regVal) {
-      out.region = { value: regVal, city: city, dist: dist, dong: dong, bname: bname, place: [dist, dong, bname].filter(Boolean).join(' ') };
+    if (city) {
+      out.region = { value: city, city: city };
     }
 
     out.work = parseWork(c);
     out.building = parseBuilding(c);
-    out.area = parseArea(t);
     out.budget = parseBudget(t);
     out.when = parseWhen(t);
-    out.place = parsePlace2(t);
     return out;
   }
 
@@ -1015,11 +931,11 @@ var SHVoice = (function () {
     var p = parse7From(tx);
     if (p[id]) return p[id];
     var nums = tx.match(/\d+(?:\.\d+)?/);
-    if (id === 'area' && nums) { var a = parseFloat(nums[0]); if (a > 0) { var am = pyeongToM2(a); return { value: areaTextPyeong(a, am), pyeong: round1(a), m2: am, num: round1(a) }; } }
     if (id === 'budget' && nums) { var b = parseFloat(nums[0]); if (b > 0) return { value: commas(b) + '만원', won: b * 10000 }; }
     if (id === 'region') {
       var s = norm(text).trim();
-      if (s.length >= 2) return { value: s, city: /세종/.test(s) ? '세종' : (/대전/.test(s) ? '대전' : null), dist: null, dong: null, bname: null, place: s.replace(/^(대전|세종)\s*/, '').trim() };
+      if (/세종/.test(s)) return { value: '세종', city: '세종' };
+      if (/대전/.test(s)) return { value: '대전', city: '대전' };
     }
     return null;
   }
@@ -1041,10 +957,8 @@ var SHVoice = (function () {
     if (p.region) pv.push('📍 ' + p.region.value);
     if (p.work) pv.push('🔧 ' + p.work.value);
     if (p.building) pv.push('🏠 ' + p.building.value);
-    if (p.area) pv.push('📐 ' + p.area.value);
     if (p.budget) pv.push('💰 ' + p.budget.value);
     if (p.when) pv.push('📅 ' + p.when.value);
-    if (p.place) pv.push('📌 ' + p.place.value);
     return { id: 'apply', raw: raw, href: '/apply/?q=' + encodeURIComponent(raw), preview: pv.join(' · '), score: 99, alternates: [] };
   }
 
@@ -1055,7 +969,7 @@ var SHVoice = (function () {
     var c = t.replace(/\s+/g, '');
     var p = parse7From(t);
     var quote = /(견적|접수|신청|진단|방문|예약|현장확인)/.test(c);
-    if (quote || p.area || p.budget) return applyResult(raw, p);
+    if (quote || p.budget) return applyResult(raw, p);
     var scores = {}, k, i, s;
     for (k in TERMS) {
       if (!TERMS.hasOwnProperty(k)) continue;
@@ -1088,9 +1002,6 @@ var SHVoice = (function () {
     koAmounts: koAmounts,
     fuzzy: fuzzy,
     parse7: function (text) { return parse7From(text); },
-    parseArea: parseArea,
-    pyeongToM2: pyeongToM2,
-    m2ToPyeong: m2ToPyeong,
     parseSlot: parseSlot,
     match: match
   };
@@ -1114,15 +1025,11 @@ var SHVoice = (function () {
   var submitBtn = document.getElementById("submitBtn");
   var formError = document.getElementById("formError");
   var receiptNo = document.getElementById("receiptNo");
-  var placeInput = document.getElementById("placeInput");
   var nameInput = document.getElementById("nameInput");
   var phoneInput = document.getElementById("phoneInput");
   var memoInput = document.getElementById("memoInput");
   var consentBox = document.getElementById("consentBox");
   var resetBtn = document.getElementById("resetBtn");
-  var areaPayload = { pyeong: 0, m2: 0, unknown: false, ref: "" };
-  var refreshEstimate = null;
-  var clearAreaFn = null;
 
   var picked = { building: "", city: "", concern: "" };
   var mode = "";
@@ -1132,7 +1039,6 @@ var SHVoice = (function () {
   var fieldSel = {
     building: '[data-field="building"]',
     city: '[data-field="city"]',
-    place: "#placeInput",
     concern: '[data-field="concern"]',
     name: "#nameInput",
     phone: "#phoneInput",
@@ -1160,7 +1066,6 @@ var SHVoice = (function () {
       errs[i].textContent = "";
       errs[i].classList.remove("show");
     }
-    markInvalid(placeInput, false);
     markInvalid(nameInput, false);
     markInvalid(phoneInput, false);
     formError.textContent = "";
@@ -1181,7 +1086,6 @@ var SHVoice = (function () {
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
     showErr(group, "");
-    if (refreshEstimate) refreshEstimate();
   }
 
   form.addEventListener("click", function (ev) {
@@ -1190,7 +1094,6 @@ var SHVoice = (function () {
     setPicked(t.getAttribute("data-group"), t.getAttribute("data-value"));
   });
 
-  placeInput.addEventListener("input", function () { showErr("place", ""); markInvalid(placeInput, false); });
   nameInput.addEventListener("input", function () { showErr("name", ""); markInvalid(nameInput, false); });
   phoneInput.addEventListener("input", function () { showErr("phone", ""); markInvalid(phoneInput, false); });
   memoInput.addEventListener("input", function () { showErr("memo", ""); markInvalid(memoInput, false); });
@@ -1219,16 +1122,11 @@ var SHVoice = (function () {
     return {
       building: picked.building,
       city: picked.city,
-      place: placeInput.value.trim(),
       concern: picked.concern,
       name: nameInput.value.trim(),
       phone: formatPhone(phoneInput.value),
       memo: memoInput.value.trim(),
-      consent: consentBox.checked === true,
-      areaPyeong: areaPayload.pyeong,
-      areaM2: areaPayload.m2,
-      areaUnknown: areaPayload.unknown,
-      areaRef: areaPayload.ref
+      consent: consentBox.checked === true
     };
   }
 
@@ -1236,8 +1134,6 @@ var SHVoice = (function () {
     var bad = {};
     if (!p.building) bad.building = "건물 종류를 선택해 주세요.";
     if (!p.city) bad.city = "지역을 선택해 주세요.";
-    if (p.place.length < 2) bad.place = "상세 위치를 입력해 주세요. (예: 서구 둔산동 ○○빌딩)";
-    else if (p.place.length > 80) bad.place = "상세 위치는 80자 이내로 적어 주세요.";
     if (!p.concern) bad.concern = "보수 고민을 선택해 주세요.";
     if (!p.name) bad.name = "성함을 입력해 주세요.";
     else if (p.name.length > 20) bad.name = "성함은 20자 이내로 적어 주세요.";
@@ -1306,15 +1202,10 @@ var SHVoice = (function () {
       receipt: receipt,
       building: payload.building,
       city: payload.city,
-      place: payload.place,
       concern: payload.concern,
       name: payload.name,
       phone: payload.phone,
       memo: payload.memo,
-      areaPyeong: payload.areaPyeong,
-      areaM2: payload.areaM2,
-      areaUnknown: payload.areaUnknown,
-      areaRef: payload.areaRef,
       createdAt: new Date().toISOString(),
       status: "new"
     };
@@ -1342,8 +1233,6 @@ var SHVoice = (function () {
     var chips = form.querySelectorAll(".chip");
     for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", "false");
     clearAllErr();
-    if (clearAreaFn) clearAreaFn();
-    if (refreshEstimate) refreshEstimate();
   }
 
   function showDone(receipt) {
@@ -1362,9 +1251,8 @@ var SHVoice = (function () {
     var payload = collect();
     var bad = validate(payload);
     var keys = Object.keys(bad);
-    var fieldKeys = ["building", "city", "place", "concern", "name", "phone", "memo", "consent"];
+    var fieldKeys = ["building", "city", "concern", "name", "phone", "memo", "consent"];
     for (var i = 0; i < fieldKeys.length; i++) showErr(fieldKeys[i], bad[fieldKeys[i]] || "");
-    markInvalid(placeInput, !!bad.place);
     markInvalid(nameInput, !!bad.name);
     markInvalid(phoneInput, !!bad.phone);
     if (keys.length) {
@@ -1393,19 +1281,17 @@ var SHVoice = (function () {
     window.scrollTo(0, 0);
   });
 
-  /* ================= 🎙️ 말로 편하게 견적 넣기 (7칸 실시간) ================= */
+  /* ================= 🎙️ 말로 편하게 견적 넣기 (5칸 실시간) ================= */
   (function () {
     var voiceCard = document.getElementById('voiceCard');
     if (!voiceCard || !window.SHVoice) return;
 
     var SLOTS = [
-      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전 서구 도안동', prompt: '지역만 한마디 더 말씀해 주세요 (예: 대전 서구 도안동)' },
+      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전, 세종', prompt: '지역만 한마디 더 말씀해 주세요 (예: 대전, 세종)' },
       { id: 'work', ico: '🔧', name: '작업내용', ph: '예: 옥상 누수, 재도장', prompt: '어떤 공사인지 한마디 더 말씀해 주세요 (예: 옥상 누수, 재도장)' },
       { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류만 한마디 더 말씀해 주세요 (예: 아파트, 상가)' },
-      { id: 'area', ico: '📐', name: '평수/면적', ph: '예: 32평', prompt: '평수만 한마디 더 말씀해 주세요 (예: 32평)' },
       { id: 'budget', ico: '💰', name: '희망 예산', ph: '예: 500만원', prompt: '희망 예산만 한마디 더 말씀해 주세요 (예: 500만원)' },
-      { id: 'when', ico: '📅', name: '희망 시기', ph: '예: 내년 봄, 다음 달', prompt: '희망 시기만 한마디 더 말씀해 주세요 (예: 내년 봄)' },
-      { id: 'place', ico: '📌', name: '층수/세부 위치', ph: '예: 5층, 101동 502호, 옥상', prompt: '층수나 세부 위치만 한마디 더 말씀해 주세요 (예: 5층, 옥상)' }
+      { id: 'when', ico: '📅', name: '희망 시기', ph: '예: 내년 봄, 다음 달', prompt: '희망 시기만 한마디 더 말씀해 주세요 (예: 내년 봄)' }
     ];
     var SLOT_MAP = {};
     for (var si = 0; si < SLOTS.length; si++) SLOT_MAP[SLOTS[si].id] = SLOTS[si];
@@ -1422,151 +1308,10 @@ var SHVoice = (function () {
     var voiceText = document.getElementById('voiceText');
     var voiceTextBtn = document.getElementById('voiceTextBtn');
 
-    var state = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+    var state = { region: null, work: null, building: null, budget: null, when: null };
     var manual = {};
 
-    /* ---- 시공 면적(평 ↔ ㎡·회배) 자동 환산 + 업계 평균 참고 견적 ---- */
-    var P2M = SHVoice.pyeongToM2, M2P = SHVoice.m2ToPyeong;
-    var areaPyeong = document.getElementById('areaPyeong');
-    var areaM2 = document.getElementById('areaM2');
-    var areaUnknownBtn = document.getElementById('areaUnknownBtn');
-    var areaUnknownMsg = document.getElementById('areaUnknownMsg');
-    var estCard = document.getElementById('estCard');
     var micPermGuide = document.getElementById('micPermGuide');
-    var areaUnknown = false;
-
-    var REF_NOTE = '참고용 업계 평균 범위입니다. 정확한 금액은 현장 실측(바탕 상태·높이·물량) 후 확정됩니다.';
-    var REF_SRC = '대전·세종 공개 시세 교차 확인(2026-12-31) · 부가세 별도';
-    var AREA_RATES = {
-      repaint: { name: '외벽 재도장 (일반 수성·로프/스카이 기준)', lo: 70000, hi: 140000 },
-      roofWp:  { name: '옥상 우레탄 방수', lo: 90000, hi: 180000 },
-      crack:   { name: '외벽 균열·보수 / 코킹', lo: 40000, hi: 120000, note: '균열 폭·길이·물량과 상태에 따라 편차가 큽니다.' },
-      epoxy:   { name: '지하주차장 에폭시 도장', lo: 60000, hi: 130000 }
-    };
-    var CONCERN_RATE = { '재도장': 'repaint', '옥상방수': 'roofWp', '외벽균열': 'crack', '에폭시': 'epoxy' };
-    var CONCERN_FIXED = {
-      '누수·결로': { name: '누수 탐지·보수', desc: '면적보다 원인 부위(천장·배관·외벽)와 물량에 따라 달라집니다.' },
-      '기타': { name: '기타 보수', desc: '작업 범위와 물량을 확인한 뒤 정확히 산출합니다.' }
-    };
-    function fmt1(n) { return String(Math.round(Number(n) * 10) / 10); }
-    function commas3(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-    function wonShort(w) {
-      w = Math.max(0, Math.round(w));
-      if (w >= 100000000) { var e = Math.floor(w / 100000000), r = Math.round((w % 100000000) / 10000); return e + '억' + (r ? ' ' + commas3(r) + '만' : ''); }
-      return commas3(Math.round(w / 10000)) + '만';
-    }
-    function unitLine(r) {
-      var lo = Math.round(r.lo / 3.3058 / 100) * 100, hi = Math.round(r.hi / 3.3058 / 100) * 100;
-      return '평당 ' + commas3(r.lo) + '~' + commas3(r.hi) + '원 · ㎡당 약 ' + commas3(lo) + '~' + commas3(hi) + '원';
-    }
-    function currentArea() {
-      if (areaUnknown) return null;
-      var p = parseFloat(areaPyeong.value), m = parseFloat(areaM2.value);
-      if (!(p > 0) && !(m > 0)) return null;
-      if (!(p > 0)) p = M2P(m);
-      if (!(m > 0)) m = P2M(p);
-      return { pyeong: p, m2: m };
-    }
-    function renderEstimate() {
-      if (!estCard) return;
-      var concern = picked.concern || '';
-      var area = currentArea();
-      var key = CONCERN_RATE[concern];
-      var rate = key ? AREA_RATES[key] : null;
-      var badge = '<span class="est-badge">📊 업계 평균 참고 범위</span>';
-      var html = '';
-      areaPayload = { pyeong: 0, m2: 0, unknown: !!areaUnknown, ref: '' };
-      if (rate) {
-        html += '<div class="est-top">' + badge + '<span class="est-work">' + rate.name + '</span></div>';
-        if (area) {
-          var rangeTx = '약 ' + wonShort(area.pyeong * rate.lo) + '~' + wonShort(area.pyeong * rate.hi) + '원';
-          html += '<p class="est-range"><strong>' + rangeTx + '</strong></p>';
-          html += '<p class="est-unit">' + fmt1(area.pyeong) + '평 · ' + fmt1(area.m2) + '㎡ 기준<br>' + unitLine(rate) + '</p>';
-          areaPayload.pyeong = area.pyeong; areaPayload.m2 = area.m2; areaPayload.ref = rate.name + ' ' + rangeTx;
-        } else {
-          html += '<p class="est-range"><strong>' + (areaUnknown ? '현장 실측 후 정확히 산출합니다' : '면적을 입력하면 바로 계산됩니다') + '</strong></p>';
-          html += '<p class="est-unit">' + unitLine(rate) + '</p>';
-        }
-        if (rate.note) html += '<p class="est-warn">⚠️ ' + rate.note + '</p>';
-      } else if (CONCERN_FIXED[concern]) {
-        var fx = CONCERN_FIXED[concern];
-        html += '<div class="est-top">' + badge + '<span class="est-work">' + fx.name + '</span></div>';
-        html += '<p class="est-range"><strong>현장 실측 후 정확히 산출합니다</strong></p>';
-        html += '<p class="est-unit">' + fx.desc + '</p>';
-      } else {
-        html += '<div class="est-top">' + badge + '</div>';
-        html += '<p class="est-range"><strong>보수 고민과 면적을 넣으면 참고 범위를 바로 보여 드려요</strong></p>';
-        html += '<p class="est-unit">예: 옥상방수 + 30평 → 약 270만~540만원</p>';
-      }
-      html += '<p class="est-note">' + REF_NOTE + '</p>';
-      if (rate) html += '<p class="est-src">' + REF_SRC + '</p>';
-      estCard.innerHTML = html;
-    }
-    function reflectAreaUi() {
-      var unk = !!areaUnknown;
-      areaPyeong.disabled = unk;
-      areaM2.disabled = unk;
-      if (unk) { areaPyeong.value = ''; areaM2.value = ''; }
-      else if (state.area && state.area.pyeong != null) {
-        areaPyeong.value = fmt1(state.area.pyeong);
-        areaM2.value = fmt1(state.area.m2);
-      }
-      areaUnknownBtn.setAttribute('aria-pressed', unk ? 'true' : 'false');
-      areaUnknownMsg.hidden = !unk;
-      renderEstimate();
-    }
-    function sanitizeArea(v) {
-      var s = String(v || '').replace(/[^0-9.]/g, '');
-      var parts = s.split('.');
-      if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
-      return s.slice(0, 7);
-    }
-    function onAreaInput(which) {
-      var el = which === 'p' ? areaPyeong : areaM2;
-      var other = which === 'p' ? areaM2 : areaPyeong;
-      var raw = sanitizeArea(el.value);
-      if (el.value !== raw) el.value = raw;
-      if (areaUnknown) { areaUnknown = false; areaUnknownBtn.setAttribute('aria-pressed', 'false'); areaUnknownMsg.hidden = true; areaPyeong.disabled = false; areaM2.disabled = false; }
-      var v = parseFloat(raw);
-      if (!raw || !(v > 0)) {
-        el.value = raw; other.value = '';
-        state.area = null; manual.area = false;
-      } else if (which === 'p') {
-        var m = P2M(v);
-        other.value = fmt1(m);
-        state.area = { value: fmt1(v) + '평 · ' + fmt1(m) + '㎡', pyeong: v, m2: m };
-        manual.area = true;
-      } else {
-        var p = M2P(v);
-        other.value = fmt1(p);
-        state.area = { value: fmt1(v) + '㎡ · ' + fmt1(p) + '평', pyeong: p, m2: v };
-        manual.area = true;
-      }
-      renderSlot('area'); updatePrompt(); renderEstimate();
-    }
-    function toggleAreaUnknown() {
-      areaUnknown = !areaUnknown;
-      if (areaUnknown) {
-        state.area = { value: '현장 실측 후 정확히 산출', unknown: true };
-        manual.area = false;
-      } else {
-        state.area = null; manual.area = false;
-      }
-      reflectAreaUi();
-      renderSlot('area'); updatePrompt();
-    }
-    if (areaPyeong) areaPyeong.addEventListener('input', function () { onAreaInput('p'); });
-    if (areaM2) areaM2.addEventListener('input', function () { onAreaInput('m'); });
-    if (areaUnknownBtn) areaUnknownBtn.addEventListener('click', toggleAreaUnknown);
-    refreshEstimate = renderEstimate;
-    clearAreaFn = function () {
-      areaUnknown = false; state.area = null; manual.area = false;
-      if (areaPyeong) { areaPyeong.value = ''; areaPyeong.disabled = false; }
-      if (areaM2) { areaM2.value = ''; areaM2.disabled = false; }
-      if (areaUnknownBtn) areaUnknownBtn.setAttribute('aria-pressed', 'false');
-      if (areaUnknownMsg) areaUnknownMsg.hidden = true;
-      renderEstimate();
-    };
 
     /* ---- 마이크 권한 상태 기억(localStorage micGrantedOnce) · 1탭 즉시 실행 · 1줄 안내 ---- */
     var micPermState = 'unknown';
@@ -1575,7 +1320,7 @@ var SHVoice = (function () {
     function updateMicGuide() {
       if (!micPermGuide) return;
       if (micPermState === 'granted') { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
-      if (micPermState === 'denied') { micPermGuide.hidden = false; micPermGuide.className = 'perm-guide is-denied'; micPermGuide.textContent = '브라우저 주소창 자물쇠 → 권한 → 마이크·위치 [허용]'; return; }
+      if (micPermState === 'denied') { micPermGuide.hidden = false; micPermGuide.className = 'perm-guide is-denied'; micPermGuide.textContent = '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용]'; return; }
       if (micPermState === 'unknown' && micGrantedFlag()) { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
       micPermGuide.hidden = false; micPermGuide.className = 'perm-guide';
       micPermGuide.textContent = '처음 1번만 [사이트 사용 중 허용]을 눌러 주세요! 다음부턴 안 떠요.';
@@ -1600,7 +1345,6 @@ var SHVoice = (function () {
       } catch (e) { micPermState = 'unknown'; updateMicGuide(); }
     }
     refreshMicPerm();
-    renderEstimate();
 
     var editing = null;
     var voiceLines = [];
@@ -1672,10 +1416,10 @@ var SHVoice = (function () {
         if (state[SLOTS[i].id]) n++;
         else if (!first) first = SLOTS[i];
       }
-      slotCount.textContent = n + '/7 칸';
+      slotCount.textContent = n + '/' + SLOTS.length + ' 칸';
       if (!first) {
         slotPrompt.className = 'slot-prompt ok';
-        slotPrompt.textContent = '7칸 모두 채웠어요! 아래 접수 버튼으로 보내 주시면 됩니다.';
+        slotPrompt.textContent = SLOTS.length + '칸 모두 채웠어요! 아래 접수 버튼으로 보내 주시면 됩니다.';
       } else {
         slotPrompt.className = 'slot-prompt';
         slotPrompt.textContent = first.prompt;
@@ -1712,13 +1456,6 @@ var SHVoice = (function () {
       for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'false');
     }
 
-    function buildPlace() {
-      var p = [];
-      if (state.region && state.region.place) p.push(state.region.place);
-      if (state.place && state.place.value) p.push(state.place.value);
-      return p.join(' ').trim();
-    }
-
     function syncMemo() {
       var block = voiceLines.join('\n');
       memoWriting = true;
@@ -1734,19 +1471,14 @@ var SHVoice = (function () {
       }
       if (state.building && state.building.chip) setPicked('building', state.building.chip);
       if (state.work && state.work.chip) setPicked('concern', state.work.chip);
-      var bp = buildPlace();
-      if (bp) { placeInput.value = bp; showErr('place', ''); markInvalid(placeInput, false); }
       voiceLines = [];
-      if (state.area) voiceLines.push('면적: ' + state.area.value);
       if (state.budget) voiceLines.push('희망 예산: ' + state.budget.value);
       if (state.when) voiceLines.push('희망 시기: ' + state.when.value);
       syncMemo();
-      setVTag('city', !!(state.region || state.place));
+      setVTag('city', !!state.region);
       setVTag('building', !!(state.building && state.building.chip));
       setVTag('concern', !!(state.work && state.work.chip));
-      setVTag('memo', !!(state.area || state.budget || state.when));
-      if (state.area) areaUnknown = !!state.area.unknown;
-      reflectAreaUi();
+      setVTag('memo', !!(state.budget || state.when));
     }
 
     function applySlot(id, val, pulseIt) {
@@ -1870,7 +1602,7 @@ var SHVoice = (function () {
     function startVoice() {
       if (micPermState === 'denied') {
         showCard();
-        showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크·위치 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
+        showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
         updateMicGuide();
         return;
       }
@@ -1914,7 +1646,7 @@ var SHVoice = (function () {
             micPermState = 'denied';
             try { localStorage.removeItem('micGrantedOnce'); } catch (e) {}
             updateMicGuide();
-            showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크·위치 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
+            showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
           } else if (err === 'aborted' || err === 'no-speech') {
             /* keep waiting / auto restart in onend */
           } else {
@@ -1946,7 +1678,7 @@ var SHVoice = (function () {
       syncForm();
       try { rec.start(); } catch (e) {}
       setListening(true);
-      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 7칸을 확인해 주세요.');
+      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 5칸을 확인해 주세요.');
     }
 
     function stopVoice() {
@@ -1989,7 +1721,7 @@ var SHVoice = (function () {
       finalLocked = '';
       editing = null;
       manual = {};
-      state = { region: null, work: null, building: null, area: null, budget: null, when: null, place: null };
+      state = { region: null, work: null, building: null, budget: null, when: null };
       voiceLines = [];
       memoBase = '';
       slotCard.hidden = true;
@@ -2000,12 +1732,6 @@ var SHVoice = (function () {
       setVTag('building', false);
       setVTag('concern', false);
       setVTag('memo', false);
-      areaUnknown = false;
-      if (areaPyeong) { areaPyeong.value = ''; areaPyeong.disabled = false; }
-      if (areaM2) { areaM2.value = ''; areaM2.disabled = false; }
-      if (areaUnknownBtn) areaUnknownBtn.setAttribute('aria-pressed', 'false');
-      if (areaUnknownMsg) areaUnknownMsg.hidden = true;
-      renderEstimate();
       renderSlots();
     }
 
