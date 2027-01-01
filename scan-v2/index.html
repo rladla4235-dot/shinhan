@@ -2642,6 +2642,11 @@ html.pc-block #mobileOnlyBlock {
  *        · (1) 옛 '거친 박리면' 휴리스틱 오탐(08 NEG_A22-27 바닥 타일 11.0%) — AI(v6) 박리·파임 검출 상자(boxes/cand) 0건이면 단독 peel 휴리스틱 주황 카드 미표시(붉은 녹 red·red+peel 그대로 · 05·06 AI 검출 38.2%·33.5% 그대로) ·
  *        · (2) 사전 게이트 edgeFrac 예외 — 벽면 ≥ 85% 이고 색퍼짐 ≤ 15° 인 확실한 단색 회색 콘크리트는 굵은 골재·드론 질감(경계 58.0%·54.2%)으로 차단하지 않고 v6 모델까지 진행(03·04) · 09(색퍼짐 86.7°)·10(벽면 3.8%) 차단 유지 ·
  *        · 3.0mm 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인 그대로
+ *     v32(2027-01-01 형님 지시 '해봐'): v31 고해상도 미학습 12장 검증에서 찾은 게이트 과차단·문구 버그 수정 ·
+ *        · (1) 고벽면 완화 — 벽면 ≥ 95% 인 확실한 콘크리트는 색퍼짐 ≤ 70°·색차 큰 블록 ≤ 55% 까지 완화 통과(v6 모델까지 진행) · 02 MDMCS-test_0003(색퍼짐 52.9°)·07 MDMCS-test_0025(색차 블록 30.3%) ·
+ *        ·      v31 edgeFrac 예외(벽면 ≥ 85%·색퍼짐 ≤ 15°) 그대로 유지 · P28-08(벽면 77.5%·색퍼짐 86.7°)·A22-22(벽면 3.8%) 차단 유지 ·
+ *        · (2) 게이트 차단 안내 문구 — 실제 탈락 조건(벽면·색퍼짐·경계·색차 블록)을 값·기준과 함께 동적으로 표시(하단 요약·토스트·KPI 안내) ·
+ *        · 3.0mm 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인 그대로
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
@@ -4359,8 +4364,9 @@ html.pc-block #mobileOnlyBlock {
     if (!__gatePass) {
       drawRoiOverlay(ctx, w, h, roiX1, roiY1, roiX2, roiY2);
       document.getElementById("kMax").textContent = "검출 없음";
-      setKpiNote(NOTE_NOT_WALL);
-      showToast("콘크리트 외벽면이 충분히 보이지 않아 분석을 건너뜁니다");
+      const __br = (wallScene && wallScene.blockReasons && wallScene.blockReasons.length) ? wallScene.blockReasons.join(' · ') : '';
+      setKpiNote(__br ? ('게이트 차단: ' + __br + ' · 벽면을 정면으로 비춰 주세요') : NOTE_NOT_WALL);
+      showToast(__br ? ('콘크리트 외벽 게이트 차단(' + __br + ') · 분석을 건너뜁니다') : "콘크리트 외벽면이 충분히 보이지 않아 분석을 건너뜁니다");
       if (autoZoom2x) setZoom(2);
       // 2026-12-31 v27: 벽면 게이트에 막혀 '분석 건너뜀'이면 거친 질감 휴리스틱 박리면(CONCRETE 3202 58.2% 등)을 표시하지 않는다
       if (window.__WS_CLEAR_SURFACE_FOR_BLOCK__) window.__WS_CLEAR_SURFACE_FOR_BLOCK__();
@@ -6599,6 +6605,33 @@ html.pc-block #mobileOnlyBlock {
   function gateEdgeExempt(sc) {
     return sc.wallRatio >= GATE_EDGE_EXEMPT.wall && sc.hueSpread <= GATE_EDGE_EXEMPT.hue;
   }
+  // 2027-01-01 v32: 벽면 ≥ 95% 인 확실한 콘크리트 벽면은 녹·철근 색깔(색퍼짐)이나 박리 단면(색차 큰 블록) 때문에
+  //   차단하지 않고 완화 기준을 넓힌다 — 색퍼짐 ≤ 70° · 색차 큰 블록 ≤ 55% (나머지 완화 기준은 그대로) → v6 모델까지 진행.
+  //   · 02 MDMCS-test_0003(벽면 99.8%·색퍼짐 52.9°) · 07 MDMCS-test_0025(벽면 99.8%·색차 블록 30.3%)
+  //   · P28-08(벽면 77.5%) · A22-22(벽면 3.8%) 는 이 조건에 해당하지 않아 기존대로 차단
+  var GATE_HIGH_WALL = { wall: 0.95, hue: 70, big: 0.55 };
+  function gateLimitsFor(sc) {
+    var high = sc.wallRatio >= GATE_HIGH_WALL.wall;
+    return { high: high, hue: high ? GATE_HIGH_WALL.hue : LIM_RELAX.hue, big: high ? GATE_HIGH_WALL.big : LIM_RELAX.big };
+  }
+  function gateRelaxedPass(sc) {
+    var lim = gateLimitsFor(sc);
+    return sc.wallRatio >= LIM_RELAX.wall && sc.hueSpread <= lim.hue &&
+      (sc.edgeFrac <= LIM_RELAX.edge || gateEdgeExempt(sc)) &&
+      sc.blkDiffMean <= LIM_RELAX.blk && sc.blkBigFrac <= lim.big;
+  }
+  // v32: 게이트 차단 시 실제로 탈락한 조건을 값·기준과 함께 표시(하단 요약·토스트·KPI 안내 공용)
+  function gateBlockReasons(sc) {
+    var lim = gateLimitsFor(sc), out = [];
+    if (!sc) return out;
+    if (sc.wallRatio < LIM_RELAX.wall) out.push('벽면 ' + pct1(sc.wallRatio) + ' < 50%');
+    if (sc.hueSpread > lim.hue) out.push('색퍼짐 ' + f1(sc.hueSpread) + '° > ' + lim.hue + '°');
+    if (!(sc.edgeFrac <= LIM_RELAX.edge || gateEdgeExempt(sc))) out.push('경계 ' + pct1(sc.edgeFrac) + ' > 22%');
+    if (sc.blkDiffMean > LIM_RELAX.blk) out.push('색차 블록 ' + f1(sc.blkDiffMean) + ' > ' + LIM_RELAX.blk);
+    if (sc.blkBigFrac > lim.big) out.push('색차 큰 블록 ' + pct1(sc.blkBigFrac) + ' > ' + Math.round(lim.big * 100) + '%');
+    if (!out.length) out.push('게이트 기준 미달');
+    return out;
+  }
   // v2 시험판 기본 AI 모델 = 2027-01-01 v30: v6_last 모델 crack_ai_v6.onnx (v6_safe 42,294장 학습 데이터셋 · train 34,019장)
   //   sha256 b7acf6717f0fbb8853a613b72fb10a677e2930863af9ecb2465d0056677ac4ee
   //   · CC BY 4.0 공개 데이터 11종(AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE · CONCRETE-25FEB · CUBIT-InSeg) + 자사 181장 = 고유 42,294장
@@ -7550,10 +7583,12 @@ html.pc-block #mobileOnlyBlock {
   window.__WS_GATE_OK__ = function (sc) {
     // 자동 게이트: 현행 엄격(70%·12°·16%) 통과 → 그대로, 막히면 완화(50%·45°·22%) 기준까지 자동 허용
     // 2027-01-01 v31: 확실한 단색 회색 콘크리트(벽면 ≥ 85% · 색퍼짐 ≤ 15°)는 경계(edgeFrac) 상한 예외
+    // 2027-01-01 v32: 벽면 ≥ 95% 는 색퍼짐 ≤ 70° · 색차 큰 블록 ≤ 55% 까지 완화 통과 / 차단 시 탈락 사유를 sc.blockReasons 에 기록
+    sc.blockReasons = null;
     if (sc.ok) return true;
-    return sc.wallRatio >= LIM_RELAX.wall && sc.hueSpread <= LIM_RELAX.hue &&
-      (sc.edgeFrac <= LIM_RELAX.edge || gateEdgeExempt(sc)) &&
-      sc.blkDiffMean <= LIM_RELAX.blk && sc.blkBigFrac <= LIM_RELAX.big;
+    if (gateRelaxedPass(sc)) return true;
+    sc.blockReasons = gateBlockReasons(sc);
+    return false;
   };
   window.__WS_HOOK__ = {
     onBase: function (w, h) {
@@ -7652,9 +7687,8 @@ html.pc-block #mobileOnlyBlock {
   // ---------------------------------------------------------------- 자동 AI 상태 1줄
   function relaxedOkLive(sc) {
     // 2027-01-01 v31: __WS_GATE_OK__ 와 같은 식 — 단색 회색 콘크리트(벽면 ≥ 85% · 색퍼짐 ≤ 15°)는 경계 상한 예외
-    return sc.wallRatio >= LIM_RELAX.wall && sc.hueSpread <= LIM_RELAX.hue &&
-      (sc.edgeFrac <= LIM_RELAX.edge || gateEdgeExempt(sc)) &&
-      sc.blkDiffMean <= LIM_RELAX.blk && sc.blkBigFrac <= LIM_RELAX.big;
+    // 2027-01-01 v32: 벽면 ≥ 95% 는 색퍼짐 ≤ 70° · 색차 큰 블록 ≤ 55% 까지 완화 통과
+    return gateRelaxedPass(sc);
   }
 
   function autoSummaryText() {
@@ -7678,7 +7712,7 @@ html.pc-block #mobileOnlyBlock {
     if (s.wallScene) {
       if (!s.wallScene.ok) {
         if (relaxedOkLive(s.wallScene)) items.push('게이트 자동 완화(벽면 ' + pct1(s.wallScene.wallRatio) + ')');
-        else if (s.blocked) items.push('게이트 차단(벽면 ' + pct1(s.wallScene.wallRatio) + ' < 50%)');
+        else if (s.blocked) items.push('게이트 차단(' + gateBlockReasons(s.wallScene).join(' · ') + ')');
       }
     }
     if (s.farAccepted) items.push('저대비 보강');
@@ -7712,7 +7746,8 @@ html.pc-block #mobileOnlyBlock {
       var relaxOk = relaxedOkLive(sc);
       var pass = strictOk || relaxOk;
       var edgeExempt = pass && !strictOk && sc.edgeFrac > LIM_RELAX.edge && gateEdgeExempt(sc);
-      parts.push('게이트 ' + (!strictOk && pass ? '완화 통과' : (pass ? '통과' : '차단')) + ' (벽면 ' + pct1(sc.wallRatio) + ' · 색퍼짐 ' + f1(sc.hueSpread) + '° · 경계 ' + pct1(sc.edgeFrac) + (edgeExempt ? ' · 단색 콘크리트 질감 예외' : '') + ')');
+      var highWallExempt = pass && !strictOk && sc.wallRatio >= GATE_HIGH_WALL.wall && (sc.hueSpread > LIM_RELAX.hue || sc.blkBigFrac > LIM_RELAX.big);
+      parts.push('게이트 ' + (!strictOk && pass ? '완화 통과' : (pass ? '통과' : '차단')) + ' (벽면 ' + pct1(sc.wallRatio) + ' · 색퍼짐 ' + f1(sc.hueSpread) + '° · 경계 ' + pct1(sc.edgeFrac) + (edgeExempt ? ' · 단색 콘크리트 질감 예외' : '') + (highWallExempt ? ' · 고벽면(95%↑) 완화' : '') + ')');
       if (s.blocked) parts.push('분석 건너뜀');
       else if (s.accepted === true) parts.push('검출 1건' + (s.farAccepted ? '(저대비 보강)' : '') + ' · 균열(선) 의심');
       else if (s.accepted === false) parts.push('검출 0건');
@@ -9753,7 +9788,7 @@ html.pc-block #mobileOnlyBlock {
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20270101-v31';
+  var SW_VERSION = '20270101-v32';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
