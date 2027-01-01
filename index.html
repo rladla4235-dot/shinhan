@@ -2025,6 +2025,22 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         const dayKey = 'today_' + k.getUTCFullYear() + String(k.getUTCMonth() + 1).padStart(2, '0') + String(k.getUTCDate()).padStart(2, '0');
         const ref = (document.referrer || '').toLowerCase();
         const src = ref.includes('naver') ? 'naver' : (ref.includes('daum') || ref.includes('kakao') ? 'daum' : (ref.includes('google') ? 'google' : 'direct'));
+        /* 홍보 채널 유입: ?src= 8개 화이트리스트(그 밖의 값은 무시) → 없으면 채널 도메인 referrer 로 자동 분류 */
+        const CH = { naverblog: 1, tistory: 1, youtube: 1, daangn: 1, kakao: 1, insta: 1, fb: 1, tiktok: 1 };
+        let ch = '';
+        try { const q = (new URLSearchParams(location.search).get('src') || '').trim().toLowerCase(); if (CH[q]) ch = q; } catch (e) {}
+        if (!ch) {
+          if (ref.includes('blog.naver.com')) ch = 'naverblog';
+          else if (ref.includes('tistory.com')) ch = 'tistory';
+          else if (ref.includes('youtube.com') || ref.includes('youtu.be')) ch = 'youtube';
+          else if (ref.includes('daangn.com') || ref.includes('danggeun.in')) ch = 'daangn';
+          else if (ref.includes('pf.kakao.com')) ch = 'kakao';
+          else if (ref.includes('instagram.com')) ch = 'insta';
+          else if (ref.includes('facebook.com')) ch = 'fb';
+          else if (ref.includes('tiktok.com')) ch = 'tiktok';
+        }
+        /* 세션 동안 유입 채널 1개 기억(전환 집계용, sessionStorage 키 sh_src 하나) — 새 채널 신호가 있으면 갱신, 없으면 첫 값 유지 */
+        try { if (ch) sessionStorage.setItem('sh_src', ch); else if (!sessionStorage.getItem('sh_src')) sessionStorage.setItem('sh_src', src); } catch (e) {}
         window.__shHit = {};
         const jobs = [];
         const bump = (key, slot) => {
@@ -2037,6 +2053,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         bump(ym, 'month');
         bump(src, 'src');
         bump(dayKey, 'today');
+        if (ch) { bump('ch_' + ch, 'ch'); bump('ch_' + ch + '_' + ym, 'chm'); }
         window.__shHitReady = Promise.all(jobs);
       } catch {}
     })();
@@ -3178,5 +3195,6 @@ var SHVoice = (function () {
     }
   })();
 </script>
+<script src="/assets/sh-src.js" defer></script>
 </body>
 </html>

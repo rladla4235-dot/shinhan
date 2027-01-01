@@ -1375,6 +1375,7 @@ var SHVoice = (function () {
     send(payload).then(function (out) {
       setBusy(false);
       showDone(out.receipt);
+      try { if (window.SHTrack) window.SHTrack.convApply(); } catch (e) {}
     }).catch(function (err) {
       setBusy(false);
       var m = (err && err.userMessage) ? err.userMessage : "";
@@ -2025,5 +2026,6 @@ var SHVoice = (function () {
 })();
 
 </script>
+<script src="/assets/sh-src.js" defer></script>
 </body>
 </html>
