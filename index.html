@@ -900,9 +900,9 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
   <!-- 5. 하단 3칸 미니 바로가기 -->
   <nav class="f-quick" aria-label="바로가기">
-    <a href="/shinhan-jimyungwon-2026.pdf" target="_blank" rel="noopener">
+    <a href="/jimyungwon/" target="_self">
       <svg viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-      <span>지명원 PDF</span>
+      <span>지명원 보기</span>
     </a>
     <a href="tel:042-487-7704">
       <svg viewBox="0 0 24 24" fill="none" stroke="#3f3f46" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg>
@@ -956,7 +956,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <div class="about-actions">
       <a href="tel:042-487-7704" class="about-btn dark">📞 대표전화 042-487-7704</a>
       <a href="/apply/" class="about-btn yl">📋 무료 현장진단 접수</a>
-      <a href="/shinhan-jimyungwon-2026.pdf" class="about-btn" target="_blank" rel="noopener">📄 공사도급지명원 (PDF)</a>
+      <a href="/jimyungwon/" class="about-btn" target="_self">📄 공사도급지명원 보기</a>
       <a href="#services" class="about-btn">보수공사 분야 보기</a>
     </div>
     <div class="about-card">
@@ -1043,7 +1043,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       </div>
       <p class="apt-region">지역 분포 · 대전 24 · 충남 9 · 세종 7 · 충북 4 · 부산 3 · 인천 1</p>
       <p class="apt-src">출처: K-apt 공동주택관리정보시스템(www.k-apt.go.kr) 사업자등록번호 416-81-82093 공식 조회 · 대한전문건설협회·국토교통부 2026년 시공능력평가 공시(kosca.or.kr · kiscon.net)</p>
-      <a class="apt-pdf" href="/shinhan-jimyungwon-2026.pdf" target="_blank" rel="noopener">📄 공사도급지명원 (PDF) 내려받기</a>
+      <a class="apt-pdf" href="/jimyungwon/" target="_self">📄 공사도급지명원 보기</a>
     </div>
   </div>
 </div>
@@ -2165,11 +2165,11 @@ var SHVoice = (function () {
 
   var TEL_HREF = 'tel:0424877704';
   var KAKAO_HREF = 'https://pf.kakao.com/_GfxcDX';
-  var PDF_HREF = '/shinhan-jimyungwon-2026.pdf';
+  var PDF_HREF = '/jimyungwon/';
 
   var DEST = {
     apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 7칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 7칸을 미리 채워 드려요.' },
-    pdf:        { icon: '📄', title: '공사도급지명원 (PDF)', sub: '회사 소개·실적·면허 서류를 PDF로 바로', note: '새 창에서 공사도급지명원 PDF가 열립니다.', href: PDF_HREF, newTab: true },
+    pdf:        { icon: '📄', title: '공사도급지명원 보기', sub: '회사 소개·실적·면허 서류를 웹에서 바로', note: '새 창에서 공사도급지명원을 바로 볼 수 있습니다.', href: PDF_HREF, newTab: true },
     repaint:    { icon: '🎨', title: '재도장공사', sub: '외벽 도색·색 바램·가루·아시바(비계)', note: '재도장공사 페이지로 이동합니다.', href: '/repaint/' },
     waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
     crack:      { icon: '🧱', title: '외벽 균열·보수', sub: '균열·크랙·박리·들뜸·철근노출', note: '외벽 균열·보수 페이지로 이동합니다.', href: '/crack/' },
