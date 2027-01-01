@@ -1408,7 +1408,7 @@ html.pc-block #mobileOnlyBlock {
         <span class="fb-company">신한건설산업주식회사 · <a href="tel:0424877704">📞 042-487-7704</a></span>
       </div>
       <!-- 2026-12-30 v22: 학습 데이터 출처 표기(CC BY 4.0) — 더보기 시트 안 작은 회색 1줄 -->
-      <p class="credit-line" id="creditLine">데이터 출처: AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE (CC BY 4.0)</p>
+      <p class="credit-line" id="creditLine">데이터 출처: AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE · CONCRETE-25FEB · CUBIT-InSeg (CC BY 4.0)</p>
       <!-- 사용 문의 · 기기 변경 — 승인된 직원용(게이트 통과 뒤에만 보임). 외부 크롤링 방지를 위해 내용은 JS 로 채운다. -->
       <div class="contact-box" id="contactBox"></div>
       <!-- [설계 메모] Google Drive 업로드 설정 자리 (v10: URL·토큰은 app.js 기본값, localStorage로 덮어쓰기 가능) -->
@@ -2635,6 +2635,9 @@ html.pc-block #mobileOnlyBlock {
  *        · 촬영 뒤 정지 사진 분석 단계에서는 폰 기울기 차단·바닥 안내를 끈다(폰을 내리든 눕히든 이미 찍은 사진 분석은 끝까지 진행) ·
  *        · 바닥 향함 판정은 실시간 카메라 화면(camFloorNotice)과 셔터를 누른 그 순간에만 적용 ·
  *        · 3.0mm 기준·두께 숫자 금지·WebGPU·v4(15,994장)·PC 차단·AES-GCM·승인 5명 3중 로그인 그대로
+ *     v30(2027-01-01): AI 모델 v6_last 탑재(crack_ai_v6.onnx.enc · v6_safe 42,294장 학습 데이터셋) — AES-256-GCM 암호문 교체(AAD shinhan-wallscan-pro-v6-model) + Apps Script v6 게이트 열쇠(mk) 복호화 ·
+ *        · 평문 모델 폴백 제거(저장소 평문 .onnx 0건) · 「42,294장 학습모델 통합」 · 출처 1줄에 CONCRETE-25FEB·CUBIT-InSeg 추가 ·
+ *        · 3.0mm 기준·두께 숫자 금지·WebGPU 상시·v29 폰 내림 분석 수정·PC 차단·승인 5명 3중 로그인 그대로
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
@@ -5540,7 +5543,7 @@ html.pc-block #mobileOnlyBlock {
           maxX: gMaxX,
           maxY: gMaxY,
           span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
-        }], "15,994장 학습모델 통합", combined);
+        }], "42,294장 학습모델 통합", combined);
       } else if (__aiSurf1) {
         // 균열 모델 결과는 없지만 AI 박리·파임 면이 새로 잡힌 사진 — 기존 로컬 결과를 다시 그려 주황 오버레이를 얹는다
         ctx.drawImage(img, 0, 0, w, h);
@@ -6571,21 +6574,21 @@ html.pc-block #mobileOnlyBlock {
 
   var LIM_STRICT = { hue: 12, wall: 0.70, edge: 0.16, blk: 12, big: 0.15 };
   var LIM_RELAX = { hue: 45, wall: 0.50, edge: 0.22, blk: 20, big: 0.30 };
-  // v2 시험판 기본 AI 모델 = 2026-12-31 v25: 상업 안전 v4 모델 crack_ai_v4.onnx (15,994장 학습 데이터셋 · train 12,609장)
-  //   sha256 6ef41e13f5c2d7846c8c225f215d586fe06a2cdb37508f162431868bb9a4d56a
-  //   · CC BY 4.0 공개 데이터 9종(AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE) + 자사 181장 = 고유 15,994장
-  //   · AI_MODEL 'v2' 는 v2 시험판 모델 경로(워커·세션 라우팅)의 내부 키 — 실제 탑재 파일은 crack_ai_v4.onnx
+  // v2 시험판 기본 AI 모델 = 2027-01-01 v30: v6_last 모델 crack_ai_v6.onnx (v6_safe 42,294장 학습 데이터셋 · train 34,019장)
+  //   sha256 b7acf6717f0fbb8853a613b72fb10a677e2930863af9ecb2465d0056677ac4ee
+  //   · CC BY 4.0 공개 데이터 11종(AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE · CONCRETE-25FEB · CUBIT-InSeg) + 자사 181장 = 고유 42,294장
+  //   · AI_MODEL 'v2' 는 v2 시험판 모델 경로(워커·세션 라우팅)의 내부 키 — 실제 탑재 파일은 crack_ai_v6.onnx.enc
   //   2026-12-29 v11: 외부 모델 스크립트 주소 제거 — /scan-v2/ 는 같은 도메인의 모델 파일만 받는다.
   var AI_MODEL = 'v2';
   var MODEL_SCRIPT_URL = '';
-  // 2026-12-31 v26: /scan-v2/ 는 암호화 모델(crack_ai_v4.onnx.enc)을 먼저 받아 게이트가 준 열쇠로 AES-256-GCM 복호화한다.
-  //   평문 crack_ai_v4.onnx 는 Apps Script 새 버전(열쇠 mk 응답) 배포 전까지의 폴백일 뿐이다(구 v2/v3.onnx 삭제됨).
-  var MODEL_ONNX_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v4.onnx' : '';
-  var MODEL_ENC_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v4.onnx.enc' : '';
+  // 2027-01-01 v30: /scan-v2/ 는 AES-256-GCM 암호화 모델(crack_ai_v6.onnx.enc)만 받아 게이트가 준 열쇠(mk)로 복호화한다.
+  //   평문 폴백 없음 — Apps Script v6(2027-01-01 배포)가 승인·등록 기기에 mk 를 내려준다.
+  var MODEL_ONNX_URL = '';
+  var MODEL_ENC_URL = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/scan-v2/') === 0) ? './crack_ai_v6.onnx.enc' : '';
   var MODEL_ENC_MAGIC = 'SHSE1';
-  var MODEL_ENC_AAD = 'shinhan-wallscan-pro-v4-model';
-  window.__WS_MODEL_MODE__ = null;   // 'aes-gcm' | 'plain' | 'inline'
-  var MODEL_SHA256_EXPECTED = '6ef41e13f5c2d7846c8c225f215d586fe06a2cdb37508f162431868bb9a4d56a';
+  var MODEL_ENC_AAD = 'shinhan-wallscan-pro-v6-model';
+  window.__WS_MODEL_MODE__ = null;   // 'aes-gcm' | 'inline'
+  var MODEL_SHA256_EXPECTED = 'b7acf6717f0fbb8853a613b72fb10a677e2930863af9ecb2465d0056677ac4ee';
   var v2ModelBytesPromise = null;
   var v2ModelFailed = false;
   var v2ModelLoadedAt = 0;
@@ -6593,7 +6596,7 @@ html.pc-block #mobileOnlyBlock {
   // 항상 켜 둔 채(각 모듈이 필요할 때만 실제 적용) 실행한다. (⑤ 제외)
 
   // ---------------------------------------------------------------- 2026-12-31 v26: AES-256-GCM 모델 복호화
-  //  파일 형식: b'SHSE1' + 12B nonce + AES-256-GCM ciphertext(+16B tag), AAD='shinhan-wallscan-pro-v4-model'
+  //  파일 형식: b'SHSE1' + 12B nonce + AES-256-GCM ciphertext(+16B tag), AAD='shinhan-wallscan-pro-v6-model'
   //  열쇠(32바이트 base64)는 Apps Script gate_check 가 승인 번호·등록 기기일 때만 응답(mk)으로 준다. 메모리에만 둔다(저장 안 함).
   function wsB64Bytes(b64) {
     var bin = atob(b64), u = new Uint8Array(bin.length);
@@ -7677,7 +7680,7 @@ html.pc-block #mobileOnlyBlock {
       } else parts.push('박리·철근(면) 의심 없음');
     }
     if (v2ModelFailed) parts.push('v2 모델 로드 실패(터치 스캔만)');
-    parts.push('프레임 보정 후 · 자동 보정 ①~④ · 모델 ' + (AI_MODEL === 'v2' ? 'v4(15,994장)' : 'v1'));
+    parts.push('프레임 보정 후 · 자동 보정 ①~④ · 모델 ' + (AI_MODEL === 'v2' ? 'v6(42,294장)' : 'v1'));
     el.textContent = parts.join(' · ');
     updateDefectSummary();
   }
@@ -9704,7 +9707,7 @@ html.pc-block #mobileOnlyBlock {
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20270101-v29';
+  var SW_VERSION = '20270101-v30';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
