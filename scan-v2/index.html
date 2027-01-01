@@ -2642,6 +2642,10 @@ html.pc-block #mobileOnlyBlock {
  *        · (1) 옛 '거친 박리면' 휴리스틱 오탐(08 NEG_A22-27 바닥 타일 11.0%) — AI(v6) 박리·파임 검출 상자(boxes/cand) 0건이면 단독 peel 휴리스틱 주황 카드 미표시(붉은 녹 red·red+peel 그대로 · 05·06 AI 검출 38.2%·33.5% 그대로) ·
  *        · (2) 사전 게이트 edgeFrac 예외 — 벽면 ≥ 85% 이고 색퍼짐 ≤ 15° 인 확실한 단색 회색 콘크리트는 굵은 골재·드론 질감(경계 58.0%·54.2%)으로 차단하지 않고 v6 모델까지 진행(03·04) · 09(색퍼짐 86.7°)·10(벽면 3.8%) 차단 유지 ·
  *        · 3.0mm 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인 그대로
+ *     v33(2027-01-01 형님 지시 '진행해 자꾸 보강해'): AI 검출 균열 최소 길이 조건부 완화 — 학습모델이 실제 균열 박스를 검출하고
+ *        · (aiDetected) 최대 폭 3.0mm 이상 · 길이 30mm 이상 · 대비(평균 32↑·뚜렷한 점 35%↑) · 어두운 픽셀(비율 20%↑·평균 대비 30↑) · 건축선/자로 잰 선 제외 · 연속성(lineCov 0.45↑)을
+ *        · 전부 통과한 경우에만 최소 길이를 60mm → 30mm 로 완화(04 CUBIT_CR1_1128 타일 분기 균열) · 비-AI(로컬) 경로 60mm·저대비 경로 150mm 그대로 ·
+ *        · 3.0mm 고정 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인·v32 고벽면 완화 그대로
  *     v32(2027-01-01 형님 지시 '해봐'): v31 고해상도 미학습 12장 검증에서 찾은 게이트 과차단·문구 버그 수정 ·
  *        · (1) 고벽면 완화 — 벽면 ≥ 95% 인 확실한 콘크리트는 색퍼짐 ≤ 70°·색차 큰 블록 ≤ 55% 까지 완화 통과(v6 모델까지 진행) · 02 MDMCS-test_0003(색퍼짐 52.9°)·07 MDMCS-test_0025(색차 블록 30.3%) ·
  *        ·      v31 edgeFrac 예외(벽면 ≥ 85%·색퍼짐 ≤ 15°) 그대로 유지 · P28-08(벽면 77.5%·색퍼짐 86.7°)·A22-22(벽면 3.8%) 차단 유지 ·
@@ -3204,6 +3208,11 @@ html.pc-block #mobileOnlyBlock {
   const FRAG_STRONG_FRAC = 0.35; // 뚜렷한 점 비율 최소값
   const MIN_WIDTH_MM = 3.0;     // v20(2026-12-30, 형님 확정): 최대 폭이 3.0mm 미만인 미세 균열은 표시하지 않는다(큰 균열·누수 위험 위주)
   const MIN_LEN_MM = 60;        // 통합 균열 길이(대각선 기준) 최소값
+  // v33(2027-01-01 형님 지시 '진행해 자꾸 보강해'): 학습모델(AI)이 실제 균열 박스를 검출하고
+  //  대비·어두운 픽셀·건축선·연속성 필터를 전부 통과한 경우에 한해서만 최소 길이를 30mm 로 조건부 완화한다.
+  //  비-AI(로컬) 경로는 기존 60mm, 저대비 경로(farAccepted)는 기존 150mm 그대로다.
+  const SHORT_AI_MIN_LEN_MM = 30;
+  const SHORT_AI_DARK_CON_MIN = 30;  // 위 조건부 완화 경로 전용: 어두운 균열 픽셀 평균 대비 최소값(기본 DARK_CON_MIN=40)
   const DARK_PIXEL_MAX = 120;   // 실제 어두운 균열 픽셀 기준 밝기
   const DARK_CON_MIN = 40;      // 실제 어두운 균열 픽셀의 평균 대비 최소값
   const DARK_FRAC_MIN = 0.2;    // 전체 점 중 실제 어두운 균열 픽셀 비율 최소값
@@ -5156,7 +5165,7 @@ html.pc-block #mobileOnlyBlock {
     }
 
     let __renderAccepted = false;
-    function renderCracks(rawList, tag, bridgeFrags) {
+    function renderCracks(rawList, tag, bridgeFrags, aiDetected) {
       rawList.sort((a, b) => b.span - a.span);
       const topCracks = rawList.slice(0, 5);
 
@@ -5245,12 +5254,22 @@ html.pc-block #mobileOnlyBlock {
       //  실제 균열의 lineCov = 0.66~1.00, 걸레받이 오탐(2494) = 0.28.
       const __sparseLine = allPts.length > 0 && lineCov < 0.45;
       if (__sparseLine) nearAccepted = false;
+      // v33(2027-01-01): AI 모델이 실제 균열 박스를 검출한 호출(aiDetected === true)에 한해,
+      //  길이 30mm 이상 + 최대 폭 3.0mm 이상 + 대비·뚜렷한 점·어두운 픽셀·건축선·연속성 필터를 전부 통과하면
+      //  최소 길이 60mm 대신 30mm 로 조건부 완화한다(04 CUBIT_CR1_1128 타일 경계에서 잘린 분기 균열).
+      //  비-AI 로컬 경로(aiDetected 없음)·저대비 경로(farAccepted 150mm)는 그대로 둔다.
+      const __shortAi = aiDetected === true && allPts.length > 0 && lenMm < MIN_LEN_MM &&
+        widthRaw >= MIN_WIDTH_MM && lenMm >= SHORT_AI_MIN_LEN_MM &&
+        conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC && darkFrac >= DARK_FRAC_MIN && darkCon >= SHORT_AI_DARK_CON_MIN &&
+        !__sparseLine && !archStraight.reject;
+      if (__shortAi) nearAccepted = true;
       const farAccepted = !nearAccepted && allPts.length > 0 && widthRawFar >= MIN_WIDTH_MM && lenMm >= LOWCON_MIN_LEN_MM &&
         farConMean >= FAR_CON_MEAN && farStrongFrac >= FAR_STRONG_FRAC && d120Frac >= LOWCON_DARK_FRAC && farDarkCon >= LOWCON_DARK_CON &&
         lineCov >= LOWCON_LINE_COV && !archStraight.reject;
       // v21 검수용 후보 요약(좌표 배열은 보관하지 않는다)
       window.__WS_LAST_CAND__ = { w: w, h: h, nPts: allPts.length, nBridge: bridgePts.length, minX: pMinX, minY: pMinY, maxX: pMaxX, maxY: pMaxY,
         nearAccepted: nearAccepted, farAccepted: farAccepted, archStraight: archStraight,
+        aiDetected: aiDetected === true, shortAiAccepted: __shortAi,
         widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, lineCov: lineCov, sparseLine: __sparseLine,
         conMean: conMean, strongFrac: strongFrac, darkFrac: darkFrac, darkCon: darkCon,
         farConMean: farConMean, farStrongFrac: farStrongFrac, d120Frac: d120Frac, farDarkCon: farDarkCon };
@@ -5266,7 +5285,7 @@ html.pc-block #mobileOnlyBlock {
         showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
         if (window.__WS_HOOK__ && window.__WS_HOOK__.onRender) window.__WS_HOOK__.onRender({
           accepted: false, widthMm: 0, tag: tag || "", nPts: allPts.length, nBridge: bridgePts.length, lenPx: 0,
-          nearAccepted: nearAccepted, farAccepted: farAccepted,
+          nearAccepted: nearAccepted, farAccepted: farAccepted, shortAiAccepted: __shortAi, aiDetected: aiDetected === true,
           diag: { widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, conMean: conMean, strongFrac: strongFrac,
             darkFrac: darkFrac, darkCon: darkCon, farConMean: farConMean, farStrongFrac: farStrongFrac,
             d120Frac: d120Frac, farDarkCon: farDarkCon, lineCov: lineCov, archStraight: archStraight },
@@ -5518,7 +5537,7 @@ html.pc-block #mobileOnlyBlock {
 
       if (window.__WS_HOOK__ && window.__WS_HOOK__.onRender) window.__WS_HOOK__.onRender({
         accepted: true, widthMm: widthMm, tag: tag || "", nPts: allPts.length, nBridge: bridgePts.length, lenPx: __crackLenPx,
-        nearAccepted: nearAccepted, farAccepted: farAccepted,
+        nearAccepted: nearAccepted, farAccepted: farAccepted, shortAiAccepted: __shortAi, aiDetected: aiDetected === true,
         widest: finalWidest ? { cx: finalWidest.cx, cy: finalWidest.cy, t: finalWidest.t } : null,
         diag: { widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, conMean: conMean, strongFrac: strongFrac,
           darkFrac: darkFrac, darkCon: darkCon, farConMean: farConMean, farStrongFrac: farStrongFrac,
@@ -5566,7 +5585,7 @@ html.pc-block #mobileOnlyBlock {
           maxX: gMaxX,
           maxY: gMaxY,
           span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
-        }], "42,294장 학습모델 통합", combined);
+        }], "42,294장 학습모델 통합", combined, true);
       } else if (__aiSurf1) {
         // 균열 모델 결과는 없지만 AI 박리·파임 면이 새로 잡힌 사진 — 기존 로컬 결과를 다시 그려 주황 오버레이를 얹는다
         ctx.drawImage(img, 0, 0, w, h);
@@ -5619,7 +5638,7 @@ html.pc-block #mobileOnlyBlock {
               maxX: gMaxX,
               maxY: gMaxY,
               span: Math.hypot(gMaxX - gMinX + 1, gMaxY - gMinY + 1)
-            }], "원본 타일 정밀 분석", combined);
+            }], "원본 타일 정밀 분석", combined, true);
           } else if (__aiSurf2) {
             ctx.drawImage(img, 0, 0, w, h);
             renderCracks(mergedCracks, undefined, cracks);
@@ -9800,7 +9819,7 @@ html.pc-block #mobileOnlyBlock {
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20270101-v32';
+  var SW_VERSION = '20270101-v33';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
