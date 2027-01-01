@@ -2631,6 +2631,10 @@ html.pc-block #mobileOnlyBlock {
  *        · 진입 직후 기본 샘플(#051) 자동 표시 제거 → 바로 실시간 카메라(2x) 자동 오픈 · 첫 방문 사용설명 팝업 뒤 자동 오픈 ·
  *        · 자동 오픈 거절·카메라 없음 환경: 「📷 카메라 촬영 시작」 큰 버튼 + 「🖼️ 갤러리에서 사진 선택」 작은 버튼(1탭 카메라) ·
  *        · 3.0mm 기준·두께 숫자 금지·WebGPU·PC 차단·AES-GCM·15,994장 모델·v27 오탐 수정·승인 5명 3중 로그인 그대로
+ *     v29(2027-01-01 형님 실사용 버그 제보): '사진 찍고 폰을 아래로 향하면 분석하던걸 멈추네' 수정 ·
+ *        · 촬영 뒤 정지 사진 분석 단계에서는 폰 기울기 차단·바닥 안내를 끈다(폰을 내리든 눕히든 이미 찍은 사진 분석은 끝까지 진행) ·
+ *        · 바닥 향함 판정은 실시간 카메라 화면(camFloorNotice)과 셔터를 누른 그 순간에만 적용 ·
+ *        · 3.0mm 기준·두께 숫자 금지·WebGPU·v4(15,994장)·PC 차단·AES-GCM·승인 5명 3중 로그인 그대로
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
@@ -5641,17 +5645,14 @@ html.pc-block #mobileOnlyBlock {
     img.src = src;
   }
 
-  // fromCamera=true: '📸 바로 촬영'(카메라)에서 온 사진 → 폰 기울기(바닥 향함) 검사·차단 적용
-  // fromCamera=false: '🖼️ 사진 불러오기'(저장된 사진·웹 사진) → 폰을 눕혀 들고 있어도 절대 차단하지 않음
+  // fromCamera=true: '📸 바로 촬영'(카메라)에서 온 사진 / fromCamera=false: '🖼️ 사진 불러오기'(저장된 사진·웹 사진)
+  // 2027-01-01 v29: 사진을 이미 찍은/고른 뒤의 '정지 사진 분석' 단계에서는 폰을 내리든 눕히든
+  //   기울기 차단·바닥 안내를 절대 적용하지 않는다(분석이 중단되지 않게). 바닥 판정은 실시간 카메라 화면과 셔터 순간에만.
   function handleFile(f, fromCamera) {
     if (!f) return;
-    tiltCheckActive = !!fromCamera;
-    floorNoticeEnabled = !!fromCamera;
+    tiltCheckActive = false;
+    floorNoticeEnabled = false;
     updateFloorNotice();
-    if (fromCamera && phoneFacingFloor) {
-      showToast("바닥이 아닌 콘크리트 벽면을 비춰 주세요");
-      return;
-    }
     showToast("🔍 최대 줌인 콘크리트 벽 분석 중...");
     const r = new FileReader();
     r.onload = e => {
@@ -8091,11 +8092,9 @@ html.pc-block #mobileOnlyBlock {
 
   function handlePickedFile(f, fromCamera) {
     if (!f) return;
-    if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(!!fromCamera);
-    if (fromCamera && window.__WS_SCAN__ && window.__WS_SCAN__.isBlockedByFloor()) {
-      window.__WS_SCAN__.showToast('바닥이 아닌 콘크리트 벽면을 비춰 주세요');
-      return;
-    }
+    // 2027-01-01 v29: 사진을 이미 찍은(기본 카메라 폴백)/고른(갤러리) 뒤의 정지 사진 분석은
+    //   폰을 내려도 중단·차단하지 않는다(기울기 차단·바닥 안내 끔).
+    if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(false, false);
     // 2026-12-29 v13: 기본 카메라 input 폴백(촬영)은 지금 순간의 폰 기울기를 촬영 각도로 저장. 갤러리(fromCamera=false)는 null
     var camAng = fromCamera ? (orient.has ? { theta: orient.theta, pitch: orient.pitch, roll: orient.roll } : null) : null;
     if (window.__WS_SCAN__) window.__WS_SCAN__.showToast('🔍 자동 보정 후 콘크리트 벽 분석 중...');
@@ -9500,6 +9499,9 @@ html.pc-block #mobileOnlyBlock {
   function openCamera(opts) {
     opts = opts || {};
     var isAuto = !!opts.auto;
+    // 2027-01-01 v29: 실시간 카메라 화면(camSheet)에서만 폰 기울기 검사를 켠다 — camFloorNotice·바닥 향함 억제용
+    //   (정지 사진 분석 단계에서는 꺼져 있으며, 카메라를 열 때마다 여기서 다시 켠다)
+    if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(true);
     $('camNotice').hidden = true;
     requestOrientationPermission();   // 2026-12-29 v13: iOS 13+ 만 사용자 제스처(이 탭) 안에서 조용히 시도 — 거절·미지원이면 알약만 숨김
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -9551,6 +9553,12 @@ html.pc-block #mobileOnlyBlock {
     var v = $('camVideo');
     var w = v.videoWidth, h = v.videoHeight;
     if (!w || !h) return;
+    // 2027-01-01 v29: 바닥 향함 판정은 셔터를 누른 '이 순간'의 자세로만 확인한다.
+    //   사진을 찍은 뒤 폰을 내리거나 눕혀도(비동기 이미지 디코딩 후) 분석을 막지 않는다.
+    if (window.__WS_SCAN__ && window.__WS_SCAN__.isBlockedByFloor && window.__WS_SCAN__.isBlockedByFloor()) {
+      window.__WS_SCAN__.showToast('바닥이 아닌 콘크리트 벽면을 비춰 주세요');
+      return;
+    }
     // 2026-12-29 v13: 셔터 누른 이 순간의 폰 기울기를 촬영 각도로 캡처(이후 폰을 움직여도 이 값으로 보정)
     var capA = orient.has ? { theta: orient.theta, pitch: orient.pitch, roll: orient.roll } : null;
     // 2026-12-31 v28: 촬영 줌 — 하드웨어(광학/드라이버) 줌은 센서가 이미 확대해 주고,
@@ -9579,11 +9587,9 @@ html.pc-block #mobileOnlyBlock {
     var img = new Image();
     img.onload = function () {
       closeCamera();
-      if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(true);
-      if (window.__WS_SCAN__ && window.__WS_SCAN__.isBlockedByFloor()) {
-        window.__WS_SCAN__.showToast('바닥이 아닌 콘크리트 벽면을 비춰 주세요');
-        return;
-      }
+      // 2027-01-01 v29: 사진을 이미 찍었으므로 정지 사진 분석 단계에서는 기울기 차단·바닥 안내를 끈다
+      //   — 폰을 내리든 눕히든 분석이 중단·차단되지 않는다(바닥 판정은 위 셔터 순간에만).
+      if (window.__WS_SCAN__) window.__WS_SCAN__.setTiltCheck(false, false);
       // v28: 줌 촬영(>1x)은 이미 확대된 사진이므로 2.0x 추가 확대 없이 1.0x 로 연다(4배처럼 보이지 않게)
       setPhoto(img, { kind: 'camera', name: '카메라 촬영' }, { autoZoom2x: capZoom <= 1, fromCamera: true, cameraZoom: capZoom, cameraZoomMode: capZoomMode, cameraCrop: capCrop, cameraAngleDeg: capA ? capA.theta : null, cameraAnglePitch: capA ? capA.pitch : null, cameraAngleRoll: capA ? capA.roll : null });
     };
@@ -9698,7 +9704,7 @@ html.pc-block #mobileOnlyBlock {
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20261231-v28';
+  var SW_VERSION = '20270101-v29';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
