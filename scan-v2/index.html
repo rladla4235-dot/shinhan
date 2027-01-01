@@ -2645,7 +2645,7 @@ html.pc-block #mobileOnlyBlock {
  *     v32(2027-01-01 형님 지시 '해봐'): v31 고해상도 미학습 12장 검증에서 찾은 게이트 과차단·문구 버그 수정 ·
  *        · (1) 고벽면 완화 — 벽면 ≥ 95% 인 확실한 콘크리트는 색퍼짐 ≤ 70°·색차 큰 블록 ≤ 55% 까지 완화 통과(v6 모델까지 진행) · 02 MDMCS-test_0003(색퍼짐 52.9°)·07 MDMCS-test_0025(색차 블록 30.3%) ·
  *        ·      v31 edgeFrac 예외(벽면 ≥ 85%·색퍼짐 ≤ 15°) 그대로 유지 · P28-08(벽면 77.5%·색퍼짐 86.7°)·A22-22(벽면 3.8%) 차단 유지 ·
- *        · (2) 게이트 차단 안내 문구 — 실제 탈락 조건(벽면·색퍼짐·경계·색차 블록)을 값·기준과 함께 동적으로 표시(하단 요약·토스트·KPI 안내) ·
+ *        · (2) 게이트 차단·자동 완화 안내 문구 — 실제 탈락·완화 조건(벽면·색퍼짐·경계·색차 블록)을 값·기준과 함께 동적으로 표시(하단 요약·토스트·KPI 안내) ·
  *        · 3.0mm 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인 그대로
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
@@ -6632,6 +6632,18 @@ html.pc-block #mobileOnlyBlock {
     if (!out.length) out.push('게이트 기준 미달');
     return out;
   }
+  // v32: 엄격 기준에서 막혀 자동 완화로 통과한 경우, 그 항목을 그대로 표시(벽면이 아닌 색퍼짐·색차 때문에 막혔을 때도 정확하게)
+  function gateRelaxReasons(sc) {
+    var lim = gateLimitsFor(sc), out = [];
+    if (sc.wallRatio < LIM_STRICT.wall) out.push('벽면 ' + pct1(sc.wallRatio));
+    if (sc.hueSpread > LIM_STRICT.hue) out.push('색퍼짐 ' + f1(sc.hueSpread) + '°');
+    if (sc.edgeFrac > LIM_STRICT.edge) out.push('경계 ' + pct1(sc.edgeFrac) + (gateEdgeExempt(sc) ? '(질감 예외)' : ''));
+    if (sc.blkDiffMean > LIM_STRICT.blk) out.push('색차 블록 ' + f1(sc.blkDiffMean));
+    if (sc.blkBigFrac > LIM_STRICT.big) out.push('색차 큰 블록 ' + pct1(sc.blkBigFrac));
+    if (lim.high) out.push('고벽면(95%↑) 완화');
+    if (!out.length) out.push('벽면 ' + pct1(sc.wallRatio));
+    return out;
+  }
   // v2 시험판 기본 AI 모델 = 2027-01-01 v30: v6_last 모델 crack_ai_v6.onnx (v6_safe 42,294장 학습 데이터셋 · train 34,019장)
   //   sha256 b7acf6717f0fbb8853a613b72fb10a677e2930863af9ecb2465d0056677ac4ee
   //   · CC BY 4.0 공개 데이터 11종(AfriCrack · MDMCS/HRCDS · fcakyon · CTCD · NCCD-PF · BD3 · Wang RC · DamSegment · J-STAGE · CONCRETE-25FEB · CUBIT-InSeg) + 자사 181장 = 고유 42,294장
@@ -7711,7 +7723,7 @@ html.pc-block #mobileOnlyBlock {
     }
     if (s.wallScene) {
       if (!s.wallScene.ok) {
-        if (relaxedOkLive(s.wallScene)) items.push('게이트 자동 완화(벽면 ' + pct1(s.wallScene.wallRatio) + ')');
+        if (relaxedOkLive(s.wallScene)) items.push('게이트 자동 완화(' + gateRelaxReasons(s.wallScene).join(' · ') + ')');
         else if (s.blocked) items.push('게이트 차단(' + gateBlockReasons(s.wallScene).join(' · ') + ')');
       }
     }
