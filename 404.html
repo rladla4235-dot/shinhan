@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>공사도급지명원 보기 | 신한건설산업주식회사</title>
+<script>
+/* 예전 지명원 PDF 주소(/shinhan-jimyungwon-2026.pdf)로 들어오면 다운로드 대신 /jimyungwon/ 웹보기로 바로 보낸다. */
+(function () {
+  var p = location.pathname || '';
+  try { p = decodeURIComponent(p); } catch (e) {}
+  var n = p.toLowerCase().replace(/\/+$/, '');
+  if (n === '/shinhan-jimyungwon-2026.pdf' || n === '/shinhan-jimyungwon-2026') {
+    var dest = '/jimyungwon/' + (location.search || '') + (location.hash || '');
+    try {
+      var m = document.createElement('meta');
+      m.setAttribute('http-equiv', 'refresh');
+      m.setAttribute('content', '0; url=' + dest);
+      document.head.appendChild(m);
+    } catch (e) {}
+    window.location.replace(dest);
+    window.__JM_REDIRECT__ = true;
+  }
+})();
+</script>
+<style>
+:root{color-scheme:only light;--ink:#18181b;--ink2:#3f3f46;--muted:#71717a;--line:#e5e7eb;--yl:#ffd400;--yl-bg:#fffbeb;--yl-line:#f5e8b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;line-height:1.5;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px calc(28px + env(safe-area-inset-bottom,0px));text-align:center}
+.logo{width:150px;height:auto;margin-bottom:14px}
+h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.6px}
+p{margin:8px 0 0;font-size:13.5px;color:var(--ink2);letter-spacing:-.2px}
+.btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;margin-top:20px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:14px;font-size:14.5px;font-weight:800;letter-spacing:-.4px}
+.btn.yl{background:var(--yl);box-shadow:0 6px 16px rgba(250,204,21,.25)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.line{background:var(--yl-bg);border:1px solid var(--yl-line)}
+.foot{margin-top:22px;font-size:10.5px;color:var(--muted);line-height:1.6}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap" id="goJm" hidden>
+  <h1>공사도급지명원으로 이동 중…</h1>
+  <p>잠시만 기다려 주세요. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
+  <div class="btns">
+    <a class="btn yl" href="/jimyungwon/">공사도급지명원 보기 →</a>
+  </div>
+</div>
+
+<div class="wrap" id="notFound" hidden>
+  <img class="logo" src="/shinhan-logo.png" alt="신한건설산업주식회사" width="150" height="auto">
+  <h1>찾으시는 페이지가 없어요</h1>
+  <p>주소가 바뀌었거나 잘못 입력되었을 수 있어요.<br>아래에서 원하시는 곳으로 바로 이동해 주세요.</p>
+  <div class="btns">
+    <a class="btn yl" href="/jimyungwon/">📄 공사도급지명원 보기</a>
+    <a class="btn dark" href="/">← 신한건설산업 홈페이지</a>
+    <a class="btn line" href="/apply/">📋 무료 현장진단 접수</a>
+    <a class="btn line" href="tel:0424877704">📞 전화 042-487-7704</a>
+  </div>
+  <p class="foot">신한건설산업주식회사 · 대전광역시 중구 산서로 71번길 13(사정동)<br>T. 042-487-7704</p>
+</div>
+
+<script>
+(function () {
+  var go = document.getElementById('goJm');
+  var nf = document.getElementById('notFound');
+  if (window.__JM_REDIRECT__ || /shinhan-jimyungwon-2026/i.test(location.pathname || '')) {
+    if (go) go.hidden = false;
+    if (nf) nf.hidden = true;
+    try { document.title = '공사도급지명원 보기 | 신한건설산업주식회사'; } catch (e) {}
+  } else {
+    if (go) go.hidden = true;
+    if (nf) nf.hidden = false;
+    try { document.title = '페이지를 찾을 수 없습니다 | 신한건설산업주식회사'; } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
