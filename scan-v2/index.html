@@ -2647,6 +2647,11 @@ html.pc-block #mobileOnlyBlock {
  *        ·      v31 edgeFrac 예외(벽면 ≥ 85%·색퍼짐 ≤ 15°) 그대로 유지 · P28-08(벽면 77.5%·색퍼짐 86.7°)·A22-22(벽면 3.8%) 차단 유지 ·
  *        · (2) 게이트 차단·자동 완화 안내 문구 — 실제 탈락·완화 조건(벽면·색퍼짐·경계·색차 블록)을 값·기준과 함께 동적으로 표시(하단 요약·토스트·KPI 안내) ·
  *        · 3.0mm 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인 그대로
+ *     v34(2027-01-01 형님 승인 '웅 그게 나을듯해'): v32 기준 3가지 보강 ·
+ *        · (1) 기울어진 자로 잰 직선 그림자 차단 — measureArchStraight 에 축 정렬과 무관한 규칙(wCV ≤ 0.25 · crmsRatio ≤ 0.004) 추가(04 베란다 난간 그림자 경계) ·
+ *        · (2) 박리·철근노출(면) 안쪽 중복 빨간 균열선 억제 — 면 확정 뒤 균열 점의 70% 이상이 면 폴리곤 안이면 인정하지 않음(07·08 노출 철근·경계선) · 밖으로 길게 뻗은 균열은 유지 ·
+ *        · (3) 표시 기준(3.0mm) 미만 미세 균열 흔적 안내 한 줄 — 실제 후보가 잡혔으나 폭 3.0mm 미만이라 제외된 경우에만(04·06) 「정밀검사 필요 — 미세 균열 흔적 감지 (3.0mm 미만)」 · 개별 추정 두께 숫자 없음 · 박리·철근(면) 검출 사진·정상 벽·게이트 차단 사진에는 표시 안 함 ·
+ *        · 3.0mm 기준·두께 숫자 금지·'균열 의심' 배지·WebGPU 상시·v29 폰 내림 분석·PC 차단·승인 5명 3중 로그인 그대로
  *     v22(2026-12-30): 상업 안전 v3 AI 모델(crack_ai_v3.onnx · 3,034장 학습) 탑재 · 학습 데이터 출처 표기(CC BY 4.0) ·
  *     v22(2026-12-30 형님 지시): 사진 위 균열 라벨·화면·저장 각인의 두께(mm) 숫자 표시 제거 — '균열 의심' 작은 배지 1개만(내부 3.0mm 기준은 그대로) ·
  *     v23(2026-12-30): v4(15,994장) AI 고확신 마스크(conf≥0.50)의 넓은 파임·거칠기 핵 → 회색 박리·기둥 파임·철근노출을 주황 면적(박리·철근노출 의심)으로 보강 ·
@@ -2689,6 +2694,8 @@ html.pc-block #mobileOnlyBlock {
     else { el.textContent = ""; el.style.display = "none"; }
   }
   const NOTE_NOT_FOUND = "뚜렷한 균열이 검출되지 않았습니다 · 30~50cm 근접·정면 촬영 권장";
+  // 2027-01-01 v34(형님 확정 문구): 실제 미세 균열 후보는 잡혔지만 표시 기준(3.0mm 미만)이라 제외된 경우의 한 줄 안내 — 개별 추정 두께 숫자는 넣지 않는다
+  const NOTE_MICRO_FINE = "정밀검사 필요 — 미세 균열 흔적 감지 (3.0mm 미만)";
   const NOTE_NOT_WALL = "콘크리트 외벽면이 충분히 보이지 않습니다 · 벽면을 정면으로 비춰 주세요";
 
   // v2 시험판: 모델 선택 스위치(v1 현행 / v2 시험 모델)를 위해 모델별 세션을 따로 보관한다.
@@ -3203,6 +3210,7 @@ html.pc-block #mobileOnlyBlock {
   const FRAG_CON_STRONG = 24;   // '뚜렷한 점' 기준 대비
   const FRAG_STRONG_FRAC = 0.35; // 뚜렷한 점 비율 최소값
   const MIN_WIDTH_MM = 3.0;     // v20(2026-12-30, 형님 확정): 최대 폭이 3.0mm 미만인 미세 균열은 표시하지 않는다(큰 균열·누수 위험 위주)
+  const SURF_SUPPRESS_FRAC = 0.70;   // v34(2027-01-01): 박리·철근노출(면) 폴리곤 안에 균열 점이 이 비율(70%) 이상 들어가면 면 내부의 철근·경계선 중복 선으로 보고 인정하지 않는다
   const MIN_LEN_MM = 60;        // 통합 균열 길이(대각선 기준) 최소값
   const DARK_PIXEL_MAX = 120;   // 실제 어두운 균열 픽셀 기준 밝기
   const DARK_CON_MIN = 40;      // 실제 어두운 균열 픽셀의 평균 대비 최소값
@@ -4322,6 +4330,7 @@ html.pc-block #mobileOnlyBlock {
     }
     if (__isStale()) return;
     setKpiNote("");
+    let __microFine = false;   // v34: 표시 기준(3.0mm) 미만 미세 균열 후보가 실제로 검출됐는지(사진 1장 분석 시작마다 초기화 · 호출 여러 번이어도 누적)
     const maxW = 900;
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
@@ -5152,10 +5161,23 @@ html.pc-block #mobileOnlyBlock {
       if (wCV <= 0.30 && rmsRatio <= 0.008) { out.reject = true; out.reason = 'ruler_line'; }
       else if (axisAlign <= 8 && (crmsRatio <= 0.004 || wCV <= 0.10)) { out.reject = true; out.reason = 'axis_line'; }
       else if (axisAlign <= 10 && occ <= 0.6 && cntCV >= 1.2) { out.reject = true; out.reason = 'periodic_line'; }
+      // 2027-01-01 v34: 기울어진 '자로 잰 직선 그림자'도 구조 직선으로 본다 —
+      //  베란다 난간 그림자 경계(04 CUBIT_CR1_1128 로컬 후보: axisAlign 12.49° · wCV 0.164 · crmsRatio 0.0022)가
+      //  위 ② 축 정렬(≤8°) 조건을 피해 통과하던 것 차단. 실제 균열(05: wCV 0.287·crmsRatio 0.0121, 01·03·07·08·D07: wCV 0.36~1.08)은 해당 없음.
+      else if (wCV <= 0.25 && crmsRatio <= 0.004) { out.reject = true; out.reason = 'ruler_line'; }
       return out;
     }
 
     let __renderAccepted = false;
+    // v34: 점이 폴리곤(박리·철근노출 면 윤곽) 안에 있는지 — 광선 교차(ray-casting) 판정
+    function __wsPointInPoly(px, py, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+      return inside;
+    }
     function renderCracks(rawList, tag, bridgeFrags) {
       rawList.sort((a, b) => b.span - a.span);
       const topCracks = rawList.slice(0, 5);
@@ -5245,28 +5267,67 @@ html.pc-block #mobileOnlyBlock {
       //  실제 균열의 lineCov = 0.66~1.00, 걸레받이 오탐(2494) = 0.28.
       const __sparseLine = allPts.length > 0 && lineCov < 0.45;
       if (__sparseLine) nearAccepted = false;
-      const farAccepted = !nearAccepted && allPts.length > 0 && widthRawFar >= MIN_WIDTH_MM && lenMm >= LOWCON_MIN_LEN_MM &&
+      let farAccepted = !nearAccepted && allPts.length > 0 && widthRawFar >= MIN_WIDTH_MM && lenMm >= LOWCON_MIN_LEN_MM &&
         farConMean >= FAR_CON_MEAN && farStrongFrac >= FAR_STRONG_FRAC && d120Frac >= LOWCON_DARK_FRAC && farDarkCon >= LOWCON_DARK_CON &&
         lineCov >= LOWCON_LINE_COV && !archStraight.reject;
+      // 2027-01-01 v34: 박리·철근노출(면) 영역 안쪽 중복 빨간 균열선 억제 — 07·08 처럼 박리 확정 면 안의
+      //  노출 철근·파임 경계가 빨간 '균열 의심' 선으로 겹쳐 그려지던 것 제거(실시간 미리보기 supBox 아이디어를 정밀 스캔 판정에 이식).
+      //  · AI/휴리스틱 박리·철근(면)이 확정(surfaceDetected)된 뒤, 균열 점의 SURF_SUPPRESS_FRAC(70%) 이상이 면 폴리곤 안에 들어가면
+      //    그 선은 박리 내부의 철근·경계선으로 보고 인정하지 않는다(주황 박스만 남긴다).
+      //  · 박리 영역 밖으로 길게 뻗어 나간 진짜 균열(면 밖 점이 30% 이상)은 그대로 통과시킨다.
+      let surfInFrac = null, surfSuppressed = false;
+      try {
+        const __sfh = window.__WS_ACTIVE_SURFACE__ ? window.__WS_ACTIVE_SURFACE__() : null;
+        if (__sfh && allPts.length) {
+          let __inN = 0;
+          const __polys = (__sfh.contour && __sfh.contour.length) ? __sfh.contour : null;
+          if (__polys) {
+            for (let i = 0; i < allPts.length; i++) {
+              const __px = allPts[i][0], __py = allPts[i][1];
+              for (let p = 0; p < __polys.length; p++) { if (__wsPointInPoly(__px, __py, __polys[p])) { __inN++; break; } }
+            }
+            surfInFrac = __inN / allPts.length;
+          } else if (__sfh.cbox) {
+            const __cb = __sfh.cbox;
+            for (let i = 0; i < allPts.length; i++) { const __px = allPts[i][0], __py = allPts[i][1]; if (__px >= __cb.x1 && __px <= __cb.x2 && __py >= __cb.y1 && __py <= __cb.y2) __inN++; }
+            surfInFrac = __inN / allPts.length;
+          }
+          if (surfInFrac != null && surfInFrac >= SURF_SUPPRESS_FRAC) {
+            surfSuppressed = true;
+            nearAccepted = false; farAccepted = false;
+          }
+        }
+      } catch (e) {}
+      // 2027-01-01 v34: 표시 기준(3.0mm) 미만 미세 균열 흔적 안내 —
+      //  유효 후보가 실제로 검출됐고(0 < widthRaw < 3.0) 직선·그림자 필터(!archStraight.reject)와 길이(60mm↑)·대비 기준을
+      //  전부 통과했는데 폭이 3.0mm 미만이라 제외된 경우에만 이 사진의 안내 플래그를 남긴다(호출이 여러 번이어도 누적 유지).
+      //  · 박리·철근(면)이 검출된 사진(#051 방청페인트 등)은 면 쪽 증거로 이미 판정하므로 이 안내를 띄우지 않는다.
+      //  · 개별 추정 두께 숫자는 남기지 않는다(플래그·문구만).
+      const __surfNow = !!(window.__WS_SURFACE_FLAG__ && window.__WS_SURFACE_FLAG__());
+      const microFine = allPts.length > 0 && widthRaw > 0 && widthRaw < MIN_WIDTH_MM && !archStraight.reject &&
+        !__sparseLine && lenMm >= MIN_LEN_MM && conMean >= FRAG_CON_MEAN && strongFrac >= FRAG_STRONG_FRAC &&
+        darkFrac >= DARK_FRAC_MIN && darkCon >= DARK_CON_MIN && !__surfNow;
       // v21 검수용 후보 요약(좌표 배열은 보관하지 않는다)
       window.__WS_LAST_CAND__ = { w: w, h: h, nPts: allPts.length, nBridge: bridgePts.length, minX: pMinX, minY: pMinY, maxX: pMaxX, maxY: pMaxY,
         nearAccepted: nearAccepted, farAccepted: farAccepted, archStraight: archStraight,
         widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, lineCov: lineCov, sparseLine: __sparseLine,
         conMean: conMean, strongFrac: strongFrac, darkFrac: darkFrac, darkCon: darkCon,
-        farConMean: farConMean, farStrongFrac: farStrongFrac, d120Frac: d120Frac, farDarkCon: farDarkCon };
+        farConMean: farConMean, farStrongFrac: farStrongFrac, d120Frac: d120Frac, farDarkCon: farDarkCon,
+        surfInFrac: surfInFrac, surfSuppressed: surfSuppressed, microFine: microFine };
       const accepted = nearAccepted || farAccepted;
       __renderAccepted = accepted;
       const finalWidest = nearAccepted ? widest : (farAccepted ? widestFar : null);
       const widthMm = +((farAccepted ? widthRawFar : widthRaw).toFixed(1));
 
       if (!accepted) {
+        if (microFine) __microFine = true;   // v34: 미세 균열 흔적 안내는 호출이 여러 번이어도 이 사진 전체에서 누적 유지
         document.getElementById("kMax").textContent = "검출 없음";
-        setKpiNote(NOTE_NOT_FOUND);
+        setKpiNote(__microFine ? NOTE_MICRO_FINE : NOTE_NOT_FOUND);
         frameOnPoint(w / 2, h / 2);   // 2026-12-25: 검출 없음(0.0mm)이면 프레이밍을 사진 가운데로
         showToast(tag ? `${tag} 콘크리트 외벽 분석 완료` : `콘크리트 외벽 균열 분석 완료`);
         if (window.__WS_HOOK__ && window.__WS_HOOK__.onRender) window.__WS_HOOK__.onRender({
           accepted: false, widthMm: 0, tag: tag || "", nPts: allPts.length, nBridge: bridgePts.length, lenPx: 0,
-          nearAccepted: nearAccepted, farAccepted: farAccepted,
+          nearAccepted: nearAccepted, farAccepted: farAccepted, microFine: !!__microFine,
           diag: { widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, conMean: conMean, strongFrac: strongFrac,
             darkFrac: darkFrac, darkCon: darkCon, farConMean: farConMean, farStrongFrac: farStrongFrac,
             d120Frac: d120Frac, farDarkCon: farDarkCon, lineCov: lineCov, archStraight: archStraight },
@@ -5518,7 +5579,7 @@ html.pc-block #mobileOnlyBlock {
 
       if (window.__WS_HOOK__ && window.__WS_HOOK__.onRender) window.__WS_HOOK__.onRender({
         accepted: true, widthMm: widthMm, tag: tag || "", nPts: allPts.length, nBridge: bridgePts.length, lenPx: __crackLenPx,
-        nearAccepted: nearAccepted, farAccepted: farAccepted,
+        nearAccepted: nearAccepted, farAccepted: farAccepted, microFine: false,
         widest: finalWidest ? { cx: finalWidest.cx, cy: finalWidest.cy, t: finalWidest.t } : null,
         diag: { widthRaw: widthRaw, widthRawFar: widthRawFar, lenMm: lenMm, conMean: conMean, strongFrac: strongFrac,
           darkFrac: darkFrac, darkCon: darkCon, farConMean: farConMean, farStrongFrac: farStrongFrac,
@@ -6002,6 +6063,7 @@ html.pc-block #mobileOnlyBlock {
     showToast: (m) => showToast(m),
     setKpiNote: (m) => setKpiNote(m),
     setKMax: (t) => { document.getElementById("kMax").textContent = t; },
+    noteMicroFine: NOTE_MICRO_FINE,   // v34: 표시 기준(3.0mm) 미만 미세 균열 흔적 안내 문구(앱 완료 토스트에서도 사용)
     setTiltCheck: (on, keepFloorNotice) => { tiltCheckActive = !!on; floorNoticeEnabled = (!!on || !!keepFloorNotice); updateFloorNotice(); },
     isBlockedByFloor: () => tiltCheckActive && phoneFacingFloor,
     isFloorNoticeShown: () => floorNoticeEl.style.display === "flex",
@@ -7025,6 +7087,8 @@ html.pc-block #mobileOnlyBlock {
   var cur = null;      // { w, h, rgb, seq, meta }  ← 900px 분석 프레임
   window.__WS_ORIG_SRC__ = function () { return photoImg; };   // v20: 2단계 SAHI 가 축소 전 원본 비트맵을 직접 잘라 쓴다
   window.__WS_SURFACE_FLAG__ = function () { return !!(curRes && curRes.surface && curRes.surface.detected); };
+  // 2027-01-01 v34: 정밀 스캔 renderCracks 가 박리·철근(면) 확정 영역 안쪽 중복 균열선을 억제할 때 쓰는 현재 면 정보(윤곽 폴리곤·상자)
+  window.__WS_ACTIVE_SURFACE__ = function () { return (curRes && curRes.surface && curRes.surface.detected) ? curRes.surface : null; };
   // 2026-12-31 v27: 벽면 게이트 차단 시 휴리스틱 박리면 결과를 지운다(분석을 건너뛴 사진에 주황 면적을 표시하지 않음)
   window.__WS_CLEAR_SURFACE_FOR_BLOCK__ = function () { if (curRes && curRes.surface) { curRes.surface = null; return true; } return false; };
   // 2027-01-01 v31: AI(v6) 박리·파임 검출 상자(boxes/cand)가 0건이면 단독 '거친 박리면' 휴리스틱(peel) 결과를 지운다
@@ -7058,7 +7122,7 @@ html.pc-block #mobileOnlyBlock {
   var pendingToken = 0;
 
   // 라이브 엔진(engine.js) 결과 상태
-  var scanState = { photoSeq: 0, running: false, blocked: false, accepted: null, widthMm: null, tag: '', wallScene: null, nPts: 0, nBridge: 0, farAccepted: false, model: 'v2', skipped: '', cancelled: false, lenPx: 0 };
+  var scanState = { photoSeq: 0, running: false, blocked: false, accepted: null, widthMm: null, tag: '', wallScene: null, nPts: 0, nBridge: 0, farAccepted: false, model: 'v2', skipped: '', cancelled: false, lenPx: 0, microFine: false };
   var baseSnap = null, detSnap = null;
   var preSurfaceSnap = null;   // 엔진 결과만 있는 스냅(면 오버레이 그리기 직전) — 기준자 보정 때 면 오버레이만 다시 그린다
   var preLabelSnap = null;     // 2026-12-29 v8: 엔진이 균열 라벨(지시선·박스)을 그리기 직전 스냅 — 기준자 보정 때 길이 줄을 다시 그리려고 원본으로 되돌린다
@@ -7647,6 +7711,7 @@ html.pc-block #mobileOnlyBlock {
       scanState.nBridge = info.nBridge || 0;
       scanState.farAccepted = !!info.farAccepted;
       scanState.nearAccepted = !!info.nearAccepted;
+      scanState.microFine = !!info.microFine;   // v34: 표시 기준(3.0mm) 미만 미세 균열 흔적 안내 표시 여부
       scanState.diag = info.diag || null;
       scanState.widest = info.widest || null;
       scanState.lenPx = (info.accepted === true) ? (info.lenPx || 0) : 0;   // v8: 균열(선) 길이(분석 프레임 px)
@@ -7667,7 +7732,9 @@ html.pc-block #mobileOnlyBlock {
       if (info && info.skipped === 'floor') scanState.skipped = 'floor';
       if (!scanState.blocked && !(info && info.skipped) && window.__WS_SCAN__) {
         var tg2 = scanState.tag ? (scanState.tag + ' ') : '';
-        window.__WS_SCAN__.showToast(tg2 + '콘크리트 외벽 균열 분석 완료');
+        // v34: 표시 기준(3.0mm) 미만 미세 균열 흔적만 있고 3.0mm 이상 검출이 없으면 완료 토스트에도 안내 한 줄을 띄운다
+        if (scanState.microFine && scanState.accepted === false) window.__WS_SCAN__.showToast(window.__WS_SCAN__.noteMicroFine);
+        else window.__WS_SCAN__.showToast(tg2 + '콘크리트 외벽 균열 분석 완료');
       }
       // 박리·철근(면) 주황 박스가 잡혔으면 사진 가운데로 프레이밍 — 가로×세로 치수선까지 화면 안에 들어오게
       if (!scanState.blocked && !state.autoZoom && curRes && curRes.surface && curRes.surface.detected &&
@@ -8099,6 +8166,7 @@ html.pc-block #mobileOnlyBlock {
     scanState.wallScene = null;
     scanState.skipped = '';
     scanState.farAccepted = false;
+    scanState.microFine = false;
     scanState.relaxPass = false;
     scanState.cancelled = false;
     scanState.model = AI_MODEL;
@@ -8304,7 +8372,7 @@ html.pc-block #mobileOnlyBlock {
           blocked: !!scanState.blocked, accepted: scanState.accepted, widthMm: scanState.widthMm,
           tag: scanState.tag || '', wallScene: cloneData(scanState.wallScene),
           nPts: scanState.nPts || 0, nBridge: scanState.nBridge || 0,
-          farAccepted: !!scanState.farAccepted, nearAccepted: !!scanState.nearAccepted,
+          farAccepted: !!scanState.farAccepted, nearAccepted: !!scanState.nearAccepted, microFine: !!scanState.microFine,
           diag: cloneData(scanState.diag), widest: cloneData(scanState.widest), lenPx: scanState.lenPx || 0,
           skipped: scanState.skipped || '', relaxPass: !!scanState.relaxPass, model: scanState.model || AI_MODEL
         },
@@ -8337,6 +8405,7 @@ html.pc-block #mobileOnlyBlock {
       scanState.nBridge = s.nBridge || 0;
       scanState.farAccepted = !!s.farAccepted;
       scanState.nearAccepted = !!s.nearAccepted;
+      scanState.microFine = !!s.microFine;
       scanState.diag = cloneData(s.diag);
       scanState.widest = cloneData(s.widest);
       scanState.lenPx = s.lenPx || 0;
@@ -9800,7 +9869,7 @@ html.pc-block #mobileOnlyBlock {
   }
 
   // 서비스워커: 버전 쿼리를 붙여 새 sw.js 를 강제로 받게 한다(예전 캐시 고착 방지)
-  var SW_VERSION = '20270101-v32';
+  var SW_VERSION = '20270101-v34';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { updateViaCache: 'none' }).then(function (reg) {
