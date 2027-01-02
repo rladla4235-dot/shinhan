@@ -385,17 +385,17 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .voice-live-lbl{font-weight:800;color:#7a5c00;margin-right:6px}
 /* ══════════ 말로 견적 — 큰 질문 카드(에메랄드/노랑) + 음성 안내 ON/OFF 토글 (2027-01-02) ══════════ */
 #view-apply .voice-top-tx{flex:1 1 auto;min-width:0}
-#view-apply .vq-sound{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:999px;border:1px solid #10b981;background:#ecfdf5;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#065f46;white-space:nowrap}
+#view-apply .vq-sound{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--yl-2);background:#fffbeb;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#3a3200;white-space:nowrap}
 #view-apply .vq-sound svg{width:13px;height:13px;display:block}
 #view-apply .vq-sound[aria-pressed="false"]{border-color:var(--line);background:var(--soft);color:var(--muted)}
-#view-apply .voice-q{margin-top:10px;border-radius:16px;border:2px solid #10b981;background:#ecfdf5;padding:11px 12px 12px;box-shadow:0 6px 16px rgba(16,185,129,.16)}
+#view-apply .voice-q{margin-top:10px;border-radius:16px;border:2px solid var(--yl-2);background:#fffbeb;padding:11px 12px 12px;box-shadow:0 6px 16px rgba(250,204,21,.22)}
 #view-apply .voice-q.is-done{background:var(--yl);box-shadow:0 6px 16px rgba(250,204,21,.28)}
 #view-apply .vq-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
-#view-apply .vq-badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--yl);color:#064e3b;font-size:10.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+#view-apply .vq-badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--yl);color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
 #view-apply .voice-q.is-done .vq-badge{background:var(--ink);color:var(--yl)}
-#view-apply .vq-state{font-size:10.5px;font-weight:800;color:#065f46;white-space:nowrap}
+#view-apply .vq-state{font-size:10.5px;font-weight:800;color:#7a5c00;white-space:nowrap}
 #view-apply .voice-q.is-done .vq-state{color:#3a3200}
-#view-apply .vq-text{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.38;color:#064e3b;word-break:keep-all}
+#view-apply .vq-text{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.38;color:var(--ink);word-break:keep-all}
 #view-apply .voice-q.is-done .vq-text{color:var(--ink)}
 @media (max-width:359px){#view-apply .vq-text{font-size:16px}}
 /* ══════════ 단어·터치 전용(번호 배지 없음) + 한 화면 큰 팝업(말로 편하게 견적 넣기) + 연락처 010- 고정 (2027-01-02) ══════════ */
@@ -412,7 +412,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 @media (min-width:440px){#view-apply .vpop{padding:14px 0;align-items:center}#view-apply .vpop-sheet{border-radius:22px;max-height:calc(100dvh - 28px)}}
 #view-apply .vpop-head{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 #view-apply .vpop-title{display:inline-flex;align-items:center;gap:5px;margin:0;flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
-#view-apply .vpop-title i{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;flex:0 0 auto}
+#view-apply .vpop-title i{width:8px;height:8px;border-radius:50%;background:var(--yl);display:inline-block;flex:0 0 auto}
 #view-apply .vpop-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--ink-2);font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center}
 #view-apply .vpop .voice-q{margin-top:0;padding:7px 10px 8px;border-radius:13px;box-shadow:none}
 #view-apply .vpop .vq-top{margin-bottom:3px}
@@ -690,9 +690,9 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 <style id="voiceGuideCss">
 /* ══════════ 2027-01-02 15초 따라 하기 가이드 — 음성 카드 다시보기 버튼 + 첫 방문 1회 미니 팝업 ══════════ */
 #vgOpen{display:inline-flex;align-items:center;gap:5px;margin-top:7px;height:28px;padding:0 11px;border-radius:999px;
-  background:#fff;border:1px solid #10b981;color:#065f46;font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+  background:#fff;border:1px solid var(--ink);color:var(--ink);font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
 #vgOpen svg{width:10px;height:10px;display:block;flex:0 0 auto}
-#vgOpen:active{transform:scale(.97);background:#ecfdf5}
+#vgOpen:active{transform:scale(.97);background:var(--soft)}
 .vg-pop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:12px;
   background:rgba(24,24,27,.55)}
 .vg-card{width:100%;max-width:300px;max-height:calc(100dvh - 24px);background:#fff;border-radius:22px;padding:11px;
@@ -700,16 +700,17 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   animation:vpopFade .15s ease-out}
 .vg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 3px 0}
 .vg-title{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
-.vg-title i{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;flex:0 0 auto}
-.vg-step{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;
-  font-size:10px;font-weight:800;letter-spacing:-.2px;color:#065f46;white-space:nowrap}
-.vg-video{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:0 auto;width:min(56vw,232px);max-width:100%;aspect-ratio:9/16}
-.vg-video video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.vg-title i{width:8px;height:8px;border-radius:50%;background:var(--yl);display:inline-block;flex:0 0 auto}
+.vg-step{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--yl-soft);border:1px solid #ffe58a;
+  font-size:10px;font-weight:800;letter-spacing:-.2px;color:#3a3200;white-space:nowrap}
+/* 2027-01-03 영상 모달: 세로가 짧은 폰에서도 위아래 잘림 0 — contain + 흰 배경 + 화면 높이에 맞춰 폭 자동 축소 */
+.vg-video{position:relative;border-radius:16px;overflow:hidden;background:#fff;margin:0 auto;width:min(100%,calc((100dvh - 252px) * 9 / 16));max-width:100%;aspect-ratio:9/16;display:flex;align-items:center;justify-content:center}
+.vg-video video{display:block;width:100%;max-height:78dvh;aspect-ratio:9/16;object-fit:contain;background:#fff}
 .vg-sound{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;border-radius:14px;
   background:var(--yl);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:-.3px}
 .vg-sound svg{width:15px;height:15px;display:block;flex:0 0 auto}
 .vg-sound .ic-on{display:none}
-.vg-sound.is-on{background:#ecfdf5;color:#065f46;border:1px solid #10b981}
+.vg-sound.is-on{background:var(--yl-soft);color:#3a3200;border:1px solid var(--yl)}
 .vg-sound.is-on .ic-on{display:block}
 .vg-sound.is-on .ic-off{display:none}
 .vg-sound:active{transform:scale(.985)}
@@ -723,7 +724,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 .vg-steps b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--yl);color:var(--ink);
   font-size:9.5px;font-weight:800;letter-spacing:0}
 .vg-note{margin:0;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.4;letter-spacing:-.2px}
-@media (max-height:700px){.vg-video{width:min(46vw,190px)}}
+@media (max-height:700px){.vg-card{gap:6px}.vg-video{width:min(100%,calc((100dvh - 236px) * 9 / 16))}.vg-sound{height:40px}.vg-close{height:42px}}
 /* 2027-01-02(#60496): 당겨서 새로고침 fallback 표시 — 손가락을 따라 내려오는 작은 상단 알약(탭·스크롤 방해 없게 pointer-events:none) */
 #ptrHint{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));z-index:200;pointer-events:none;display:inline-flex;align-items:center;gap:4px;
   height:28px;padding:0 12px;border-radius:999px;background:#18181b;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;
