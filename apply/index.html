@@ -1041,7 +1041,9 @@ var SHVoice = (function () {
     if (/(에폭시|주차장|논슬립|차선|미끄러|미끄럼|미끄럽|까짐|까졌|패임|패여|라이닝|바닥도장|바닥코팅|코팅)/.test(c)) return { chip: '에폭시', value: '에폭시' };
     if (/(재도장|외벽도장|도장|도색|페인트|색바램|색바래|바랬|바래|변색|가루|분진|백화|백태|아시바|사비|비계|곤도라|곤돌라|외벽칠|페인트칠|새로칠|다시칠|칠해야|칠좀|칠새로)/.test(c)) return { chip: '재도장', value: '재도장' };
     if (/(균열|크랙|금갔|금이가|금이갔|금가|금감|갈라|벌어|박리|들뜸|들떠|부풀|철근노출|철근|퍼티|시멘트떨어|콘크리트떨어|탈락|떨어져|떨어지|깨짐|깨져|파손|보강|단면복구|몰탈|모르타르)/.test(c)) return { chip: '외벽균열', value: '외벽균열' };
-    if (/(보수|공사|수리|시공|고쳐|기타)/.test(c)) return { chip: '기타', value: '기타' };
+    /* '기타'는 사용자가 분명히 말했을 때만: 기타 · 그 외/그 밖 · 잘 모르겠다/모르겠다 (6번·육번·여섯 같은 번호는 번호 파서가 처리).
+       '보수'·'공사'·'수리'·'시공'·'고쳐' 같은 일반 단어나 질문 에코(예: "어떤 보수가 필요하신가요" 조각)는 절대 '기타'로 보지 않는다 */
+    if (/(기타|그외|그밖|잘모르겠|모르겠)/.test(c)) return { chip: '기타', value: '기타' };
     return null;
   }
 
@@ -1681,9 +1683,9 @@ var SHVoice = (function () {
     /* 이중 안전장치 ②: 마이크가 스피커 목소리(질문·안내)를 그대로 받아쓴 '에코' 문장은 파싱 전에 전부 제거한다 */
     var ECHO_PATTERNS = [
       /* 새 TTS 질문 문장 (보기 단어·숫자 없음) */
-      /어느\s*지역\s*(?:인가요|이에요|입니까|이세요|인가용|이냐|야)/g,
-      /어떤\s*(?:작업|공사|보수)(?:이|가|은|는)?\s*필요[가-힣]*/g,
-      /건물\s*종류(?:는|가|은)?\s*(?:무엇인가요|뭔가요|뭐예요|무엇입니까)/g,
+      /어느\s*지역\s*(?:인가요|이에요|입니까|이세요|이신가요|인가용|이냐|야|인지|인가)/g,
+      /(?:어떤|무슨)\s*(?:작업|공사|보수)(?:이|가|은|는)?\s*필요[가-힣]*/g,
+      /건물\s*종류(?:는|가|은)?\s*(?:무엇|뭔|뭐|뭡)[가-힣]*/g,
       /화면\s*번호나\s*(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
       /번호나\s*(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
       /(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
@@ -1699,6 +1701,7 @@ var SHVoice = (function () {
       /공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
       /중에\s*번호나\s*이름으로\s*말씀해\s*주세요/g,
       /번호나\s*이름으로\s*말씀해\s*주세요/g,
+      /말씀해\s*주(?:세요|시면|십시오|시고)/g,
       /* 3칸 완료 안내 TTS */
       /세\s*칸\s*다\s*채웠습니다/g,
       /세\s*칸\s*다\s*채웠어요/g,
@@ -1807,28 +1810,53 @@ var SHVoice = (function () {
         { chip: '기타', value: '기타' }
       ]
     };
-    /* 음성 번호 인식: 1, 1번, 일번, 일, 하나, 첫째, 첫번째 / 2, 2번, 이번, 이, 둘, 두번째 … 6까지 */
+    /* 음성 번호 인식 — 안드로이드 한국어 STT가 '1번'을 '일본'으로 받아쓰는 것까지 포함해 1~6 변형 전수:
+       1 · 1번 · 1 번 · 1. · 1번요 · 1번이요 · 1번입니다 · 1번으로 · 일번 · 일 번 · 일본 · 일(단독) · 한번 · 한 번 · 하나 · 첫째 · 첫번째 · 원(단독)
+       2 · 2번 · 2 번 · 이번 · 이 번 · 이(단독) · 두번 · 두 번 · 둘 · 둘째 · 두번째 · 투(단독) / 3 · 삼번 · 삼 · 세번 · 셋 · 셋째 · 세번째 · 쓰리
+       4 · 사번 · 사 · 네번 · 넷 · 넷째 · 네번째 · 포 / 5 · 오번 · 오 · 다섯 · 다섯번 · 다섯째 · 다섯번째 / 6 · 육번 · 육 · 여섯 · 여섯번 · 여섯째 · 여섯번째 */
+    /* 두 글자 이상의 뚜렷한 번호 읽기 — 문장 속에서도 번호로 인정 */
     var NUM_MAP = {
-      '1': 1, '일': 1, '일번': 1, '하나': 1, '한': 1, '한번': 1, '첫': 1, '첫째': 1, '첫번': 1, '첫번째': 1,
-      '2': 2, '이': 2, '이번': 2, '둘': 2, '두': 2, '두번': 2, '둘째': 2, '두번째': 2,
-      '3': 3, '삼': 3, '삼번': 3, '셋': 3, '세': 3, '세번': 3, '셋째': 3, '세번째': 3,
-      '4': 4, '사': 4, '사번': 4, '넷': 4, '네': 4, '네번': 4, '넷째': 4, '네번째': 4,
-      '5': 5, '오': 5, '오번': 5, '다섯': 5, '다섯번': 5, '다섯째': 5, '다섯번째': 5,
-      '6': 6, '육': 6, '륙': 6, '육번': 6, '여섯': 6, '여섯번': 6, '여섯째': 6, '여섯번째': 6
+      '일번': 1, '일본': 1, '하나': 1, '한번': 1, '첫째': 1, '첫번': 1, '첫번째': 1,
+      '이번': 2, '둘': 2, '두번': 2, '둘째': 2, '두번째': 2, '투번': 2,
+      '삼번': 3, '셋': 3, '세번': 3, '셋째': 3, '세번째': 3, '쓰리': 3,
+      '사번': 4, '넷': 4, '네번': 4, '넷째': 4, '네번째': 4,
+      '오번': 5, '다섯': 5, '다섯번': 5, '다섯째': 5, '다섯번째': 5, '파이브': 5,
+      '육번': 6, '륙번': 6, '여섯': 6, '여섯번': 6, '여섯째': 6, '여섯번째': 6, '식스': 6
     };
-    function tokenNumber(w) {
+    /* 한 글자 번호 읽기 — '이 아파트'의 '이', '일이'의 '일', '공사'의 '사'처럼 다른 말에 섞이지 않도록
+       단독 발화일 때만 번호로 인정한다. ('번·번째·째'가 붙으면 아래에서 언제나 인정) */
+    var NUM_SOLO = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '륙': 6, '원': 1, '투': 2, '포': 4 };
+    /* '한 번·두 번·세 번·네 번·첫 번째'처럼 뒤에 '번/번째/째'가 붙을 때만 번호로 보는 앞말 ('네'=대답, '세'=수량 오인 방지) */
+    var NUM_JOIN = { '한': 1, '두': 2, '세': 3, '네': 4, '첫': 1 };
+    function numJoinable(w) {
+      return !!(/^0?[1-6]$/.test(w) || NUM_MAP[w] != null || NUM_SOLO[w] != null || NUM_JOIN[w] != null);
+    }
+    function tokenNumber(w, solo) {
       if (!w) return 0;
+      if (w === '하나요') return 0;   /* "…해야 하나요" 같은 의문형 어미를 '하나'(1번)로 오인하지 않는다 */
       var m;
-      if ((m = w.match(/^0?([1-6])$/))) return parseInt(m[1], 10);
-      if ((m = w.match(/^0?([1-6])번(?:째|요|으로|로|이요)?$/))) return parseInt(m[1], 10);
-      if (NUM_MAP[w] != null) return NUM_MAP[w];
-      var b = w.replace(/(?:으로|로|은|는|가|요|이요)$/, '');
-      if (b !== w && NUM_MAP[b] != null) return NUM_MAP[b];
-      b = w.replace(/(?:번째|번|째)(?:은|는|가|요|로|으로)?$/, '');
-      if (b !== w) {
-        if ((m = b.match(/^0?([1-6])$/))) return parseInt(m[1], 10);
+      /* ① 아라비아 숫자 토큰: 1, 1번, 1번째, 1번요, 1번이요, 1번입니다, 1번으로 … */
+      if ((m = w.match(/^0?([1-6])(?:번(?:째)?)?(?:입니다|이에요|예요|이요|요|이야|이다|이라고|라고|으로|로|은|는|가)?$/))) return parseInt(m[1], 10);
+      /* ② 어미(입니다·이에요·이요·요·으로·로 …)를 떼고 본다. ※ '일이'의 '이'는 일부러 떼지 않는다 */
+      var b = w.replace(/(?:입니다|이에요|예요|이요|요|이야|이다|이라고|라고|으로|로|은|는|가)$/, '');
+      if (b && b !== w) {
+        if ((m = b.match(/^0?([1-6])(?:번(?:째)?)?$/))) return parseInt(m[1], 10);
         if (NUM_MAP[b] != null) return NUM_MAP[b];
       }
+      /* ③ '번/번째/째'가 붙은 형태: 앞말이 번호 읽기면 언제나 인정 (일번·삼번·다섯번째·한번…) */
+      var core = b.replace(/(?:번째|번|째)$/, '');
+      if (core && core !== b) {
+        if ((m = core.match(/^0?([1-6])$/))) return parseInt(m[1], 10);
+        if (NUM_MAP[core] != null) return NUM_MAP[core];
+        if (NUM_SOLO[core] != null) return NUM_SOLO[core];
+        if (NUM_JOIN[core] != null) return NUM_JOIN[core];
+      }
+      /* ④ 뚜렷한 두 글자 이상 번호 읽기: 하나·첫째·이번·다섯·쓰리·일본 … */
+      if (NUM_MAP[b] != null) return NUM_MAP[b];
+      if (NUM_MAP[w] != null) return NUM_MAP[w];
+      /* ⑤ 한 글자 번호 읽기(일·이·삼·사·오·육·원·투·포)는 단독 발화일 때만 */
+      if (solo && NUM_SOLO[b] != null) return NUM_SOLO[b];
+      if (solo && NUM_SOLO[w] != null) return NUM_SOLO[w];
       return 0;
     }
     function parseNumberTokens(text) {
@@ -1838,12 +1866,13 @@ var SHVoice = (function () {
       var raws = t.split(' '), toks = [], i, w, nx;
       for (i = 0; i < raws.length; i++) {
         w = raws[i]; nx = raws[i + 1];
-        if (nx && /^(?:번|번째|째)$/.test(nx) && tokenNumber(w)) { toks.push(w + nx); i++; continue; }
+        if (nx && /^(?:번|번째|째)$/.test(nx) && numJoinable(w)) { toks.push(w + nx); i++; continue; }
         toks.push(w);
       }
+      var solo = (toks.length === 1);
       var nums = [];
       for (i = 0; i < toks.length; i++) {
-        var n = tokenNumber(toks[i]);
+        var n = tokenNumber(toks[i], solo);
         if (n >= 1 && n <= 6) nums.push(n);
       }
       return nums;
@@ -2405,7 +2434,26 @@ var SHVoice = (function () {
             if (!tx) continue;
             if (numSeen[ni] == null) { numSeen[ni] = tx; freshText += tx + ' '; continue; }
             if (tx === numSeen[ni]) continue;
-            if (tx.indexOf(numSeen[ni]) === 0) { freshText += tx.slice(numSeen[ni].length) + ' '; numSeen[ni] = tx; continue; }
+            if (tx.indexOf(numSeen[ni]) === 0) {
+              /* 같은 발화가 앞에서부터 길어지는 경우(중간결과 → 확정): 원래는 새로 붙은 글자만 보았는데,
+                 '일보' → '일본'이나 '1' → '1번'처럼 단어 중간에서 잘려 이어 붙으면 번호가 잘렸다.
+                 ① 앞 조각엔 번호가 없었는데 이번에 번호가 생기면 앞 조각까지 통째로 새 조각으로 보고,
+                 ② 이미 단어 중간에서 잘렸으면 잘린 단어 전체를 새 조각으로 본다.
+                 ③ 앞 조각과 번호가 똑같으면(이미 채택한 번호) 건너뛴다. */
+              var prevTx = numSeen[ni], addTx = tx.slice(prevTx.length);
+              numSeen[ni] = tx;
+              var prevNums = parseNumberTokens(collapseRepeats(stripPromptEcho(prevTx)));
+              var fullNums = parseNumberTokens(collapseRepeats(stripPromptEcho(tx)));
+              if (prevNums.length && fullNums.length && prevNums.join(',') === fullNums.join(',')) continue;
+              if (!prevNums.length && fullNums.length) { freshText += tx + ' '; continue; }
+              if (addTx && prevTx && !/\s$/.test(prevTx) && !/^\s/.test(addTx)) {
+                var cutAt = prevTx.length;
+                while (cutAt > 0 && !/\s/.test(tx.charAt(cutAt - 1))) cutAt--;
+                addTx = tx.slice(cutAt);
+              }
+              freshText += addTx + ' ';
+              continue;
+            }
             /* 같은 결과 칸이 중간→확정으로 글자만 바뀐 경우: 같은 번호면 중복 채택하지 않는다 */
             var pClean = stripPromptEcho(collapseRepeats(numSeen[ni])), tClean = stripPromptEcho(collapseRepeats(tx));
             var pNums = parseNumberTokens(pClean), tNums = parseNumberTokens(tClean);
