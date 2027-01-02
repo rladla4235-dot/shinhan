@@ -659,6 +659,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   color:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.3px}
 .vg-close em{font-style:normal;color:var(--yl);font-weight:800}
 .vg-close:active{transform:scale(.985)}
+.vg-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 5px;margin:0}
+.vg-steps span{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 4px;border-radius:999px;background:var(--soft);
+  font-size:10px;font-weight:800;letter-spacing:-.3px;color:var(--ink-2);white-space:nowrap}
+.vg-steps b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--yl);color:var(--ink);
+  font-size:9.5px;font-weight:800;letter-spacing:0}
 .vg-note{margin:0;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.4;letter-spacing:-.2px}
 @media (max-height:700px){.vg-video{width:min(46vw,190px)}}
 </style>
@@ -884,6 +889,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <div class="vg-video">
       <video id="vgVideo" src="/apply/voice-guide-15s.mp4" poster="/apply/voice-guide-poster.jpg" playsinline muted preload="metadata" disablepictureinpicture aria-label="15초 따라 하기 안내 영상"></video>
     </div>
+    <div class="vg-steps" aria-label="따라 하기 3단계"><span><b>1</b>노란 버튼 누르기</span><span><b>2</b>말하거나 눌러서 3칸 채우기</span><span><b>3</b>이름·010- 적고 접수 끝!</span></div>
     <button type="button" class="vg-sound" id="vgSound" aria-pressed="false" aria-label="영상 소리 켜기">
       <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
       <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
