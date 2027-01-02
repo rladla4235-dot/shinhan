@@ -382,6 +382,40 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .voice-btn.is-listening{background:var(--ink);color:var(--yl)}
 #view-apply .voice-live{margin:8px 0 0;font-size:12px;background:#fff;border-radius:10px;padding:8px 10px;line-height:1.5;border:1px solid var(--line)}
 #view-apply .voice-live-lbl{font-weight:800;color:#7a5c00;margin-right:6px}
+/* ══════════ 말로 견적 — 큰 질문 카드(에메랄드/노랑) + 음성 안내 ON/OFF 토글 (2027-01-02) ══════════ */
+#view-apply .voice-top-tx{flex:1 1 auto;min-width:0}
+#view-apply .vq-sound{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:999px;border:1px solid #10b981;background:#ecfdf5;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#065f46;white-space:nowrap}
+#view-apply .vq-sound svg{width:13px;height:13px;display:block}
+#view-apply .vq-sound[aria-pressed="false"]{border-color:var(--line);background:var(--soft);color:var(--muted)}
+#view-apply .voice-q{margin-top:10px;border-radius:16px;border:2px solid #10b981;background:#ecfdf5;padding:11px 12px 12px;box-shadow:0 6px 16px rgba(16,185,129,.16)}
+#view-apply .voice-q.is-done{background:var(--yl);box-shadow:0 6px 16px rgba(250,204,21,.28)}
+#view-apply .vq-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+#view-apply .vq-badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--yl);color:#064e3b;font-size:10.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+#view-apply .voice-q.is-done .vq-badge{background:var(--ink);color:var(--yl)}
+#view-apply .vq-state{font-size:10.5px;font-weight:800;color:#065f46;white-space:nowrap}
+#view-apply .voice-q.is-done .vq-state{color:#3a3200}
+#view-apply .vq-text{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.38;color:#064e3b;word-break:keep-all}
+#view-apply .voice-q.is-done .vq-text{color:var(--ink)}
+@media (max-width:359px){#view-apply .vq-text{font-size:16px}}
+/* ══════════ 성함·연락처 이어받기 — 말로 할게 / 쓸게(직접 입력) · 편집 가능한 입력칸 · 최종 확인 (2027-01-02) ══════════ */
+#view-apply .voice-choice,#view-apply .voice-pick,#view-apply .voice-confirm{margin-top:10px}
+#view-apply .vc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#view-apply .vc2-btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:4px 5px;border-radius:14px;border:1.5px solid #10b981;background:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.4px;color:#065f46;text-align:center;line-height:1.25}
+#view-apply .vc2-btn.yl{background:var(--yl);border-color:var(--yl);color:var(--ink);box-shadow:0 4px 12px rgba(250,204,21,.28)}
+#view-apply .voice-pick{background:#fff;border:1px solid #a7f3d0;border-radius:14px;padding:10px;display:grid;gap:8px}
+#view-apply .vp-row{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:6px}
+#view-apply .vp-lbl{font-size:11.5px;font-weight:800;color:#065f46}
+#view-apply .vp-input{width:100%;min-width:0;height:44px;border:1.5px solid #10b981;border-radius:11px;padding:0 10px;font-size:16px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px}
+#view-apply .vp-input:focus{outline:2px solid var(--yl);outline-offset:-1px;border-color:var(--yl-2)}
+#view-apply .vp-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
+#view-apply .vp-btn{display:flex;align-items:center;justify-content:center;height:46px;padding:0 4px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:800;letter-spacing:-.3px;color:var(--ink-2);white-space:nowrap}
+#view-apply .vp-btn.yl{background:var(--yl);border-color:var(--yl);color:var(--ink);box-shadow:0 4px 12px rgba(250,204,21,.25)}
+#view-apply .voice-confirm{background:#fff;border:2px solid #10b981;border-radius:16px;padding:12px;display:grid;gap:10px}
+#view-apply .vc-sum{margin:0;font-size:14.5px;font-weight:800;line-height:1.55;color:var(--ink);letter-spacing:-.3px;white-space:pre-line}
+#view-apply .vc-btns{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+#view-apply .vc-btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:4px 6px;border-radius:13px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}
+#view-apply .vc-btn.go{background:var(--yl);border-color:var(--yl);box-shadow:0 5px 14px rgba(250,204,21,.3)}
+#view-apply .vc-note{margin:0;font-size:11px;color:var(--muted);line-height:1.45;text-align:center}
 #view-apply .slots{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 #view-apply .slots-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
 #view-apply .slots-count{font-size:11px;font-weight:800;color:#6b5200;background:var(--yl-soft);border-radius:999px;padding:2px 8px}
@@ -572,14 +606,50 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <section class="voice" id="voiceCard" aria-labelledby="voiceTitle">
       <div class="voice-top">
         <span class="voice-ico" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
-        <div>
+        <div class="voice-top-tx">
           <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
-          <p class="voice-lead">성함·전화번호는 빼고, 아시는 대로 말씀만 해 주세요. 지역·작업내용·건물 종류 3칸에 자동으로 정리해 드려요.</p>
+          <p class="voice-lead">아시는 대로 말씀만 해 주세요. 지역·작업내용·건물 종류 3칸에 자동으로 정리해 드리고, 성함·연락처도 말로 이어서 받아 드려요.</p>
         </div>
+        <button type="button" class="vq-sound" id="voiceSound" aria-pressed="true" aria-label="음성 안내 켜기 끄기"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="voiceSoundTx">음성 ON</span></button>
       </div>
       <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false">
         <span class="voice-btn-ic" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
       </button>
+      <div class="voice-q" id="voiceQ" hidden role="status" aria-live="polite">
+        <div class="vq-top">
+          <span class="vq-badge" id="voiceQBadge">질문</span>
+          <span class="vq-state" id="voiceQState">음성 안내 켜짐</span>
+        </div>
+        <p class="vq-text" id="voiceQText"></p>
+      </div>
+      <div class="voice-choice" id="voiceChoice" hidden>
+        <div class="vc2">
+          <button type="button" class="vc2-btn" id="vcDirect">쓸게 (직접 입력)</button>
+          <button type="button" class="vc2-btn yl" id="vcVoice">말로 할게</button>
+        </div>
+      </div>
+      <div class="voice-pick" id="voicePick" hidden>
+        <div class="vp-row">
+          <label class="vp-lbl" for="vpName">성함</label>
+          <input class="vp-input" id="vpName" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="성함">
+        </div>
+        <div class="vp-row">
+          <label class="vp-lbl" for="vpPhone">연락처</label>
+          <input class="vp-input" id="vpPhone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" enterkeyhint="done" placeholder="010-0000-0000">
+        </div>
+        <div class="vp-actions">
+          <button type="button" class="vp-btn yl" id="vpNext">이름이 맞아요 · 다음</button>
+          <button type="button" class="vp-btn" id="vpAgain">다시 듣기</button>
+        </div>
+      </div>
+      <div class="voice-confirm" id="voiceConfirm" hidden>
+        <p class="vc-sum" id="voiceSum"></p>
+        <div class="vc-btns">
+          <button type="button" class="vc-btn go" id="vcSubmit">이대로 접수하기</button>
+          <button type="button" class="vc-btn" id="vcFix">고치기</button>
+        </div>
+        <p class="vc-note">아래 '개인정보 수집 동의'에 체크하셔야 접수됩니다.</p>
+      </div>
       <p class="perm-guide" id="micPermGuide" hidden></p>
       <p class="voice-live" id="voiceLive" hidden><span class="voice-live-lbl" id="voiceLiveLbl">듣는 중</span><span class="voice-live-tx" id="voiceLiveTx"></span></p>
       <div class="slots" id="slotCard" hidden>
@@ -1433,6 +1503,451 @@ var SHVoice = (function () {
     var editing = null;
     var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
 
+    /* ════════ 대화형 음성 질문 (지역 → 작업내용 → 건물 종류 → 성함·연락처 → 최종 확인) + 한국어 TTS ════════ */
+    var voiceQ = document.getElementById('voiceQ');
+    var voiceQText = document.getElementById('voiceQText');
+    var voiceQBadge = document.getElementById('voiceQBadge');
+    var voiceQState = document.getElementById('voiceQState');
+    var voiceSound = document.getElementById('voiceSound');
+    var voiceSoundTx = document.getElementById('voiceSoundTx');
+    var voiceChoice = document.getElementById('voiceChoice');
+    var voicePick = document.getElementById('voicePick');
+    var voiceConfirm = document.getElementById('voiceConfirm');
+    var vpName = document.getElementById('vpName');
+    var vpPhone = document.getElementById('vpPhone');
+    var vpNext = document.getElementById('vpNext');
+    var vpAgain = document.getElementById('vpAgain');
+    var vcVoice = document.getElementById('vcVoice');
+    var vcDirect = document.getElementById('vcDirect');
+    var voiceSum = document.getElementById('voiceSum');
+    var vcSubmit = document.getElementById('vcSubmit');
+    var vcFix = document.getElementById('vcFix');
+
+    var QUESTIONS = {
+      region: '어느 지역인가요? 대전이나 세종으로 말씀해 주세요.',
+      work: '어떤 작업이 필요하신가요? 옥상방수, 재도장, 외벽균열, 에폭시 중에 말씀해 주세요.',
+      building: '건물 종류는 무엇인가요? 아파트, 상가, 공장, 관공서 중에 말씀해 주세요.',
+      choice: "성함과 연락처, 직접 쓰실래요? 말로 하실래요? '쓸게' 또는 '말로 할게'라고 말씀해 주세요.",
+      name: '성함을 말씀해 주세요.',
+      phone: '연락처를 말씀해 주세요.',
+      manual: '아래 연락 받으실 분 칸에 성함과 연락처를 직접 적어 주세요. 다 적으시면 맨 아래 접수 버튼을 눌러 주세요.'
+    };
+    var BADGE = {
+      region: '질문 1/3 · 지역', work: '질문 2/3 · 작업내용', building: '질문 3/3 · 건물 종류',
+      choice: '성함·연락처 어떻게', name: '성함 말하기', phone: '연락처 말하기',
+      confirm: '최종 확인', manual: '직접 입력'
+    };
+    var synth = window.speechSynthesis || null;
+    var TTS_OK = !!(synth && typeof window.SpeechSynthesisUtterance === 'function');
+    var ttsOn = true;
+    try { if (localStorage.getItem('applyVoiceTts') === '0') ttsOn = false; } catch (e) {}
+    var ttsSpeaking = false, ttsSeq = 0, ttsWatchdog = null, announcedKey = null;
+    var stage = 'slots';   /* slots → choice → name → phone → confirm  /  manual */
+    var nameCandidate = '', phoneCandidate = '', focusGuard = false;
+
+    function slotIndex(id) { for (var i = 0; i < SLOTS.length; i++) { if (SLOTS[i].id === id) return i; } return 0; }
+    function allSlotsFilled() {
+      for (var i = 0; i < SLOTS.length; i++) { if (!state[SLOTS[i].id]) return false; }
+      return true;
+    }
+    function currentKey() {
+      if (stage !== 'slots') return stage;
+      for (var i = 0; i < SLOTS.length; i++) { if (!state[SLOTS[i].id]) return SLOTS[i].id; }
+      return 'choice';
+    }
+    function confirmSentence() {
+      var r = state.region ? state.region.value : '';
+      var w = state.work ? state.work.value : '';
+      var b = state.building ? state.building.value : '';
+      var nm = nameInput.value.trim() || '성함';
+      var ph = formatPhone(phoneInput.value) || '연락처';
+      return r + ' · ' + w + ' · ' + b + ', ' + nm + '님 ' + ph + ' 맞으신가요? 접수할까요?';
+    }
+    function questionText(key) {
+      if (key === 'confirm') return confirmSentence();
+      return QUESTIONS[key] || '';
+    }
+    function summaryLines() {
+      return [
+        '지역 · ' + (state.region ? state.region.value : '-'),
+        '작업내용 · ' + (state.work ? state.work.value : '-'),
+        '건물 종류 · ' + (state.building ? state.building.value : '-'),
+        '성함 · ' + (nameInput.value.trim() || '-'),
+        '연락처 · ' + (formatPhone(phoneInput.value) || '-')
+      ].join('\n');
+    }
+    function pickKoVoice() {
+      if (!synth || !synth.getVoices) return null;
+      try {
+        var vs = synth.getVoices() || [];
+        for (var i = 0; i < vs.length; i++) { if (/^ko/i.test(String(vs[i].lang || ''))) return vs[i]; }
+      } catch (e) {}
+      return null;
+    }
+    function setSoundUI() {
+      if (voiceSound) voiceSound.setAttribute('aria-pressed', ttsOn ? 'true' : 'false');
+      if (voiceSoundTx) voiceSoundTx.textContent = ttsOn ? '음성 ON' : '음성 OFF';
+    }
+    function setTalkingUI(on) {
+      if (!voiceQState) return;
+      voiceQState.textContent = on ? '음성으로 읽어 드려요' : ((ttsOn && TTS_OK) ? '음성 안내 켜짐' : '화면으로만 안내해요');
+    }
+    function updatePickUI() {
+      if (voiceChoice) voiceChoice.hidden = (stage !== 'choice');
+      if (voicePick) voicePick.hidden = !(stage === 'name' || stage === 'phone');
+      if (voiceConfirm) voiceConfirm.hidden = (stage !== 'confirm');
+      if (vpNext) vpNext.textContent = (stage === 'phone') ? '번호가 맞아요 · 다음' : '이름이 맞아요 · 다음';
+    }
+    function renderQuestion(key) {
+      if (!voiceQ) return;
+      var isConfirm = (key === 'confirm');
+      voiceQ.hidden = false;
+      if (voiceQ.classList) voiceQ.classList.toggle('is-done', isConfirm);
+      voiceQBadge.textContent = BADGE[key] || '질문';
+      voiceQText.textContent = questionText(key);
+      if (key === 'confirm' && voiceSum) voiceSum.textContent = summaryLines();
+      updatePickUI();
+      setTalkingUI(ttsSpeaking);
+      /* 선택·성함·연락처·확인 단계는 큰 질문 카드와 버튼이 한 화면에 들어오게 부드럽게 올려 준다 */
+      if (key === 'choice' || key === 'name' || key === 'phone' || key === 'confirm') {
+        try { if (voiceQ.scrollIntoView) voiceQ.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
+    }
+    /* TTS가 말하는 동안엔 마이크를 잠시 멈춰(에코로 자기 목소리를 듣지 않게) 끝나면 이어서 듣는다 */
+    function pauseMicForTts() {
+      if (!rec || !listenWanted) return;
+      clearTimeout(restartTimer);
+      try { rec.stop(); } catch (e) {}
+    }
+    function resumeMicAfterTts() {
+      if (!rec || !listenWanted || ttsSpeaking) return;
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(function () {
+        if (!listenWanted || ttsSpeaking) return;
+        try { rec.start(); } catch (e) {}
+      }, 320);
+    }
+    function endTts(seq) {
+      if (seq !== ttsSeq) return;
+      ttsSpeaking = false;
+      clearTimeout(ttsWatchdog);
+      ttsWatchdog = null;
+      setTalkingUI(false);
+      resumeMicAfterTts();
+    }
+    function stopTts(resumeMic) {
+      ttsSeq++;
+      clearTimeout(ttsWatchdog);
+      ttsWatchdog = null;
+      var was = ttsSpeaking;
+      ttsSpeaking = false;
+      setTalkingUI(false);
+      try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) {}
+      if (was && resumeMic) resumeMicAfterTts();
+    }
+    function speakText(text) {
+      if (!text) return;
+      if (!ttsOn || !TTS_OK) { setTalkingUI(false); return; }
+      var mySeq = ++ttsSeq;
+      clearTimeout(ttsWatchdog);
+      ttsSpeaking = true;
+      setTalkingUI(true);
+      pauseMicForTts();
+      try {
+        if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
+        var u = new window.SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        u.rate = 1.0;
+        u.pitch = 1.0;
+        var v = pickKoVoice();
+        if (v) { try { u.voice = v; } catch (e) {} }
+        u.onstart = function () { if (mySeq === ttsSeq) { ttsSpeaking = true; setTalkingUI(true); } };
+        u.onend = function () { endTts(mySeq); };
+        u.onerror = function () { endTts(mySeq); };
+        ttsWatchdog = setTimeout(function () { endTts(mySeq); }, Math.max(4000, text.length * 190 + 2500));
+        synth.speak(u);
+      } catch (e) { endTts(mySeq); }
+    }
+    function resetDictation() { finalLocked = ''; sessionFinal = ''; }
+    function sayGuide(text) {
+      if (!ttsOn || !TTS_OK || !text) return;
+      speakText(text);
+    }
+    /* 부족한 칸 1개만 골라 질문 카드에 크게 보여주고, 듣는 중이면 새 질문일 때만 한국어로 읽어 준다 */
+    function askCurrent(force) {
+      if (stage === 'slots' && allSlotsFilled()) { stage = 'choice'; resetDictation(); }
+      var key = currentKey();
+      if (!force && key === announcedKey) return;
+      announcedKey = key;
+      renderQuestion(key);
+      if (listening) speakText(questionText(key));
+    }
+    function focusQuiet(elm, select) {
+      if (!elm) return;
+      focusGuard = true;
+      try { elm.focus(); if (select && elm.select) elm.select(); } catch (e) {}
+      setTimeout(function () { focusGuard = false; }, 60);
+    }
+
+    setSoundUI();
+    if (voiceSound) {
+      voiceSound.addEventListener('click', function () {
+        ttsOn = !ttsOn;
+        try { localStorage.setItem('applyVoiceTts', ttsOn ? '1' : '0'); } catch (e) {}
+        setSoundUI();
+        if (!ttsOn) { stopTts(true); if (voiceQ && !voiceQ.hidden) setTalkingUI(false); return; }
+        var key = currentKey();
+        announcedKey = key;
+        renderQuestion(key);
+        if (listening) speakText(questionText(key));
+      });
+    }
+
+    /* ---------- 성함·연락처 말 정리 ---------- */
+    function cleanName(raw) {
+      var s = String(raw || '').replace(/[.,!?~·'"“”‘’()]/g, ' ').replace(/\s+/g, ' ').trim();
+      s = s.replace(/^(제|저의|내)\s*이름(은|는|이|가)?\s*/, '').replace(/^(이름|성함|성명)(은|는|이|가)?\s*/, '').replace(/^저는\s*/, '');
+      s = s.replace(/\s*(이라고|라고)?\s*(합니다|해요|입니다|이에요|예요|이요|이야|이지요|이죠)$/g, '');
+      s = s.replace(/\s*(맞아요|맞아|맞습니다|맞지요|맞죠|다음|다음으로|좋아요|좋아|오케이)$/g, '');
+      s = s.replace(/\s+/g, '').replace(/[^가-힣a-zA-Z]/g, '');
+      if (/^(네|네네|예|응|어|맞아|맞아요|맞습니다|맞지요|맞죠|다음|다음으로|좋아|좋아요|오케이|ㅇㅋ|고칠래|고칠게|틀렸어|아니에요|아니요|아니|잘못했어)$/.test(s)) return '';
+      return s.slice(0, 20);
+    }
+    function isYesWord(c) {
+      return /^(네|네네|예|응|어|그래|그래요|좋아|좋아요|맞아|맞아요|맞습니다|맞지요|맞죠|다음|다음으로|오케이|ㅇㅋ|확인|확인했어|했어|됐어|됐어요|접수|접수해|접수해줘|접수할게|접수할께|접수할래|보내|보내줘|보낼게|진행|진행해|할게|할께|할래)$/.test(c);
+    }
+    var KO_DIGIT = { '공': '0', '영': '0', '일': '1', '이': '2', '삼': '3', '사': '4', '오': '5', '육': '6', '륙': '6', '칠': '7', '팔': '8', '구': '9' };
+    function extractPhone(raw) {
+      var s = String(raw || '');
+      s = s.replace(/(제|저|저의|내|제가)?\s*(전화번호|휴대폰번호|핸드폰번호|폰번호|연락처|번호|전화|폰)(는|은|가|이|요)?/g, ' ');
+      s = s.replace(/(이에요|이요|예요|입니다|이랍니다|이라고요|라고요|라고|해요|합니다|부탁해요|부탁합니다|좀)/g, ' ');
+      var out = '';
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        out += (KO_DIGIT[ch] != null ? KO_DIGIT[ch] : ' ');
+      }
+      var digits = (out.match(/\d+/g) || []).join('');
+      if (digits.length < 7) return '';
+      if (digits.length === 11 && digits.slice(0, 3) === '101') digits = '010' + digits.slice(3);
+      var f = formatPhone(digits);
+      return phoneOk(f) ? f : '';
+    }
+
+    function setNameCandidate(nm, silent) {
+      nameCandidate = nm;
+      if (vpName) vpName.value = nm;
+      nameInput.value = nm;
+      markInvalid(nameInput, false);
+      showErr('name', '');
+      if (!silent) sayGuide(nm + '님으로 들었어요. 맞으시면 이름이 맞아요 다음을 눌러 주시거나, 화면에서 글자로 고치셔도 돼요.');
+    }
+    function setPhoneCandidate(ph, silent) {
+      phoneCandidate = ph;
+      if (vpPhone) vpPhone.value = ph;
+      phoneInput.value = ph;
+      markInvalid(phoneInput, false);
+      showErr('phone', '');
+      if (!silent) sayGuide(ph + '로 들었어요. 맞으시면 번호가 맞아요 다음을 눌러 주시거나, 화면에서 글자로 고치셔도 돼요.');
+    }
+
+    function chooseVoice() {
+      stage = 'name';
+      resetDictation();
+      updatePickUI();
+      if (!listening) { startVoice(); return; }
+      announcedKey = null;
+      askCurrent(true);
+    }
+    function chooseDirect() {
+      stage = 'manual';
+      resetDictation();
+      if (listening) stopVoice();
+      announcedKey = 'manual';
+      renderQuestion('manual');
+      var msg = '아래 연락 받으실 분 칸에 성함과 연락처를 직접 적어 주세요.';
+      showLive('안내', msg);
+      if (ttsOn && TTS_OK) speakText(msg);
+      try { nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      focusQuiet(nameInput);
+    }
+    function proceedStage(next) {
+      stage = next;
+      resetDictation();
+      updatePickUI();
+      if (!listening) { startVoice(); return; }
+      announcedKey = null;
+      askCurrent(true);
+    }
+    function offerFix(which) {
+      if (listening) stopVoice();
+      var target = (which === 'phone') ? vpPhone : vpName;
+      var msg = '화면에서 글자로 고쳐 주세요. 다 고치셨으면 노란 버튼을 눌러 주세요.';
+      showLive('안내', msg);
+      focusQuiet(target, true);
+      if (ttsOn && TTS_OK) speakText(msg);
+    }
+    function revise() {
+      stage = 'name';
+      resetDictation();
+      if (listening) stopVoice();
+      announcedKey = 'name';
+      renderQuestion('name');
+      var msg = '성함과 연락처를 화면에서 글자로 고치시거나, 성함부터 다시 말씀해 주세요.';
+      showLive('안내', msg);
+      focusQuiet(vpName, true);
+      if (ttsOn && TTS_OK) speakText(msg);
+    }
+    function confirmSubmit() {
+      if (stage !== 'confirm') return;
+      var nm = nameInput.value.trim();
+      var ph = formatPhone(phoneInput.value);
+      if (!nm) {
+        stage = 'name'; resetDictation(); renderQuestion('name');
+        showLive('안내', '성함이 비어 있어요. 성함을 말씀하시거나 입력칸에 적어 주세요.');
+        focusQuiet(vpName);
+        return;
+      }
+      if (!phoneOk(ph)) {
+        stage = 'phone'; resetDictation(); renderQuestion('phone');
+        showLive('안내', '연락처를 다시 확인해 주세요.');
+        focusQuiet(vpPhone);
+        return;
+      }
+      phoneInput.value = ph;
+      if (vpPhone) vpPhone.value = ph;
+      if (!consentBox.checked) {
+        var cmsg = '개인정보 수집 동의에 체크해 주셔야 접수돼요. 아래 동의 칸을 눌러 주세요.';
+        showLive('안내', cmsg);
+        try { consentBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        focusQuiet(consentBox);
+        if (ttsOn && TTS_OK) speakText(cmsg);
+        return;
+      }
+      stopVoice();
+      submitBtn.click();
+    }
+    function onNext() {
+      if (stage === 'name') {
+        var nm = String(vpName ? vpName.value : nameInput.value).trim();
+        if (!nm) {
+          showLive('안내', '성함을 먼저 말씀하시거나 입력칸에 적어 주세요.');
+          focusQuiet(vpName);
+          return;
+        }
+        nameInput.value = nm;
+        markInvalid(nameInput, false); showErr('name', '');
+        proceedStage('phone');
+        return;
+      }
+      if (stage === 'phone') {
+        var raw = String(vpPhone ? vpPhone.value : phoneInput.value);
+        var ph = formatPhone(raw);
+        if (!phoneOk(ph)) {
+          showLive('안내', '연락처를 다시 확인해 주세요. 숫자 10~11자리를 적어 주세요.');
+          focusQuiet(vpPhone);
+          return;
+        }
+        if (vpPhone) vpPhone.value = ph;
+        phoneInput.value = ph;
+        markInvalid(phoneInput, false); showErr('phone', '');
+        proceedStage('confirm');
+      }
+    }
+    function onAgain() {
+      if (stage === 'name') {
+        nameCandidate = '';
+        if (vpName) vpName.value = '';
+        nameInput.value = '';
+      } else if (stage === 'phone') {
+        phoneCandidate = '';
+        if (vpPhone) vpPhone.value = '';
+        phoneInput.value = '';
+      }
+      resetDictation();
+      announcedKey = null;
+      if (!listening) { startVoice(); return; }
+      askCurrent(true);
+    }
+
+    /* 말로 들어온 답으로 단계 이동 (선택 → 성함 → 연락처 → 최종 확인) */
+    function handleGuideSpeech(say) {
+      var c = String(say || '').replace(/[\s.,!?~'"“”‘’()]/g, '');
+      if (!c) return;
+      if (stage === 'choice') {
+        if (/말로|말할게|말할께|음성|부를게|부를께|이어서/.test(c)) { chooseVoice(); return; }
+        if (/쓸게|쓸께|쓰겠|쓸래|쓸거|쓰고|직접|글자|적어|적을게|적을께|입력|타자|키보드|손으로/.test(c)) { chooseDirect(); return; }
+        if (isYesWord(c)) { chooseVoice(); return; }
+        sayGuide("성함과 연락처, 직접 쓰실래요? 말로 하실래요? '쓸게' 또는 '말로 할게'라고 말씀해 주세요.");
+        return;
+      }
+      if (stage === 'name') {
+        if (/(고칠래|고칠게|고쳐|틀렸|아니야|아니에요|아니요|아니|잘못|다시할래|다시할게|다시들려|다시들어)/.test(c)) { offerFix('name'); return; }
+        var okN = /(맞아|맞아요|맞습니다|맞지요|맞죠|다음|좋아|좋아요|오케이|ㅇㅋ|확인)/.test(c) || isYesWord(c);
+        var nm = cleanName(say);
+        if (!nm) {
+          if (okN && nameCandidate) { proceedStage('phone'); return; }
+          sayGuide('성함을 말씀해 주세요.');
+          return;
+        }
+        setNameCandidate(nm, okN);
+        if (okN) proceedStage('phone');
+        return;
+      }
+      if (stage === 'phone') {
+        if (/(고칠래|고칠게|고쳐|틀렸|아니야|아니에요|아니요|아니|잘못|다시할래|다시할게|다시들려|다시들어)/.test(c)) { offerFix('phone'); return; }
+        var okP = /(맞아|맞아요|맞습니다|맞지요|맞죠|다음|좋아|좋아요|오케이|ㅇㅋ|확인)/.test(c) || isYesWord(c);
+        var ph = extractPhone(say);
+        if (ph) {
+          setPhoneCandidate(ph, okP);
+          if (okP) proceedStage('confirm');
+          return;
+        }
+        if (okP && phoneOk(phoneInput.value)) { phoneInput.value = formatPhone(phoneInput.value); proceedStage('confirm'); return; }
+        sayGuide('연락처를 다시 말씀해 주세요. 공일공, 일이삼사, 오육칠팔처럼 숫자로 말씀해 주시면 돼요.');
+        return;
+      }
+      if (stage === 'confirm') {
+        if (/취소|그만|안할|안해|않을|하지마|하지마요|나중에/.test(c)) {
+          sayGuide('접수하지 않았어요. 접수하시려면 이대로 접수하기를 눌러 주세요.');
+          return;
+        }
+        if (/(고치|수정|바꿔|바꿀|다시|틀렸|아니)/.test(c)) { revise(); return; }
+        if (/접수|보내|등록|진행|네|예|응|어|맞아|맞아요|좋아|그래|오케이|ㅇㅋ/.test(c) || isYesWord(c)) { confirmSubmit(); return; }
+        sayGuide('이대로 접수하시려면 이대로 접수하기, 고치실 곳이 있으면 고치기를 눌러 주세요.');
+        return;
+      }
+    }
+
+    /* ---------- 버튼·편집칸 연결 ---------- */
+    if (vcVoice) vcVoice.addEventListener('click', function () { chooseVoice(); });
+    if (vcDirect) vcDirect.addEventListener('click', function () { chooseDirect(); });
+    if (vpNext) vpNext.addEventListener('click', function () { onNext(); });
+    if (vpAgain) vpAgain.addEventListener('click', function () { onAgain(); });
+    if (vcSubmit) vcSubmit.addEventListener('click', function () { confirmSubmit(); });
+    if (vcFix) vcFix.addEventListener('click', function () { revise(); });
+    function pickEditingHint() {
+      if (listening) { stopVoice(); showLive('안내', '글자로 고치는 중이에요. 다 고치셨으면 노란 버튼을 눌러 주세요.'); }
+    }
+    if (vpName) {
+      vpName.addEventListener('input', function () {
+        nameInput.value = vpName.value;
+        showErr('name', ''); markInvalid(nameInput, false);
+      });
+      vpName.addEventListener('focus', function () { if (!focusGuard) pickEditingHint(); });
+    }
+    if (vpPhone) {
+      vpPhone.addEventListener('input', function () {
+        phoneInput.value = vpPhone.value;
+        showErr('phone', ''); markInvalid(phoneInput, false);
+      });
+      vpPhone.addEventListener('blur', function () {
+        var f = formatPhone(vpPhone.value);
+        if (f) { vpPhone.value = f; phoneInput.value = f; }
+      });
+      vpPhone.addEventListener('focus', function () { if (!focusGuard) pickEditingHint(); });
+    }
+    nameInput.addEventListener('input', function () { if (vpName && vpName.value !== nameInput.value) vpName.value = nameInput.value; });
+    phoneInput.addEventListener('input', function () { if (vpPhone && vpPhone.value !== phoneInput.value) vpPhone.value = phoneInput.value; });
     function slotVal(id) { return state[id] ? state[id].value : ''; }
     function el(tag, cls, txt) {
       var e = document.createElement(tag);
@@ -1557,6 +2072,7 @@ var SHVoice = (function () {
       if (val && pulseIt && val.value !== prev) pulse(id);
       syncForm();
       updatePrompt();
+      askCurrent(false);
     }
 
     function applyParsed(p) {
@@ -1570,7 +2086,7 @@ var SHVoice = (function () {
         state[id] = v;
         if (v.value !== prev) { renderSlot(id); pulse(id); changed = true; }
       }
-      if (changed) { syncForm(); updatePrompt(); }
+      if (changed) { syncForm(); updatePrompt(); askCurrent(false); }
       return changed;
     }
 
@@ -1634,6 +2150,7 @@ var SHVoice = (function () {
       var c = ev.target && ev.target.closest ? ev.target.closest('.chip') : null;
       if (!c) return;
       var g = c.getAttribute('data-group');
+      stopTts(true);
       if (g === 'building') setVTag('building', false);
       else if (g === 'concern') setVTag('concern', false);
       else if (g === 'city') setVTag('city', false);
@@ -1682,17 +2199,21 @@ var SHVoice = (function () {
           updateMicGuide();
         };
         rec.onresult = function (e) {
+          if (ttsSpeaking) return; /* 질문 음성이 나오는 동안은 마이크가 들은 소리를 무시 */
           var fin = '', interim = '';
           for (var i = 0; i < e.results.length; i++) {
             var r = e.results[i];
             if (r.isFinal) fin += r[0].transcript + ' ';
             else interim += r[0].transcript;
           }
+          var finNew = collapseRepeats(fin.replace(/\s+/g, ' ').trim());
           sessionFinal = fin.replace(/\s+/g, ' ').trim();
           var shown = collapseRepeats(finalLocked + ' ' + sessionFinal + ' ' + interim);
           if (!shown) return;
           showLive('듣는 중', shown);
-          applyParsed(SHVoice.parse7(shown));
+          if (stage === 'slots') { applyParsed(SHVoice.parse7(shown)); return; }
+          /* 이름·번호·확인 단계는 확정된 말만 처리(중간 인식으로 잘못 저장하지 않게) */
+          if (finNew) handleGuideSpeech(finNew);
         };
         rec.onerror = function (e) {
           var err = e && e.error;
@@ -1717,8 +2238,9 @@ var SHVoice = (function () {
           if (sessionFinal) { finalLocked = (finalLocked + ' ' + sessionFinal).replace(/\s+/g, ' ').trim(); sessionFinal = ''; }
           if (listenWanted) {
             clearTimeout(restartTimer);
+            if (ttsSpeaking) return; /* 질문 음성이 끝나면 resumeMicAfterTts가 이어서 듣는다 */
             restartTimer = setTimeout(function () {
-              if (!listenWanted) return;
+              if (!listenWanted || ttsSpeaking) return;
               try { rec.start(); } catch (e) {}
             }, 250);
           } else {
@@ -1730,17 +2252,21 @@ var SHVoice = (function () {
       listenWanted = true;
       sessionFinal = '';
       finalLocked = '';
+      if (stage === 'manual') { stage = 'choice'; updatePickUI(); }
       showCard();
       renderSlots();
       syncForm();
       try { rec.start(); } catch (e) {}
       setListening(true);
       showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 3칸을 확인해 주세요.');
+      announcedKey = null;
+      askCurrent(true);
     }
 
     function stopVoice() {
       listenWanted = false;
       clearTimeout(restartTimer);
+      stopTts(false);
       if (rec) { try { rec.stop(); } catch (e) {} }
       setListening(false);
     }
@@ -1766,6 +2292,7 @@ var SHVoice = (function () {
       applyParsed(SHVoice.parse7(raw));
       syncForm();
       updatePrompt();
+      askCurrent(false);
     }
     voiceTextBtn.addEventListener('click', function () { runText(voiceText.value); });
     voiceText.addEventListener('keydown', function (ev) {
@@ -1783,6 +2310,15 @@ var SHVoice = (function () {
       voiceLive.hidden = true;
       voiceText.value = '';
       slotPrompt.textContent = '';
+      announcedKey = null;
+      stage = 'slots';
+      nameCandidate = '';
+      phoneCandidate = '';
+      if (voiceQ) { voiceQ.hidden = true; if (voiceQ.classList) voiceQ.classList.remove('is-done'); }
+      if (voiceSum) voiceSum.textContent = '';
+      if (vpName) vpName.value = '';
+      if (vpPhone) vpPhone.value = '';
+      updatePickUI();
       setVTag('city', false);
       setVTag('building', false);
       setVTag('concern', false);
