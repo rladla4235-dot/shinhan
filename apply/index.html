@@ -1799,6 +1799,9 @@ var SHVoice = (function () {
       /성함과\s*연락처만\s*직접\s*적어\s*주세요/g,
       /성함과\s*연락처만\s*직접/g,
       /직접\s*적어\s*주세요/g,
+      /* 2027-01-02(#60412): 질문과 다른 항목을 말해 먼저 채웠을 때의 확인 멘트 에코 — "옥상방수 확인했어요" ("아파트·공동주택 확인했어요" 처럼 중간점이 공백으로 바뀐 두 단어도 통째로) */
+      /[가-힣a-z0-9]+(?:\s+[가-힣a-z0-9]+)*\s*확인했어요/g,
+      /확인했어요/g,
       /* 3칸 안내 문구(화면) */
       /3칸이?\s*채워지면\s*성함\s*[·,]?\s*연락처만\s*바로\s*적으시면\s*돼요/g,
       /성함\s*[·,]?\s*연락처만\s*바로\s*적으시면\s*돼요/g,
@@ -1822,7 +1825,7 @@ var SHVoice = (function () {
     var TTS_OK = !!(synth && typeof window.SpeechSynthesisUtterance === 'function');
     var ttsOn = true;
     try { if (localStorage.getItem('applyVoiceTts') === '0') ttsOn = false; } catch (e) {}
-    var ttsSpeaking = false, ttsSeq = 0, ttsWatchdog = null, announcedKey = null;
+    var ttsSpeaking = false, ttsSeq = 0, ttsWatchdog = null, announcedKey = null, currentAck = '';
     var stage = 'slots';   /* slots → done (3칸 완료 · 성함·연락처 직접 입력) */
     var focusGuard = false, stepScrollTimer = null, focusAfterScrollTimer = null;
 
@@ -1905,12 +1908,19 @@ var SHVoice = (function () {
       var sid = firstUnfilledId();
       if (!sid) return false;
       var p = SHVoice.parse7(text);
-      if (p && p[sid]) { voiceApplySlot(sid, p[sid]); return true; }
+      if (!p) return false;
+      /* 2027-01-02(#60412): 질문과 다른 칸을 말해도 그 칸을 즉시 체크한다.
+         한 발화에 한 칸만 — 비어 있는 칸 중 SLOTS 순서(지역 → 건물 → 보수)로 먼저 맞는 것 하나. */
+      for (var i = 0; i < SLOTS.length; i++) {
+        var id = SLOTS[i].id;
+        if (!state[id] && p[id]) { voiceApplySlot(id, p[id]); return true; }
+      }
       return false;
     }
     function voiceApplySlot(sid, val) {
       if (!sid || !val) return;
       var prev = slotVal(sid);
+      var wasFirstEmpty = (sid === firstUnfilledId());
       state[sid] = val;
       manual[sid] = false;
       renderSlot(sid);
@@ -1918,21 +1928,22 @@ var SHVoice = (function () {
       syncForm();
       updatePrompt();
       lightPopupOption(stepKeyForSlot(sid), val.value);
-      afterVoiceAdopt();
+      afterVoiceAdopt(wasFirstEmpty ? '' : (val.value + ' 확인했어요!'));
     }
     function consumeResultIndices(res) {
       if (!res) return;
       for (var i = 0; i < res.length; i++) acceptedResultIdx[i] = true;
     }
     /* 한 칸 채택 직후: 기준선 즉시 갱신 → ~1,000ms 쿨다운 → 세션 abort(이전 문장 버퍼 0)
-       → askCurrent 로 다음 질문 → 쿨다운이 끝나면 새 세션 rec.start() (3칸 완료면 재시작 없이 완전 OFF) */
-    function afterVoiceAdopt() {
+       → askCurrent 로 다음 질문 → 쿨다운이 끝나면 새 세션 rec.start() (3칸 완료면 재시작 없이 완전 OFF)
+       out-of-order 채택이면 ack("옥상방수 확인했어요!")를 앞에 붙여 남은 첫 빈칸을 다시 안내한다 */
+    function afterVoiceAdopt(ack) {
       dictBaseRaw = recSessionRaw;
       ttsBaseRaw = recSessionRaw;
       consumeResultIndices(lastEventResults);
       stageLockUntil = nowMs() + STAGE_LOCK_MS;
       killRecSession();
-      askCurrent(false);
+      askCurrent(!!ack, ack || '');
       if (stage === 'slots') {
         scheduleNextStepReveal();
         if (listening && listenWanted) scheduleRecRestart(0);
@@ -1979,13 +1990,25 @@ var SHVoice = (function () {
       if (!voiceQState) return;
       voiceQState.textContent = on ? '음성으로 읽어 드려요' : ((ttsOn && TTS_OK) ? '음성 안내 켜짐' : '화면으로만 안내해요');
     }
-    function renderQuestion(key) {
+    /* 2027-01-02(#60397): 순서와 무관하게 '아직 비어 있는 첫 칸' 기준으로 라벨을 갱신한다.
+       예) 건물 종류만 눌렀는데 지역이 비어 있으면 → '질문 2/3 · 지역' (채워진 수+1)/3 */
+    function badgeText(key) {
+      if (key === 'done') return BADGE.done;
+      var filled = 0;
+      for (var i = 0; i < SLOTS.length; i++) { if (state[SLOTS[i].id]) filled++; }
+      var stepNo = Math.min(SLOTS.length, filled + 1);
+      var s = SLOT_MAP[key];
+      return '질문 ' + stepNo + '/' + SLOTS.length + (s ? ' · ' + s.name : '');
+    }
+    function questionSpeakText(key, ack) { return (ack ? ack + ' ' : '') + ttsQuestionText(key); }
+    function renderQuestion(key, ack) {
       if (!voiceQ) return;
       var isDone = (key === 'done');
       voiceQ.hidden = false;
       if (voiceQ.classList) voiceQ.classList.toggle('is-done', isDone);
-      voiceQBadge.textContent = BADGE[key] || '질문';
-      voiceQText.textContent = questionText(key);
+      currentAck = ack || '';
+      voiceQBadge.textContent = badgeText(key);
+      voiceQText.textContent = (currentAck ? currentAck + ' ' : '') + questionText(key);
       setTalkingUI(ttsSpeaking);
     }
     /* 질문 TTS가 나오는 동안에도 마이크 인식은 끊지 않는다(질문 도중에 바로 답해도 듣기 위해).
@@ -2038,7 +2061,7 @@ var SHVoice = (function () {
         synth.speak(u);
       } catch (e) { endTts(mySeq); }
     }
-    function askCurrent(force) {
+    function askCurrent(force, ack) {
       if (stage === 'slots' && allSlotsFilled()) { finishSlots(); return; }
       if (stage === 'done') {
         if (!allSlotsFilled()) { stage = 'slots'; announcedKey = null; }
@@ -2051,8 +2074,9 @@ var SHVoice = (function () {
       var key = currentKey();
       if (!force && key === announcedKey) return;
       announcedKey = key;
-      renderQuestion(key);
-      if (listening) speakText(ttsQuestionText(key));
+      renderQuestion(key, ack);
+      /* 팝업이 열려 있고 음성 ON 이면, 마이크를 잠시 멈춘 상태에서도 다음 빈칸 안내를 읽어 준다 */
+      if (listening || (voicePop && !voicePop.hidden)) speakText(questionSpeakText(key, ack));
     }
     /* 3칸 완료 → 마이크 자동 종료 · TTS 정지 → 짧은 안내 TTS 1회 → 같은 팝업 안 성함 칸으로 부드럽게 이동한 뒤 ~250ms 뒤 포커스(확 치솟는 점프 0) */
     function finishSlots(force) {
@@ -2082,10 +2106,14 @@ var SHVoice = (function () {
       var c = String(resid || '').replace(/[\s.,!?~'"“”‘’()]/g, '');
       if (!c) return false;
       if (stage !== 'slots') return false;
-      var sid = firstUnfilledId();
-      if (!sid) return false;
       var p = SHVoice.parse7(resid);
-      return !!(p && p[sid]);   /* 지금 비어 있는 그 칸의 단어 답일 때만 barge-in (번호 인식 없음) */
+      if (!p) return false;
+      /* 2027-01-02(#60412): 지금 질문과 달라도 비어 있는 어느 칸의 단어 답이면 barge-in 채택 */
+      for (var i = 0; i < SLOTS.length; i++) {
+        var id = SLOTS[i].id;
+        if (!state[id] && p[id]) return true;
+      }
+      return false;
     }
     function focusQuiet(elm, select, noScroll) {
       if (!elm) return;
@@ -2103,8 +2131,8 @@ var SHVoice = (function () {
         if (!ttsOn) { stopTts(true); if (voiceQ && !voiceQ.hidden) setTalkingUI(false); return; }
         var key = currentKey();
         announcedKey = key;
-        renderQuestion(key);
-        if (listening) speakText(ttsQuestionText(key));
+        renderQuestion(key, currentAck);
+        if (listening || (voicePop && !voicePop.hidden)) speakText(questionSpeakText(key, currentAck));
       });
     }
 
@@ -2353,7 +2381,8 @@ var SHVoice = (function () {
         else if (g === 'concern') { state.work = { chip: v, value: v }; manual.work = false; pulse('work'); }
         lightPopupOption(g, v);
         syncForm(); updatePrompt();
-        askCurrent(false);
+        /* 2027-01-02(#60397): 어느 순서로 눌러도 터치할 때마다 남은 첫 빈칸 질문·TTS·노란 테두리를 다시 안내한다 */
+        askCurrent(true);
         if (stage === 'slots') scheduleNextStepReveal();
       });
     }
