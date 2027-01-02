@@ -469,14 +469,25 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 /* 모든 빈칸을 채우고 동의까지 누르면 접수 버튼에 ✓ 준비 표시 */
 #view-apply .vpop-submit.is-ready::before{content:'✓ ';font-weight:900}
 #view-apply .vpop-submit.is-ready{box-shadow:0 0 0 3px rgba(250,204,21,.38),0 6px 16px rgba(250,204,21,.34)}
+/* 2027-01-02(형님 실기기: 삼성 인터넷 상·하단 툴바로 실제 보이는 높이가 짧아 혜택 버튼 잘림):
+   390×720 이하 짧은 뷰포트에서 여백·높이를 조금씩만 줄여 맨 아래 '계약 고객 전용 혜택' 버튼까지 한 화면에 넣는다 */
 @media (max-height:720px){
-  #view-apply .vpop-sheet{gap:4px;padding:6px 9px 16px}
-  #view-apply .vpop .vq-text{font-size:12.5px}
-  #view-apply .vpop-opt{height:36px;min-height:36px;font-size:12.5px}
+  #view-apply .vpop-sheet{gap:2px;padding:4px 9px 8px}
+  #view-apply .vpop .voice-q{padding:4px 9px 5px}
+  #view-apply .vpop .vq-top{margin-bottom:2px}
+  #view-apply .vpop .vq-text{font-size:12.5px;line-height:1.28}
+  #view-apply .vpop-opt{height:33px;min-height:33px;font-size:12.5px}
   #view-apply .vpop-opts.c2 .vpop-opt{font-size:13px}
-  #view-apply .vpop-field input,#view-apply .vpop-phone{height:34px}
-  #view-apply .vpop-submit{height:38px}
-  #view-apply .vpop-mic{height:32px}
+  #view-apply .vpop-glbl{margin-bottom:2px;font-size:11.5px}
+  #view-apply .vpop-groups{gap:2px}
+  #view-apply .vpop-opts{gap:4px}
+  #view-apply .vpop .voice-live{padding:2px 7px}
+  #view-apply .vpop-field input,#view-apply .vpop-phone{height:32px}
+  #view-apply .vpop-contact .vpop-cgrid{gap:4px}
+  #view-apply .vpop-consent{font-size:9.2px;line-height:1.25}
+  #view-apply .vpop-submit{height:35px}
+  #view-apply .vpop-mic{height:29px}
+  #view-apply .vpop-head .vpop-close{width:28px;height:28px}
 }
 #view-apply .slots{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 #view-apply .slots-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
@@ -628,28 +639,30 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .perm-guide.is-denied{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 
 /* ══════════ 2027-01-02 계약 고객 전용 혜택 — 1줄 배지 + 완료 팝업(자동 닫힘 3.5초·탭 닫힘) (화이트+노랑) ══════════ */
-#view-apply .benefit-line{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;width:100%;margin:0;padding:7px 10px;border-radius:12px;
-  border:1px solid #ffe58a;border-left:4px solid var(--yl);background:var(--yl-bg);color:var(--ink);
-  font-size:11.5px;font-weight:800;letter-spacing:-.45px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-apply .benefit-line{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:100%;margin:0;padding:8px 12px;min-height:42px;border-radius:12px;
+  border:1.5px solid #f59e0b;border-left:5px solid var(--yl);background:#fef3c7;color:var(--ink);
+  font-size:14.5px;font-weight:800;letter-spacing:-.55px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #view-apply .benefit-line::after{content:'›';flex:0 0 auto;margin-left:3px;color:#7a5c00;font-weight:800;font-size:1.15em;line-height:1}
 #view-apply .benefit-line:active{background:var(--yl-soft)}
-#view-apply .vpop .benefit-line{padding:5px 8px;border-radius:10px;font-size:10.5px;letter-spacing:-.5px;flex:0 0 auto}
+/* 2027-01-02(#60839): 형님 "글씨가 너무 작아 독수리냐" — 팝업 맨 아래 혜택 버튼을 15px bold · 높이 42px 이상 시원하게 */
+#view-apply .vpop .benefit-line{padding:7px 10px;min-height:42px;border-radius:12px;border:1.5px solid #f59e0b;border-left:5px solid var(--yl);background:#fef3c7;color:var(--ink);font-size:15px;font-weight:800;letter-spacing:-.55px;line-height:1.2;flex:0 0 auto}
 @media (max-height:720px){
-  #view-apply .vpop .benefit-line{padding:4px 8px;font-size:10px}
+  #view-apply .vpop .benefit-line{padding:6px 10px;min-height:42px;font-size:15px}
 }
 @media (max-width:359px){
-  #view-apply .benefit-line{font-size:10.4px;letter-spacing:-.55px}
-  #view-apply .vpop .benefit-line{font-size:9.6px}
+  #view-apply .benefit-line{font-size:12.5px;letter-spacing:-.7px;padding:7px 8px}
+  #view-apply .vpop .benefit-line{font-size:12.5px;min-height:40px}
 }
 .bpop{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,24,27,.5)}
 .bpop[hidden]{display:none}
-.bpop-card{position:relative;width:100%;max-width:346px;background:#fff;border-radius:22px;border:1px solid #ffe58a;padding:18px 16px 16px;
-  display:grid;gap:8px;justify-items:center;text-align:center;box-shadow:0 18px 48px rgba(24,24,27,.32);animation:vpopFade .16s ease-out;overflow:hidden}
-.bpop-check{width:52px;height:52px;border-radius:50%;background:var(--yl);color:var(--ink);display:grid;place-items:center;font-size:27px;font-weight:900;line-height:1;box-shadow:0 6px 16px rgba(250,204,21,.32)}
-.bpop-title{margin:2px 0 0;font-size:14.5px;font-weight:800;letter-spacing:-.45px;line-height:1.35;color:var(--ink);word-break:keep-all}
-.bpop-body{margin:0;font-size:12px;font-weight:600;letter-spacing:-.3px;line-height:1.55;color:var(--ink-2);word-break:keep-all;text-align:left;background:var(--yl-bg);border-radius:12px;padding:10px 11px}
-.bpop-note{margin:0;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.4}
-.bpop-ok{width:100%;height:44px;margin-top:2px;border-radius:13px;background:var(--yl);color:var(--ink);font-size:13.5px;font-weight:800;letter-spacing:-.3px;box-shadow:0 5px 14px rgba(250,204,21,.28)}
+.bpop-card{position:relative;width:100%;max-width:360px;background:#fff;border-radius:22px;border:1.5px solid #f59e0b;padding:22px 18px 18px;
+  display:grid;gap:10px;justify-items:center;text-align:center;box-shadow:0 18px 48px rgba(24,24,27,.32);animation:vpopFade .16s ease-out;overflow:hidden}
+.bpop-check{width:58px;height:58px;border-radius:50%;background:var(--yl);color:var(--ink);display:grid;place-items:center;font-size:30px;font-weight:900;line-height:1;box-shadow:0 6px 16px rgba(250,204,21,.32)}
+/* 2027-01-02(#60870): 접수 완료 뒤 지원사업 안내 팝업 — 폰에서도 시원하게 읽히도록 글씨·버튼을 큼직하게 */
+.bpop-title{margin:2px 0 0;font-size:18.5px;font-weight:800;letter-spacing:-.5px;line-height:1.35;color:var(--ink);word-break:keep-all}
+.bpop-body{margin:0;font-size:15px;font-weight:700;letter-spacing:-.3px;line-height:1.55;color:var(--ink);word-break:keep-all;text-align:left;background:var(--yl-bg);border-radius:12px;padding:12px 13px}
+.bpop-note{margin:0;font-size:12.5px;font-weight:700;color:#52525b;line-height:1.45}
+.bpop-ok{width:100%;height:50px;margin-top:2px;border-radius:13px;background:var(--yl);color:var(--ink);font-size:16px;font-weight:800;letter-spacing:-.3px;box-shadow:0 5px 14px rgba(250,204,21,.28)}
 .bpop-timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:#f4f4f5}
 .bpop-timer i{display:block;height:100%;width:100%;background:var(--yl);transform-origin:left}
 .bpop.is-auto .bpop-timer i{animation:bpopBar 3.5s linear forwards}
@@ -927,7 +940,6 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <p class="vpop-err" id="popErr" role="alert"></p>
     <label class="vpop-consent" for="popConsent"><input type="checkbox" id="popConsent"><span><b>[필수]</b> 입력하신 성함·연락처·지역 정보는 무료 현장진단 상담 연락 목적으로만 사용하며, 다른 곳에 공개하거나 다른 목적으로 쓰지 않습니다.</span></label>
     <button type="button" class="vpop-submit" id="popSubmit">무료 현장진단 접수하기</button>
-    <button type="button" class="benefit-line" data-benefit="pop" aria-haspopup="dialog" aria-controls="benefitPop" aria-label="계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내 자세히 보기">📋 계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내</button>
   </div>
   <div class="vpop-ok-flash" aria-hidden="true">✓</div>
 </div>
@@ -1110,9 +1122,17 @@ var SHVoice = (function () {
     if (/(에폭시|주차장|논슬립|차선|미끄러|미끄럼|미끄럽|까짐|까졌|패임|패여|라이닝|바닥도장|바닥코팅|코팅)/.test(c)) return { chip: '에폭시', value: '에폭시' };
     if (/(재도장|외벽도장|도장|도색|페인트|색바램|색바래|바랬|바래|변색|가루|분진|백화|백태|아시바|사비|비계|곤도라|곤돌라|외벽칠|페인트칠|새로칠|다시칠|칠해야|칠좀|칠새로)/.test(c)) return { chip: '재도장', value: '재도장' };
     if (/(균열|크랙|금갔|금이가|금이갔|금가|금감|갈라|벌어|박리|들뜸|들떠|부풀|철근노출|철근|퍼티|시멘트떨어|콘크리트떨어|탈락|떨어져|떨어지|깨짐|깨져|파손|보강|단면복구|몰탈|모르타르)/.test(c)) return { chip: '외벽균열', value: '외벽균열' };
-    /* '기타'는 사용자가 분명히 말했을 때만: 기타 · 그 외/그 밖 · 잘 모르겠다/모르겠다.
-       '보수'·'공사'·'수리'·'시공'·'고쳐' 같은 일반 단어나 질문 에코(예: "어떤 보수가 필요하신가요" 조각)는 절대 '기타'로 보지 않는다 */
-    if (/(기타|그외|그밖|잘모르겠|모르겠)/.test(c)) return { chip: '기타', value: '기타' };
+    /* 2027-01-02(형님 실기기: 묻지도 않은 '기타 ✓'가 켜짐): '기타'는 사용자가 명확히 의도한 키워드를 말했을 때만.
+       질문·안내 에코 문구("어떤 보수가 필요하신가요?", "…에폭시·기타 중에", "대전 보수 건이시군요!", "기타 보수 문제군요!")를
+       먼저 걷어낸 뒤, 남은 말에 기타 · 그 외/그 밖 · 잘 모르(겠다)/몰라 · 직접 상담 같은 의도 표현이 있을 때만 '기타'.
+       '보수'·'공사'·'수리'·'시공'·'고쳐' 같은 일반 단어는 절대 '기타'로 보지 않는다. */
+    var etcText = c
+      .replace(/기타(?:보수)?(?:문제|중에|중)/g, '')
+      .replace(/(?:어떤|무슨|어느)(?:보수|공사|작업)가?(?:필요|하실|있으|원하)[가-힣]*/g, '')
+      .replace(/(?:어떤|무슨)(?:보수|공사|작업)/g, '')
+      .replace(/보수(?:가|를|도)?(?:필요|문의|문제|건이시군요|건으로|쪽|관련)/g, '')
+      .replace(/(?:누수결로|옥상방수|외벽균열|재도장|에폭시)/g, '');
+    if (/(기타|그외|그밖|잘모르|잘몰라|몰라|모르겠|직접상담|상담받|상담하고|상담할|상담으로|상담원)/.test(etcText)) return { chip: '기타', value: '기타' };
     return null;
   }
 
@@ -1759,30 +1779,38 @@ var SHVoice = (function () {
        화면 문구와 TTS 가 똑같은 이 문장 하나만 쓰고, 보기 단어(대전·세종, 아파트·상가 …)는 덧붙이지 않는다. */
     var SOFT_ALIAS = {
       '아파트·공동주택': '아파트', '상가·빌딩': '상가', '공장·창고': '공장', '관공서·시설물': '시설물',
-      '누수·결로': '누수', '외벽균열': '외벽균열', '옥상방수': '옥상방수', '재도장': '재도장', '에폭시': '에폭시', '기타': '보수'
+      '누수·결로': '누수', '외벽균열': '외벽균열', '옥상방수': '옥상방수', '재도장': '재도장', '에폭시': '에폭시', '기타': '기타 보수'
     };
     function softAlias(v) {
       if (!v) return '';
       var raw = String((v.value != null) ? v.value : ((v.chip != null) ? v.chip : v));
       return SOFT_ALIAS[raw] || raw;
     }
+    /* 받침 유무에 따른 '이시군요/시군요' — 아프트시군요 · 상가시군요 · 공장이시군요 · 시설물이시군요 */
+    function softIsYeyo(b) {
+      if (!b) return '';
+      var ch = b.charCodeAt(b.length - 1);
+      var code = ch - 0xAC00;
+      var hasBatchim = (code >= 0 && code <= 11171 && (code % 28) !== 0);
+      return b + (hasBatchim ? '이시군요' : '시군요');
+    }
+    /* 2027-01-02(#60758·#60769·#60772): 형님이 직접 다듬은 사람다운 상담원 말투로 전체 조합 통일(화면·TTS 공통) */
     function softComboMessage() {
       var r = state.region ? softAlias(state.region) : '';
       var b = state.building ? softAlias(state.building) : '';
-      var wRaw = state.work ? String((state.work.value != null) ? state.work.value : ((state.work.chip != null) ? state.work.chip : state.work)) : '';
       var w = state.work ? softAlias(state.work) : '';
       var n = (r ? 1 : 0) + (b ? 1 : 0) + (w ? 1 : 0);
       if (n === 0) return '';   /* 아무것도 없을 때(초기)는 기존 "어느 지역인가요? …" 유지 */
-      if (n === 3) return r + ' ' + b + ' ' + w + ' 건으로 준비됐어요! 성함과 연락처만 적어 주시면 바로 연락드릴게요.';
+      if (n === 3) return r + ' ' + b + '에 ' + w + ' 문제시군요! 성함과 연락처만 적어 주시면 바로 연락드릴게요.';
       if (n === 1) {
-        if (r) return r + ' 현장이시군요! 어떤 건물인가요?';
-        if (b) return b + ' 건이시군요! 어느 지역 현장인가요?';
-        if (wRaw === '기타') return '보수 문의시군요! 어느 지역 현장인가요?';
-        return w + ' 때문에 고생이시죠! 어느 지역 현장인가요?';
+        /* 2027-01-02(#60782·#60796): 한 칸만 채워졌을 때는 빈칸 둘을 한 번에 자연스럽게 묻는다 */
+        if (r) return r + ' 현장이시군요! 어느 건물에 어떤 보수를 원하시나요?';
+        if (b) return softIsYeyo(b) + '! 어느 지역에 어떤 보수 건인가요?';
+        return w + ' 문제시군요! 어느 지역, 무슨 건물인가요?';
       }
-      if (b && w) return b + ' ' + w + ' 건이시군요! 어느 지역 현장인가요?';
-      if (r && b) return r + ' ' + b + ' 건이시군요! 어떤 보수가 필요하신가요?';
-      if (r && w) return r + ' ' + w + ' 건이시군요! 어떤 건물인가요?';
+      if (b && w) return b + '에 ' + w + ' 문제시군요! 지역은 어딜까요?';
+      if (r && b) return r + '에 있는 ' + softIsYeyo(b) + '! 어떤 보수가 필요하신가요?';
+      if (r && w) return r + '에 ' + w + ' 문제시군요! 무슨 건물이신가요?';
       return '';
     }
 
@@ -1841,6 +1869,14 @@ var SHVoice = (function () {
       /* 2027-01-02(#60412): 질문과 다른 항목을 말해 먼저 채웠을 때의 확인 멘트 에코 — "옥상방수 확인했어요" ("아파트·공동주택 확인했어요" 처럼 중간점이 공백으로 바뀐 두 단어도 통째로) */
       /[가-힣a-z0-9]+(?:\s+[가-힣a-z0-9]+)*\s*확인했어요/g,
       /확인했어요/g,
+      /* 2027-01-02(#60769·#60782·#60796): 조합 멘트 통째 에코 차단 — 보기 단어까지 함께 들어 있어 부분만 지우면 칸이 채워지므로,
+         지역·건물·보수 이름이 붙은 멘트 문장을 통째로 먼저 지운다. */
+      /(?:대전|세종)\s+(?:아파트|상가|공장|시설물)에\s*(?:누수|옥상방수|외벽균열|재도장|에폭시|기타\s*보수)\s*문제시군요/g,
+      /(?:대전|세종)에\s*있는\s*(?:아파트|상가|공장|시설물)(?:이시군요|시군요)/g,
+      /(?:대전|세종)에\s*(?:누수|옥상방수|외벽균열|재도장|에폭시|기타\s*보수)\s*문제시군요/g,
+      /(?:대전|세종)\s*현장이시군요/g,
+      /(?:아파트|상가|공장|시설물)에\s*(?:누수|옥상방수|외벽균열|재도장|에폭시|기타\s*보수)\s*문제시군요/g,
+      /(?:누수|옥상방수|외벽균열|재도장|에폭시|기타\s*보수)\s*문제시군요/g,
       /* 2027-01-02(#60579): 부드러운 상담원 조합 멘트 에코 차단 — "대전 현장이시군요! 어떤 건물인가요?", "아파트 건이시군요! 어느 지역 현장인가요?",
          "옥상방수 때문에 고생이시죠! 어느 지역 현장인가요?", "보수 문의시군요! …", "대전 아파트 건이시군요! 어떤 보수가 필요하신가요?",
          "… 건으로 준비됐어요! 성함과 연락처만 적어 주시면 바로 연락드릴게요." */
@@ -1857,6 +1893,51 @@ var SHVoice = (function () {
       /문의시군요/g,
       /건으로\s*준비됐어요/g,
       /준비됐어요/g,
+      /* 2027-01-02(#60769·#60772): 통일된 상담원 조합 멘트 에코 차단 — "문제시군요"·"지역은 어딜까요"·"무슨 건물이신가요"
+         ·"…에 있는 …시군요"·"어떤 보수가 필요하신가요"·"성함과 연락처만 적어 주시면"·"바로 연락드릴게요" */
+      /문제\s*시군요/g,
+      /문제시군요/g,
+      /* 2027-01-02(#60782·#60796): 1칸 멘트 에코 — "어느 건물에"·"어떤 보수를 원하시나요"·"어느 지역에"·"어떤 보수 건인가요"·"어느 지역, 무슨 건물인가요" */
+      /어느\s*건물에/g,
+      /어떤\s*보수를\s*원하시나요/g,
+      /보수를\s*원하시나요/g,
+      /원하시나요/g,
+      /어느\s*지역에/g,
+      /어떤\s*보수\s*건인가요/g,
+      /보수\s*건인가요/g,
+      /보수\s*건/g,
+      /어느\s*지역\s*무슨\s*건물인가요/g,
+      /무슨\s*건물인가요/g,
+      /지역은\s*어딜까요/g,
+      /어딜까요/g,
+      /무슨\s*건물이신가요/g,
+      /무슨\s*건물/g,
+      /어떤\s*보수가\s*필요하신가요/g,
+      /어떤\s*보수가\s*필요[가-힣]*/g,
+      /있는\s*아파트시군요/g,
+      /있는\s*상가시군요/g,
+      /있는\s*공장이시군요/g,
+      /있는\s*시설물이시군요/g,
+      /아파트시군요/g,
+      /상가시군요/g,
+      /공장이시군요/g,
+      /시설물이시군요/g,
+      /현장이시군요/g,
+      /시군요/g,
+      /성함과\s*연락처만\s*적어\s*주시면/g,
+      /연락처만\s*적어\s*주시면/g,
+      /바로\s*연락드릴게요/g,
+      /연락드릴게요/g,
+      /* 2027-01-02(#60758): '기타 보수 문제' 멘트 에코 차단 — "기타"·"보수"가 TTS에 들어가므로 반드시 먼저 지운다 */
+      /기타\s*보수\s*문제로\s*준비됐어요/g,
+      /기타\s*보수\s*문제(?:시군요|군요)?/g,
+      /보수\s*문제로\s*준비됐어요/g,
+      /보수\s*문제시군요/g,
+      /보수\s*문제군요/g,
+      /보수\s*문제/g,
+      /기타\s*보수/g,
+      /무슨\s*건물이신가요/g,
+      /무슨\s*건물/g,
       /성함과\s*연락처만\s*적어\s*주시면/g,
       /연락처만\s*적어\s*주시면/g,
       /적어\s*주시면/g,
@@ -1875,6 +1956,8 @@ var SHVoice = (function () {
       if (!t) return '';
       t = t.replace(/[,.?!~…"'“”‘’()\[\]]/g, ' ').replace(/\s+/g, ' ');
       for (var i = 0; i < ECHO_PATTERNS.length; i++) t = t.replace(ECHO_PATTERNS[i], ' ');
+      /* 2027-01-02(형님 실기기: "듣는 중 어느 대전 어떤 대전"): 질문 문장이 잘려 남은 '어느'·'어떤' 같은 에코 조각은 단독으로 남기지 않는다 */
+      t = t.replace(/(^|\s)(?:어느|어떤|무슨|무엇|뭔|뭐)(?=\s|$)/g, ' ');
       return t.replace(/\s+/g, ' ').trim();
     }
     var BADGE = {
@@ -1886,6 +1969,15 @@ var SHVoice = (function () {
     var ttsOn = true;
     try { if (localStorage.getItem('applyVoiceTts') === '0') ttsOn = false; } catch (e) {}
     var ttsSpeaking = false, ttsSeq = 0, ttsWatchdog = null, announcedKey = null, currentAck = '';
+    /* 2027-01-02(형님 실기기: "듣는 중 어느 대전 어떤 대전" 스피커 에코): 엄격한 반이중 가드
+       — TTS가 말하는 동안은 인식 결과를 채택도 '듣는 중' 표시도 무시하고(마이크 세션 자체를 끊음),
+         TTS가 끝난 뒤 420ms 쿨다운이 지난 다음에야 버퍼를 비우고 새 인식을 연다. */
+    var TTS_ECHO_COOLDOWN_MS = 420;
+    var echoLockUntil = 0;
+    function flushRecBuffersForTts() {
+      recSessionRaw = ''; sessionFinal = ''; finalLocked = ''; dictBaseRaw = ''; ttsBaseRaw = '';
+      numSeen = []; acceptedResultIdx = {}; lastEventResults = null; lastResultIndex = 0;
+    }
     var stage = 'slots';   /* slots → done (3칸 완료 · 성함·연락처 직접 입력) */
     var focusGuard = false, stepScrollTimer = null, focusAfterScrollTimer = null;
 
@@ -2104,11 +2196,11 @@ var SHVoice = (function () {
     function scheduleRecRestart(minDelay) {
       if (!rec || !listenWanted || stage !== 'slots') return;
       clearTimeout(restartTimer);
-      var wait = Math.max(minDelay || 0, stageLockUntil - nowMs() + 15);
+      var wait = Math.max(minDelay || 0, stageLockUntil - nowMs() + 15, echoLockUntil - nowMs() + 15);
       restartTimer = setTimeout(function () {
         restartTimer = null;
         if (!rec || !listenWanted || !listening || recRunning || stage !== 'slots') return;
-        if (nowMs() < stageLockUntil) { scheduleRecRestart(0); return; }
+        if (ttsSpeaking || nowMs() < stageLockUntil || nowMs() < echoLockUntil) { scheduleRecRestart(0); return; }
         recAbortPending = false;
         try { rec.start(); } catch (e) {
           if (restartTries++ < 10) scheduleRecRestart(150);
@@ -2160,12 +2252,11 @@ var SHVoice = (function () {
       setTalkingUI(ttsSpeaking);
     }
     function doneScreenMessage() { return softComboMessage() || DONE_SCREEN_MSG; }
-    /* 질문 TTS가 나오는 동안에도 마이크 인식은 끊지 않는다(질문 도중에 바로 답해도 듣기 위해).
-       대신 onresult 에서 에코를 걷어낸 뒤 진짜 대답이 남을 때만 읽기를 멈추고 채택한다(barge-in). */
+    /* 2027-01-02: 엄격한 반이중 — TTS가 끝나면 420ms 쿨다운 뒤에 새 인식 세션을 연다(그 사이 버퍼는 이미 비워 둥). */
     function resumeMicAfterTts() {
       if (!rec || !listenWanted || ttsSpeaking || recRunning) return;
       if (stage !== 'slots') return;
-      /* 쿨다운(~1,000ms) 중이면 쿨다운이 끝난 뒤에 새 세션으로 다시 듣기 시작한다 */
+      /* 칸 채택 쿨다운(~1,000ms)·TTS 에코 쿨다운(420ms)이 둘 다 끝난 뒤에 새 세션으로 다시 듣기 시작한다 */
       scheduleRecRestart(320);
     }
     function endTts(seq) {
@@ -2174,6 +2265,8 @@ var SHVoice = (function () {
       clearTimeout(ttsWatchdog);
       ttsWatchdog = null;
       setTalkingUI(false);
+      echoLockUntil = nowMs() + TTS_ECHO_COOLDOWN_MS;
+      flushRecBuffersForTts();
       resumeMicAfterTts();
     }
     function stopTts(resumeMic) {
@@ -2184,6 +2277,7 @@ var SHVoice = (function () {
       ttsSpeaking = false;
       setTalkingUI(false);
       try { if (synth) synth.cancel(); } catch (e) {}
+      if (was) { echoLockUntil = nowMs() + TTS_ECHO_COOLDOWN_MS; flushRecBuffersForTts(); }
       if (was && resumeMic) resumeMicAfterTts();
     }
     function speakText(text) {
@@ -2193,8 +2287,10 @@ var SHVoice = (function () {
       clearTimeout(ttsWatchdog);
       ttsSpeaking = true;
       setTalkingUI(true);
-      /* 지금까지 마이크가 받아쓴 원문을 기준점으로 잡고, 이 뒤에 새로 붙는 말만 barge-in 후보로 본다 */
-      ttsBaseRaw = recSessionRaw;
+      /* 2027-01-02: 말하는 동안은 마이크 인식을 아예 끊는다(스피커 소리를 마이크가 빨아들이지 못하게).
+         다시 듣기는 TTS가 끝난 뒤 420ms 쿨다운 후 resumeMicAfterTts → scheduleRecRestart 가 맡는다. */
+      if (rec && listenWanted) killRecSession();
+      flushRecBuffersForTts();
       try {
         if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
         var u = new window.SpeechSynthesisUtterance(text);
@@ -2743,19 +2839,19 @@ var SHVoice = (function () {
           }
           var newClean = collapseRepeats(stripPromptEcho(freshText));
 
+          /* ⓪ 2027-01-02: 엄격한 반이중 — TTS가 말하는 동안과 끝난 뒤 420ms 쿨다운 동안은
+             인식 결과를 채택도, '듣는 중' 미리보기 표시도 하지 않는다(스피커 에코 원천 차단). */
+          if (ttsSpeaking || nowMs() < echoLockUntil) {
+            for (var zi = 0; zi < res.length; zi++) acceptedResultIdx[zi] = true;
+            sessionFinal = ''; recSessionRaw = '';
+            return;
+          }
+
           /* ② 칸 채택 직후 ~1,000ms 쿨다운: 어떤 단어도 채택 금지.
              이 사이에 들어온 조각은 전부 소비 처리해 나중에 되살아나 채택되지 않게 한다 */
           if (nowMs() < stageLockUntil) {
             consumeResultIndices(res.slice(startIdx));
             return;
-          }
-
-          if (ttsSpeaking) {
-            /* 질문 음성이 나오는 동안에도 마이크는 계속 듣는다.
-               TTS 시작 뒤 새로 들어온 말에서 질문 에코를 걷어내고, 진짜 대답이 남을 때만 barge-in 으로 채택 */
-            if (!newClean) return;                 /* 스피커 목소리(에코)만 들어왔으면 아무 칸도 바꾸지 않는다 */
-            if (!isBargeAnswer(newClean)) return;  /* 질문 문장 조각·잡음이면 무시하고 다음 칸으로도 넘어가지 않는다 */
-            stopTts(false);                        /* speechSynthesis.cancel() — 읽기만 즉시 멈추고 마이크는 그대로 */
           }
 
           var shown = collapseRepeats(stripPromptEcho(finalLocked + ' ' + finRaw + ' ' + interim));
@@ -2878,6 +2974,7 @@ var SHVoice = (function () {
       ignoreUntilStart = true;
       restartTries = 0;
       stageLockUntil = 0;
+      echoLockUntil = 0;   /* 앱 전환 복귀 때는 TTS 에코 쿨다운까지 함께 풀어 바로 눌러서 듣게 */
       if (killRec && rec) {
         var oldRec = rec;
         rec = null;
