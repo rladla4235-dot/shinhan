@@ -738,23 +738,51 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 </script>
 <script src="/assets/sh-src.js" defer></script>
 <script>
-/* 2027-01-02 폰 뒤로가기(◀): 다른 사이트·주소로 바로 들어온 하위 페이지는 뒤로가기 한 번에 탭이 닫히지 않고 홈(/)으로 이동 */
+/* 2027-01-03 폰 뒤로가기(◀): 다른 사이트·주소로 바로 들어온 하위 페이지는 뒤로가기 한 번에 탭이 닫히지 않고 홈(/)으로 이동
+   · 같은 페이지 안 해시(#p1 등) 클릭은 새 history 항목을 만들지 않고 그 자리에서 스크롤 → 뒤로가기가 홈으로 튕기지 않는다. */
 (function () {
   try {
     var s = history.state;
     var ours = !!(s && typeof s === 'object' && s.__shb === 1);
-    if (ours && (s.guard === 1 || s.t)) return;          /* 이미 가드 자리(새로고침·복원 포함) */
-    var sameRef = false;
-    try { sameRef = !!document.referrer && (new URL(document.referrer)).origin === location.origin; } catch (e) { sameRef = false; }
-    var direct = !sameRef || history.length <= 1;
-    history.replaceState({ __shb: 1, root: 1 }, '', location.href);
-    if (!direct) return;
-    history.pushState({ __shb: 1, root: 1, guard: 1 }, '', location.href);
-    window.addEventListener('popstate', function () {
-      var cur = history.state;
-      if (cur && cur.__shb === 1 && cur.t) return;         /* 팝업/층 자리 */
-      if (cur && cur.__shb === 1 && cur.guard === 1) return;   /* 가드 자리로 돌아옴 */
-      try { location.replace('/'); } catch (e) { location.href = '/'; }
+    var guarded = false;
+    if (ours) {
+      guarded = (s.guard === 1);                           /* 이미 가드 자리(새로고침·복원 포함) */
+    } else {
+      var sameRef = false;
+      try { sameRef = !!document.referrer && (new URL(document.referrer)).origin === location.origin; } catch (e) { sameRef = false; }
+      var direct = !sameRef || history.length <= 1;
+      history.replaceState({ __shb: 1, root: 1 }, '', location.href);
+      if (direct) {
+        history.pushState({ __shb: 1, root: 1, guard: 1 }, '', location.href);
+        guarded = true;
+      }
+    }
+    if (guarded) {
+      window.addEventListener('popstate', function () {
+        var cur = history.state;
+        if (cur && cur.__shb === 1 && cur.t) return;         /* 팝업/층 자리 */
+        if (cur && cur.__shb === 1 && cur.guard === 1) return;   /* 가드 자리로 돌아옴 */
+        /* 진짜 '뒤로'로 root 자리({__shb:1, root:1})에 떨어졌을 때만 홈으로 — 해시 이동·상태 없는 복원은 건드리지 않는다 */
+        if (cur && cur.__shb === 1 && cur.root === 1 && !cur.guard && !cur.t) {
+          try { location.replace('/'); } catch (e) { location.href = '/'; }
+        }
+      });
+    }
+    /* 같은 페이지 해시 링크(#p1~#p9 등): history 에 새 항목을 쌓지 않고 부드럽게 스크롤 + 주소 해시만 교체 */
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented) return;
+      var t = ev.target;
+      var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.length < 2) return;
+      var id = href.slice(1);
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.getElementById(decodeURIComponent(id)); } catch (e) { el = null; } }
+      if (!el) return;
+      ev.preventDefault();
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) { el.scrollIntoView(); }
+      try { history.replaceState(history.state, '', '#' + id); } catch (e2) {}
     });
   } catch (e) {}
 })();

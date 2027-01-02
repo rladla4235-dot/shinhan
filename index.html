@@ -293,6 +293,11 @@ html,body,.f-fold,.f-top,.f-vf,.f-card,.f-banner,.f-quick,.f-more,.tabbar,.guide
 .f-more-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:#18181B;letter-spacing:-.3px;white-space:nowrap;line-height:1}
 .f-more-cta em{font-style:normal;font-weight:800;font-size:15px;line-height:1;margin-top:-1px}
 .f-more:active{background:#FFF1A8;border-color:var(--yl)}
+/* ══════════ 첫 화면 하단 개인정보 처리방침 상시 게재 (개인정보보호법 제30조 제2항 · 시행령 제31조 제2항) ══════════ */
+.f-privacy{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;margin:0;font-size:12px;font-weight:800;color:#18181b;letter-spacing:-.2px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap}
+.f-privacy strong{font-weight:800;color:#18181b}
+.f-privacy:active{background:#FFF7CC;border-radius:10px}
+@media (hover:hover){.f-privacy:hover{background:#FFFBEB;border-radius:10px}}
 
 /* ══════════ 회사 소개 카테고리 메뉴 (moreView 최상단 · 상세 섹션은 기본 숨김) ══════════ */
 body.mv-open .f-fold{display:none}
@@ -985,6 +990,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </a>
   </nav>
   <button type="button" class="f-more" id="moreBtn" aria-expanded="false" aria-controls="moreView"><span class="f-more-ic" aria-hidden="true">🏢</span><span class="f-more-tx">회사 소개 · 실적 · 특허 45건 · 오시는 길</span><span class="f-more-cta"><span class="f-more-cta-tx">보기</span><em aria-hidden="true">›</em></span></button>
+  <!-- 첫 화면 하단 개인정보 처리방침 상시 게재(개인정보보호법 제30조 제2항 · 시행령 제31조 제2항) -->
+  <a class="f-privacy" id="homePrivacyLink" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기"><strong>개인정보 처리방침</strong></a>
 </div>
 
 
@@ -1964,11 +1971,30 @@ var SHBack = (function () {
       return;
     }
     if (pending > 0) { pending--; return; }        /* 우리가 직접 부른 back/go 가 도착 */
-    if (guarded) {                                  /* 직접 진입한 하위 페이지의 맨 앞 → 탭 닫힘 대신 홈으로 */
+    /* 진짜 '뒤로'로 root 자리({__shb:1, root:1})에 떨어졌을 때만 홈으로 — 해시 이동·상태 없는 복원(cur=null)은 건드리지 않는다 */
+    if (guarded && ours(s) && s.root === 1 && !s.guard && !s.t) {   /* 직접 진입한 하위 페이지의 맨 앞 → 탭 닫힘 대신 홈으로 */
       try { location.replace(homeUrl); } catch (e) { location.href = homeUrl; }
     }
   }
   window.addEventListener('popstate', onPop);
+
+  /* ── 같은 페이지 해시 링크(#p1 등): 새 history 항목을 만들지 않고 그 자리에서 스크롤 + 주소 해시만 replaceState ──
+     (다른 핸들러가 이미 처리한 클릭 — 예: 홈 #services 카테고리 열기 — 은 defaultPrevented 로 건너뛴다) */
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented) return;
+    var t = ev.target;
+    var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.length < 2) return;
+    var id = href.slice(1);
+    var el = document.getElementById(id);
+    if (!el) { try { el = document.getElementById(decodeURIComponent(id)); } catch (e) { el = null; } }
+    if (!el) return;
+    ev.preventDefault();
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) { el.scrollIntoView(); }
+    try { history.replaceState(history.state, '', '#' + id); } catch (e2) {}
+  });
 
   /* ── bfcache 복원 등으로 history 와 메모리 층이 어긋났을 때: 현재 자리에 맞게 정리(콜백 없이) ── */
   function sync() {
