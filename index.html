@@ -1796,7 +1796,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <button type="button" class="gp-x" id="gpClose" aria-label="안내 영상 닫기">✕</button>
     </div>
     <div class="gp-media" id="gpMedia">
-      <video id="gpVideo" class="gp-video" src="/assets/shinhan-guide-25s.mp4" poster="/assets/shinhan-guide-25s-poster.jpg" muted loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
+      <video id="gpVideo" class="gp-video" src="/assets/shinhan-guide-25s.mp4?v=5" poster="/assets/shinhan-guide-25s-poster.jpg" muted loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
       <div class="gp-touch" id="gpTouch" aria-hidden="true">
         <span class="gp-touch-lbl">📲 화면을 누르면 바로 연결돼요</span>
         <div class="gp-touch-row">
@@ -2934,7 +2934,7 @@ var SHVoice = (function () {
     var btnHide = document.getElementById('gpHideDay');
     var gpMedia = document.getElementById('gpMedia');
     var gpTouch = document.getElementById('gpTouch');
-    var TOUCH_AT = 19.5; /* 장면 5(20~25초 연락처) 직전부터 터치-투-콜 오버레이 */
+    var TOUCH_AT = 19.8; /* 장면 5(20.3~26.97초 연락처·마무리) 직전부터 터치-투-콜 오버레이 (v5 2027-01-02) */
     function syncTouch() {
       if (!gpMedia || !gpTouch) return;
       var on = false;
