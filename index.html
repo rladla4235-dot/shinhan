@@ -293,11 +293,15 @@ html,body,.f-fold,.f-top,.f-vf,.f-card,.f-banner,.f-quick,.f-more,.tabbar,.guide
 .f-more-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:#18181B;letter-spacing:-.3px;white-space:nowrap;line-height:1}
 .f-more-cta em{font-style:normal;font-weight:800;font-size:15px;line-height:1;margin-top:-1px}
 .f-more:active{background:#FFF1A8;border-color:var(--yl)}
-/* ══════════ 첫 화면 하단 개인정보 처리방침 상시 게재 (개인정보보호법 제30조 제2항 · 시행령 제31조 제2항) ══════════ */
-.f-privacy{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;margin:0;font-size:12px;font-weight:800;color:#18181b;letter-spacing:-.2px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap}
-.f-privacy strong{font-weight:800;color:#18181b}
-.f-privacy:active{background:#FFF7CC;border-radius:10px}
-@media (hover:hover){.f-privacy:hover{background:#FFFBEB;border-radius:10px}}
+/* ══════════ 첫 화면 하단 법적 고지·계약서 3링크 그룹 (개인정보 처리방침 · 표준 도급계약서 · 추가공사 변경 합의서) ══════════ */
+.f-legal{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:0;width:100%;max-width:100%;margin:0;padding:0;white-space:nowrap}
+.f-legal a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 5px;margin:0;font-size:12px;font-weight:800;color:#18181b;letter-spacing:-.35px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap}
+.f-legal a strong{font-weight:800;color:#18181b}
+.f-legal a:active{background:#FFF7CC;border-radius:9px}
+@media (hover:hover){.f-legal a:hover{background:#FFFBEB;border-radius:9px}}
+.f-legal .f-legal-sep{flex:0 0 auto;color:#a1a1aa;font-size:11px;font-weight:800;line-height:1;padding:0 1px}
+@media (max-width:389px){.f-legal a{font-size:11.5px;padding:0 4px;letter-spacing:-.45px}}
+@media (max-width:374px){.f-legal a{font-size:11px;padding:0 3px;letter-spacing:-.5px}.f-legal .f-legal-sep{font-size:10px;padding:0}}
 
 /* ══════════ 회사 소개 카테고리 메뉴 (moreView 최상단 · 상세 섹션은 기본 숨김) ══════════ */
 body.mv-open .f-fold{display:none}
@@ -990,8 +994,14 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </a>
   </nav>
   <button type="button" class="f-more" id="moreBtn" aria-expanded="false" aria-controls="moreView"><span class="f-more-ic" aria-hidden="true">🏢</span><span class="f-more-tx">회사 소개 · 실적 · 특허 45건 · 오시는 길</span><span class="f-more-cta"><span class="f-more-cta-tx">보기</span><em aria-hidden="true">›</em></span></button>
-  <!-- 첫 화면 하단 개인정보 처리방침 상시 게재(개인정보보호법 제30조 제2항 · 시행령 제31조 제2항) -->
-  <a class="f-privacy" id="homePrivacyLink" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기"><strong>개인정보 처리방침</strong></a>
+  <!-- 첫 화면 하단 3링크 그룹: 개인정보 처리방침(개인정보보호법 제30조 제2항·시행령 제31조 제2항) · 표준 도급계약서 · 추가공사 변경 합의서 -->
+  <nav class="f-legal" id="homeLegalLinks" aria-label="개인정보 처리방침 · 표준 도급계약서 · 추가공사 변경 합의서">
+    <a id="homePrivacyLink" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기"><strong>개인정보 처리방침</strong></a>
+    <span class="f-legal-sep" aria-hidden="true">·</span>
+    <a id="homeContractLink" href="/contract/" aria-label="신한건설산업 표준 도급계약서 전자작성"><strong>표준 도급계약서</strong></a>
+    <span class="f-legal-sep" aria-hidden="true">·</span>
+    <a id="homeChangeLink" href="/change/" aria-label="신한건설산업 추가공사 변경 합의서 전자작성"><strong>추가공사 변경 합의서</strong></a>
+  </nav>
 </div>
 
 
@@ -1709,6 +1719,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       </div>
       <div class="footer-links">
         <a class="footer-privacy" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기">🛡️ 개인정보 처리방침 <span aria-hidden="true">›</span></a>
+        <a class="footer-privacy" href="/contract/" aria-label="신한건설산업 표준 도급계약서 전자작성">📄 표준 도급계약서 <span aria-hidden="true">›</span></a>
+        <a class="footer-privacy" href="/change/" aria-label="신한건설산업 추가공사 변경 합의서 전자작성">🧾 추가공사 변경 합의서 <span aria-hidden="true">›</span></a>
       </div>
       <div class="footer-bottom">
         <span>SHINHAN CONSTRUCTION CO., LTD.</span>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>표준 도급계약서 전자작성 | 신한건설산업주식회사</title>
+<meta name="description" content="신한건설산업주식회사 표준 도급계약서 전자작성 — 공사명·현장 주소·작업내용·계약일·공사 기간·계약금액·부가세·하자보수 기간·특약 사항을 입력하고 발주자·수급인 손가락 서명 후 이미지(PNG)로 저장." />
+<link rel="canonical" href="https://xn--z69at79a6ja82d7zfcy4a.com/contract/">
+<link rel="apple-touch-icon" href="/shinhan-logo.png">
+<style>
+:root{
+  color-scheme: only light;
+  --bg:#ffffff; --ink:#18181b; --ink-2:#3f3f46; --muted:#71717a; --line:#e5e7eb; --soft:#f4f4f5;
+  --yl:#ffd400; --yl-2:#facc15; --yl-3:#eab308; --yl-soft:#fff7cc; --yl-bg:#fffbeb; --yl-line:#f5e8b8; --amb:#f59e0b;
+  --shadow:0 1px 2px rgba(24,24,27,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html{background:#fff;scroll-behavior:auto}
+body{margin:0;background:#fff;color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;word-break:keep-all;line-height:1.5;
+  padding-bottom:calc(214px + env(safe-area-inset-bottom,0px))}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+
+/* ── 상단 바 ── */
+.dc-top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.dc-top-in{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;margin:0 auto;padding:8px 12px;min-height:58px}
+.dc-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-size:14px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(24,24,27,.06);transition:background .12s ease,border-color .12s ease,transform .1s ease}
+.dc-back:hover,.dc-back:active{background:var(--yl);border-color:var(--yl);transform:scale(.98)}
+.dc-brand{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:-.2px;white-space:nowrap}
+.dc-brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yl);flex:0 0 auto}
+
+/* ── 본문 ── */
+.dc-main{width:100%;max-width:560px;margin:0 auto;padding:0 12px}
+.dc-hero{padding:20px 2px 2px}
+.dc-kicker{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--yl);
+  font-size:10.5px;font-weight:800;letter-spacing:1.1px}
+.dc-hero h1{margin:10px 0 0;font-size:29px;font-weight:800;letter-spacing:-1.1px;line-height:1.15;color:var(--ink)}
+.dc-uline{display:block;width:52px;height:6px;border-radius:999px;background:var(--yl);margin-top:10px}
+.dc-lead{margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);letter-spacing:-.2px}
+
+/* 저장 계정 안내 */
+.acct{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 12px;border-radius:16px;background:var(--yl-bg);border:1px solid var(--yl-line)}
+.acct-ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--yl);display:grid;place-items:center;font-size:17px;line-height:1}
+.acct-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acct-tx b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.3px;line-height:1.3}
+.acct-tx span{font-size:11px;font-weight:600;color:#7a5c00;letter-spacing:-.2px;line-height:1.4}
+
+/* 섹션 카드 */
+.dc-card{margin-top:12px;padding:16px 14px 15px;border-radius:18px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.dc-card-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.dc-no{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;background:var(--yl);color:var(--ink);
+  font-size:11px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.dc-card h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.5px;line-height:1.3;color:var(--ink)}
+
+/* 입력 필드 */
+.fd{display:block;margin-top:12px}
+.fd-l{display:flex;align-items:center;gap:5px;margin:0 0 5px 2px;font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.25px}
+.fd-l em{font-style:normal;color:#b45309;font-size:11px;font-weight:800}
+.fd-l .req{color:#dc2626;font-size:11px}
+.inp{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
+  font-size:15px;font-weight:600;letter-spacing:-.2px;outline:none;transition:border-color .12s ease,background .12s ease}
+.inp::placeholder{color:#a1a1aa;font-weight:500}
+.inp:focus{border-color:var(--yl-3);background:#fffdf5;box-shadow:0 0 0 3px rgba(255,212,0,.28)}
+textarea.inp{height:auto;min-height:92px;padding:11px 12px;line-height:1.6;resize:vertical;font-size:14.5px}
+.inp-wrap{position:relative}
+.inp-wrap .inp{padding-right:34px}
+.inp-unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:800;color:var(--muted);pointer-events:none}
+
+/* 2열 */
+.fd-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px;margin-top:12px}
+.fd-row .fd{margin-top:0;min-width:0}
+.fd-row .fd-join{display:flex;align-items:center;justify-content:center;height:48px;font-size:15px;font-weight:800;color:var(--muted);padding:0 1px}
+.fd-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fd-row2 .fd{margin-top:0;min-width:0}
+
+/* 체크박스 칩 */
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.chk{position:relative;display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+  font-size:13px;font-weight:800;color:var(--ink-2);letter-spacing:-.3px;line-height:1.25;cursor:pointer;transition:border-color .12s ease,background .12s ease}
+.chk input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:#18181b;cursor:pointer}
+.chk:has(input:checked){border-color:var(--yl-3);background:var(--yl-bg);color:var(--ink)}
+.chk:has(input:focus-visible){box-shadow:0 0 0 3px rgba(255,212,0,.35)}
+.chk.wide{grid-column:1 / -1}
+
+/* 부가세·하자보수 선택 */
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.3px;white-space:nowrap;cursor:pointer;text-align:center}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--yl)}
+.seg label:has(input:focus-visible){box-shadow:0 0 0 3px rgba(255,212,0,.45)}
+
+/* 구분선 */
+.dc-sep{height:1px;background:var(--line);margin:14px 0 2px}
+
+/* 서명 */
+.sig-note{margin:8px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);letter-spacing:-.2px}
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.sig-item{min-width:0}
+.sig-cap{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 2px 5px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.25px}
+.sig-cap small{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:-.2px}
+.sig-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:126px;padding:6px;
+  border:2px dashed #cbd5e1;border-radius:14px;background:#fcfcfd;color:var(--ink-2);overflow:hidden;transition:border-color .12s ease,background .12s ease}
+.sig-box:active{background:var(--yl-bg);border-color:var(--yl-3)}
+.sig-box.has-sig{border-style:solid;border-color:var(--yl-3);background:#fff}
+.sig-box img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.sig-ph{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:-.3px;text-align:center;line-height:1.3}
+.sig-ph span{font-size:20px;line-height:1}
+.sig-badge{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--yl);color:var(--ink);font-size:9.5px;font-weight:800;letter-spacing:-.1px}
+.sig-re{position:absolute;right:6px;top:6px;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:999px;background:rgba(24,24,27,.72);color:#fff;font-size:9.5px;font-weight:800}
+
+/* 하단 고정 바 */
+.dc-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.985);border-top:1.5px solid var(--yl);
+  box-shadow:0 -6px 18px rgba(24,24,27,.08);padding:8px 12px calc(9px + env(safe-area-inset-bottom,0px))}
+.dc-bar-in{width:100%;max-width:536px;margin:0 auto}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar-chk{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 2px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.3px;cursor:pointer;white-space:nowrap}
+.bar-chk input{width:20px;height:20px;margin:0;accent-color:#18181b;cursor:pointer}
+.bar-saved{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.2px;white-space:nowrap;text-align:right}
+.bar-saved.on{color:#166534}
+.bar-btns{display:grid;grid-template-columns:1fr 1.25fr .82fr;gap:6px;margin-top:6px}
+.bbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 4px;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:-.45px;white-space:nowrap;
+  border:1.5px solid transparent;transition:transform .1s ease,background .12s ease}
+.bbtn:active{transform:scale(.98)}
+.bbtn-save{background:var(--ink);color:var(--yl);border-color:var(--ink)}
+.bbtn-png{background:var(--yl);color:var(--ink);border-color:var(--yl-3);box-shadow:0 4px 12px rgba(250,204,21,.26)}
+.bbtn-reset{background:#fff;color:var(--ink-2);border-color:var(--line)}
+.bar-note{margin:7px 0 0;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:-.15px;text-align:center;line-height:1.4}
+
+/* 전체화면 손가락 서명판 */
+.sig-pad{position:fixed;inset:0;width:100vw;height:100dvh;z-index:200;background:#fff;display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.sig-pad-head{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 8px;text-align:center}
+.sig-pad-head b{font-size:19px;font-weight:800;letter-spacing:-.6px;color:var(--ink)}
+.sig-pad-head span{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:-.25px}
+.sig-pad-kicker{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--yl);color:var(--ink);font-size:10px;font-weight:800;letter-spacing:.6px;margin-bottom:4px}
+.sig-pad-stage{position:relative;flex:1 1 auto;min-height:0;border:2px dashed #d4d4d8;border-radius:18px;background:#fffdf6;overflow:hidden}
+.sig-pad-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.sig-pad-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:800;color:#c4c4cc;letter-spacing:-.4px;pointer-events:none;white-space:nowrap}
+.sig-pad-actions{flex:0 0 auto;display:grid;grid-template-columns:.8fr .8fr 1.4fr;gap:7px;padding-top:10px}
+.sig-act{display:inline-flex;align-items:center;justify-content:center;min-height:56px;border-radius:15px;font-size:15px;font-weight:800;letter-spacing:-.4px;border:1.5px solid var(--line);background:#fff;color:var(--ink-2)}
+.sig-act:active{transform:scale(.985)}
+.sig-act.clear{background:#fff;color:var(--ink)}
+.sig-act.cancel{background:var(--soft);color:var(--ink-2)}
+.sig-act.done{background:var(--yl);border-color:var(--yl-3);color:var(--ink);box-shadow:0 5px 14px rgba(250,204,21,.3)}
+.sig-act.done:disabled{background:#eee;border-color:#e5e7eb;color:#a1a1aa;box-shadow:none}
+
+/* 초기화 확인 창 */
+.dlg-ov{position:fixed;inset:0;z-index:210;background:rgba(24,24,27,.5);display:flex;align-items:center;justify-content:center;padding:18px}
+.dlg{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:20px 16px 14px;box-shadow:0 18px 44px rgba(24,24,27,.24);text-align:center}
+.dlg b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.dlg p{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted);letter-spacing:-.2px}
+.dlg-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:16px}
+.dlg-btns button{min-height:48px;border-radius:13px;font-size:14px;font-weight:800;letter-spacing:-.3px;border:1.5px solid var(--line);background:#fff;color:var(--ink-2)}
+.dlg-btns button.ok{background:#dc2626;border-color:#dc2626;color:#fff}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:calc(222px + env(safe-area-inset-bottom,0px));z-index:300;transform:translate(-50%,10px);max-width:88vw;
+  padding:10px 16px;border-radius:999px;background:rgba(24,24,27,.94);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.25px;text-align:center;
+  opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s ease;box-shadow:0 8px 22px rgba(24,24,27,.28);white-space:nowrap}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* 하단 */
+.dc-foot{margin-top:18px;padding:18px 6px 20px;text-align:center;border-top:1px solid var(--line)}
+.dc-home{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--yl);
+  font-size:13.5px;font-weight:800;letter-spacing:-.3px;border:1.5px solid var(--ink)}
+.dc-home:active,.dc-home:hover{background:var(--yl);color:var(--ink);border-color:var(--yl)}
+.dc-co{margin:14px 0 0;font-size:10.5px;color:var(--muted);line-height:1.65;letter-spacing:-.1px}
+.dc-co a{text-decoration:underline;text-underline-offset:2px}
+.dc-copy{margin:5px 0 0;font-size:10px;color:#a1a1aa}
+
+@media (max-width:359px){
+  .dc-hero h1{font-size:25px}
+  .dc-card{padding:14px 12px}
+  .bbtn{font-size:12px;letter-spacing:-.5px}
+  .sig-box{height:112px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<header class="dc-top">
+  <div class="dc-top-in">
+    <a class="dc-back" href="/" aria-label="신한건설산업 홈페이지로 돌아가기">← 홈으로 돌아가기</a>
+    <span class="dc-brand"><i aria-hidden="true"></i>신한건설산업주식회사</span>
+  </div>
+</header>
+
+<main class="dc-main">
+  <section class="dc-hero" aria-labelledby="dcTitle">
+    <span class="dc-kicker">STANDARD CONTRACT</span>
+    <h1 id="dcTitle">표준 도급계약서</h1>
+    <span class="dc-uline" aria-hidden="true"></span>
+    <p class="dc-lead">공사 내용과 계약 조건을 적고, 발주자·수급인 서명란을 눌러 손가락으로 서명하면 그 자리에서 계약서 이미지(PNG)로 저장할 수 있습니다.</p>
+  </section>
+
+  <div class="acct" id="acctBar" aria-live="polite">
+    <span class="acct-ic" aria-hidden="true">🗂️</span>
+    <div class="acct-tx">
+      <b id="acctPhone">저장 계정: 발주자 연락처 입력 전</b>
+      <span id="acctState">발주자 휴대폰 번호별로 이 기기에 따로 저장됩니다.</span>
+    </div>
+  </div>
+
+  <!-- 01 공사 정보 -->
+  <section class="dc-card" aria-labelledby="sec1">
+    <div class="dc-card-h"><span class="dc-no">01</span><h2 id="sec1">공사 정보</h2></div>
+
+    <label class="fd" for="cName">
+      <span class="fd-l">공사명</span>
+      <input class="inp" type="text" id="cName" name="cName" placeholder="예) 은어송3단지 외벽 재도장 공사" autocomplete="off">
+    </label>
+
+    <label class="fd" for="cAddr">
+      <span class="fd-l">현장 주소</span>
+      <input class="inp" type="text" id="cAddr" name="cAddr" placeholder="예) 대전광역시 동구 동구청로 00" autocomplete="off">
+    </label>
+
+    <div class="fd" role="group" aria-labelledby="workLbl">
+      <span class="fd-l" id="workLbl">작업내용 <em>여러 개 선택 가능</em></span>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="chkRepaint" name="work"><span>외벽 재도장</span></label>
+        <label class="chk"><input type="checkbox" id="chkWater" name="work"><span>옥상방수</span></label>
+        <label class="chk"><input type="checkbox" id="chkEpoxy" name="work"><span>에폭시</span></label>
+        <label class="chk"><input type="checkbox" id="chkCrack" name="work"><span>균열/코킹</span></label>
+        <label class="chk"><input type="checkbox" id="chkMaint" name="work"><span>시설물보수</span></label>
+        <label class="chk"><input type="checkbox" id="chkEtc" name="work"><span>기타</span></label>
+      </div>
+      <div id="etcWrap" hidden style="margin-top:8px">
+        <input class="inp" type="text" id="etcText" name="etcText" placeholder="기타 작업내용 직접 입력" aria-label="기타 작업내용 직접 입력" autocomplete="off">
+      </div>
+    </div>
+
+    <label class="fd" for="cDate">
+      <span class="fd-l">계약일</span>
+      <input class="inp" type="date" id="cDate" name="cDate">
+    </label>
+
+    <div class="fd-row" role="group" aria-labelledby="periodLbl">
+      <label class="fd" for="pStart">
+        <span class="fd-l" id="periodLbl">공사 기간 시작</span>
+        <input class="inp" type="date" id="pStart" name="pStart">
+      </label>
+      <span class="fd-join" aria-hidden="true">~</span>
+      <label class="fd" for="pEnd">
+        <span class="fd-l">공사 기간 종료</span>
+        <input class="inp" type="date" id="pEnd" name="pEnd">
+      </label>
+    </div>
+
+    <label class="fd" for="amount">
+      <span class="fd-l">총 계약금액</span>
+      <span class="inp-wrap">
+        <input class="inp" type="text" id="amount" name="amount" inputmode="numeric" placeholder="예) 120,000,000" autocomplete="off">
+        <span class="inp-unit" aria-hidden="true">원</span>
+      </span>
+    </label>
+
+    <div class="fd" role="group" aria-labelledby="vatLbl">
+      <span class="fd-l" id="vatLbl">부가세</span>
+      <div class="seg two">
+        <label><input type="radio" name="vat" id="vatInc" value="include" checked><span>포함</span></label>
+        <label><input type="radio" name="vat" id="vatExc" value="exclude"><span>별도</span></label>
+      </div>
+    </div>
+
+    <div class="fd" role="group" aria-labelledby="warrantyLbl">
+      <span class="fd-l" id="warrantyLbl">하자보수 기간</span>
+      <div class="seg">
+        <label><input type="radio" name="warranty" id="w1" value="1" checked><span>1년</span></label>
+        <label><input type="radio" name="warranty" id="w2" value="2"><span>2년</span></label>
+        <label><input type="radio" name="warranty" id="w3" value="3"><span>직접 입력</span></label>
+      </div>
+      <div id="wEtcWrap" hidden style="margin-top:8px">
+        <input class="inp" type="text" id="wEtcText" name="wEtcText" placeholder="예) 외벽 도막 3년, 방수 5년" aria-label="하자보수 기간 직접 입력" autocomplete="off">
+      </div>
+    </div>
+
+    <label class="fd" for="special">
+      <span class="fd-l">특약 사항</span>
+      <textarea class="inp" id="special" name="special" rows="4" placeholder="예) 우천 시 일정 조정, 추가 공사는 별도 합의 후 진행"></textarea>
+    </label>
+  </section>
+
+  <!-- 02 계약 당사자 -->
+  <section class="dc-card" aria-labelledby="sec2">
+    <div class="dc-card-h"><span class="dc-no">02</span><h2 id="sec2">계약 당사자</h2></div>
+
+    <div class="dc-sep" style="margin-top:2px" aria-hidden="true"></div>
+    <div class="fd-l" style="margin-top:12px">발주자 (고객)</div>
+    <div class="fd-row2">
+      <label class="fd" for="bName">
+        <span class="fd-l">성명</span>
+        <input class="inp" type="text" id="bName" name="bName" placeholder="예) 홍길동" autocomplete="off">
+      </label>
+      <label class="fd" for="bPhone">
+        <span class="fd-l">연락처 <span class="req">＊</span><em>저장 계정</em></span>
+        <input class="inp" type="tel" id="bPhone" name="bPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="dc-sep" aria-hidden="true"></div>
+    <div class="fd-l" style="margin-top:12px">수급인 (회사)</div>
+    <label class="fd" for="sCompany">
+      <span class="fd-l">상호</span>
+      <input class="inp" type="text" id="sCompany" name="sCompany" value="신한건설산업주식회사" autocomplete="off">
+    </label>
+    <div class="fd-row2">
+      <label class="fd" for="sCeo">
+        <span class="fd-l">대표자</span>
+        <input class="inp" type="text" id="sCeo" name="sCeo" value="김동성" autocomplete="off">
+      </label>
+      <label class="fd" for="sPhone">
+        <span class="fd-l">연락처</span>
+        <input class="inp" type="tel" id="sPhone" name="sPhone" value="042-487-7704" autocomplete="off">
+      </label>
+    </div>
+  </section>
+
+  <!-- 03 서명 -->
+  <section class="dc-card" aria-labelledby="sec3">
+    <div class="dc-card-h"><span class="dc-no">03</span><h2 id="sec3">서명</h2></div>
+    <p class="sig-note">서명란을 누르면 화면이 전체화면 서명판으로 커집니다. 손가락으로 서명하고 <b>서명 완료</b>를 누르세요. 완료 후 다시 누르면 재서명할 수 있습니다.</p>
+    <div class="sig-grid">
+      <div class="sig-item">
+        <div class="sig-cap"><span>발주자 서명</span><small id="sigBuyerState">미서명</small></div>
+        <button type="button" class="sig-box" id="sigBuyerBox" aria-label="발주자 서명하기">
+          <img id="sigBuyerImg" alt="발주자 서명" hidden>
+          <span class="sig-ph" id="sigBuyerPh"><span aria-hidden="true">✍️</span>눌러서 서명하기</span>
+          <span class="sig-badge" id="sigBuyerBadge" hidden>✓ 서명 완료</span>
+          <span class="sig-re" id="sigBuyerRe" hidden>다시 누르면 재서명</span>
+        </button>
+      </div>
+      <div class="sig-item">
+        <div class="sig-cap"><span>수급인 서명</span><small id="sigSupplierState">미서명</small></div>
+        <button type="button" class="sig-box" id="sigSupplierBox" aria-label="수급인 서명하기">
+          <img id="sigSupplierImg" alt="수급인 서명" hidden>
+          <span class="sig-ph" id="sigSupplierPh"><span aria-hidden="true">✍️</span>눌러서 서명하기</span>
+          <span class="sig-badge" id="sigSupplierBadge" hidden>✓ 서명 완료</span>
+          <span class="sig-re" id="sigSupplierRe" hidden>다시 누르면 재서명</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="dc-foot">
+    <a class="dc-home" href="/" aria-label="신한건설산업 홈페이지로 돌아가기">← 홈으로 돌아가기</a>
+    <p class="dc-co">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. <a href="tel:0424877704">대표전화 042-487-7704</a> · <a href="tel:01054382617">담당자 010-5438-2617</a>(천성진 관리이사) · E. <a href="mailto:shinhan093@hanmail.net">shinhan093@hanmail.net</a></p>
+    <p class="dc-copy">© 2027 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
+  </footer>
+</main>
+
+<!-- 하단 고정 바 -->
+<div class="dc-bar" role="region" aria-label="저장·이미지·초기화">
+  <div class="dc-bar-in">
+    <div class="bar-top">
+      <label class="bar-chk" for="chkConfirm"><input type="checkbox" id="chkConfirm"><span>위 내용을 확인했습니다</span></label>
+      <span class="bar-saved" id="savedAt">아직 저장되지 않았습니다</span>
+    </div>
+    <div class="bar-btns">
+      <button type="button" class="bbtn bbtn-save" id="btnSave">작성 저장</button>
+      <button type="button" class="bbtn bbtn-png" id="btnPng">이미지 저장(PNG)</button>
+      <button type="button" class="bbtn bbtn-reset" id="btnReset">초기화</button>
+    </div>
+    <p class="bar-note">현재 기기·연락처별로 임시 저장됩니다 (정식 서버 DB 연동 예정)</p>
+  </div>
+</div>
+
+<!-- 전체화면 손가락 서명판 -->
+<div class="sig-pad" id="sigPad" hidden role="dialog" aria-modal="true" aria-labelledby="sigPadTitle">
+  <div class="sig-pad-head">
+    <span class="sig-pad-kicker">SIGNATURE</span>
+    <b id="sigPadTitle">발주자 서명</b>
+    <span>아래 칸에 손가락으로 서명해 주세요</span>
+  </div>
+  <div class="sig-pad-stage" id="sigPadStage">
+    <canvas id="sigCanvas" aria-label="손가락 서명 입력판"></canvas>
+    <span class="sig-pad-hint" id="sigPadHint">여기에 손가락으로 서명</span>
+  </div>
+  <div class="sig-pad-actions">
+    <button type="button" class="sig-act clear" id="sigClear">지우기</button>
+    <button type="button" class="sig-act cancel" id="sigCancel">취소</button>
+    <button type="button" class="sig-act done" id="sigDone" disabled>서명 완료</button>
+  </div>
+</div>
+
+<!-- 초기화 확인 -->
+<div class="dlg-ov" id="resetDlg" hidden role="dialog" aria-modal="true" aria-labelledby="resetDlgTitle">
+  <div class="dlg">
+    <b id="resetDlgTitle">작성 내용을 초기화할까요?</b>
+    <p>지금 화면의 입력 내용과 서명이 모두 지워지고, 이 연락처로 저장된 내용도 함께 삭제됩니다.</p>
+    <div class="dlg-btns">
+      <button type="button" id="resetCancel">취소</button>
+      <button type="button" class="ok" id="resetOk">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var SHBack = (function () {
+  'use strict';
+  var HOME = /^\/(index\.html)?$/.test(location.pathname) || location.pathname === '';
+  var stack = [];        /* [{ id, t, close }] 아래 → 위 */
+  var seq = 0;
+  var pending = 0;       /* 우리가 직접 부른 history.back()/go(-k) 소비 대기 */
+  var guarded = false;   /* 하위 페이지 직접 진입 가드 층 있음 */
+  var homeUrl = '/';
+
+  function st() { try { return history.state; } catch (e) { return null; } }
+  function ours(s) { return !!(s && typeof s === 'object' && s.__shb === 1); }
+  function rootState(g) { return g ? { __shb: 1, root: 1, guard: 1 } : { __shb: 1, root: 1 }; }
+  function layerState() {
+    var s = { __shb: 1, root: 1, t: ++seq };
+    if (guarded) s.guard = 1;
+    return s;
+  }
+  function topId() { return stack.length ? stack[stack.length - 1].id : ''; }
+  function indexOfId(id) { for (var i = stack.length - 1; i >= 0; i--) if (stack[i].id === id) return i; return -1; }
+
+  /* ── 시작: 현재 history 자리에 이 페이지의 '바닥(root)' 표시를 심는다 ── */
+  (function init() {
+    var s = st();
+    if (HOME) {
+      try { history.replaceState(rootState(false), '', location.href); } catch (e) {}
+      return;
+    }
+    if (ours(s)) {
+      if (s.guard === 1 && !s.t) { guarded = true; return; }            /* 가드 자리(새로고침 포함) */
+      if (s.t) {                                                        /* 팝업 열린 채 새로고침 → 이 자리를 루트/가드로 정리 */
+        guarded = (s.guard === 1);
+        try { history.replaceState(rootState(guarded), '', location.href); } catch (e) {}
+        return;
+      }
+      return;                                                           /* root 자리 새로고침 */
+    }
+    var sameRef = false;
+    try { sameRef = !!document.referrer && (new URL(document.referrer)).origin === location.origin; } catch (e) { sameRef = false; }
+    var direct = !sameRef || history.length <= 1;
+    try { history.replaceState(rootState(false), '', location.href); } catch (e) {}
+    if (direct) {
+      guarded = true;
+      try { history.pushState(rootState(true), '', location.href); } catch (e) {}
+    }
+  })();
+
+  /* ── 팝업/층 열기 ── */
+  function push(id, close, url) {
+    if (!id) return;
+    var top = stack[stack.length - 1];
+    if (top && top.id === id) { top.close = close; return; }
+    var s = layerState();
+    s.id = id;
+    try { history.pushState(s, '', (url == null ? location.href : url)); } catch (e) { return; }
+    stack.push({ id: id, t: s.t, close: close });
+  }
+
+  /* ── 열린 층을 다른 층으로 갈아끼우기(접수 완료 → 완료 화면, 말로 찾기 → 카테고리): history 층 수 그대로 ── */
+  function swap(oldId, newId, close, url) {
+    var top = stack[stack.length - 1];
+    if (!top || top.id !== oldId) return false;
+    var s = layerState();
+    s.id = newId;
+    try { history.replaceState(s, '', (url == null ? location.href : url)); } catch (e) { return false; }
+    top.id = newId; top.t = s.t; top.close = close;
+    return true;
+  }
+
+  /* ── 버튼(X 등)으로 직접 닫음: UI는 부른 쪽이 이미 닫았고, 여기서는 쌓았던 history 층만 소비 ── */
+  function close(id) {
+    var i = indexOfId(id);
+    if (i < 0) return;
+    if (i === stack.length - 1) {
+      stack.pop();
+      pending++;
+      try { history.back(); } catch (e) { pending--; }
+    } else {
+      stack.splice(i, 1);
+    }
+  }
+
+  /* ── 여러 층을 한 번에 닫음(예: 펼침 메뉴 '접기' = 카테고리+메뉴) ── */
+  function closeTo(id) {
+    var i = indexOfId(id);
+    if (i < 0) return 0;
+    var k = stack.length - i;
+    stack.length = i;
+    pending += k;
+    try { history.go(-k); } catch (e) { pending -= k; }
+    return k;
+  }
+
+  /* ── 뒤로가기/앞으로가기(popstate): 지금 history 자리에 맞춰 위 층들만 닫는다 ── */
+  function onPop() {
+    var s = st();
+    var token = (ours(s) && s.t) ? s.t : 0;
+    if (token) {
+      var idx = -1;
+      for (var i = stack.length - 1; i >= 0; i--) { if (stack[i].t === token) { idx = i; break; } }
+      pending = 0;
+      if (idx >= 0) {
+        while (stack.length - 1 > idx) {
+          var L = stack.pop();
+          try { if (L && typeof L.close === 'function') L.close(); } catch (e) {}
+        }
+      }
+      return;
+    }
+    /* root / guard 자리로 돌아옴 */
+    if (stack.length) {
+      pending = 0;
+      while (stack.length) {
+        var L2 = stack.pop();
+        try { if (L2 && typeof L2.close === 'function') L2.close(); } catch (e) {}
+      }
+      return;
+    }
+    if (pending > 0) { pending--; return; }        /* 우리가 직접 부른 back/go 가 도착 */
+    /* 진짜 '뒤로'로 root 자리({__shb:1, root:1})에 떨어졌을 때만 홈으로 — 해시 이동·상태 없는 복원(cur=null)은 건드리지 않는다 */
+    if (guarded && ours(s) && s.root === 1 && !s.guard && !s.t) {   /* 직접 진입한 하위 페이지의 맨 앞 → 탭 닫힘 대신 홈으로 */
+      try { location.replace(homeUrl); } catch (e) { location.href = homeUrl; }
+    }
+  }
+  window.addEventListener('popstate', onPop);
+
+  /* ── 같은 페이지 해시 링크(#p1 등): 새 history 항목을 만들지 않고 그 자리에서 스크롤 + 주소 해시만 replaceState ──
+     (다른 핸들러가 이미 처리한 클릭 — 예: 홈 #services 카테고리 열기 — 은 defaultPrevented 로 건너뛴다) */
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented) return;
+    var t = ev.target;
+    var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.length < 2) return;
+    var id = href.slice(1);
+    var el = document.getElementById(id);
+    if (!el) { try { el = document.getElementById(decodeURIComponent(id)); } catch (e) { el = null; } }
+    if (!el) return;
+    ev.preventDefault();
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) { el.scrollIntoView(); }
+    try { history.replaceState(history.state, '', '#' + id); } catch (e2) {}
+  });
+
+  /* ── bfcache 복원 등으로 history 와 메모리 층이 어긋났을 때: 현재 자리에 맞게 정리(콜백 없이) ── */
+  function sync() {
+    var s = st();
+    var token = (ours(s) && s.t) ? s.t : 0;
+    pending = 0;
+    if (!token) { stack.length = 0; return; }
+    for (var i = stack.length - 1; i >= 0; i--) { if (stack[i].t === token) { stack.length = i + 1; return; } }
+    stack.length = 0;
+  }
+
+  return { push: push, swap: swap, close: close, closeTo: closeTo, topId: topId, sync: sync, guarded: function () { return guarded; } };
+})();
+
+</script>
+<script>
+(function(){
+  'use strict';
+  var TYPE = 'contract';
+  var INDEX_KEY = 'sh.docs.index';
+  var CUR_KEY = 'sh.doc.current.contract';
+  var DEF_COMPANY = '신한건설산업주식회사', DEF_CEO = '김동성', DEF_SPHONE = '042-487-7704';
+  var currentPhone = '', savedAt = null;
+  var sig = { buyer: null, supplier: null };
+  var padTarget = null, padOpen = false, padHasInk = false;
+
+  function $(id){ return document.getElementById(id); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function normPhone(v){
+    var d = String(v || '').replace(/[^0-9]/g, '');
+    if (d.indexOf('8210') === 0) d = '0' + d.slice(2);
+    return d;
+  }
+  function fmtPhone(d){
+    d = String(d || '');
+    if (d.length === 11) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+    if (d.length === 10) return d.slice(0,3) + '-' + d.slice(3,6) + '-' + d.slice(6);
+    return d;
+  }
+  function keyFor(p){ return 'sh.doc.' + p + '.' + TYPE; }
+  function fmtNum(v){
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+  }
+  function unNum(v){ return String(v || '').replace(/[^0-9]/g, ''); }
+  function fmtStamp(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function fmtDot(v){
+    if (!v) return '-';
+    var p = String(v).split('-');
+    return p.length === 3 ? (p[0] + '.' + p[1] + '.' + p[2]) : v;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function loadDoc(p){
+    if (!p) return null;
+    try {
+      var raw = localStorage.getItem(keyFor(p));
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object' || d.type !== TYPE || d.phone !== p) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function storeDoc(doc){
+    try { localStorage.setItem(keyFor(doc.phone), JSON.stringify(doc)); localStorage.setItem(CUR_KEY, doc.phone); return true; }
+    catch (e) { return false; }
+  }
+  function removeDoc(p){
+    try { localStorage.removeItem(keyFor(p)); } catch (e) {}
+  }
+  function readIndex(){
+    try { var a = JSON.parse(localStorage.getItem(INDEX_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function writeIndex(a){
+    try { localStorage.setItem(INDEX_KEY, JSON.stringify(a.slice(0, 300))); } catch (e) {}
+  }
+  function updateIndex(doc){
+    var a = readIndex().filter(function(x){ return !(x && x.type === doc.type && x.phone === doc.phone); });
+    a.unshift({ type: doc.type, phone: doc.phone, name: doc.form.bName || '', title: doc.form.name || '', savedAt: doc.savedAt });
+    writeIndex(a);
+  }
+  function removeIndex(p){
+    writeIndex(readIndex().filter(function(x){ return !(x && x.type === TYPE && x.phone === p); }));
+  }
+
+  function collect(){
+    return {
+      v: 1, type: TYPE, phone: currentPhone, savedAt: savedAt,
+      form: {
+        name: $('cName').value.trim(),
+        addr: $('cAddr').value.trim(),
+        works: {
+          repaint: $('chkRepaint').checked, water: $('chkWater').checked, epoxy: $('chkEpoxy').checked,
+          crack: $('chkCrack').checked, maint: $('chkMaint').checked, etc: $('chkEtc').checked
+        },
+        etcText: $('etcText').value.trim(),
+        date: $('cDate').value, pStart: $('pStart').value, pEnd: $('pEnd').value,
+        amount: unNum($('amount').value),
+        vat: (document.querySelector('input[name="vat"]:checked') || {}).value || 'include',
+        warranty: (document.querySelector('input[name="warranty"]:checked') || {}).value || '1',
+        wEtcText: $('wEtcText').value.trim(),
+        special: $('special').value.trim(),
+        bName: $('bName').value.trim(),
+        bPhone: fmtPhone(normPhone($('bPhone').value)),
+        sCompany: $('sCompany').value.trim(),
+        sCeo: $('sCeo').value.trim(),
+        sPhone: $('sPhone').value.trim()
+      },
+      sig: { buyer: sig.buyer, supplier: sig.supplier }
+    };
+  }
+
+  function toggleEtc(){ $('etcWrap').hidden = !$('chkEtc').checked; }
+  function toggleWarranty(){ $('wEtcWrap').hidden = !$('w3').checked; }
+
+  function renderSigs(){
+    [['buyer','Buyer'],['supplier','Supplier']].forEach(function(pair){
+      var who = pair[0], cap = pair[1];
+      var img = $('sig' + cap + 'Img'), ph = $('sig' + cap + 'Ph'), box = $('sig' + cap + 'Box');
+      var badge = $('sig' + cap + 'Badge'), re = $('sig' + cap + 'Re'), st = $('sig' + cap + 'State');
+      var has = !!sig[who];
+      if (has) { img.src = sig[who]; img.hidden = false; ph.hidden = true; box.classList.add('has-sig'); badge.hidden = false; re.hidden = false; st.textContent = '서명 완료'; }
+      else { img.removeAttribute('src'); img.hidden = true; ph.hidden = false; box.classList.remove('has-sig'); badge.hidden = true; re.hidden = true; st.textContent = '미서명'; }
+      box.setAttribute('aria-label', (who === 'buyer' ? '발주자' : '수급인') + (has ? ' 서명 다시 하기' : ' 서명하기'));
+    });
+  }
+
+  function renderSaved(){
+    var el = $('savedAt');
+    if (savedAt) { el.textContent = '마지막 저장 ' + fmtStamp(savedAt); el.classList.add('on'); }
+    else { el.textContent = '아직 저장되지 않았습니다'; el.classList.remove('on'); }
+  }
+
+  function updateAcct(){
+    var p = normPhone($('bPhone').value);
+    var phoneEl = $('acctPhone'), stEl = $('acctState');
+    if (!p) {
+      phoneEl.textContent = '저장 계정: 발주자 연락처 입력 전';
+      stEl.textContent = '발주자 휴대폰 번호별로 이 기기에 따로 저장됩니다.';
+      return;
+    }
+    var same = (p === currentPhone);
+    phoneEl.textContent = '저장 계정: ' + fmtPhone(p) + (same ? '' : ' (번호 확정 대기)');
+    if (same && loadDoc(p)) {
+      stEl.textContent = '이 번호로 저장된 문서가 있습니다' + (savedAt ? (' · 마지막 저장 ' + fmtStamp(savedAt)) : '');
+    } else {
+      stEl.textContent = '이 번호로 저장된 문서가 없습니다. 저장하면 이 번호로 따로 보관됩니다.';
+    }
+  }
+
+  function clearForm(keepPhone){
+    $('cName').value = ''; $('cAddr').value = '';
+    ['chkRepaint','chkWater','chkEpoxy','chkCrack','chkMaint','chkEtc'].forEach(function(id){ $(id).checked = false; });
+    $('etcText').value = ''; toggleEtc();
+    $('cDate').value = ''; $('pStart').value = ''; $('pEnd').value = '';
+    $('amount').value = '';
+    $('vatInc').checked = true; $('w1').checked = true;
+    $('wEtcText').value = ''; toggleWarranty();
+    $('special').value = '';
+    $('bName').value = '';
+    $('sCompany').value = DEF_COMPANY; $('sCeo').value = DEF_CEO; $('sPhone').value = DEF_SPHONE;
+    $('bPhone').value = keepPhone ? fmtPhone(currentPhone) : '';
+    sig.buyer = null; sig.supplier = null;
+    renderSigs();
+    savedAt = null; renderSaved();
+  }
+
+  function apply(doc){
+    var f = doc.form || {};
+    var w = f.works || {};
+    $('cName').value = f.name || '';
+    $('cAddr').value = f.addr || '';
+    $('chkRepaint').checked = !!w.repaint; $('chkWater').checked = !!w.water; $('chkEpoxy').checked = !!w.epoxy;
+    $('chkCrack').checked = !!w.crack; $('chkMaint').checked = !!w.maint; $('chkEtc').checked = !!w.etc;
+    $('etcText').value = f.etcText || ''; toggleEtc();
+    $('cDate').value = f.date || '';
+    $('pStart').value = f.pStart || ''; $('pEnd').value = f.pEnd || '';
+    $('amount').value = f.amount ? fmtNum(f.amount) : '';
+    $('vatInc').checked = (f.vat !== 'exclude'); $('vatExc').checked = (f.vat === 'exclude');
+    $('w1').checked = (f.warranty === '1' || !f.warranty); $('w2').checked = (f.warranty === '2'); $('w3').checked = (f.warranty === '3');
+    $('wEtcText').value = f.wEtcText || ''; toggleWarranty();
+    $('special').value = f.special || '';
+    $('bName').value = f.bName || '';
+    $('sCompany').value = f.sCompany || DEF_COMPANY;
+    $('sCeo').value = f.sCeo || DEF_CEO;
+    $('sPhone').value = f.sPhone || DEF_SPHONE;
+    $('bPhone').value = fmtPhone(normPhone(doc.phone || f.bPhone || ''));
+    sig.buyer = (doc.sig && doc.sig.buyer) || null;
+    sig.supplier = (doc.sig && doc.sig.supplier) || null;
+    renderSigs();
+    savedAt = doc.savedAt || null; renderSaved();
+  }
+
+  /* 다른 번호(다른 계정)로 전환: 새 번호 문서가 있으면 그것만, 없으면 빈 양식만 보여 준다 */
+  function switchAccount(p){
+    currentPhone = p;
+    try { localStorage.setItem(CUR_KEY, p); } catch (e) {}
+    var doc = loadDoc(p);
+    if (doc) { apply(doc); toast('이 번호에 저장된 내용을 불러왔습니다'); }
+    else { clearForm(true); toast('새 번호로 전환되어 이전 내용을 지웠습니다'); }
+    updateAcct();
+  }
+
+  function onPhoneChange(){
+    var p = normPhone($('bPhone').value);
+    if (p.length >= 10) $('bPhone').value = fmtPhone(p);
+    if (p.length < 10) { updateAcct(); return; }
+    if (p === currentPhone) { updateAcct(); return; }
+    if (!currentPhone) {                   /* 첫 입력: 저장된 문서가 있으면 불러오고, 없으면 이 번호를 저장 계정으로 채택(작성 중 내용 유지) */
+      if (loadDoc(p)) { switchAccount(p); return; }
+      currentPhone = p;
+      try { localStorage.setItem(CUR_KEY, p); } catch (e) {}
+      updateAcct();
+      return;
+    }
+    switchAccount(p);
+  }
+
+  function save(){
+    if (!$('chkConfirm').checked) { toast('아래 확인란에 체크한 뒤 저장해 주세요'); return false; }
+    var p = normPhone($('bPhone').value);
+    if (p.length < 10) { toast('발주자 연락처(휴대폰 번호)를 입력해 주세요'); $('bPhone').focus(); return false; }
+    if (p !== currentPhone) {
+      if (currentPhone) { switchAccount(p); toast('연락처가 바뀌어 계정이 전환되었습니다'); return false; }
+      currentPhone = p;
+    }
+    var now = new Date().toISOString();
+    var doc = collect();
+    doc.savedAt = now; doc.phone = p; doc.form.bPhone = fmtPhone(p);
+    savedAt = now;
+    if (!storeDoc(doc)) { savedAt = null; toast('저장 공간이 부족해 저장하지 못했습니다'); return false; }
+    updateIndex(doc);
+    renderSaved(); updateAcct();
+    toast('작성 내용이 저장되었습니다 (' + fmtStamp(now).slice(11) + ')');
+    return true;
+  }
+
+  /* ── 초기화 확인 ── */
+  function openReset(){
+    $('resetDlg').hidden = false;
+    try { SHBack.push('resetDlg', closeReset); } catch (e) {}
+  }
+  function closeReset(){ $('resetDlg').hidden = true; }
+  function cancelReset(){ closeReset(); try { SHBack.close('resetDlg'); } catch (e) {} }
+  function doReset(){
+    var p = currentPhone || normPhone($('bPhone').value);
+    if (p) { removeDoc(p); removeIndex(p); }
+    try { localStorage.removeItem(CUR_KEY); } catch (e) {}
+    currentPhone = '';
+    clearForm(false);
+    updateAcct();
+    closeReset(); try { SHBack.close('resetDlg'); } catch (e) {}
+    toast('초기화되었습니다');
+  }
+
+  /* ── 전체화면 서명판 ── */
+  var canvas = $('sigCanvas'), ctx = canvas.getContext('2d');
+  var drawing = false, lastX = 0, lastY = 0;
+
+  function openPad(who){
+    padTarget = who;
+    $('sigPadTitle').textContent = (who === 'buyer' ? '발주자 서명' : '수급인 서명');
+    $('sigPad').hidden = false;
+    padOpen = true;
+    try { SHBack.push('sigPad', closePad); } catch (e) {}
+    requestAnimationFrame(function(){ sizeCanvas(sig[who]); });
+  }
+  function closePad(){
+    $('sigPad').hidden = true;
+    padOpen = false; padTarget = null; drawing = false;
+  }
+  function closePadBack(){ closePad(); try { SHBack.close('sigPad'); } catch (e) {} }
+
+  function sizeCanvas(prev){
+    var st = $('sigPadStage');
+    var r = st.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#111111'; ctx.fillStyle = '#111111'; ctx.lineWidth = 5.5;
+    padHasInk = false;
+    if (prev) {
+      var im = new Image();
+      im.onload = function(){
+        try {
+          var s = Math.min(r.width / im.width, r.height / im.height);
+          var dw = im.width * s, dh = im.height * s;
+          ctx.drawImage(im, (r.width - dw) / 2, (r.height - dh) / 2, dw, dh);
+          padHasInk = true; $('sigDone').disabled = false; $('sigPadHint').hidden = true;
+        } catch (e) {}
+      };
+      im.src = prev;
+    }
+    $('sigDone').disabled = !prev;
+    $('sigPadHint').hidden = !!prev;
+  }
+
+  function markInk(){ padHasInk = true; $('sigDone').disabled = false; $('sigPadHint').hidden = true; }
+  function pt(e){ var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+  canvas.addEventListener('pointerdown', function(e){
+    if (!padOpen) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    drawing = true;
+    var p = pt(e); lastX = p.x; lastY = p.y;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.7, 0, Math.PI * 2); ctx.fillStyle = '#111111'; ctx.fill();
+    markInk();
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (!drawing || !padOpen) return;
+    e.preventDefault();
+    var p = pt(e);
+    ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){
+    canvas.addEventListener(ev, function(){ drawing = false; });
+  });
+
+  $('sigClear').addEventListener('click', function(){
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+    padHasInk = false; $('sigDone').disabled = true; $('sigPadHint').hidden = false;
+  });
+  $('sigCancel').addEventListener('click', function(){ closePadBack(); toast('서명을 취소했습니다'); });
+  $('sigDone').addEventListener('click', function(){
+    if (!padHasInk) return;
+    if (!padTarget) return;
+    var who = padTarget;
+    var url = canvas.toDataURL('image/png');
+    sig[who] = url;
+    renderSigs();
+    closePadBack();
+    toast((who === 'buyer' ? '발주자' : '수급인') + ' 서명이 완료되었습니다');
+  });
+
+  /* ── 이미지 저장(PNG) ── */
+  function loadImg(src){
+    return new Promise(function(res){
+      if (!src) { res(null); return; }
+      var im = new Image();
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = src;
+    });
+  }
+
+  function worksText(f){
+    var w = f.works || {};
+    var arr = [];
+    if (w.repaint) arr.push('외벽 재도장');
+    if (w.water) arr.push('옥상방수');
+    if (w.epoxy) arr.push('에폭시');
+    if (w.crack) arr.push('균열/코킹');
+    if (w.maint) arr.push('시설물보수');
+    if (w.etc) arr.push('기타' + (f.etcText ? ('(' + f.etcText + ')') : ''));
+    return arr.length ? arr.join(', ') : '-';
+  }
+  function warrantyText(f){
+    if (f.warranty === '2') return '2년';
+    if (f.warranty === '3') return f.wEtcText || '직접 입력';
+    return '1년';
+  }
+
+  function renderSheet(ctx, imgs, draw){
+    var W = 1240, PAD = 72, CW = W - PAD * 2;
+    var y = 0;
+    var f = collect().form;
+    function F(sz, wt){ return (wt || 600) + ' ' + sz + 'px "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif'; }
+    function txt(t, sz, wt, color, x, yy){
+      if (!draw) return;
+      ctx.font = F(sz, wt); ctx.fillStyle = color || '#18181b'; ctx.textBaseline = 'top';
+      ctx.fillText(String(t), x, yy);
+    }
+    function wrap(t, sz, wt, maxW){
+      ctx.font = F(sz, wt);
+      var out = [];
+      String(t == null ? '' : t).split('\n').forEach(function(par){
+        if (par === '') { out.push(''); return; }
+        var cur = '';
+        for (var i = 0; i < par.length; i++) {
+          var ch = par.charAt(i);
+          if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else { cur += ch; }
+        }
+        out.push(cur);
+      });
+      return out;
+    }
+    function block(t, sz, wt, color, lh, x){
+      var lines = wrap(t, sz, wt, CW);
+      ctx.font = F(sz, wt);
+      lines.forEach(function(l){ txt(l, sz, wt, color, x == null ? PAD : x, y); y += Math.round(sz * lh); });
+    }
+    function label(t){
+      txt(t, 24, 700, '#71717a', PAD, y);
+      y += 38;
+    }
+    function val(t, sz, wt, color){
+      block(t, sz || 31, wt || 600, color || '#18181b', 1.42);
+      y += 16;
+    }
+    function row(lbl, v, sz, wt){
+      label(lbl);
+      val(v == null || v === '' ? '-' : v, sz, wt);
+    }
+    function divider(){
+      if (draw) { ctx.fillStyle = '#e5e7eb'; ctx.fillRect(PAD, y, CW, 2); }
+      y += 30;
+    }
+    function sec(num, t){
+      if (draw) {
+        ctx.fillStyle = '#ffd400'; ctx.fillRect(PAD, y + 2, 52, 42);
+        txt(num, 24, 800, '#18181b', PAD + 10, y + 12);
+        txt(t, 36, 800, '#18181b', PAD + 66, y + 3);
+      }
+      y += 66;
+    }
+    function sigRow(lbl, img){
+      label(lbl);
+      var bw = 380, bh = 150;
+      if (draw) {
+        ctx.strokeStyle = img ? '#eab308' : '#d4d4d8'; ctx.lineWidth = 3;
+        ctx.strokeRect(PAD, y, bw, bh);
+        if (img) {
+          var s = Math.min((bw - 20) / img.width, (bh - 16) / img.height);
+          var dw = img.width * s, dh = img.height * s;
+          ctx.drawImage(img, PAD + (bw - dw) / 2, y + (bh - dh) / 2, dw, dh);
+        } else {
+          txt('서명 없음', 26, 700, '#a1a1aa', PAD + 24, y + 58);
+        }
+      }
+      y += bh + 22;
+    }
+
+    /* 머리 */
+    y = PAD + 26;
+    if (draw) { ctx.fillStyle = '#ffd400'; ctx.fillRect(0, 0, W, 16); }
+    txt('표준 도급계약서', 58, 800, '#18181b', PAD, y);
+    txt('SHINHAN CONSTRUCTION', 20, 800, '#a1a1aa', W - PAD - 268, y + 26);
+    y += 92;
+    block('계약일 ' + fmtDot(f.date) + '   ·   계약금액 ' + (f.amount ? '금 ' + fmtNum(f.amount) + '원 (' + (f.vat === 'exclude' ? '부가세 별도' : '부가세 포함') + ')' : '-'), 26, 700, '#52525b', 1.5);
+    y += 16; divider();
+
+    sec('01', '공사 정보');
+    row('공사명', f.name, 34, 800);
+    row('현장 주소', f.addr, 30, 600);
+    row('작업내용', worksText(f), 30, 700);
+    row('계약일', fmtDot(f.date), 30, 600);
+    row('공사 기간', fmtDot(f.pStart) + ' ~ ' + fmtDot(f.pEnd), 30, 600);
+    row('총 계약금액', f.amount ? ('금 ' + fmtNum(f.amount) + '원 (' + (f.vat === 'exclude' ? '부가세 별도' : '부가세 포함') + ')') : '-', 34, 800);
+    row('하자보수 기간', warrantyText(f), 30, 600);
+    row('특약 사항', f.special || '없음', 29, 600);
+    divider();
+
+    sec('02', '계약 당사자');
+    row('발주자', (f.bName || '-') + '   ·   ' + (f.bPhone || fmtPhone(currentPhone) || '-'), 30, 700);
+    sigRow('발주자 서명', imgs.buyer);
+    row('수급인', (f.sCompany || DEF_COMPANY) + '   ·   대표이사 ' + (f.sCeo || DEF_CEO) + '   ·   ' + (f.sPhone || DEF_SPHONE), 30, 700);
+    sigRow('수급인 서명', imgs.supplier);
+
+    divider();
+    block('위 당사자는 위 계약 내용을 확인하고 성실히 이행할 것을 약정합니다.', 27, 700, '#3f3f46', 1.5);
+    y += 22;
+    block('신한건설산업주식회사 · 대표이사 ' + DEF_CEO + ' · 사업자등록번호 416-81-82093', 21, 600, '#71717a', 1.55);
+    block('대전광역시 중구 산서로 71번길 13(사정동) · T. 042-487-7704 · 담당자 010-5438-2617', 21, 600, '#71717a', 1.55);
+    y += PAD - 30;
+    return y;
+  }
+
+  function exportPng(){
+    if (!$('chkConfirm').checked) { toast('아래 확인란에 체크한 뒤 저장해 주세요'); return; }
+    var p = normPhone($('bPhone').value);
+    if (p.length < 10) { toast('발주자 연락처(휴대폰 번호)를 입력해 주세요'); $('bPhone').focus(); return; }
+    if (currentPhone && p !== currentPhone) { switchAccount(p); toast('연락처가 바뀌어 계정이 전환되었습니다'); return; }
+    Promise.all([loadImg(sig.buyer), loadImg(sig.supplier)]).then(function(arr){
+      var imgs = { buyer: arr[0], supplier: arr[1] };
+      var probe = document.createElement('canvas').getContext('2d');
+      var H = Math.ceil(renderSheet(probe, imgs, false));
+      var out = document.createElement('canvas');
+      out.width = 1240; out.height = Math.max(600, H);
+      var octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height);
+      renderSheet(octx, imgs, true);
+      out.toBlob(function(blob){
+        if (!blob) { toast('이미지 생성에 실패했습니다'); return; }
+        var nm = ($('cName').value.trim() || '계약서').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, '_');
+        var d = new Date();
+        var stamp = '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+        var fname = '표준도급계약서_' + nm + '_' + stamp + '.png';
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try { URL.revokeObjectURL(a.href); } catch (e) {} if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+        toast('이미지 저장(PNG)을 시작했습니다');
+      }, 'image/png');
+    });
+  }
+
+  /* ── 이벤트 연결 ── */
+  $('amount').addEventListener('input', function(){ this.value = fmtNum(this.value); });
+  $('chkEtc').addEventListener('change', toggleEtc);
+  $('w3').addEventListener('change', toggleWarranty);
+  ['w1','w2'].forEach(function(id){ $(id).addEventListener('change', toggleWarranty); });
+  $('bPhone').addEventListener('change', onPhoneChange);
+  $('bPhone').addEventListener('input', function(){ updateAcct(); });
+  $('sigBuyerBox').addEventListener('click', function(){ openPad('buyer'); });
+  $('sigSupplierBox').addEventListener('click', function(){ openPad('supplier'); });
+  $('btnSave').addEventListener('click', save);
+  $('btnPng').addEventListener('click', exportPng);
+  $('btnReset').addEventListener('click', openReset);
+  $('resetCancel').addEventListener('click', cancelReset);
+  $('resetOk').addEventListener('click', doReset);
+  $('chkConfirm').addEventListener('change', function(){ if (this.checked) toast('확인 체크되었습니다. 이제 저장할 수 있습니다'); });
+
+  /* ── 시작: 이 기기에서 마지막으로 쓰던 번호의 문서만 복원 ── */
+  (function init(){
+    toggleEtc(); toggleWarranty(); renderSigs(); renderSaved();
+    var cur = '';
+    try { cur = localStorage.getItem(CUR_KEY) || ''; } catch (e) {}
+    if (cur) {
+      var doc = loadDoc(cur);
+      if (doc) { currentPhone = cur; apply(doc); }
+      else { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
+    }
+    updateAcct();
+  })();
+})();
+</script>
+</body>
+</html>
