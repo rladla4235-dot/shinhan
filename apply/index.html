@@ -405,7 +405,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .phone-fixed input[type=tel].invalid{background:#fef2f2}
 #view-apply .vpop{position:fixed;inset:0;z-index:150;display:flex;align-items:stretch;justify-content:center;background:rgba(24,24,27,.56)}
 #view-apply .vpop[hidden]{display:none}
-#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 9px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:vpopFade .15s ease-out}
+#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:vpopFade .15s ease-out}
 /* 2027-01-02 형님 실기기 피드백(#59547·#59571): 번쩍 올라오는/반투명 잔상 없이 깔끔한 페이드 0.15s + 과도 블러 제거 */
 @keyframes vpopFade{from{opacity:0}to{opacity:1}}
 @media (min-width:440px){#view-apply .vpop{padding:14px 0;align-items:center}#view-apply .vpop-sheet{border-radius:22px;max-height:calc(100dvh - 28px)}}
@@ -442,6 +442,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 @keyframes vpopLit{0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(250,204,21,.8)}45%{transform:scale(1.045);box-shadow:0 0 4px 7px rgba(250,204,21,.36)}100%{transform:scale(1);box-shadow:0 0 0 3px rgba(250,204,21,.35),0 4px 12px rgba(250,204,21,.4)}}
 #view-apply .vpop-opt.is-lit{animation:vpopLit .55s ease-out}
 #view-apply .vpop-group,#view-apply .vpop-contact{scroll-margin-top:4px}
+/* 입력칸이 키보드 위로 최소한만 올라갈 때(scrollIntoView block:'nearest') 아래 테두리가 바닥에 닿지 않게 여유 12px */
+#view-apply .vpop-field input,#view-apply .vpop-phone{scroll-margin-bottom:12px}
 #view-apply .vpop-contact{display:block;flex:0 0 auto}
 #view-apply .vpop-cgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:6px}
 /* 2027-01-02 형님 피드백(#59582): 다음에 채울 칸에 탭 포커스처럼 노란 테두리를 옮겨 '다음은 여기'를 한눈에 (레이아웃 영향 0) */
@@ -467,7 +469,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vpop-submit.is-ready::before{content:'✓ ';font-weight:900}
 #view-apply .vpop-submit.is-ready{box-shadow:0 0 0 3px rgba(250,204,21,.38),0 6px 16px rgba(250,204,21,.34)}
 @media (max-height:720px){
-  #view-apply .vpop-sheet{gap:4px;padding:6px 9px 7px}
+  #view-apply .vpop-sheet{gap:4px;padding:6px 9px 16px}
   #view-apply .vpop .vq-text{font-size:12.5px}
   #view-apply .vpop-opt{height:36px;min-height:36px;font-size:12.5px}
   #view-apply .vpop-opts.c2 .vpop-opt{font-size:13px}
@@ -2282,32 +2284,34 @@ var SHVoice = (function () {
       var c = document.getElementById('popContact');
       if (c) c.classList.toggle('is-next', step === 'contact');
     }
-    /* 2027-01-02(#60267): 팝업 맨 아래 혜택 배지 밑에 화면 절반 가까이 차던 과도한 빈 여백 제거.
-       · 평소(가상 키보드 닫힘): 넘치는 화면에서만 맨 아래 여유 24px — 다 들어오면 0px
-       · 가상 키보드가 열렸을 때만(visualViewport가 줄어든 만큼) 입력칸이 키보드 위로 올라오게 여유를 준다 */
-    function keyboardInset() {
-      try {
-        var vv = window.visualViewport;
-        if (!vv) return 0;
-        return Math.max(0, Math.round(window.innerHeight - vv.height));
-      } catch (e) { return 0; }
-    }
+    /* 2027-01-02(형님 실기기 캡처): 키보드 위 거대 흰 여백(2중 패딩) 버그 수정.
+       · 안드로이드 인앱 브라우저(Custom Tabs)는 소프트 키보드가 열릴 때 레이아웃 뷰포트 자체를 이미 줄여 준다.
+       · 예전처럼 visualViewport가 줄어든 만큼 padding-bottom을 또 더하면 버튼과 키보드 사이에 흰 공백이 2중으로 생기고 위쪽 '연락 받으실 분' 제목이 잘린다.
+       · 동적 패딩 로직은 없앴다 — 평소·키보드 열림 모두 padding-bottom 16px 고정(CSS). */
     function fitPopupSpacer() {
       if (!voicePop || voicePop.hidden) return;
       var sheet = voicePop.querySelector('.vpop-sheet');
       if (!sheet) return;
-      sheet.style.paddingBottom = '';
-      var kb = keyboardInset();
-      var natural = sheet.scrollHeight, client = sheet.clientHeight;
-      if (kb > 120) {
-        /* 키보드가 열렸을 때만: 입력칸을 키보드 위로 스크롤해 올릴 수 있게 키보드 높이만큼만 */
-        sheet.style.paddingBottom = Math.min(kb, Math.max(0, client - 140)) + 'px';
-      } else if (natural > client + 1) {
-        sheet.style.paddingBottom = '24px';
-      }
+      sheet.style.paddingBottom = '';   /* 인라인 패딩 없이 CSS 고정값 16px만 쓴다 */
     }
+    /* 입력칸에 커서가 들어오거나 키보드가 열려 뷰포트가 줄어들면, 그 칸이 키보드에 가리지 않을 만큼만 가볍게 올린다.
+       · 한 화면에 이미 다 보이면 scrollIntoView({block:'nearest'})가 아무 일도 하지 않는다(평소 스크롤 0 유지).
+       · focusQuiet(preventScroll)로 옮긴 포커스는 focusGuard로 막아 건드리지 않는다. */
+    function revealFocusedField() {
+      if (!voicePop || voicePop.hidden) return;
+      var a = document.activeElement;
+      if (!a || (a !== popName && a !== popPhone)) return;
+      try { a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    }
+    function onPopFieldFocus() {
+      if (focusGuard) return;
+      revealFocusedField();
+    }
+    if (popName) popName.addEventListener('focus', onPopFieldFocus);
+    if (popPhone) popPhone.addEventListener('focus', onPopFieldFocus);
     if (window.visualViewport) {
-      try { window.visualViewport.addEventListener('resize', fitPopupSpacer); } catch (e) {}
+      /* resize에서는 패딩을 건드리지 않는다 — 키보드가 열려 뷰포트가 줄어든 뒤 포커스된 입력칸만 block:'nearest'로 최소한 보이게 */
+      try { window.visualViewport.addEventListener('resize', function () { revealFocusedField(); }); } catch (e) {}
     }
     function scheduleStepReveal(step) {
       clearTimeout(stepScrollTimer);
