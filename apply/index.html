@@ -16,8 +16,9 @@
   --shadow:0 1px 2px rgba(24,24,27,.05);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{color-scheme:only light;background:#fff;scroll-behavior:auto}
-body{margin:0;padding:0 0 calc(56px + env(safe-area-inset-bottom,0px));background:#fff;color:var(--ink);
+/* 2027-01-02(#60496): 당겨서 새로고침 허용 — html·body 에 overscroll-behavior 차단(none/contain)을 두지 않는다(명시적 auto) */
+html{color-scheme:only light;background:#fff;scroll-behavior:auto;overscroll-behavior-x:auto;overscroll-behavior-y:auto}
+body{margin:0;padding:0 0 calc(56px + env(safe-area-inset-bottom,0px));background:#fff;color:var(--ink);overscroll-behavior-x:auto;overscroll-behavior-y:auto;
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   -webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;word-break:keep-all;line-height:1.5}
 [hidden]{display:none !important}
@@ -303,7 +304,7 @@ body.fhh-badge .guide-pop,body.fhh-badge .gp-reopen{bottom:calc(108px + env(safe
 /* ══════════ 말로 찾기 시트 ══════════ */
 .vf-overlay{position:fixed;inset:0;z-index:70;background:rgba(24,24,27,.5);display:none;align-items:flex-end;justify-content:center}
 .vf-overlay.open{display:flex}
-.vf-sheet{width:100%;max-width:480px;max-height:88dvh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.vf-sheet{width:100%;max-width:480px;max-height:88dvh;overflow:auto;overscroll-behavior-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .vf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .vf-title{font-size:18px;font-weight:800;letter-spacing:-.5px}
 .vf-sub{margin:4px 0 0;font-size:12px;color:var(--muted)}
@@ -405,7 +406,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .phone-fixed input[type=tel].invalid{background:#fef2f2}
 #view-apply .vpop{position:fixed;inset:0;z-index:150;display:flex;align-items:stretch;justify-content:center;background:rgba(24,24,27,.56)}
 #view-apply .vpop[hidden]{display:none}
-#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:vpopFade .15s ease-out}
+#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 16px;overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;animation:vpopFade .15s ease-out}
 /* 2027-01-02 형님 실기기 피드백(#59547·#59571): 번쩍 올라오는/반투명 잔상 없이 깔끔한 페이드 0.15s + 과도 블러 제거 */
 @keyframes vpopFade{from{opacity:0}to{opacity:1}}
 @media (min-width:440px){#view-apply .vpop{padding:14px 0;align-items:center}#view-apply .vpop-sheet{border-radius:22px;max-height:calc(100dvh - 28px)}}
@@ -710,6 +711,12 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   font-size:9.5px;font-weight:800;letter-spacing:0}
 .vg-note{margin:0;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.4;letter-spacing:-.2px}
 @media (max-height:700px){.vg-video{width:min(46vw,190px)}}
+/* 2027-01-02(#60496): 당겨서 새로고침 fallback 표시 — 손가락을 따라 내려오는 작은 상단 알약(탭·스크롤 방해 없게 pointer-events:none) */
+#ptrHint{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));z-index:200;pointer-events:none;display:inline-flex;align-items:center;gap:4px;
+  height:28px;padding:0 12px;border-radius:999px;background:#18181b;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(24,24,27,.22);opacity:0;visibility:hidden;transform:translate(-50%,-14px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
+#ptrHint.is-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#ptrHint.is-ready{background:#facc15;color:#18181b}
 </style>
 </head>
 <body data-view="apply">
@@ -2381,8 +2388,12 @@ var SHVoice = (function () {
         else if (g === 'concern') { state.work = { chip: v, value: v }; manual.work = false; pulse('work'); }
         lightPopupOption(g, v);
         syncForm(); updatePrompt();
-        /* 2027-01-02(#60397): 어느 순서로 눌러도 터치할 때마다 남은 첫 빈칸 질문·TTS·노란 테두리를 다시 안내한다 */
-        askCurrent(true);
+        /* 2027-01-02(#60397): 어느 순서로 눌러도 터치할 때마다 남은 첫 빈칸 질문·TTS·노란 테두리를 다시 안내한다.
+           2027-01-02(#60485): 터치로 골랐을 때도 음성 채택과 똑같이 "<고른 항목> 확인했어요! <남은 첫 빈칸 질문>" 멘트를
+           화면·TTS 양쪽에 붙인다(에코는 ECHO_PATTERNS 의 '확인했어요' 패턴이 지운다).
+           마지막 한 칸을 채우면 ack 없이 askCurrent(true) → finishSlots() 가 완료 멘트·성함 포커스까지 처리한다. */
+        if (stage === 'slots' && !allSlotsFilled()) askCurrent(true, v + ' 확인했어요!');
+        else askCurrent(true);
         if (stage === 'slots') scheduleNextStepReveal();
       });
     }
@@ -2947,6 +2958,100 @@ var SHVoice = (function () {
   for (var i = 0; i < btns.length; i++) {
     btns[i].addEventListener('click', function (ev) { ev.preventDefault(); openPop(false); });
   }
+})();
+
+/* ══════════ 2027-01-02(#60496) 당겨서 새로고침(pull-to-refresh) — 브라우저 기본 기능을 살리고, 안 되는 환경용 가벼운 fallback ══════════
+   · 기본 당겨서 새로고침: overscroll-behavior 를 auto 로 두고 touch 이벤트를 preventDefault 하지 않는다(아무것도 막지 않음).
+   · fallback: 맨 위(scrollTop 0)에서 손가락을 75px 이상 아래로 당겨 놓으면 location.reload().
+     - 세로 당김일 때만(dx > dy·위로 스크롤·스크롤이 맨 위가 아니면 즉시 손 뗌) → 일반 스크롤을 절대 가로채지 않는다.
+     - 팝업·모달이 열려 있거나(body overflow hidden 포함) 입력칸에 커서가 있으면 작동하지 않는다.
+     - 리스너는 passive:true, 표시 알약도 pointer-events:none → 버튼 탭을 절대 방해하지 않는다. */
+(function () {
+  var THRESHOLD = 75;      /* 이만큼(px) 아래로 당겨 놓으면 새로고침 */
+  var SLOP = 8;            /* 손가락 미세 흔들림은 무시 */
+  var hint = null;
+  var tracking = false, pulling = 0, startX = 0, startY = 0, reloading = false, reloadTimer = null;
+
+  function atTop() {
+    return (window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0) <= 0;
+  }
+  function editable(el) {
+    if (!el || !el.tagName) return false;
+    var t = el.tagName;
+    return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || el.isContentEditable === true;
+  }
+  function overlayOpen() {
+    if (document.body.style.overflow === 'hidden') return true;
+    var ids = ['voicePop', 'vgPop', 'benefitPop'];
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (e && !e.hidden) return true;
+    }
+    return !!document.querySelector('.patent-modal.open, .case-modal.open, .vf-overlay.open');
+  }
+  function blocked() { return overlayOpen() || editable(document.activeElement); }
+  function ensureHint() {
+    if (hint) return hint;
+    hint = document.createElement('div');
+    hint.id = 'ptrHint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = '↓ 놓으면 새로고침';
+    document.body.appendChild(hint);
+    return hint;
+  }
+  function showHint(ready, txt) {
+    var h = ensureHint();
+    if (txt) h.textContent = txt;
+    h.classList.add('is-show');
+    if (ready) h.classList.add('is-ready'); else h.classList.remove('is-ready');
+  }
+  function hideHint() {
+    if (!hint) return;
+    hint.classList.remove('is-show');
+    hint.classList.remove('is-ready');
+  }
+  function cancel() {
+    tracking = false; pulling = 0;
+    if (!reloading) hideHint();
+  }
+  function onStart(ev) {
+    if (reloading) return;
+    if (!ev.touches || ev.touches.length !== 1) { tracking = false; return; }
+    if (!atTop() || blocked()) { tracking = false; return; }
+    startX = ev.touches[0].clientX;
+    startY = ev.touches[0].clientY;
+    tracking = true; pulling = 0;
+  }
+  function onMove(ev) {
+    if (!tracking || reloading) return;
+    if (!ev.touches || ev.touches.length !== 1) { cancel(); return; }
+    var x = ev.touches[0].clientX, y = ev.touches[0].clientY;
+    var dy = y - startY, adx = Math.abs(x - startX);
+    /* 위로 스크롤·옆으로 밀기·중간에서 시작한 당김·맨 위가 아니게 된 순간 → fallback 취소(일반 스크롤은 브라우저에 그대로 맡김) */
+    if (dy <= 0 || adx > dy || !atTop() || blocked()) { cancel(); return; }
+    if (dy < SLOP) return;
+    pulling = dy;
+    showHint(pulling >= THRESHOLD);
+  }
+  function onEnd() {
+    if (!tracking || reloading) return;
+    var fire = (pulling >= THRESHOLD) && atTop() && !blocked();
+    tracking = false;
+    if (!fire) { cancel(); return; }
+    reloading = true;
+    showHint(true, '새로고침 중…');
+    /* 알약 표시가 한 프레임 그려진 뒤 새로고침 */
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(function () {
+      try { location.reload(); } catch (e) { reloading = false; cancel(); return; }
+      /* 새로고침이 안 걸린 환경이면 잠시 뒤 표시만 내린다 */
+      setTimeout(function () { reloading = false; pulling = 0; hideHint(); }, 1200);
+    }, 90);
+  }
+  document.addEventListener('touchstart', onStart, { passive: true });
+  document.addEventListener('touchmove', onMove, { passive: true });
+  document.addEventListener('touchend', onEnd, { passive: true });
+  document.addEventListener('touchcancel', cancel, { passive: true });
 })();
 </script>
 <script src="/assets/sh-src.js" defer></script>
