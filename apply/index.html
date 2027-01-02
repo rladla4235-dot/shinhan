@@ -447,10 +447,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vpop-group.is-next,#view-apply .vpop-contact.is-next{outline:2.5px solid var(--yl);outline-offset:4px;border-radius:14px;box-shadow:0 0 0 4px rgba(250,204,21,.16)}
 #view-apply .vpop-field{display:flex;flex-direction:column;gap:2px;min-width:0}
 #view-apply .vpop-field label{font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.2}
-#view-apply .vpop-field input{width:100%;min-width:0;height:38px;border:1.5px solid #10b981;border-radius:10px;padding:0 9px;font-size:15px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px}
+/* 2027-01-02(#60230): 남아 있던 초록 테두리 제거 → 신한 화이트+노랑(#f59e0b)+진회색(#18181b) 통일 */
+#view-apply .vpop .vpop-field input{width:100%;min-width:0;height:38px;border:1.5px solid #f59e0b;border-radius:10px;padding:0 9px;font-size:15px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px}
 #view-apply .vpop-field input:focus{outline:2px solid var(--yl);outline-offset:-1px;border-color:var(--yl-2)}
 #view-apply .vpop-field input.invalid{border-color:#dc2626;background:#fef2f2}
-#view-apply .vpop-phone{display:flex;align-items:center;height:38px;border:1.5px solid #10b981;border-radius:10px;background:#fff;min-width:0}
+#view-apply .vpop .vpop-phone{display:flex;align-items:center;height:38px;border:1.5px solid #f59e0b;border-radius:10px;background:#fff;min-width:0}
 #view-apply .vpop-phone:focus-within{outline:2px solid var(--yl);outline-offset:-1px;border-color:var(--yl-2)}
 #view-apply .vpop-phone .vpop-pre{flex:0 0 auto;padding:0 2px 0 9px;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1}
 #view-apply .vpop-phone input[type=tel]{flex:1 1 auto;min-width:0;width:auto;height:100%;border:0;border-radius:0;padding:0 9px 0 1px;font-size:15px;font-weight:800;color:var(--ink);background:transparent;letter-spacing:-.2px;outline:none}
@@ -1668,13 +1669,16 @@ var SHVoice = (function () {
 
     /* ---- 마이크 권한 상태 기억(localStorage micGrantedOnce) · 1탭 즉시 실행 · 1줄 안내 ---- */
     var micPermState = 'unknown';
+    var micPermError = false;   /* 2027-01-02(#60230): 실제 rec.onerror(not-allowed)가 난 뒤에만 빨간 1줄 안내 — 삼성 인터넷 permissions.query 'denied' 오판은 무시 */
     var micPermBound = false;
     function micGrantedFlag() { try { return localStorage.getItem('micGrantedOnce') === '1'; } catch (e) { return false; } }
     function updateMicGuide() {
       if (!micPermGuide) return;
       if (micPermState === 'granted') { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
-      if (micPermState === 'denied') { micPermGuide.hidden = false; micPermGuide.className = 'perm-guide is-denied'; micPermGuide.textContent = '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용]'; return; }
-      if (micPermState === 'unknown' && micGrantedFlag()) { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
+      /* stale/오판 'denied'에는 안내를 띄우지 않는다 — 버튼을 누르면 항상 rec.start()를 직접 시도하고, 실제 not-allowed 때만 1줄 표시 */
+      if (micPermState === 'denied' && !micPermError) { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
+      if (micPermState === 'denied' && micPermError) { micPermGuide.hidden = false; micPermGuide.className = 'perm-guide is-denied'; micPermGuide.textContent = '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용]'; return; }
+      if (micGrantedFlag()) { micPermGuide.hidden = true; micPermGuide.textContent = ''; micPermGuide.className = 'perm-guide'; return; }
       micPermGuide.hidden = false; micPermGuide.className = 'perm-guide';
       micPermGuide.textContent = '처음 1번만 [사이트 사용 중 허용]을 눌러 주세요! 다음부턴 안 떠요.';
     }
@@ -1683,12 +1687,12 @@ var SHVoice = (function () {
       try {
         navigator.permissions.query({ name: 'microphone' }).then(function (st) {
           micPermState = st && st.state ? st.state : 'unknown';
-          if (micPermState === 'granted') { try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {} }
+          if (micPermState === 'granted') { micPermError = false; try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {} }
           if (!micPermBound && st) {
             micPermBound = true;
             var onChange = function () {
               micPermState = st.state;
-              if (micPermState === 'granted') { try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {} }
+              if (micPermState === 'granted') { micPermError = false; try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {} }
               updateMicGuide();
             };
             try { if (st.addEventListener) st.addEventListener('change', onChange); else if ('onchange' in st) st.onchange = onChange; } catch (e) {}
@@ -1698,6 +1702,10 @@ var SHVoice = (function () {
       } catch (e) { micPermState = 'unknown'; updateMicGuide(); }
     }
     refreshMicPerm();
+    /* 자물쇠에서 권한 켜고 돌아오거나 앱 전환 복귀 시 권한 상태 가볍게 재확인 */
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshMicPerm(); });
+    window.addEventListener('focus', function () { refreshMicPerm(); });
+    window.addEventListener('pageshow', function () { refreshMicPerm(); });
 
     var editing = null;
     var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
@@ -1758,6 +1766,8 @@ var SHVoice = (function () {
       /아파트\s*[·,]?\s*상가\s*[·,]?\s*공장\s*[·,]?\s*관공서\s*중에\s*(?:말로\s*하시거나\s*)?(?:화면에서\s*)?눌러\s*주세요/g,
       /누수\s*[·,]?\s*(?:결로\s*[·,]?\s*)?옥상\s*방수\s*[·,]?\s*외벽\s*균열\s*[·,]?\s*재도장\s*[·,]?\s*에폭시\s*[·,]?\s*기타\s*중에\s*(?:말로\s*하시거나\s*)?(?:화면에서\s*)?눌러\s*주세요/g,
       /대전\s*[·,]?\s*세종\s*중에/g,
+      /* 2027-01-02(#60250): TTS·안내 자기 목소리 에코 "대전이나 세종" — 고르지 않은 둘을 그대로 옮긴 말은 답으로 채택하지 않는다 */
+      /대전\s*이나\s*세종/g,
       /아파트\s*[·,]?\s*상가\s*[·,]?\s*공장\s*[·,]?\s*관공서\s*중에/g,
       /누수\s*[·,]?\s*(?:결로\s*[·,]?\s*)?옥상\s*방수\s*[·,]?\s*외벽\s*균열\s*[·,]?\s*재도장\s*[·,]?\s*에폭시\s*[·,]?\s*기타\s*중에/g,
       /누수\s*[·,]?\s*(?:결로\s*[·,]?\s*)?옥상\s*방수\s*[·,]?\s*외벽\s*균열\s*[·,]?\s*재도장/g,
@@ -2271,17 +2281,32 @@ var SHVoice = (function () {
       var c = document.getElementById('popContact');
       if (c) c.classList.toggle('is-next', step === 'contact');
     }
-    /* 작은 화면에서도 다음 칸/연락 칸이 스크롤 맨 위까지 올라올 수 있게, 넘칠 때만 아래 여유 공간을 확보한다.
-       (390×844 처럼 한 화면에 다 들어오면 아무것도 바꾸지 않아 스크롤 0 유지) */
+    /* 2027-01-02(#60267): 팝업 맨 아래 혜택 배지 밑에 화면 절반 가까이 차던 과도한 빈 여백 제거.
+       · 평소(가상 키보드 닫힘): 넘치는 화면에서만 맨 아래 여유 24px — 다 들어오면 0px
+       · 가상 키보드가 열렸을 때만(visualViewport가 줄어든 만큼) 입력칸이 키보드 위로 올라오게 여유를 준다 */
+    function keyboardInset() {
+      try {
+        var vv = window.visualViewport;
+        if (!vv) return 0;
+        return Math.max(0, Math.round(window.innerHeight - vv.height));
+      } catch (e) { return 0; }
+    }
     function fitPopupSpacer() {
       if (!voicePop || voicePop.hidden) return;
       var sheet = voicePop.querySelector('.vpop-sheet');
       if (!sheet) return;
       sheet.style.paddingBottom = '';
+      var kb = keyboardInset();
       var natural = sheet.scrollHeight, client = sheet.clientHeight;
-      if (natural > client + 1) {
-        sheet.style.paddingBottom = (9 + Math.max(0, client - 140)) + 'px';
+      if (kb > 120) {
+        /* 키보드가 열렸을 때만: 입력칸을 키보드 위로 스크롤해 올릴 수 있게 키보드 높이만큼만 */
+        sheet.style.paddingBottom = Math.min(kb, Math.max(0, client - 140)) + 'px';
+      } else if (natural > client + 1) {
+        sheet.style.paddingBottom = '24px';
       }
+    }
+    if (window.visualViewport) {
+      try { window.visualViewport.addEventListener('resize', fitPopupSpacer); } catch (e) {}
     }
     function scheduleStepReveal(step) {
       clearTimeout(stepScrollTimer);
@@ -2452,16 +2477,19 @@ var SHVoice = (function () {
 
     function startVoice() {
       if (stage === 'done') { finishSlots(true); return; }
-      if (micPermState === 'denied') {
-        showCard();
-        showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
-        updateMicGuide();
-        return;
-      }
+      /* 2027-01-02(#60230): micPermState === 'denied' 조기 return 제거.
+         삼성 인터넷은 마이크가 허용(파란 ON)이어도 permissions.query가 stale 'denied'를 줄 때가 있어
+         버튼을 누르면 항상 rec.start()를 직접 시도하고, 실제 onerror(not-allowed)가 난 뒤에만 1줄 안내한다. */
       if (!SR) {
         showCard();
         showLive('안내', '이 브라우저에서는 마이크를 못 써요. 화면에서 눌러 골라 주세요.');
         return;
+      }
+      /* 2027-01-02(#60239): 백그라운드에서 OS가 인식기를 끊어간 뒤의 stale 인스턴스는 버리고 시작할 때마다 신선하게 재생성 */
+      if (rec && !recRunning) {
+        try { rec.onstart = null; rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (e0) {}
+        try { rec.abort(); } catch (e0) {}
+        rec = null;
       }
       if (!rec) {
         try { rec = new SR(); } catch (e) { rec = null; }
@@ -2484,12 +2512,19 @@ var SHVoice = (function () {
           acceptedResultIdx = {};
           lastEventResults = null;
           micPermState = 'granted';
+          micPermError = false;
           try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {}
           updateMicGuide();
+          if (voiceLiveLbl && voiceLiveLbl.textContent === '안내' && !voiceLiveTx.textContent) showLive('듣는 중', '말씀하시거나 화면 버튼을 바로 눌러 주세요.');
         };
         rec.onresult = function (e) {
           /* ① 우리가 abort 한 이전 세션의 늦게 도착한 결과·재방출은 새 세션 onstart 전까지 전부 무시 */
           if (!listenWanted || ignoreUntilStart) return;
+          if (micPermState !== 'granted' || micPermError) {
+            micPermState = 'granted'; micPermError = false;
+            try { localStorage.setItem('micGrantedOnce', '1'); } catch (eR) {}
+            updateMicGuide();
+          }
           var res = (e && e.results) ? e.results : [];
           lastEventResults = res;
           lastResultIndex = (e && typeof e.resultIndex === 'number' && e.resultIndex >= 0) ? e.resultIndex : (res.length - 1);
@@ -2549,12 +2584,14 @@ var SHVoice = (function () {
           var err = e && e.error;
           if (err === 'not-allowed' || err === 'service-not-allowed') {
             listenWanted = false;
-            clearTimeout(restartTimer);
+            clearTimeout(restartTimer); restartTimer = null;
             setListening(false);
             micPermState = 'denied';
+            micPermError = true;
+            recRunning = false;
             try { localStorage.removeItem('micGrantedOnce'); } catch (e) {}
             updateMicGuide();
-            showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
+            showLive('안내', '');   /* 2027-01-02(#60230): perm-guide 빨간 1줄과 같은 문구를 두 번 띄우지 않는다 — 안내는 딱 1줄 */
           } else if (err === 'aborted' || err === 'no-speech') {
             /* keep waiting / auto restart in onend */
           } else {
@@ -2591,7 +2628,20 @@ var SHVoice = (function () {
       if (!recRunning) {
         ignoreUntilStart = true;
         recAbortPending = false;
-        try { rec.start(); } catch (e) {}
+        try { rec.start(); } catch (eS) {
+          if (eS && (eS.name === 'NotAllowedError' || eS.name === 'SecurityError')) {
+            /* rec.start()가 동기적으로 권한 거부를 던진 경우도 실제 거부이므로 같은 1줄 안내 */
+            listenWanted = false;
+            listening = false;
+            setListening(false);
+            micPermState = 'denied';
+            micPermError = true;
+            try { localStorage.removeItem('micGrantedOnce'); } catch (eR2) {}
+            updateMicGuide();
+            showLive('안내', '');
+            return;
+          }
+        }
       }
       setListening(true);
       showLive('듣는 중', '말씀하시거나 화면 버튼을 바로 눌러 주세요.');
@@ -2623,6 +2673,54 @@ var SHVoice = (function () {
       }
     });
     if (voiceClose) voiceClose.addEventListener('click', function () { closeVoicePop(); });
+
+    /* ── 2027-01-02(#60239): 다른 앱을 보고 돌아오면 안드로이드가 SpeechRecognition·speechSynthesis를 백그라운드에서 끊어가는데
+       JS 플래그(listening·recRunning·listenWanted·ttsSpeaking·recAbortPending·쿨다운)만 stale하게 남아 음성이 먹통 되던 문제.
+       hidden/pagehide → 진행 중 인식 abort + TTS cancel + 상태·타이머·rec 인스턴스 전부 해제
+       visible/pageshow/focus → TTS cancel + stale 플래그 초기화 + 버튼을 '눌러서 다시 듣기' 대기 상태로 즉시 복원 + 권한 재확인 */
+    function resetVoiceRuntime(killRec) {
+      clearTimeout(restartTimer); restartTimer = null;
+      clearTimeout(ttsWatchdog); ttsWatchdog = null;
+      ttsSeq++;
+      ttsSpeaking = false;
+      setTalkingUI(false);
+      try { if (synth) synth.cancel(); } catch (e) {}
+      listenWanted = false;
+      listening = false;
+      recRunning = false;
+      recAbortPending = false;
+      ignoreUntilStart = true;
+      restartTries = 0;
+      stageLockUntil = 0;
+      if (killRec && rec) {
+        var oldRec = rec;
+        rec = null;
+        /* 먼저 핸들러를 떼어 abort가 부르는 onend가 새 상태를 건드리지 않게 한다 */
+        try { oldRec.onstart = null; oldRec.onresult = null; oldRec.onerror = null; oldRec.onend = null; } catch (e1) {}
+        try { oldRec.abort(); } catch (e2) { try { oldRec.stop(); } catch (e3) {} }
+      }
+      recSessionRaw = ''; sessionFinal = ''; finalLocked = '';
+      numSeen = []; acceptedResultIdx = {}; lastEventResults = null;
+      dictBaseRaw = ''; ttsBaseRaw = '';
+      announcedKey = null;
+      setListening(false);
+      if (voiceLiveLbl && voiceLiveLbl.textContent === '듣는 중') showLive('안내', '');
+    }
+    function onVoiceHidden() {
+      resetVoiceRuntime(true);
+    }
+    function onVoiceReturn() {
+      /* hidden 이벤트가 없이 focus·pageshow로만 돌아왔을 때도 stale 플래그를 반드시 정리하고 대기 상태로 복원 */
+      resetVoiceRuntime(true);
+      refreshMicPerm();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) onVoiceHidden();
+      else onVoiceReturn();
+    });
+    window.addEventListener('pagehide', function () { onVoiceHidden(); });
+    window.addEventListener('pageshow', function () { onVoiceReturn(); });
+    window.addEventListener('focus', function () { onVoiceReturn(); });
 
     /* 팝업 성함·연락처(010- 고정 + 뒤 8자리)·동의 ↔ 본문 폼 양방향 동기화 */
     if (popName) popName.addEventListener('input', function () {
