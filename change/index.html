@@ -51,6 +51,16 @@ input,textarea,select{font-family:inherit}
 .acct-tx b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.3px;line-height:1.3}
 .acct-tx span{font-size:11px;font-weight:600;color:#7a5c00;letter-spacing:-.2px;line-height:1.4}
 
+/* 저장된 계약서 불러오기 */
+.load-row{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.load-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;padding:0 12px;border-radius:12px;
+  border:1.5px solid var(--yl-3);background:var(--yl-bg);color:var(--ink);font-size:13.5px;font-weight:800;letter-spacing:-.35px;
+  transition:transform .1s ease,background .12s ease}
+.load-btn:active{transform:scale(.985);background:var(--yl)}
+.load-st{margin:0;font-size:11px;font-weight:700;line-height:1.5;color:var(--muted);letter-spacing:-.2px;text-align:center;word-break:keep-all}
+.load-st.ok{color:#166534}
+.load-st.warn{color:#b45309}
+
 .dc-card{margin-top:12px;padding:16px 14px 15px;border-radius:18px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
 .dc-card-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .dc-no{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;background:var(--yl);color:var(--ink);
@@ -211,10 +221,15 @@ textarea.inp{height:auto;min-height:92px;padding:11px 12px;line-height:1.6;resiz
   <section class="dc-card" aria-labelledby="sec1">
     <div class="dc-card-h"><span class="dc-no">01</span><h2 id="sec1">기본 정보</h2></div>
 
+    <div class="load-row">
+      <button type="button" class="load-btn" id="btnLoadContract"><span aria-hidden="true">📄</span> 계약서 불러오기</button>
+      <p class="load-st" id="chgLoadState" aria-live="polite">발주자 연락처를 입력하면 저장된 표준 도급계약서를 불러와 자동으로 채웁니다.</p>
+    </div>
+
     <div class="fd-row2">
       <label class="fd" for="chgNo">
         <span class="fd-l">계약번호</span>
-        <input class="inp" type="text" id="chgNo" name="chgNo" placeholder="예) SH-2027-001" autocomplete="off">
+        <input class="inp" type="text" id="chgNo" name="chgNo" placeholder="예) SH-20270103-001" autocomplete="off">
       </label>
       <label class="fd" for="chgDate">
         <span class="fd-l">계약일</span>
@@ -624,6 +639,144 @@ var SHBack = (function () {
     return p.length === 3 ? (p[0] + '.' + p[1] + '.' + p[2]) : v;
   }
 
+  /* ── 저장된 표준 도급계약서(sh.doc.<phone>.contract) 불러오기 ── */
+  var CONTRACT_TYPE = 'contract';
+  var LOAD_DEFAULT_MSG = '발주자 연락처를 입력하면 저장된 표준 도급계약서를 불러와 자동으로 채웁니다.';
+  function contractKeyFor(p){ return 'sh.doc.' + p + '.' + CONTRACT_TYPE; }
+  function loadContract(p){
+    if (!p) return null;
+    try {
+      var raw = localStorage.getItem(contractKeyFor(p));
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object' || d.type !== CONTRACT_TYPE || d.phone !== p) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function pad3(n){ return n < 10 ? ('00' + n) : (n < 100 ? ('0' + n) : String(n)); }
+  function kstYmd(dt){
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(dt);
+      var y = '', m = '', d = '';
+      parts.forEach(function(p){ if (p.type === 'year') y = p.value; else if (p.type === 'month') m = p.value; else if (p.type === 'day') d = p.value; });
+      if (y && m && d) return y + m + d;
+    } catch (e) {}
+    return '' + dt.getFullYear() + pad2(dt.getMonth() + 1) + pad2(dt.getDate());
+  }
+  function todayStamp(){ return kstYmd(new Date()); }
+  function stampOf(v){
+    if (v) {
+      var s = String(v);
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        var dt = new Date(s);
+        if (!isNaN(dt.getTime())) return kstYmd(dt);
+      }
+      var mm = s.match(/(\d{4})\D?(\d{2})\D?(\d{2})/);
+      if (mm) return mm[1] + mm[2] + mm[3];
+    }
+    return todayStamp();
+  }
+  function readUsedNos(){
+    var set = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('sh.doc.') !== 0) continue;
+        var raw = localStorage.getItem(k);
+        if (!raw || raw.charAt(0) !== '{') continue;
+        try {
+          var d = JSON.parse(raw);
+          if (d && d.type === CONTRACT_TYPE && d.form && d.form.contractNo) set[d.form.contractNo] = 1;
+        } catch (e2) {}
+      }
+    } catch (e) {}
+    try {
+      var idx = JSON.parse(localStorage.getItem(INDEX_KEY) || '[]');
+      if (Array.isArray(idx)) idx.forEach(function(x){ if (x && x.contractNo) set[x.contractNo] = 1; });
+    } catch (e3) {}
+    return set;
+  }
+  function nextNoFor(stamp){
+    var key = 'sh.contractNo.seq.' + stamp;
+    var n = 0;
+    try { n = parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) {}
+    var used = readUsedNos(), no;
+    do { n += 1; no = 'SH-' + stamp + '-' + pad3(n); } while (used[no]);
+    try { localStorage.setItem(key, String(n)); } catch (e2) {}
+    return no;
+  }
+  /* 계약번호가 없는 예전 저장 계약서에는 계약번호를 한 번만 발급해 넣는다 (도급계약서 페이지와 같은 규칙) */
+  function ensureContractNo(doc){
+    if (!doc) return '';
+    if (doc.form && doc.form.contractNo) return doc.form.contractNo;
+    var no = nextNoFor(stampOf(doc.savedAt));
+    doc.form = doc.form || {};
+    doc.form.contractNo = no;
+    try { localStorage.setItem(contractKeyFor(doc.phone), JSON.stringify(doc)); } catch (e) {}
+    var a = readIndex(), found = false;
+    a.forEach(function(x){ if (x && x.type === CONTRACT_TYPE && x.phone === doc.phone) { x.contractNo = no; found = true; } });
+    if (found) writeIndex(a); else updateIndex(doc);
+    return no;
+  }
+  function setLoadState(kind, msg){
+    var el = $('chgLoadState');
+    el.textContent = msg;
+    el.className = 'load-st' + (kind ? ' ' + kind : '');
+  }
+  function fillFromContract(c, onlyEmpty){
+    var f = c.form || {};
+    var no = ensureContractNo(c);
+    var filled = 0;
+    function put(id, v){
+      v = v == null ? '' : String(v);
+      if (!v) return;
+      if (onlyEmpty && $(id).value.trim() !== '') return;
+      if ($(id).value === v) return;
+      $(id).value = v; filled++;
+    }
+    put('chgNo', no);
+    put('chgName', f.name || '');
+    put('chgAddr', f.addr || '');
+    put('beforeAmount', f.amount ? fmtNum(f.amount) : '');
+    put('beforeStart', f.pStart || '');
+    put('beforeEnd', f.pEnd || '');
+    put('bName', f.bName || '');
+    renderDiff();
+    return { no: no, filled: filled };
+  }
+  /* 연락처 입력에 따라 자동 호출: 찾으면(onlyEmpty=true면 빈 칸만) 채우고, 없으면 안내만 남긴다 */
+  function autoContractFor(p, onlyEmpty){
+    var c = loadContract(p);
+    if (!c) {
+      setLoadState('warn', '저장된 계약서가 없습니다 · ' + fmtPhone(p) + ' 번호의 도급계약서가 없어 직접 입력하시면 됩니다');
+      return { found: false, filled: 0 };
+    }
+    var r = fillFromContract(c, onlyEmpty);
+    setLoadState('ok', (r.filled > 0 ? '계약서에서 자동으로 채움' : '저장된 계약서와 연동됨') + ' · ' + r.no);
+    return { found: true, filled: r.filled, no: r.no };
+  }
+  /* ‘계약서 불러오기’ 버튼: 같은 연락처의 저장된 도급계약서로 계약번호·공사명·주소·변경 전 금액·기간·성명을 한 번에 채운다 */
+  function loadContractByButton(){
+    var p = normPhone($('bPhone').value);
+    if (p.length < 10) {
+      setLoadState('warn', '발주자 연락처를 먼저 입력해 주세요 (04 계약 당사자)');
+      toast('발주자 연락처를 먼저 입력해 주세요');
+      try { $('bPhone').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { $('bPhone').scrollIntoView(); }
+      try { $('bPhone').focus({ preventScroll: true }); } catch (e) { $('bPhone').focus(); }
+      return;
+    }
+    $('bPhone').value = fmtPhone(p);
+    var c = loadContract(p);
+    if (!c) {
+      setLoadState('warn', '저장된 계약서가 없습니다 · ' + fmtPhone(p) + ' 번호의 도급계약서가 없어 직접 입력하시면 됩니다');
+      toast('저장된 계약서가 없습니다');
+      return;
+    }
+    var r = fillFromContract(c, false);
+    setLoadState('ok', '계약서를 불러왔습니다 · ' + r.no);
+    toast('저장된 계약서에서 불러왔습니다');
+  }
+
   var toastTimer = null;
   function toast(msg){
     var t = $('toast');
@@ -654,7 +807,7 @@ var SHBack = (function () {
   function writeIndex(a){ try { localStorage.setItem(INDEX_KEY, JSON.stringify(a.slice(0, 300))); } catch (e) {} }
   function updateIndex(doc){
     var a = readIndex().filter(function(x){ return !(x && x.type === doc.type && x.phone === doc.phone); });
-    a.unshift({ type: doc.type, phone: doc.phone, name: doc.form.bName || '', title: doc.form.name || '', savedAt: doc.savedAt });
+    a.unshift({ type: doc.type, phone: doc.phone, name: doc.form.bName || '', title: doc.form.name || '', contractNo: doc.type === CONTRACT_TYPE ? (doc.form.contractNo || '') : (doc.form.chgNo || ''), savedAt: doc.savedAt });
     writeIndex(a);
   }
   function removeIndex(p){
@@ -743,6 +896,7 @@ var SHBack = (function () {
     sig.buyer = null; sig.supplier = null;
     renderSigs(); renderDiff();
     savedAt = null; renderSaved();
+    setLoadState('', LOAD_DEFAULT_MSG);
   }
 
   function apply(doc){
@@ -772,8 +926,15 @@ var SHBack = (function () {
     currentPhone = p;
     try { localStorage.setItem(CUR_KEY, p); } catch (e) {}
     var doc = loadDoc(p);
-    if (doc) { apply(doc); toast('이 번호에 저장된 내용을 불러왔습니다'); }
-    else { clearForm(true); toast('새 번호로 전환되어 이전 내용을 지웠습니다'); }
+    if (doc) {
+      apply(doc);
+      var ac = autoContractFor(p, true);          /* 저장된 변경 합의서는 그대로 두고 빈 칸만 계약서에서 채움 */
+      toast(ac.filled > 0 ? '변경 합의서와 계약서를 함께 불러왔습니다' : '이 번호에 저장된 내용을 불러왔습니다');
+    } else {
+      clearForm(true);
+      var ht = autoContractFor(p, false);
+      toast(ht.found ? '저장된 계약서를 불러와 자동으로 채웠습니다' : '새 번호로 전환되어 이전 내용을 지웠습니다');
+    }
     updateAcct();
   }
 
@@ -787,6 +948,8 @@ var SHBack = (function () {
       currentPhone = p;
       try { localStorage.setItem(CUR_KEY, p); } catch (e) {}
       updateAcct();
+      var ac0 = autoContractFor(p, true);            /* 입력 중 이미 적어 둔 항목은 두고 빈 항목만 계약서로 채운다 */
+      if (ac0.filled > 0) toast('저장된 계약서를 불러왔습니다');
       return;
     }
     switchAccount(p);
@@ -991,7 +1154,7 @@ var SHBack = (function () {
     txt('추가공사 변경 합의서', 56, 800, '#18181b', PAD, y);
     txt('SHINHAN CONSTRUCTION', 20, 800, '#a1a1aa', W - PAD - 268, y + 26);
     y += 92;
-    block('계약번호 ' + (f.chgNo || '-') + '   ·   계약일 ' + fmtDot(f.chgDate), 26, 700, '#52525b', 1.5);
+    block('계약번호: ' + (f.chgNo || '-') + '   ·   계약일 ' + fmtDot(f.chgDate), 28, 800, '#18181b', 1.5);
     y += 16; divider();
 
     sec('01', '기본 정보');
@@ -1065,6 +1228,7 @@ var SHBack = (function () {
   $('beforeAmount').addEventListener('input', function(){ this.value = fmtNum(this.value); renderDiff(); });
   $('afterAmount').addEventListener('input', function(){ this.value = fmtNum(this.value); renderDiff(); });
   $('rsnEtc').addEventListener('change', toggleRsnEtc);
+  $('btnLoadContract').addEventListener('click', loadContractByButton);
   $('bPhone').addEventListener('change', onPhoneChange);
   $('bPhone').addEventListener('input', function(){ updateAcct(); });
   $('sigBuyerBox').addEventListener('click', function(){ openPad('buyer'); });
@@ -1078,11 +1242,12 @@ var SHBack = (function () {
 
   (function init(){
     toggleRsnEtc(); renderSigs(); renderDiff(); renderSaved();
+    setLoadState('', LOAD_DEFAULT_MSG);
     var cur = '';
     try { cur = localStorage.getItem(CUR_KEY) || ''; } catch (e) {}
     if (cur) {
       var doc = loadDoc(cur);
-      if (doc) { currentPhone = cur; apply(doc); }
+      if (doc) { currentPhone = cur; apply(doc); autoContractFor(cur, true); }
       else { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
     }
     updateAcct();
