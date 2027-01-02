@@ -581,6 +581,41 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .btn.callp.co{background:#fff;border:1px solid var(--line);color:var(--ink)}
 #view-apply .foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style>
+
+<style id="voiceGuideCss">
+/* ══════════ 2027-01-02 15초 따라 하기 가이드 — 음성 카드 다시보기 버튼 + 첫 방문 1회 미니 팝업 ══════════ */
+#vgOpen{display:inline-flex;align-items:center;gap:5px;margin-top:7px;height:28px;padding:0 11px;border-radius:999px;
+  background:#fff;border:1px solid #10b981;color:#065f46;font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+#vgOpen svg{width:10px;height:10px;display:block;flex:0 0 auto}
+#vgOpen:active{transform:scale(.97);background:#ecfdf5}
+.vg-pop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:12px;
+  background:rgba(24,24,27,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.vg-card{width:100%;max-width:300px;max-height:calc(100dvh - 24px);background:#fff;border-radius:22px;padding:11px;
+  border:1px solid #ffe58a;box-shadow:0 18px 48px rgba(24,24,27,.34);display:flex;flex-direction:column;gap:8px;
+  animation:vgUp .22s ease-out}
+@keyframes vgUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 3px 0}
+.vg-title{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
+.vg-title i{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;flex:0 0 auto}
+.vg-step{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;
+  font-size:10px;font-weight:800;letter-spacing:-.2px;color:#065f46;white-space:nowrap}
+.vg-video{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:0 auto;width:min(56vw,232px);max-width:100%;aspect-ratio:9/16}
+.vg-video video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.vg-sound{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;border-radius:14px;
+  background:var(--yl);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:-.3px}
+.vg-sound svg{width:15px;height:15px;display:block;flex:0 0 auto}
+.vg-sound .ic-on{display:none}
+.vg-sound.is-on{background:#ecfdf5;color:#065f46;border:1px solid #10b981}
+.vg-sound.is-on .ic-on{display:block}
+.vg-sound.is-on .ic-off{display:none}
+.vg-sound:active{transform:scale(.985)}
+.vg-close{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:46px;border-radius:14px;background:var(--ink);
+  color:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+.vg-close em{font-style:normal;color:var(--yl);font-weight:800}
+.vg-close:active{transform:scale(.985)}
+.vg-note{margin:0;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.4;letter-spacing:-.2px}
+@media (max-height:700px){.vg-video{width:min(46vw,190px)}}
+</style>
 </head>
 <body data-view="apply">
 
@@ -609,6 +644,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <div class="voice-top-tx">
           <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
           <p class="voice-lead">아시는 대로 말씀만 해 주세요. 지역·작업내용·건물 종류 3칸에 자동으로 정리해 드리고, 성함·연락처도 말로 이어서 받아 드려요.</p>
+          <button type="button" id="vgOpen" aria-label="15초 따라 하기 안내 영상 보기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>15초 따라 하기</button>
         </div>
         <button type="button" class="vq-sound" id="voiceSound" aria-pressed="true" aria-label="음성 안내 켜기 끄기"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="voiceSoundTx">음성 ON</span></button>
       </div>
@@ -769,6 +805,26 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 </div>
 
 </section>
+
+<!-- ══════════ 2027-01-02 15초 따라 하기 가이드 팝업 (첫 방문 1회 · 닫기/접수 완료 시 자동 숨김) ══════════ -->
+<div class="vg-pop" id="vgPop" role="dialog" aria-modal="true" aria-labelledby="vgTitle" hidden>
+  <div class="vg-card">
+    <div class="vg-head">
+      <span class="vg-title" id="vgTitle"><i aria-hidden="true"></i>15초 따라 하기</span>
+      <span class="vg-step">말로 편하게 견적 넣기</span>
+    </div>
+    <div class="vg-video">
+      <video id="vgVideo" src="/apply/voice-guide-15s.mp4" poster="/apply/voice-guide-poster.jpg" playsinline muted preload="metadata" disablepictureinpicture aria-label="15초 따라 하기 안내 영상"></video>
+    </div>
+    <button type="button" class="vg-sound" id="vgSound" aria-pressed="false" aria-label="영상 소리 켜기">
+      <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+      <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <span id="vgSoundTx">소리 켜고 보기</span>
+    </button>
+    <button type="button" class="vg-close" id="vgClose" aria-label="가이드 닫기, 다시 안 보기"><span aria-hidden="true">✕</span> 닫기 <em>· 다시 안 보기</em></button>
+    <p class="vg-note">견적을 제출하면 이 안내는 자동으로 꺼져요.</p>
+  </div>
+</div>
 
 <!-- ══════════ 공통: 하단 고정 탭바 ══════════ -->
 <nav class="tabbar" aria-label="하단 메뉴">
@@ -1354,12 +1410,14 @@ var SHVoice = (function () {
     clearAllErr();
   }
 
+
   function showDone(receipt) {
     receiptNo.textContent = receipt;
     resetFields();
     formView.hidden = true;
     doneView.hidden = false;
     window.scrollTo(0, 0);
+    try { if (window.SHVoiceGuideDone) window.SHVoiceGuideDone(); } catch (e) {}
   }
 
   form.addEventListener("submit", function (ev) {
@@ -2476,6 +2534,69 @@ var SHVoice = (function () {
 
 })();
 
+
+/* ══════════ 2027-01-02 15초 따라 하기 가이드 — 첫 방문 1회 미니 팝업 · 닫기/견적 제출 시 자동 숨김 ══════════ */
+(function () {
+  var KEY = 'sh_voice_guide_done';
+  var pop = document.getElementById('vgPop');
+  var vid = document.getElementById('vgVideo');
+  var snd = document.getElementById('vgSound');
+  var sndTx = document.getElementById('vgSoundTx');
+  var btnClose = document.getElementById('vgClose');
+  var btnOpen = document.getElementById('vgOpen');
+  if (!pop || !vid || !btnClose) return;
+
+  function isDone() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function markDone() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+  function setSound(on) {
+    vid.muted = !on;
+    if (snd) {
+      snd.classList.toggle('is-on', !!on);
+      snd.setAttribute('aria-pressed', on ? 'true' : 'false');
+      snd.setAttribute('aria-label', on ? '영상 소리 끄기' : '영상 소리 켜기');
+    }
+    if (sndTx) sndTx.textContent = on ? '소리 끄기' : '소리 켜고 보기';
+  }
+  function playFromStart() {
+    try { vid.currentTime = 0; } catch (e) {}
+    try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function openGuide(auto) {
+    if (!pop.hidden) return;
+    pop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setSound(!auto);          // 첫 방문 자동 재생은 음소거로 시작(브라우저 정책) · 직접 열면 소리 켜고 시작
+    playFromStart();
+  }
+  function closeGuide(remember) {
+    if (remember) markDone();
+    try { vid.pause(); } catch (e) {}
+    pop.hidden = true;
+    document.body.style.overflow = '';
+    try { vid.currentTime = 0; } catch (e) {}
+    setSound(false);
+  }
+
+  btnClose.addEventListener('click', function () { closeGuide(true); });
+  if (snd) snd.addEventListener('click', function () {
+    var on = !(snd.classList.contains('is-on'));
+    setSound(on);
+    if (on) playFromStart();
+  });
+  if (btnOpen) btnOpen.addEventListener('click', function () { openGuide(false); });
+  vid.addEventListener('click', function () {
+    try { if (vid.paused) playFromStart(); else vid.pause(); } catch (e) {}
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!pop.hidden && (ev.key === 'Escape' || ev.key === 'Esc')) closeGuide(true);
+  });
+
+  /* 견적 제출 성공(showDone) → 자동 숨김 */
+  window.SHVoiceGuideDone = function () { markDone(); closeGuide(false); };
+
+  var fv = document.getElementById('formView');
+  if (!isDone() && !(fv && fv.hidden)) setTimeout(function () { openGuide(true); }, 450);
+})();
 </script>
 <script src="/assets/sh-src.js" defer></script>
 </body>
