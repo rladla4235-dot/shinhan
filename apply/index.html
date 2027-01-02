@@ -403,10 +403,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .phone-fixed .phone-pre{flex:0 0 auto;padding:0 0 0 11px;font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1}
 #view-apply .phone-fixed input[type=tel]{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;padding:10px 11px 10px 4px;font-size:14px;font-weight:800;letter-spacing:-.2px}
 #view-apply .phone-fixed input[type=tel].invalid{background:#fef2f2}
-#view-apply .vpop{position:fixed;inset:0;z-index:150;display:flex;align-items:stretch;justify-content:center;background:rgba(24,24,27,.56);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#view-apply .vpop{position:fixed;inset:0;z-index:150;display:flex;align-items:stretch;justify-content:center;background:rgba(24,24,27,.56)}
 #view-apply .vpop[hidden]{display:none}
-#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 9px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:vpopUp .2s ease-out}
-@keyframes vpopUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 9px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:vpopFade .15s ease-out}
+/* 2027-01-02 형님 실기기 피드백(#59547·#59571): 번쩍 올라오는/반투명 잔상 없이 깔끔한 페이드 0.15s + 과도 블러 제거 */
+@keyframes vpopFade{from{opacity:0}to{opacity:1}}
 @media (min-width:440px){#view-apply .vpop{padding:14px 0;align-items:center}#view-apply .vpop-sheet{border-radius:22px;max-height:calc(100dvh - 28px)}}
 #view-apply .vpop-head{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 #view-apply .vpop-title{display:inline-flex;align-items:center;gap:5px;margin:0;flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
@@ -442,6 +443,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vpop-group,#view-apply .vpop-contact{scroll-margin-top:4px}
 #view-apply .vpop-contact{display:block;flex:0 0 auto}
 #view-apply .vpop-cgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:6px}
+/* 2027-01-02 형님 피드백(#59582): 다음에 채울 칸에 탭 포커스처럼 노란 테두리를 옮겨 '다음은 여기'를 한눈에 (레이아웃 영향 0) */
+#view-apply .vpop-group.is-next,#view-apply .vpop-contact.is-next{outline:2.5px solid var(--yl);outline-offset:4px;border-radius:14px;box-shadow:0 0 0 4px rgba(250,204,21,.16)}
 #view-apply .vpop-field{display:flex;flex-direction:column;gap:2px;min-width:0}
 #view-apply .vpop-field label{font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.2}
 #view-apply .vpop-field input{width:100%;min-width:0;height:38px;border:1.5px solid #10b981;border-radius:10px;padding:0 9px;font-size:15px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px}
@@ -458,6 +461,9 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vpop-consent input{width:16px;height:16px;margin-top:1px;accent-color:#facc15;flex:0 0 auto}
 #view-apply .vpop-submit{flex:0 0 auto;width:100%;height:42px;border-radius:12px;background:var(--yl);color:var(--ink);font-size:14px;font-weight:800;letter-spacing:-.3px;box-shadow:0 5px 14px rgba(250,204,21,.28)}
 #view-apply .vpop-submit:disabled{opacity:.6}
+/* 모든 빈칸을 채우고 동의까지 누르면 접수 버튼에 ✓ 준비 표시 */
+#view-apply .vpop-submit.is-ready::before{content:'✓ ';font-weight:900}
+#view-apply .vpop-submit.is-ready{box-shadow:0 0 0 3px rgba(250,204,21,.38),0 6px 16px rgba(250,204,21,.34)}
 @media (max-height:720px){
   #view-apply .vpop-sheet{gap:4px;padding:6px 9px 7px}
   #view-apply .vpop .vq-text{font-size:12.5px}
@@ -615,6 +621,41 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
 #view-apply .perm-guide{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #ffe58a;font-size:11.5px;font-weight:800;color:#7a5c00;line-height:1.45;text-align:center;letter-spacing:-.2px}
 #view-apply .perm-guide.is-denied{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+
+/* ══════════ 2027-01-02 계약 고객 전용 혜택 — 1줄 배지 + 완료 팝업(자동 닫힘 3.5초·탭 닫힘) (화이트+노랑) ══════════ */
+#view-apply .benefit-line{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;width:100%;margin:0;padding:7px 10px;border-radius:12px;
+  border:1px solid #ffe58a;border-left:4px solid var(--yl);background:var(--yl-bg);color:var(--ink);
+  font-size:11.5px;font-weight:800;letter-spacing:-.45px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-apply .benefit-line::after{content:'›';flex:0 0 auto;margin-left:3px;color:#7a5c00;font-weight:800;font-size:1.15em;line-height:1}
+#view-apply .benefit-line:active{background:var(--yl-soft)}
+#view-apply .vpop .benefit-line{padding:5px 8px;border-radius:10px;font-size:10.5px;letter-spacing:-.5px;flex:0 0 auto}
+@media (max-height:720px){
+  #view-apply .vpop .benefit-line{padding:4px 8px;font-size:10px}
+}
+@media (max-width:359px){
+  #view-apply .benefit-line{font-size:10.4px;letter-spacing:-.55px}
+  #view-apply .vpop .benefit-line{font-size:9.6px}
+}
+.bpop{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,24,27,.5)}
+.bpop[hidden]{display:none}
+.bpop-card{position:relative;width:100%;max-width:346px;background:#fff;border-radius:22px;border:1px solid #ffe58a;padding:18px 16px 16px;
+  display:grid;gap:8px;justify-items:center;text-align:center;box-shadow:0 18px 48px rgba(24,24,27,.32);animation:vpopFade .16s ease-out;overflow:hidden}
+.bpop-check{width:52px;height:52px;border-radius:50%;background:var(--yl);color:var(--ink);display:grid;place-items:center;font-size:27px;font-weight:900;line-height:1;box-shadow:0 6px 16px rgba(250,204,21,.32)}
+.bpop-title{margin:2px 0 0;font-size:14.5px;font-weight:800;letter-spacing:-.45px;line-height:1.35;color:var(--ink);word-break:keep-all}
+.bpop-body{margin:0;font-size:12px;font-weight:600;letter-spacing:-.3px;line-height:1.55;color:var(--ink-2);word-break:keep-all;text-align:left;background:var(--yl-bg);border-radius:12px;padding:10px 11px}
+.bpop-note{margin:0;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.4}
+.bpop-ok{width:100%;height:44px;margin-top:2px;border-radius:13px;background:var(--yl);color:var(--ink);font-size:13.5px;font-weight:800;letter-spacing:-.3px;box-shadow:0 5px 14px rgba(250,204,21,.28)}
+.bpop-timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:#f4f4f5}
+.bpop-timer i{display:block;height:100%;width:100%;background:var(--yl);transform-origin:left}
+.bpop.is-auto .bpop-timer i{animation:bpopBar 3.5s linear forwards}
+@keyframes bpopBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* 팝업 제출 완료 → ✓ 반짝 후 스르륵 자동 닫힘 */
+#view-apply .vpop-ok-flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.7);width:84px;height:84px;border-radius:50%;background:var(--yl);color:var(--ink);
+  display:grid;place-items:center;font-size:44px;font-weight:900;line-height:1;opacity:0;pointer-events:none;z-index:5;box-shadow:0 10px 30px rgba(24,24,27,.28)}
+#view-apply .vpop.is-doneout{animation:vpopOut .26s ease .16s forwards}
+#view-apply .vpop.is-doneout .vpop-ok-flash{animation:vpopOk .4s ease forwards}
+@keyframes vpopOk{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes vpopOut{to{opacity:0}}
 </style>
 <style id="dualPhoneCss">
 /* ══════════ 2027-01-01 공식 연락처 병기 — 왼쪽 담당자(010-5438-2617) · 오른쪽 회사(042-487-7704) ══════════ */
@@ -767,6 +808,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <p class="err banner" id="formError" role="alert"></p>
 
         <button type="submit" class="btn primary" id="submitBtn">무료 현장진단 접수하기</button>
+        <button type="button" class="benefit-line" data-benefit="form" aria-haspopup="dialog" aria-controls="benefitPop" aria-label="계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내 자세히 보기">📋 계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내</button>
       </div>
     </form>
 
@@ -789,6 +831,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <strong class="receipt-no" id="receiptNo"></strong>
         <span class="receipt-note">상담 시 이 번호를 알려 주시면 빠릅니다.</span>
       </div>
+      <button type="button" class="benefit-line" data-benefit="done" aria-haspopup="dialog" aria-controls="benefitPop" aria-label="계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내 자세히 보기">📋 계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내</button>
       <div class="contact-calls" role="group" aria-label="전화 상담">
         <a class="btn callp mgr" href="tel:01054382617" aria-label="담당자 천성진 이사 연결 010-5438-2617"><b>📱 담당자 연결</b><span>010-5438-2617</span></a>
         <a class="btn callp co" href="tel:0424877704" aria-label="신한건설산업 회사 연결 042-487-7704"><b>📞 회사 연결</b><span>042-487-7704</span></a>
@@ -874,7 +917,9 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <p class="vpop-err" id="popErr" role="alert"></p>
     <label class="vpop-consent" for="popConsent"><input type="checkbox" id="popConsent"><span><b>[필수]</b> 입력하신 성함·연락처·지역 정보는 무료 현장진단 상담 연락 목적으로만 사용하며, 다른 곳에 공개하거나 다른 목적으로 쓰지 않습니다.</span></label>
     <button type="button" class="vpop-submit" id="popSubmit">무료 현장진단 접수하기</button>
+    <button type="button" class="benefit-line" data-benefit="pop" aria-haspopup="dialog" aria-controls="benefitPop" aria-label="계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내 자세히 보기">📋 계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내</button>
   </div>
+  <div class="vpop-ok-flash" aria-hidden="true">✓</div>
 </div>
 
 </section>
@@ -897,6 +942,18 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     </button>
     <button type="button" class="vg-close" id="vgClose" aria-label="가이드 닫기, 다시 안 보기"><span aria-hidden="true">✕</span> 닫기 <em>· 다시 안 보기</em></button>
     <p class="vg-note">견적을 제출하면 이 안내는 자동으로 꺼져요.</p>
+  </div>
+</div>
+
+<!-- ══════════ 2027-01-02 계약 고객 전용 혜택 완료 팝업 — 접수 완료 시 자동으로 뜨고 3.5초 뒤 또는 탭 시 닫힘 ══════════ -->
+<div class="bpop" id="benefitPop" role="dialog" aria-modal="true" aria-labelledby="benefitPopTitle" hidden>
+  <div class="bpop-card">
+    <div class="bpop-check" aria-hidden="true">✓</div>
+    <h2 class="bpop-title" id="benefitPopTitle">📋 계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내</h2>
+    <p class="bpop-body">계약 진행 시 해당 작업에 적용 가능한 지자체·공단 지원사업(공동주택 보수·클린사업장·시설개선 등) 공고 여부와 신청 절차를 함께 안내해 드립니다.</p>
+    <p class="bpop-note">※ 지자체·공단 공고 및 대상 조건에 해당하는 경우에 한함</p>
+    <button type="button" class="bpop-ok" id="benefitOk">확인 · 닫기</button>
+    <div class="bpop-timer" aria-hidden="true"><i></i></div>
   </div>
 </div>
 
@@ -1755,7 +1812,7 @@ var SHVoice = (function () {
     try { if (localStorage.getItem('applyVoiceTts') === '0') ttsOn = false; } catch (e) {}
     var ttsSpeaking = false, ttsSeq = 0, ttsWatchdog = null, announcedKey = null;
     var stage = 'slots';   /* slots → done (3칸 완료 · 성함·연락처 직접 입력) */
-    var focusGuard = false, stepScrollTimer = null;
+    var focusGuard = false, stepScrollTimer = null, focusAfterScrollTimer = null;
 
     function clearPopErr() { if (popErr) { popErr.textContent = ''; popErr.classList.remove('show'); } }
     function setPopErr(msg) { if (popErr) { popErr.textContent = msg; popErr.classList.add('show'); } }
@@ -1786,6 +1843,7 @@ var SHVoice = (function () {
       if (allSlotsFilled()) { finishSlots(true); return; }
       if (stage === 'done') { stage = 'slots'; announcedKey = null; }
       announcedKey = null;
+      markNextStep();
       showCard();
       if (autoListen) startVoice();
       else { renderQuestion(currentKey()); updatePrompt(); }
@@ -1797,7 +1855,17 @@ var SHVoice = (function () {
       if (voicePop) voicePop.hidden = true;
       document.body.style.overflow = '';
     }
-    window.SHVoicePopDone = function () { closeVoicePop(); };
+    window.SHVoicePopDone = function () {
+      /* 2027-01-02(#59606·#59612): 제출 완료 → ✓ 반짝 후 스르륵 자동 닫힘 → 계약 고객 전용 혜택 완료 팝업(3.5초 자동 닫힘) */
+      if (!voicePop || voicePop.hidden) { if (window.SHBenefitPop) window.SHBenefitPop.open(true); return; }
+      try { stopTts(false); } catch (e) {}
+      if (voicePop.classList) voicePop.classList.add('is-doneout');
+      setTimeout(function () {
+        closeVoicePop();
+        if (voicePop.classList) voicePop.classList.remove('is-doneout');
+        if (window.SHBenefitPop) window.SHBenefitPop.open(true);
+      }, 440);
+    };
 
     function slotIndex(id) { for (var i = 0; i < SLOTS.length; i++) { if (SLOTS[i].id === id) return i; } return 0; }
     function allSlotsFilled() {
@@ -1974,7 +2042,7 @@ var SHVoice = (function () {
       renderQuestion(key);
       if (listening) speakText(ttsQuestionText(key));
     }
-    /* 3칸 완료 → 마이크 자동 종료 · TTS 정지 → 짧은 안내 TTS 1회 → 같은 팝업 안 성함 칸으로 즉시 포커스(스크롤 0) */
+    /* 3칸 완료 → 마이크 자동 종료 · TTS 정지 → 짧은 안내 TTS 1회 → 같은 팝업 안 성함 칸으로 부드럽게 이동한 뒤 ~250ms 뒤 포커스(확 치솟는 점프 0) */
     function finishSlots(force) {
       if (stage !== 'slots' && !force) return;
       stage = 'done';
@@ -1985,9 +2053,17 @@ var SHVoice = (function () {
       if (slotPrompt) { slotPrompt.className = 'slot-prompt'; slotPrompt.textContent = ''; }
       showLive('안내', '');
       if (ttsOn && TTS_OK) speakText(DONE_TTS_MSG);   /* 마이크 꺼진 상태에서 안내 TTS 1회만 */
-      try { if (popName && popName.scrollIntoView) popName.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-      focusQuiet(popName || nameInput);
-      scheduleStepReveal('contact');   /* ~220ms 뒤 연락 받으실 분 섹션을 팝업 맨 위로 */
+      markNextStep();                     /* 성함 칸에 노란 테두리 */
+      /* 2027-01-02: 바닥에서 확 치솟던 점프 제거 — 성함 칸으로만 부드럽게 이동(팝업이 넘칠 때만) → ~250ms 뒤 preventScroll 포커스 */
+      clearTimeout(stepScrollTimer);
+      clearTimeout(focusAfterScrollTimer);
+      fitPopupSpacer();
+      scrollStepToTop('contact');
+      focusAfterScrollTimer = setTimeout(function () {
+        focusAfterScrollTimer = null;
+        if (!voicePop || voicePop.hidden || stage !== 'done') return;
+        focusQuiet(popName || nameInput, false, true);
+      }, 250);
     }
     /* 질문 TTS 도중 새로 들어온 말(에코를 걷어낸 뒤)이 지금 질문의 진짜 대답인지 판단 — 맞을 때만 barge-in 채택 */
     function isBargeAnswer(resid) {
@@ -1999,10 +2075,10 @@ var SHVoice = (function () {
       var p = SHVoice.parse7(resid);
       return !!(p && p[sid]);   /* 지금 비어 있는 그 칸의 단어 답일 때만 barge-in (번호 인식 없음) */
     }
-    function focusQuiet(elm, select) {
+    function focusQuiet(elm, select, noScroll) {
       if (!elm) return;
       focusGuard = true;
-      try { elm.focus(); if (select && elm.select) elm.select(); } catch (e) {}
+      try { if (noScroll && elm.focus) elm.focus({ preventScroll: true }); else elm.focus(); if (select && elm.select) elm.select(); } catch (e) {}
       setTimeout(function () { focusGuard = false; }, 60);
     }
 
@@ -2092,6 +2168,16 @@ var SHVoice = (function () {
         slotPrompt.className = 'slot-prompt';
         slotPrompt.textContent = first.prompt;
       }
+      markNextStep();
+      updatePopReady();
+    }
+    function updatePopReady() {
+      if (!popSubmit || !popSubmit.classList) return;
+      var ok = false;
+      try {
+        ok = !!(allSlotsFilled() && popName && popName.value.trim() && popPhone && digitsOf(popPhone.value).length === 8 && popConsent && popConsent.checked);
+      } catch (e) { ok = false; }
+      popSubmit.classList.toggle('is-ready', ok);
     }
 
     function renderSlots() {
@@ -2158,10 +2244,33 @@ var SHVoice = (function () {
         })(btns[i]);
       }
     }
+    /* ── 2027-01-02 형님 실기기 피드백(#59547·#59571): 팝업 안 스크롤 정리 ──
+       · scrollIntoView(block:'start') 대신 팝업 컨테이너(.vpop-sheet) 안에서만 scrollTo(smooth, top = 대상 - 16).
+       · 바로 밑에 있는 다음 미선택 칸이 팝업 위쪽에서 차분하게 내려온다.
+       · 한 화면에 다 들어오면 절대 스크롤하지 않는다. */
+    function popSheetEl() { return voicePop ? voicePop.querySelector('.vpop-sheet') : null; }
     function scrollStepToTop(step) {
-      var el = popStepEl(step);
-      if (!el) return;
-      try { if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      var sheet = popSheetEl(), el = popStepEl(step);
+      if (!sheet || !el) return;
+      if (sheet.scrollHeight <= sheet.clientHeight + 1) { if (sheet.scrollTop) sheet.scrollTop = 0; return; }  /* 한 화면이면 스크롤 0 */
+      var sr = sheet.getBoundingClientRect(), er = el.getBoundingClientRect();
+      if (er.top >= sr.top - 1 && er.bottom <= sr.bottom + 1) return;   /* 다음 칸이 이미 다 보이면 스크롤 0 */
+      var elTop = er.top - sr.top + sheet.scrollTop;      /* 스크롤 컨테이너 기준 대상 위치 */
+      var maxTop = Math.max(0, sheet.scrollHeight - sheet.clientHeight);
+      var to = Math.max(0, Math.min(maxTop, Math.round(elTop - 16)));
+      if (Math.abs(sheet.scrollTop - to) < 2) return;
+      try { sheet.scrollTo({ top: to, behavior: 'smooth' }); } catch (e) { sheet.scrollTop = to; }
+    }
+    /* 다음 미선택 칸(지역 → 건물 종류 → 보수 고민 → 성함)에 탭 포커스처럼 노란 테두리 이동 */
+    function markNextStep() {
+      if (!voicePop) return;
+      var step = null;
+      if (stage === 'done') step = 'contact';
+      else { var sid = firstUnfilledId(); step = sid ? stepKeyForSlot(sid) : 'contact'; }
+      var gs = voicePop.querySelectorAll('.vpop-group');
+      for (var i = 0; i < gs.length; i++) gs[i].classList.toggle('is-next', gs[i].getAttribute('data-step') === step);
+      var c = document.getElementById('popContact');
+      if (c) c.classList.toggle('is-next', step === 'contact');
     }
     /* 작은 화면에서도 다음 칸/연락 칸이 스크롤 맨 위까지 올라올 수 있게, 넘칠 때만 아래 여유 공간을 확보한다.
        (390×844 처럼 한 화면에 다 들어오면 아무것도 바꾸지 않아 스크롤 0 유지) */
@@ -2318,7 +2427,7 @@ var SHVoice = (function () {
       setVTag('building', !!(state.building && state.building.chip));
       setVTag('concern', !!(state.work && state.work.chip));
       renderSlots(); syncPopupPicks(); updatePrompt();
-      if (stage === 'done' && !allSlotsFilled()) { stage = 'slots'; announcedKey = null; }
+      if (stage === 'done' && !allSlotsFilled()) { stage = 'slots'; announcedKey = null; markNextStep(); }
     });
 
     /* ---- speech recognition (streams interim + final) ---- */
@@ -2518,12 +2627,12 @@ var SHVoice = (function () {
 
     /* 팝업 성함·연락처(010- 고정 + 뒤 8자리)·동의 ↔ 본문 폼 양방향 동기화 */
     if (popName) popName.addEventListener('input', function () {
-      nameInput.value = popName.value; markInvalid(nameInput, false); showErr('name', ''); clearPopErr();
+      nameInput.value = popName.value; markInvalid(nameInput, false); showErr('name', ''); clearPopErr(); updatePopReady();
     });
     if (popPhone) {
       popPhone.addEventListener('input', function () {
         popPhone.value = fmtPhone8(popPhone.value);
-        phoneInput.value = popPhone.value; markInvalid(phoneInput, false); showErr('phone', ''); clearPopErr();
+        phoneInput.value = popPhone.value; markInvalid(phoneInput, false); showErr('phone', ''); clearPopErr(); updatePopReady();
       });
       popPhone.addEventListener('blur', function () {
         var f = fmtPhone8(popPhone.value);
@@ -2531,7 +2640,7 @@ var SHVoice = (function () {
       });
     }
     if (popConsent) popConsent.addEventListener('change', function () {
-      consentBox.checked = popConsent.checked; showErr('consent', ''); clearPopErr();
+      consentBox.checked = popConsent.checked; showErr('consent', ''); clearPopErr(); updatePopReady();
     });
     nameInput.addEventListener('input', function () { if (popName && popName.value !== nameInput.value) popName.value = nameInput.value; });
     phoneInput.addEventListener('input', function () { if (popPhone && popPhone.value !== phoneInput.value) popPhone.value = fmtPhone8(phoneInput.value); });
@@ -2678,6 +2787,35 @@ var SHVoice = (function () {
 
   var fv = document.getElementById('formView');
   if (!isDone() && !(fv && fv.hidden)) setTimeout(function () { openGuide(true); }, 450);
+})();
+
+/* ══════════ 2027-01-02 계약 고객 전용 혜택 — 접수 버튼 아래 1줄 배지 → 완료/상세 팝업 (접수 완료 시 자동 3.5초 닫힘 · 탭 닫힘) ══════════ */
+(function () {
+  var pop = document.getElementById('benefitPop');
+  if (!pop) return;
+  var timer = null;
+  function closePop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    pop.hidden = true;
+    if (pop.classList) pop.classList.remove('is-auto');
+  }
+  function openPop(auto) {
+    closePop();
+    pop.hidden = false;
+    if (auto) {
+      if (pop.classList) { void pop.offsetWidth; pop.classList.add('is-auto'); }
+      timer = setTimeout(closePop, 3500);
+    }
+  }
+  window.SHBenefitPop = { open: openPop, close: closePop };
+  pop.addEventListener('click', function () { closePop(); });
+  document.addEventListener('keydown', function (ev) {
+    if (!pop.hidden && (ev.key === 'Escape' || ev.key === 'Esc')) closePop();
+  });
+  var btns = document.querySelectorAll('.benefit-line');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function (ev) { ev.preventDefault(); openPop(false); });
+  }
 })();
 </script>
 <script src="/assets/sh-src.js" defer></script>
