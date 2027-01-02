@@ -132,6 +132,49 @@ textarea.inp{height:auto;min-height:92px;padding:11px 12px;line-height:1.6;resiz
 .sig-badge{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--yl);color:var(--ink);font-size:9.5px;font-weight:800;letter-spacing:-.1px}
 .sig-re{position:absolute;right:6px;top:6px;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:999px;background:rgba(24,24,27,.72);color:#fff;font-size:9.5px;font-weight:800}
 
+/* 내 역할 선택 · 역할별 서명란 잠금 */
+.role-pick{margin-top:11px;padding:11px 11px 10px;border-radius:15px;background:var(--yl-bg);border:1.5px solid var(--yl-line)}
+.role-lbl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 1px 7px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.25px}
+.role-lbl em{font-style:normal;font-size:10px;font-weight:700;color:#7a5c00;letter-spacing:-.15px;white-space:nowrap}
+.role-btns{display:grid;grid-template-columns:.84fr 1.16fr;gap:6px}
+.role-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:4px 4px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.45px;line-height:1.2;white-space:nowrap;transition:background .12s ease,border-color .12s ease,color .12s ease,transform .1s ease}
+.role-btn:active{transform:scale(.985)}
+.role-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,212,0,.5)}
+.role-btn.on{background:var(--ink);border-color:var(--ink);color:var(--yl);box-shadow:0 3px 10px rgba(24,24,27,.16)}
+.role-hint{margin:7px 1px 0;font-size:10.5px;font-weight:700;color:#7a5c00;letter-spacing:-.2px;line-height:1.45}
+.role-hint.on{color:var(--ink)}
+.sig-shell{position:relative}
+.sig-lock{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px 7px;border-radius:14px;
+  border:2px solid #e5e7eb;background:#f8f8f9;color:var(--ink-2);font-size:11px;font-weight:800;letter-spacing:-.3px;line-height:1.45;text-align:center;word-break:keep-all;
+  box-shadow:0 1px 2px rgba(24,24,27,.05);transition:background .12s ease,border-color .12s ease}
+.sig-lock:active{background:var(--yl-bg);border-color:var(--yl-3)}
+.sig-lock:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,212,0,.5)}
+.sig-box:disabled{cursor:not-allowed}
+
+/* 공식 법인계좌 안내 게이트 */
+.gate{margin-top:12px;border:1.5px solid var(--yl-3);background:#fffdf5}
+.gate-h{align-items:flex-start}
+.gate-h h2{flex:1 1 auto;min-width:0;font-size:14.5px;letter-spacing:-.55px}
+.gate-count{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--ink);color:var(--yl);font-size:11px;font-weight:800;letter-spacing:-.1px;font-variant-numeric:tabular-nums}
+.gate-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.gate-step{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:7px 3px;border-radius:12px;border:1.5px solid var(--line);background:#fff;text-align:center}
+.gate-step .gs-l{font-size:10.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.35px;line-height:1.2;white-space:nowrap}
+.gate-step .gs-s{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:-.1px}
+.gate-step.done{border-color:var(--yl-3);background:var(--yl-bg)}
+.gate-step.done .gs-l{color:var(--ink)}
+.gate-step.done .gs-s{background:var(--yl);color:var(--ink)}
+.gate-consent{display:flex;align-items:center;gap:8px;margin-top:9px;min-height:48px;padding:5px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.3px;line-height:1.3;cursor:pointer}
+.gate-consent input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:#18181b;cursor:pointer}
+.gate-consent:has(input:checked){border-color:var(--yl-3);background:var(--yl-bg);color:var(--ink)}
+.gate-consent:has(input:focus-visible){box-shadow:0 0 0 3px rgba(255,212,0,.35)}
+.gate-lock{margin-top:10px;padding:13px 12px;border-radius:14px;border:1.5px dashed #d4d4d8;background:#fff;font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.3px;line-height:1.55;text-align:center}
+.gate-open{margin-top:10px;padding:14px 13px;border-radius:14px;border:1.5px solid var(--yl-3);background:var(--yl-bg);box-shadow:0 4px 14px rgba(250,204,21,.18)}
+.gate-open-h{font-size:13px;font-weight:800;color:#166534;letter-spacing:-.3px;line-height:1.4}
+.gate-acct{margin-top:8px;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.3px;line-height:1.5}
+.gate-acct-note{margin:6px 0 0;font-size:11px;font-weight:700;color:#7a5c00;letter-spacing:-.2px;line-height:1.5}
+
 /* 하단 고정 바 */
 .dc-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.985);border-top:1.5px solid var(--yl);
   box-shadow:0 -6px 18px rgba(24,24,27,.08);padding:8px 12px calc(9px + env(safe-area-inset-bottom,0px))}
@@ -197,6 +240,8 @@ textarea.inp{height:auto;min-height:92px;padding:11px 12px;line-height:1.6;resiz
   .dc-card{padding:14px 12px}
   .bbtn{font-size:12px;letter-spacing:-.5px}
   .sig-box{height:112px}
+  .sig-lock{font-size:10px;padding:6px 5px}
+  .role-btn{font-size:11.5px;letter-spacing:-.5px}
   .cno-v{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
@@ -353,26 +398,57 @@ textarea.inp{height:auto;min-height:92px;padding:11px 12px;line-height:1.6;resiz
   <!-- 03 서명 -->
   <section class="dc-card" aria-labelledby="sec3">
     <div class="dc-card-h"><span class="dc-no">03</span><h2 id="sec3">서명</h2></div>
-    <p class="sig-note">서명란을 누르면 화면이 전체화면 서명판으로 커집니다. 손가락으로 서명하고 <b>서명 완료</b>를 누르세요. 완료 후 다시 누르면 재서명할 수 있습니다.</p>
+    <p class="sig-note">위에서 내 역할을 고르면 <b>본인 서명란만</b> 열립니다. 서명란을 누르면 화면이 전체화면 서명판으로 커지고, 손가락으로 서명한 뒤 <b>서명 완료</b>를 누르세요. 완료 후 다시 누르면 재서명할 수 있습니다.</p>
+    <div class="role-pick" role="group" aria-labelledby="roleLbl">
+      <div class="role-lbl" id="roleLbl"><span>내 역할 선택</span><em>본인 서명란만 열립니다</em></div>
+      <div class="role-btns">
+        <button type="button" class="role-btn" id="roleBuyer" aria-pressed="false">발주자(고객)</button>
+        <button type="button" class="role-btn" id="roleSupplier" aria-pressed="false">시공업체(신한건설산업)</button>
+      </div>
+      <p class="role-hint" id="roleHint" aria-live="polite">아직 역할을 선택하지 않았습니다 · 두 서명란 모두 잠겨 있습니다.</p>
+    </div>
     <div class="sig-grid">
       <div class="sig-item">
         <div class="sig-cap"><span>발주자 서명</span><small id="sigBuyerState">미서명</small></div>
-        <button type="button" class="sig-box" id="sigBuyerBox" aria-label="발주자 서명하기">
-          <img id="sigBuyerImg" alt="발주자 서명" hidden>
-          <span class="sig-ph" id="sigBuyerPh"><span aria-hidden="true">✍️</span>눌러서 서명하기</span>
-          <span class="sig-badge" id="sigBuyerBadge" hidden>✓ 서명 완료</span>
-          <span class="sig-re" id="sigBuyerRe" hidden>다시 누르면 재서명</span>
-        </button>
+        <div class="sig-shell">
+          <button type="button" class="sig-box" id="sigBuyerBox" aria-label="발주자 서명하기">
+            <img id="sigBuyerImg" alt="발주자 서명" hidden>
+            <span class="sig-ph" id="sigBuyerPh"><span aria-hidden="true">✍️</span>눌러서 서명하기</span>
+            <span class="sig-badge" id="sigBuyerBadge" hidden>✓ 서명 완료</span>
+            <span class="sig-re" id="sigBuyerRe" hidden>다시 누르면 재서명</span>
+          </button>
+          <button type="button" class="sig-lock" id="sigBuyerLock" aria-label="발주자 서명란 잠김">🔒 위에서 본인 역할을 선택한 뒤 서명할 수 있어요</button>
+        </div>
       </div>
       <div class="sig-item">
-        <div class="sig-cap"><span>수급인 서명</span><small id="sigSupplierState">미서명</small></div>
-        <button type="button" class="sig-box" id="sigSupplierBox" aria-label="수급인 서명하기">
-          <img id="sigSupplierImg" alt="수급인 서명" hidden>
-          <span class="sig-ph" id="sigSupplierPh"><span aria-hidden="true">✍️</span>눌러서 서명하기</span>
-          <span class="sig-badge" id="sigSupplierBadge" hidden>✓ 서명 완료</span>
-          <span class="sig-re" id="sigSupplierRe" hidden>다시 누르면 재서명</span>
-        </button>
+        <div class="sig-cap"><span>시공업체 서명</span><small id="sigSupplierState">미서명</small></div>
+        <div class="sig-shell">
+          <button type="button" class="sig-box" id="sigSupplierBox" aria-label="시공업체 서명하기">
+            <img id="sigSupplierImg" alt="시공업체 서명" hidden>
+            <span class="sig-ph" id="sigSupplierPh"><span aria-hidden="true">✍️</span>눌러서 서명하기</span>
+            <span class="sig-badge" id="sigSupplierBadge" hidden>✓ 서명 완료</span>
+            <span class="sig-re" id="sigSupplierRe" hidden>다시 누르면 재서명</span>
+          </button>
+          <button type="button" class="sig-lock" id="sigSupplierLock" aria-label="시공업체 서명란 잠김">🔒 위에서 본인 역할을 선택한 뒤 서명할 수 있어요</button>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 04 공식 법인계좌 안내 (쌍방 서명·동의 완료 게이트) -->
+  <section class="dc-card gate" id="acctGate" aria-labelledby="acctTitle">
+    <div class="dc-card-h gate-h"><span class="dc-no">04</span><h2 id="acctTitle">신한건설산업주식회사 공식 법인계좌 안내</h2><span class="gate-count" id="gateCount" aria-label="완료 단계">0/3</span></div>
+    <div class="gate-steps" role="list" aria-label="쌍방 서명·동의 진행 상태">
+      <div class="gate-step" id="gateBuyer" role="listitem"><span class="gs-l">발주자 서명</span><span class="gs-s">대기</span></div>
+      <div class="gate-step" id="gateSupplier" role="listitem"><span class="gs-l">시공업체 서명</span><span class="gs-s">대기</span></div>
+      <div class="gate-step" id="gateAgree" role="listitem"><span class="gs-l">동의 확인</span><span class="gs-s">대기</span></div>
+    </div>
+    <label class="gate-consent" for="gateAgreeChk"><input type="checkbox" id="gateAgreeChk"><span>계약 내용과 쌍방 서명에 동의합니다</span></label>
+    <div class="gate-lock" id="acctLocked" role="status">🔒 쌍방 서명 및 동의 완료 후 회사 공식 법인계좌가 공개됩니다</div>
+    <div class="gate-open" id="acctOpen" role="status" hidden>
+      <div class="gate-open-h">✅ 쌍방 서명·동의 완료 — 공식 법인계좌 안내</div>
+      <div class="gate-acct" id="acctInfo">신한건설산업주식회사 공식 법인계좌 (확인 후 등록 예정 · 현재 테스트 단계, 실제 입금 금지)</div>
+      <p class="gate-acct-note">실제 입금 계좌는 확인 후 등록됩니다. 현재는 테스트 단계이므로 실제 입금하지 마세요.</p>
     </div>
   </section>
 
@@ -600,6 +676,7 @@ var SHBack = (function () {
   var docNo = '', noFixed = false, copyTimer = null;
   var sig = { buyer: null, supplier: null };
   var padTarget = null, padOpen = false, padHasInk = false;
+  var myRole = null;   /* 'buyer' | 'supplier' | null — 내 역할을 고른 뒤 그 역할의 서명란만 열린다 */
 
   function $(id){ return document.getElementById(id); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
@@ -788,7 +865,8 @@ var SHBack = (function () {
         bPhone: fmtPhone(normPhone($('bPhone').value)),
         sCompany: $('sCompany').value.trim(),
         sCeo: $('sCeo').value.trim(),
-        sPhone: $('sPhone').value.trim()
+        sPhone: $('sPhone').value.trim(),
+        acctAgree: !!( $('gateAgreeChk') && $('gateAgreeChk').checked )
       },
       sig: { buyer: sig.buyer, supplier: sig.supplier }
     };
@@ -796,6 +874,61 @@ var SHBack = (function () {
 
   function toggleEtc(){ $('etcWrap').hidden = !$('chkEtc').checked; }
   function toggleWarranty(){ $('wEtcWrap').hidden = !$('w3').checked; }
+
+  /* ── 내 역할 선택 · 역할별 서명란 클릭 잠금 ── */
+  function sigLockText(who){
+    if (myRole === null) return '위에서 본인 역할을 선택한 뒤 서명할 수 있어요';
+    return who === 'buyer' ? '발주자 전용 서명란' : '시공업체 전용 서명란';
+  }
+  function renderRole(){
+    var isB = myRole === 'buyer', isS = myRole === 'supplier';
+    $('roleBuyer').classList.toggle('on', isB); $('roleBuyer').setAttribute('aria-pressed', isB ? 'true' : 'false');
+    $('roleSupplier').classList.toggle('on', isS); $('roleSupplier').setAttribute('aria-pressed', isS ? 'true' : 'false');
+    var hint = $('roleHint');
+    hint.textContent = isB ? '발주자(고객) 역할 선택됨 · 발주자 서명란만 서명할 수 있습니다.'
+      : isS ? '시공업체(신한건설산업) 역할 선택됨 · 시공업체 서명란만 서명할 수 있습니다.'
+      : '아직 역할을 선택하지 않았습니다 · 두 서명란 모두 잠겨 있습니다.';
+    hint.classList.toggle('on', isB || isS);
+    [['buyer','Buyer'],['supplier','Supplier']].forEach(function(pair){
+      var who = pair[0], cap = pair[1];
+      var allowed = (myRole === who);
+      var box = $('sig' + cap + 'Box'), lock = $('sig' + cap + 'Lock');
+      box.disabled = !allowed;
+      lock.hidden = allowed;
+      if (!allowed) lock.textContent = '🔒 ' + sigLockText(who);
+    });
+  }
+  function setRole(r){
+    if (r !== 'buyer' && r !== 'supplier') r = null;
+    var prev = myRole;
+    myRole = r;
+    renderRole();
+    if (r && r !== prev) toast(r === 'buyer' ? '발주자(고객) 역할로 전환했습니다 · 발주자 서명란만 열립니다' : '시공업체(신한건설산업) 역할로 전환했습니다 · 시공업체 서명란만 열립니다');
+  }
+  function canSign(who){ return myRole === who; }
+  function blockedToast(who){
+    toast(myRole === null ? '위에서 본인 역할을 선택한 뒤 서명할 수 있어요'
+      : (who === 'buyer' ? '발주자 전용 서명란입니다 · 발주자(고객) 역할로 전환해 주세요' : '시공업체 전용 서명란입니다 · 시공업체(신한건설산업) 역할로 전환해 주세요'));
+  }
+
+  /* ── 공식 법인계좌 안내 게이트 (발주자 서명 + 시공업체 서명 + 동의 확인 = 3/3) ── */
+  function gateState(){
+    var b = !!sig.buyer, s = !!sig.supplier, a = !!($('gateAgreeChk') && $('gateAgreeChk').checked);
+    return { buyer: b, supplier: s, agree: a, n: (b ? 1 : 0) + (s ? 1 : 0) + (a ? 1 : 0), open: b && s && a };
+  }
+  function setGateStep(id, done){
+    var el = $(id); if (!el) return;
+    el.classList.toggle('done', done);
+    var st = el.querySelector('.gs-s'); if (st) st.textContent = done ? '완료' : '대기';
+  }
+  function renderGate(){
+    if (!$('acctGate')) return;
+    var g = gateState();
+    setGateStep('gateBuyer', g.buyer); setGateStep('gateSupplier', g.supplier); setGateStep('gateAgree', g.agree);
+    $('gateCount').textContent = g.n + '/3';
+    $('acctLocked').hidden = g.open;
+    $('acctOpen').hidden = !g.open;
+  }
 
   function renderSigs(){
     [['buyer','Buyer'],['supplier','Supplier']].forEach(function(pair){
@@ -805,8 +938,9 @@ var SHBack = (function () {
       var has = !!sig[who];
       if (has) { img.src = sig[who]; img.hidden = false; ph.hidden = true; box.classList.add('has-sig'); badge.hidden = false; re.hidden = false; st.textContent = '서명 완료'; }
       else { img.removeAttribute('src'); img.hidden = true; ph.hidden = false; box.classList.remove('has-sig'); badge.hidden = true; re.hidden = true; st.textContent = '미서명'; }
-      box.setAttribute('aria-label', (who === 'buyer' ? '발주자' : '수급인') + (has ? ' 서명 다시 하기' : ' 서명하기'));
+      box.setAttribute('aria-label', (who === 'buyer' ? '발주자' : '시공업체') + (has ? ' 서명 다시 하기' : ' 서명하기'));
     });
+    renderGate();
   }
 
   function renderSaved(){
@@ -845,6 +979,8 @@ var SHBack = (function () {
     $('sCompany').value = DEF_COMPANY; $('sCeo').value = DEF_CEO; $('sPhone').value = DEF_SPHONE;
     $('bPhone').value = keepPhone ? fmtPhone(currentPhone) : '';
     sig.buyer = null; sig.supplier = null;
+    if ($('gateAgreeChk')) $('gateAgreeChk').checked = false;
+    setRole(null);
     renderSigs();
     savedAt = null; renderSaved();
   }
@@ -866,6 +1002,7 @@ var SHBack = (function () {
   function apply(doc){
     var f = doc.form || {};
     var w = f.works || {};
+    setRole(null);
     docNo = ensureContractNo(doc, doc.phone);
     noFixed = !!docNo;
     renderNo();
@@ -888,6 +1025,7 @@ var SHBack = (function () {
     $('bPhone').value = fmtPhone(normPhone(doc.phone || f.bPhone || ''));
     sig.buyer = (doc.sig && doc.sig.buyer) || null;
     sig.supplier = (doc.sig && doc.sig.supplier) || null;
+    if ($('gateAgreeChk')) $('gateAgreeChk').checked = !!(f.acctAgree);
     renderSigs();
     savedAt = doc.savedAt || null; renderSaved();
   }
@@ -962,8 +1100,9 @@ var SHBack = (function () {
   var drawing = false, lastX = 0, lastY = 0;
 
   function openPad(who){
+    if (!canSign(who)) { blockedToast(who); return; }
     padTarget = who;
-    $('sigPadTitle').textContent = (who === 'buyer' ? '발주자 서명' : '수급인 서명');
+    $('sigPadTitle').textContent = (who === 'buyer' ? '발주자 서명' : '시공업체 서명');
     $('sigPad').hidden = false;
     padOpen = true;
     try { SHBack.push('sigPad', closePad); } catch (e) {}
@@ -1035,11 +1174,12 @@ var SHBack = (function () {
     if (!padHasInk) return;
     if (!padTarget) return;
     var who = padTarget;
+    if (!canSign(who)) { closePadBack(); blockedToast(who); return; }
     var url = canvas.toDataURL('image/png');
     sig[who] = url;
     renderSigs();
     closePadBack();
-    toast((who === 'buyer' ? '발주자' : '수급인') + ' 서명이 완료되었습니다');
+    toast((who === 'buyer' ? '발주자' : '시공업체') + ' 서명이 완료되었습니다');
   });
 
   /* ── 이미지 저장(PNG) ── */
@@ -1215,6 +1355,17 @@ var SHBack = (function () {
   $('bPhone').addEventListener('input', function(){ updateAcct(); });
   $('sigBuyerBox').addEventListener('click', function(){ openPad('buyer'); });
   $('sigSupplierBox').addEventListener('click', function(){ openPad('supplier'); });
+  $('sigBuyerLock').addEventListener('click', function(){ blockedToast('buyer'); });
+  $('sigSupplierLock').addEventListener('click', function(){ blockedToast('supplier'); });
+  $('roleBuyer').addEventListener('click', function(){ setRole('buyer'); });
+  $('roleSupplier').addEventListener('click', function(){ setRole('supplier'); });
+  $('gateAgreeChk').addEventListener('change', function(){
+    renderGate();
+    if (this.checked) {
+      if (gateState().open) toast('쌍방 서명·동의 완료 · 공식 법인계좌 안내가 열렸습니다');
+      else toast('동의 확인이 완료되었습니다');
+    } else toast('동의 확인이 해제되어 공식 법인계좌 안내가 다시 잠겼습니다');
+  });
   $('btnCopyNo').addEventListener('click', copyNo);
   $('btnSave').addEventListener('click', save);
   $('btnPng').addEventListener('click', exportPng);
@@ -1225,7 +1376,7 @@ var SHBack = (function () {
 
   /* ── 시작: 이 기기에서 마지막으로 쓰던 번호의 문서만 복원 ── */
   (function init(){
-    toggleEtc(); toggleWarranty(); renderSigs(); renderSaved();
+    toggleEtc(); toggleWarranty(); renderRole(); renderSigs(); renderSaved();
     var cur = '';
     try { cur = localStorage.getItem(CUR_KEY) || ''; } catch (e) {}
     var doc = cur ? loadDoc(cur) : null;
