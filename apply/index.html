@@ -1912,6 +1912,7 @@ var SHVoice = (function () {
       }
     }
     function openVoicePop(autoListen) {
+      closedByX = false;
       revealVoicePop();
       clearPopErr();
       renderSlots(); syncForm();
@@ -1924,9 +1925,88 @@ var SHVoice = (function () {
       else { renderQuestion(currentKey()); updatePrompt(); }
       fitPopupSpacer();
     }
-    function closeVoicePop() {
+    /* ── 2027-01-02(형님 실기기: X 닫고 전화면 갔다 오면 그대로): X 로 닫으면 팝업·본문 입력을 전부 처음 상태로 되돌린다 ──
+       · 일반 X 닫기에서만 초기화한다. 정상 접수 완료 뒤 자동 닫힘(SHVoicePopDone)은 skipReset=true 로 기존 완료·혜택 팝업 흐름을 그대로 둔다.
+       · 다른 앱을 잠깐 봤다 돌아오는 visibilitychange 에서는 이 함수를 부르지 않는다(작성 중 내용 보존).
+       · 이전 화면 갔다가 뒤로 돌아온 bfcache 복원(pageshow persisted) 때만 자동 초기화한다. */
+    var closedByX = false;
+    function resetApplyAll() {
+      /* ① 음성 인식·TTS 정지 + 타이머/버퍼/쿨다운 플래그 전부 리셋 */
       stopVoice();
       stopTts(false);
+      clearTimeout(stepScrollTimer); stepScrollTimer = null;
+      clearTimeout(focusAfterScrollTimer); focusAfterScrollTimer = null;
+      resetVoiceRuntime(true);
+      stageLockUntil = 0;
+      /* ② 팝업 상태 */
+      editing = null;
+      manual = {};
+      state = { region: null, work: null, building: null };
+      stage = 'slots';
+      announcedKey = null;
+      currentAck = '';
+      /* ③ 본문 폼(3칸·성함·연락처·동의·메모) + picked + 오류 표시 초기화
+         (010- 고정 접두어는 span 이라 그대로 남고, 뒷 8자리 입력칸만 비운다) */
+      resetFields();
+      if (nameInput) nameInput.value = '';
+      if (phoneInput) phoneInput.value = '';
+      if (memoInput) memoInput.value = '';
+      if (consentBox) consentBox.checked = false;
+      /* ④ 팝업 안 입력칸·동의 */
+      if (popName) popName.value = '';
+      if (popPhone) popPhone.value = '';
+      if (popConsent) popConsent.checked = false;
+      clearPopErr();
+      /* 05 슬롯·미리보기·질문 카드·강조 표시를 초기 상태로 */
+      slotCard.hidden = true;
+      if (voiceLive) voiceLive.hidden = true;
+      if (voiceLiveTx) voiceLiveTx.textContent = '';
+      if (voiceLiveLbl) voiceLiveLbl.textContent = '듣는 중';
+      if (voiceQ) { voiceQ.hidden = true; if (voiceQ.classList) voiceQ.classList.remove('is-done'); }
+      if (voiceQText) voiceQText.textContent = '';
+      if (voiceQBadge) voiceQBadge.textContent = '질문';
+      if (voiceQState) voiceQState.textContent = (ttsOn && TTS_OK) ? '음성 안내 켜짐' : '화면으로만 안내해요';
+      renderSlots();          /* 슬롯 3칸 '아직 없음' */
+      syncForm();             /* 본문·팝업 선택 버튼 aria-pressed false, '음성 적용' 표시 제거 */
+      /* updatePrompt·markNextStep 이 다시 넣은 안내문·노란 테두리까지 깨끗이 지운다 */
+      slotPrompt.className = 'slot-prompt'; slotPrompt.textContent = '';
+      slotCount.textContent = '0/' + SLOTS.length + ' 칸';
+      if (voicePop) {
+        var gs = voicePop.querySelectorAll('.vpop-group');
+        for (var gi = 0; gi < gs.length; gi++) gs[gi].classList.remove('is-next');
+        var lit = voicePop.querySelectorAll('.vpop-opt.is-lit');
+        for (var li = 0; li < lit.length; li++) lit[li].classList.remove('is-lit');
+        var sheet = voicePop.querySelector('.vpop-sheet');
+        if (sheet) sheet.scrollTop = 0;
+        if (voicePop.classList) voicePop.classList.remove('is-doneout');
+      }
+      var pc = document.getElementById('popContact');
+      if (pc) pc.classList.remove('is-next');
+      if (popSubmit && popSubmit.classList) popSubmit.classList.remove('is-ready');
+      /* ⑥ 키보드·포커스 정리 */
+      var ae = document.activeElement;
+      if (ae && (ae === popName || ae === popPhone || ae === nameInput || ae === phoneInput || ae === memoInput)) {
+        try { ae.blur(); } catch (eB) {}
+      }
+      /* ⑦ 팝업 닫기(다른 팝업이 열려 있으면 배경 잠금은 그대로 둔다) */
+      if (voicePop) voicePop.hidden = true;
+      var otherOpen = false;
+      try {
+        var vg = document.getElementById('vgPop'), bp = document.getElementById('benefitPop');
+        otherOpen = (vg && !vg.hidden) || (bp && !bp.hidden);
+      } catch (eO) {}
+      if (!otherOpen) document.body.style.overflow = '';
+    }
+    function closeVoicePop(skipReset) {
+      if (skipReset) {
+        stopVoice();
+        stopTts(false);
+        if (voicePop) voicePop.hidden = true;
+        document.body.style.overflow = '';
+        return;
+      }
+      resetApplyAll();
+      closedByX = true;
       if (voicePop) voicePop.hidden = true;
       document.body.style.overflow = '';
     }
@@ -1936,7 +2016,7 @@ var SHVoice = (function () {
       try { stopTts(false); } catch (e) {}
       if (voicePop.classList) voicePop.classList.add('is-doneout');
       setTimeout(function () {
-        closeVoicePop();
+        closeVoicePop(true);
         if (voicePop.classList) voicePop.classList.remove('is-doneout');
         if (window.SHBenefitPop) window.SHBenefitPop.open(true);
       }, 440);
@@ -2445,9 +2525,9 @@ var SHVoice = (function () {
         var g = b.getAttribute('data-pick'), v = b.getAttribute('data-value');
         clearPopErr();
         stopTts(false);
-        if (g === 'city') { state.region = { value: v, city: v }; manual.region = false; pulse('region'); }
-        else if (g === 'building') { state.building = { chip: v, value: v }; manual.building = false; pulse('building'); }
-        else if (g === 'concern') { state.work = { chip: v, value: v }; manual.work = false; pulse('work'); }
+        if (g === 'city') { state.region = { value: v, city: v }; manual.region = false; renderSlot('region'); pulse('region'); }
+        else if (g === 'building') { state.building = { chip: v, value: v }; manual.building = false; renderSlot('building'); pulse('building'); }
+        else if (g === 'concern') { state.work = { chip: v, value: v }; manual.work = false; renderSlot('work'); pulse('work'); }
         lightPopupOption(g, v);
         syncForm(); updatePrompt();
         /* 2027-01-02(#60397): 어느 순서로 눌러도 터치할 때마다 남은 첫 빈칸 질문·TTS·노란 테두리를 다시 안내한다.
@@ -2825,7 +2905,12 @@ var SHVoice = (function () {
       else onVoiceReturn();
     });
     window.addEventListener('pagehide', function () { onVoiceHidden(); });
-    window.addEventListener('pageshow', function () { onVoiceReturn(); });
+    window.addEventListener('pageshow', function (ev) {
+      /* 2027-01-02: 이전 화면 갔다가 다시 /apply/ 로 돌아온 bfcache 복원이면 이전 입력을 그대로 보여 주지 않고 처음부터 시작.
+         (다른 앱 잠깐 봤다 돌아오는 visibilitychange 는 여기서 초기화하지 않는다 — 작성 중 내용 보존) */
+      if ((ev && ev.persisted) || closedByX) resetApplyAll();
+      onVoiceReturn();
+    });
     window.addEventListener('focus', function () { onVoiceReturn(); });
 
     /* 팝업 성함·연락처(010- 고정 + 뒤 8자리)·동의 ↔ 본문 폼 양방향 동기화 */
@@ -2880,6 +2965,7 @@ var SHVoice = (function () {
     }
 
     function clearVoice() {
+      closedByX = false;
       stopVoice();
       sessionFinal = '';
       finalLocked = '';
@@ -2911,6 +2997,7 @@ var SHVoice = (function () {
       setVTag('building', false);
       setVTag('concern', false);
       renderSlots();
+      syncPopupPicks();   /* 2027-01-02: 새 접수 작성 뒤 팝업 선택 버튼 노란 표시도 함께 깨끗이 */
     }
 
     resetBtn.addEventListener('click', clearVoice);
