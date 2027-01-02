@@ -1977,7 +1977,7 @@ var SHVoice = (function () {
         if (!allSlotsFilled()) { stage = 'slots'; announcedKey = null; }
         else {
           renderQuestion('done');
-          if (slotPrompt) { slotPrompt.className = 'slot-prompt ok'; slotPrompt.textContent = DONE_SCREEN_MSG; }
+          if (slotPrompt) { slotPrompt.className = 'slot-prompt'; slotPrompt.textContent = ''; }
           return;
         }
       }
@@ -1995,7 +1995,7 @@ var SHVoice = (function () {
       stopVoice();                        /* 마이크 인식 자동 종료 + 읽던 TTS 깨끗이 정지 */
       revealVoicePop();
       renderQuestion('done');
-      if (slotPrompt) { slotPrompt.className = 'slot-prompt ok'; slotPrompt.textContent = DONE_SCREEN_MSG; }
+      if (slotPrompt) { slotPrompt.className = 'slot-prompt'; slotPrompt.textContent = ''; }
       showLive('안내', '');
       if (ttsOn && TTS_OK) speakText(DONE_TTS_MSG);   /* 마이크 꺼진 상태에서 안내 TTS 1회만 */
       try { if (popName && popName.scrollIntoView) popName.scrollIntoView({ block: 'nearest' }); } catch (e) {}
