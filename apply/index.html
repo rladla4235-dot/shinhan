@@ -397,25 +397,80 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vq-text{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.38;color:#064e3b;word-break:keep-all}
 #view-apply .voice-q.is-done .vq-text{color:var(--ink)}
 @media (max-width:359px){#view-apply .vq-text{font-size:16px}}
-/* ══════════ 성함·연락처 이어받기 — 말로 할게 / 쓸게(직접 입력) · 편집 가능한 입력칸 · 최종 확인 (2027-01-02) ══════════ */
-#view-apply .voice-choice,#view-apply .voice-pick,#view-apply .voice-confirm{margin-top:10px}
-#view-apply .vc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#view-apply .vc2-btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:4px 5px;border-radius:14px;border:1.5px solid #10b981;background:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.4px;color:#065f46;text-align:center;line-height:1.25}
-#view-apply .vc2-btn.yl{background:var(--yl);border-color:var(--yl);color:var(--ink);box-shadow:0 4px 12px rgba(250,204,21,.28)}
-#view-apply .voice-pick{background:#fff;border:1px solid #a7f3d0;border-radius:14px;padding:10px;display:grid;gap:8px}
-#view-apply .vp-row{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:6px}
-#view-apply .vp-lbl{font-size:11.5px;font-weight:800;color:#065f46}
-#view-apply .vp-input{width:100%;min-width:0;height:44px;border:1.5px solid #10b981;border-radius:11px;padding:0 10px;font-size:16px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px}
-#view-apply .vp-input:focus{outline:2px solid var(--yl);outline-offset:-1px;border-color:var(--yl-2)}
-#view-apply .vp-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
-#view-apply .vp-btn{display:flex;align-items:center;justify-content:center;height:46px;padding:0 4px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:800;letter-spacing:-.3px;color:var(--ink-2);white-space:nowrap}
-#view-apply .vp-btn.yl{background:var(--yl);border-color:var(--yl);color:var(--ink);box-shadow:0 4px 12px rgba(250,204,21,.25)}
-#view-apply .voice-confirm{background:#fff;border:2px solid #10b981;border-radius:16px;padding:12px;display:grid;gap:10px}
-#view-apply .vc-sum{margin:0;font-size:14.5px;font-weight:800;line-height:1.55;color:var(--ink);letter-spacing:-.3px;white-space:pre-line}
-#view-apply .vc-btns{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
-#view-apply .vc-btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:4px 6px;border-radius:13px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}
-#view-apply .vc-btn.go{background:var(--yl);border-color:var(--yl);box-shadow:0 5px 14px rgba(250,204,21,.3)}
-#view-apply .vc-note{margin:0;font-size:11px;color:var(--muted);line-height:1.45;text-align:center}
+/* ══════════ 번호 배지 + 한 화면 큰 팝업(말로 편하게 견적 넣기) + 연락처 010- 고정 (2027-01-02) ══════════ */
+#view-apply .chip .chip-no{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;margin-right:4px;border-radius:999px;background:var(--soft);color:var(--ink-2);font-size:9.5px;font-weight:800;letter-spacing:0;vertical-align:1px;line-height:1}
+#view-apply .chip[aria-pressed="true"] .chip-no{background:var(--ink);color:var(--yl)}
+#view-apply .phone-fixed{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:#fff}
+#view-apply .phone-fixed:focus-within{border-color:var(--yl-2);box-shadow:0 0 0 2px rgba(250,204,21,.35)}
+#view-apply .phone-fixed .phone-pre{flex:0 0 auto;padding:0 0 0 11px;font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1}
+#view-apply .phone-fixed input[type=tel]{flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;padding:10px 11px 10px 4px;font-size:14px;font-weight:800;letter-spacing:-.2px}
+#view-apply .phone-fixed input[type=tel].invalid{background:#fef2f2}
+#view-apply .vpop{position:fixed;inset:0;z-index:150;display:flex;align-items:stretch;justify-content:center;background:rgba(24,24,27,.56);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#view-apply .vpop[hidden]{display:none}
+#view-apply .vpop-sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;display:flex;flex-direction:column;gap:5px;padding:8px 10px 9px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:vpopUp .2s ease-out}
+@keyframes vpopUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (min-width:440px){#view-apply .vpop{padding:14px 0;align-items:center}#view-apply .vpop-sheet{border-radius:22px;max-height:calc(100dvh - 28px)}}
+#view-apply .vpop-head{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#view-apply .vpop-title{display:inline-flex;align-items:center;gap:5px;margin:0;flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
+#view-apply .vpop-title i{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;flex:0 0 auto}
+#view-apply .vpop-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--ink-2);font-size:14px;font-weight:800;line-height:1;display:grid;place-items:center}
+#view-apply .vpop .voice-q{margin-top:0;padding:7px 10px 8px;border-radius:13px;box-shadow:none}
+#view-apply .vpop .vq-top{margin-bottom:3px}
+#view-apply .vpop .vq-badge{height:19px;padding:0 8px;font-size:10px}
+#view-apply .vpop .vq-state{font-size:10px}
+#view-apply .vpop .vq-text{font-size:13.5px;letter-spacing:-.4px;line-height:1.34}
+#view-apply .vpop-mic{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:36px;border-radius:11px;background:var(--ink);color:var(--yl);font-size:12.5px;font-weight:800;letter-spacing:-.3px;flex:0 0 auto}
+#view-apply .vpop-mic svg{width:14px;height:14px;display:block}
+#view-apply .vpop-mic.is-off{background:var(--yl);color:var(--ink)}
+#view-apply .vpop .perm-guide{margin:0;padding:5px 8px;font-size:10.5px}
+#view-apply .vpop .voice-live{margin:0;padding:4px 8px;font-size:10.5px;line-height:1.35;border-radius:9px}
+#view-apply .vpop .slots{margin-top:0;border:0;background:transparent;padding:0;flex:0 0 auto}
+#view-apply .vpop .slots-head{display:none}
+#view-apply .vpop .slot-list{display:none}
+#view-apply .vpop .slot-prompt{margin:0;font-size:10.5px;line-height:1.35;color:var(--muted)}
+#view-apply .vpop .slot-prompt.ok{color:#166534;font-weight:800;font-size:11.5px}
+#view-apply .vpop-groups{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+#view-apply .vpop-glbl{display:flex;align-items:center;gap:5px;margin:0 0 3px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.2}
+#view-apply .vpop-glbl .req{margin-left:0}
+#view-apply .vpop-opts{display:grid;gap:5px}
+#view-apply .vpop-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-apply .vpop-opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view-apply .vpop-opt{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:38px;height:38px;padding:0 4px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink-2);white-space:nowrap;line-height:1.1}
+#view-apply .vpop-opts.c2 .vpop-opt{font-size:13px}
+#view-apply .vpop-opt .vnum{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--soft);color:var(--ink-2);font-size:10px;font-weight:800;letter-spacing:0}
+#view-apply .vpop-opt[aria-pressed="true"]{background:var(--yl);border-color:#b45309;border-width:2px;color:var(--ink);box-shadow:0 0 0 3px rgba(250,204,21,.35),0 4px 12px rgba(250,204,21,.4)}
+#view-apply .vpop-opt[aria-pressed="true"] .vnum{background:var(--ink);color:var(--yl)}
+#view-apply .vpop-opt[aria-pressed="true"]::after{content:'✓';display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;margin-left:1px;border-radius:50%;background:var(--ink);color:var(--yl);font-size:10px;font-weight:800;line-height:1}
+@keyframes vpopLit{0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(250,204,21,.8)}45%{transform:scale(1.045);box-shadow:0 0 4px 7px rgba(250,204,21,.36)}100%{transform:scale(1);box-shadow:0 0 0 3px rgba(250,204,21,.35),0 4px 12px rgba(250,204,21,.4)}}
+#view-apply .vpop-opt.is-lit{animation:vpopLit .55s ease-out}
+#view-apply .vpop-group,#view-apply .vpop-contact{scroll-margin-top:4px}
+#view-apply .vpop-contact{display:block;flex:0 0 auto}
+#view-apply .vpop-cgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:6px}
+#view-apply .vpop-field{display:flex;flex-direction:column;gap:2px;min-width:0}
+#view-apply .vpop-field label{font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.2}
+#view-apply .vpop-field input{width:100%;min-width:0;height:38px;border:1.5px solid #10b981;border-radius:10px;padding:0 9px;font-size:15px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px}
+#view-apply .vpop-field input:focus{outline:2px solid var(--yl);outline-offset:-1px;border-color:var(--yl-2)}
+#view-apply .vpop-field input.invalid{border-color:#dc2626;background:#fef2f2}
+#view-apply .vpop-phone{display:flex;align-items:center;height:38px;border:1.5px solid #10b981;border-radius:10px;background:#fff;min-width:0}
+#view-apply .vpop-phone:focus-within{outline:2px solid var(--yl);outline-offset:-1px;border-color:var(--yl-2)}
+#view-apply .vpop-phone .vpop-pre{flex:0 0 auto;padding:0 2px 0 9px;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1}
+#view-apply .vpop-phone input[type=tel]{flex:1 1 auto;min-width:0;width:auto;height:100%;border:0;border-radius:0;padding:0 9px 0 1px;font-size:15px;font-weight:800;color:var(--ink);background:transparent;letter-spacing:-.2px;outline:none}
+#view-apply .vpop-phone input[type=tel].invalid{background:#fef2f2}
+#view-apply .vpop-err{display:none;margin:0;font-size:11px;font-weight:800;color:#dc2626;line-height:1.3}
+#view-apply .vpop-err.show{display:block}
+#view-apply .vpop-consent{display:flex;gap:6px;align-items:flex-start;font-size:9.8px;line-height:1.35;color:var(--ink-2);letter-spacing:-.2px;flex:0 0 auto}
+#view-apply .vpop-consent input{width:16px;height:16px;margin-top:1px;accent-color:#facc15;flex:0 0 auto}
+#view-apply .vpop-submit{flex:0 0 auto;width:100%;height:42px;border-radius:12px;background:var(--yl);color:var(--ink);font-size:14px;font-weight:800;letter-spacing:-.3px;box-shadow:0 5px 14px rgba(250,204,21,.28)}
+#view-apply .vpop-submit:disabled{opacity:.6}
+@media (max-height:720px){
+  #view-apply .vpop-sheet{gap:4px;padding:6px 9px 7px}
+  #view-apply .vpop .vq-text{font-size:12.5px}
+  #view-apply .vpop-opt{height:34px;min-height:34px;font-size:11.5px}
+  #view-apply .vpop-opts.c2 .vpop-opt{font-size:12px}
+  #view-apply .vpop-field input,#view-apply .vpop-phone{height:34px}
+  #view-apply .vpop-submit{height:38px}
+  #view-apply .vpop-mic{height:32px}
+}
 #view-apply .slots{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 #view-apply .slots-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
 #view-apply .slots-count{font-size:11px;font-weight:800;color:#6b5200;background:var(--yl-soft);border-radius:999px;padding:2px 8px}
@@ -437,11 +492,6 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 @keyframes slotPulse{0%{background:#fff7cc}100%{background:#fff}}
 #view-apply .slot-prompt{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
 #view-apply .slot-prompt.ok{color:#166534;font-weight:700}
-#view-apply .voice-manual{margin-top:10px}
-#view-apply .vm-lbl{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
-#view-apply .vm-row{display:flex;gap:6px}
-#view-apply #voiceText{flex:1 1 auto;min-width:0;height:42px;border:1px solid var(--line);border-radius:11px;padding:0 10px;font-size:13px;background:#fff}
-#view-apply #voiceTextBtn{flex:0 0 auto;height:42px;padding:0 13px;border-radius:11px;background:var(--ink);color:var(--yl);font-size:12.5px;font-weight:800}
 #view-apply .card{margin-top:14px;border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff;display:grid;gap:14px}
 #view-apply fieldset{border:0;margin:0;padding:0;min-width:0}
 #view-apply legend{font-size:13.5px;font-weight:800;letter-spacing:-.2px;padding:0;margin-bottom:7px}
@@ -643,66 +693,13 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <span class="voice-ico" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
         <div class="voice-top-tx">
           <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
-          <p class="voice-lead">아시는 대로 말씀만 해 주세요. 지역·작업내용·건물 종류 3칸에 자동으로 정리해 드리고, 성함·연락처도 말로 이어서 받아 드려요.</p>
+          <p class="voice-lead">1번·2번 번호나 이름으로 말씀해 주세요. 3칸이 채워지면 성함·연락처만 바로 적으시면 돼요.</p>
           <button type="button" id="vgOpen" aria-label="15초 따라 하기 안내 영상 보기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>15초 따라 하기</button>
         </div>
-        <button type="button" class="vq-sound" id="voiceSound" aria-pressed="true" aria-label="음성 안내 켜기 끄기"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="voiceSoundTx">음성 ON</span></button>
       </div>
-      <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false">
+      <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false" aria-haspopup="dialog" aria-controls="voicePop">
         <span class="voice-btn-ic" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
       </button>
-      <div class="voice-q" id="voiceQ" hidden role="status" aria-live="polite">
-        <div class="vq-top">
-          <span class="vq-badge" id="voiceQBadge">질문</span>
-          <span class="vq-state" id="voiceQState">음성 안내 켜짐</span>
-        </div>
-        <p class="vq-text" id="voiceQText"></p>
-      </div>
-      <div class="voice-choice" id="voiceChoice" hidden>
-        <div class="vc2">
-          <button type="button" class="vc2-btn" id="vcDirect">쓸게 (직접 입력)</button>
-          <button type="button" class="vc2-btn yl" id="vcVoice">말로 할게</button>
-        </div>
-      </div>
-      <div class="voice-pick" id="voicePick" hidden>
-        <div class="vp-row">
-          <label class="vp-lbl" for="vpName">성함</label>
-          <input class="vp-input" id="vpName" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="성함">
-        </div>
-        <div class="vp-row">
-          <label class="vp-lbl" for="vpPhone">연락처</label>
-          <input class="vp-input" id="vpPhone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" enterkeyhint="done" placeholder="010-0000-0000">
-        </div>
-        <div class="vp-actions">
-          <button type="button" class="vp-btn yl" id="vpNext">이름이 맞아요 · 다음</button>
-          <button type="button" class="vp-btn" id="vpAgain">다시 듣기</button>
-        </div>
-      </div>
-      <div class="voice-confirm" id="voiceConfirm" hidden>
-        <p class="vc-sum" id="voiceSum"></p>
-        <div class="vc-btns">
-          <button type="button" class="vc-btn go" id="vcSubmit">이대로 접수하기</button>
-          <button type="button" class="vc-btn" id="vcFix">고치기</button>
-        </div>
-        <p class="vc-note">아래 '개인정보 수집 동의'에 체크하셔야 접수됩니다.</p>
-      </div>
-      <p class="perm-guide" id="micPermGuide" hidden></p>
-      <p class="voice-live" id="voiceLive" hidden><span class="voice-live-lbl" id="voiceLiveLbl">듣는 중</span><span class="voice-live-tx" id="voiceLiveTx"></span></p>
-      <div class="slots" id="slotCard" hidden>
-        <div class="slots-head">
-          <strong>말로 정리한 내용</strong>
-          <span class="slots-count" id="slotCount">0/3 칸</span>
-        </div>
-        <div class="slot-list" id="slotList"></div>
-        <p class="slot-prompt" id="slotPrompt" role="status" aria-live="polite"></p>
-      </div>
-      <div class="voice-manual">
-        <label class="vm-lbl" for="voiceText">마이크가 안 되면 여기에 적어 주세요</label>
-        <div class="vm-row">
-          <input id="voiceText" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 대전 아파트 옥상 누수 재도장">
-          <button type="button" id="voiceTextBtn">정리하기</button>
-        </div>
-      </div>
     </section>
 
     <form id="applyForm" novalidate>
@@ -710,8 +707,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <fieldset data-field="city">
           <legend>지역 <span class="req">필수</span></legend>
           <div class="chips big2">
-            <button type="button" class="chip big" data-group="city" data-value="대전" aria-pressed="false">대전</button>
-            <button type="button" class="chip big" data-group="city" data-value="세종" aria-pressed="false">세종</button>
+            <button type="button" class="chip big" data-group="city" data-value="대전" aria-pressed="false"><span class="chip-no">1</span>대전</button>
+            <button type="button" class="chip big" data-group="city" data-value="세종" aria-pressed="false"><span class="chip-no">2</span>세종</button>
           </div>
           <p class="err" data-err="city"></p>
         </fieldset>
@@ -719,10 +716,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <fieldset data-field="building">
           <legend>건물 종류 <span class="req">필수</span></legend>
           <div class="chips big2 b4">
-            <button type="button" class="chip big" data-group="building" data-value="아파트·공동주택" aria-pressed="false">아파트·공동주택</button>
-            <button type="button" class="chip big" data-group="building" data-value="상가·빌딩" aria-pressed="false">상가·빌딩</button>
-            <button type="button" class="chip big" data-group="building" data-value="공장·창고" aria-pressed="false">공장·창고</button>
-            <button type="button" class="chip big" data-group="building" data-value="관공서·시설물" aria-pressed="false">관공서·시설물</button>
+            <button type="button" class="chip big" data-group="building" data-value="아파트·공동주택" aria-pressed="false"><span class="chip-no">1</span>아파트·공동주택</button>
+            <button type="button" class="chip big" data-group="building" data-value="상가·빌딩" aria-pressed="false"><span class="chip-no">2</span>상가·빌딩</button>
+            <button type="button" class="chip big" data-group="building" data-value="공장·창고" aria-pressed="false"><span class="chip-no">3</span>공장·창고</button>
+            <button type="button" class="chip big" data-group="building" data-value="관공서·시설물" aria-pressed="false"><span class="chip-no">4</span>관공서·시설물</button>
           </div>
           <p class="err" data-err="building"></p>
         </fieldset>
@@ -730,12 +727,12 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <fieldset data-field="concern">
           <legend>보수 고민 <span class="req">필수</span></legend>
           <div class="chips">
-            <button type="button" class="chip" data-group="concern" data-value="누수·결로" aria-pressed="false">누수·결로</button>
-            <button type="button" class="chip" data-group="concern" data-value="옥상방수" aria-pressed="false">옥상방수</button>
-            <button type="button" class="chip" data-group="concern" data-value="외벽균열" aria-pressed="false">외벽균열</button>
-            <button type="button" class="chip" data-group="concern" data-value="재도장" aria-pressed="false">재도장</button>
-            <button type="button" class="chip" data-group="concern" data-value="에폭시" aria-pressed="false">에폭시</button>
-            <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false">기타</button>
+            <button type="button" class="chip" data-group="concern" data-value="누수·결로" aria-pressed="false"><span class="chip-no">1</span>누수·결로</button>
+            <button type="button" class="chip" data-group="concern" data-value="옥상방수" aria-pressed="false"><span class="chip-no">2</span>옥상방수</button>
+            <button type="button" class="chip" data-group="concern" data-value="외벽균열" aria-pressed="false"><span class="chip-no">3</span>외벽균열</button>
+            <button type="button" class="chip" data-group="concern" data-value="재도장" aria-pressed="false"><span class="chip-no">4</span>재도장</button>
+            <button type="button" class="chip" data-group="concern" data-value="에폭시" aria-pressed="false"><span class="chip-no">5</span>에폭시</button>
+            <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false"><span class="chip-no">6</span>기타</button>
           </div>
           <p class="err" data-err="concern"></p>
         </fieldset>
@@ -746,7 +743,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           <input id="nameInput" name="name" type="text" maxlength="20" autocomplete="name" placeholder="성함">
           <p class="err" data-err="name"></p>
           <label class="lbl" for="phoneInput">연락처</label>
-          <input id="phoneInput" name="phone" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000">
+          <div class="phone-fixed">
+            <span class="phone-pre" aria-hidden="true">010-</span>
+            <input id="phoneInput" name="phone" type="tel" inputmode="numeric" maxlength="9" autocomplete="tel-national" placeholder="1234-5678" aria-label="연락처 뒤 8자리">
+          </div>
           <p class="err" data-err="phone"></p>
         </fieldset>
 
@@ -781,8 +781,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 <div id="doneView" hidden>
     <div class="card done">
       <svg class="done-mark" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#18181b"></circle><path d="M16.5 29.5l7.5 7.5 15.5-16.5" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      <h2>접수 완료</h2>
-      <p class="done-sub">접수해 주셔서 감사합니다. 담당자가 내용을 확인한 뒤 직접 연락드립니다.</p>
+      <h2>정상 접수되었습니다.</h2>
+      <p class="done-sub">담당자가 곧 연락드리겠습니다.</p>
       <div class="receipt-box">
         <span class="receipt-lbl">접수번호</span>
         <strong class="receipt-no" id="receiptNo"></strong>
@@ -802,6 +802,78 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <p>세종특별자치시 국세청로 4 갤러리 세종프라자 B1 102호</p>
     <p>T. <a href="tel:0424877704">대표전화 042-487-7704</a> · <a href="tel:01054382617">담당자 010-5438-2617</a>(천성진 이사) · 카카오톡 채널</p>
   </footer>
+</div>
+
+
+<!-- ══════════ 2027-01-02 한 화면 큰 팝업 — 말로 편하게 견적 넣기 (실제 폼과 100% 동일 3칸 + 성함·연락처·동의·접수) ══════════ -->
+<div class="vpop" id="voicePop" role="dialog" aria-modal="true" aria-labelledby="voicePopTitle" hidden>
+  <div class="vpop-sheet">
+    <div class="vpop-head">
+      <h2 class="vpop-title" id="voicePopTitle"><i aria-hidden="true"></i>말로 편하게 견적 넣기</h2>
+      <button type="button" class="vq-sound" id="voiceSound" aria-pressed="true" aria-label="음성 안내 켜기 끄기"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="voiceSoundTx">음성 ON</span></button>
+      <button type="button" class="vpop-close" id="voiceClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="voice-q" id="voiceQ" hidden role="status" aria-live="polite">
+      <div class="vq-top">
+        <span class="vq-badge" id="voiceQBadge">질문</span>
+        <span class="vq-state" id="voiceQState">음성 안내 켜짐</span>
+      </div>
+      <p class="vq-text" id="voiceQText"></p>
+    </div>
+    <button type="button" class="vpop-mic" id="popMic" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><span id="popMicTx">듣고 있어요… 누르면 멈춰요</span></button>
+    <p class="perm-guide" id="micPermGuide" hidden></p>
+    <p class="voice-live" id="voiceLive" hidden><span class="voice-live-lbl" id="voiceLiveLbl">듣는 중</span><span class="voice-live-tx" id="voiceLiveTx"></span></p>
+    <div class="slots" id="slotCard" hidden>
+      <div class="slots-head"><strong>말로 정리한 내용</strong><span class="slots-count" id="slotCount">0/3 칸</span></div>
+      <div class="slot-list" id="slotList"></div>
+      <p class="slot-prompt" id="slotPrompt" role="status" aria-live="polite"></p>
+    </div>
+    <div class="vpop-groups">
+      <div class="vpop-group" data-step="city">
+        <div class="vpop-glbl"><span>지역</span><span class="req">필수</span></div>
+        <div class="vpop-opts c2">
+          <button type="button" class="vpop-opt" data-pick="city" data-value="대전" aria-pressed="false"><span class="vnum">1</span>대전</button>
+          <button type="button" class="vpop-opt" data-pick="city" data-value="세종" aria-pressed="false"><span class="vnum">2</span>세종</button>
+        </div>
+      </div>
+      <div class="vpop-group" data-step="building">
+        <div class="vpop-glbl"><span>건물 종류</span><span class="req">필수</span></div>
+        <div class="vpop-opts c2">
+          <button type="button" class="vpop-opt" data-pick="building" data-value="아파트·공동주택" aria-pressed="false"><span class="vnum">1</span>아파트·공동주택</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="상가·빌딩" aria-pressed="false"><span class="vnum">2</span>상가·빌딩</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="공장·창고" aria-pressed="false"><span class="vnum">3</span>공장·창고</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="관공서·시설물" aria-pressed="false"><span class="vnum">4</span>관공서·시설물</button>
+        </div>
+      </div>
+      <div class="vpop-group" data-step="concern">
+        <div class="vpop-glbl"><span>보수 고민</span><span class="req">필수</span></div>
+        <div class="vpop-opts c3">
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="누수·결로" aria-pressed="false"><span class="vnum">1</span>누수·결로</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="옥상방수" aria-pressed="false"><span class="vnum">2</span>옥상방수</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="외벽균열" aria-pressed="false"><span class="vnum">3</span>외벽균열</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="재도장" aria-pressed="false"><span class="vnum">4</span>재도장</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="에폭시" aria-pressed="false"><span class="vnum">5</span>에폭시</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="기타" aria-pressed="false"><span class="vnum">6</span>기타</button>
+        </div>
+      </div>
+    </div>
+    <div class="vpop-contact" id="popContact">
+      <div class="vpop-glbl"><span>연락 받으실 분</span><span class="req">필수</span></div>
+      <div class="vpop-cgrid">
+        <div class="vpop-field">
+          <label for="popName">성함</label>
+          <input id="popName" type="text" maxlength="20" autocomplete="name" enterkeyhint="next" placeholder="성함">
+        </div>
+        <div class="vpop-field">
+          <label for="popPhone">연락처</label>
+          <div class="vpop-phone"><span class="vpop-pre" aria-hidden="true">010-</span><input id="popPhone" type="tel" inputmode="numeric" maxlength="9" autocomplete="tel-national" enterkeyhint="done" placeholder="1234-5678" aria-label="연락처 뒤 8자리"></div>
+        </div>
+      </div>
+    </div>
+    <p class="vpop-err" id="popErr" role="alert"></p>
+    <label class="vpop-consent" for="popConsent"><input type="checkbox" id="popConsent"><span><b>[필수]</b> 입력하신 성함·연락처·지역 정보는 무료 현장진단 상담 연락 목적으로만 사용하며, 다른 곳에 공개하거나 다른 목적으로 쓰지 않습니다.</span></label>
+    <button type="button" class="vpop-submit" id="popSubmit">무료 현장진단 접수하기</button>
+  </div>
 </div>
 
 </section>
@@ -1246,23 +1318,33 @@ var SHVoice = (function () {
   });
 
   nameInput.addEventListener("input", function () { showErr("name", ""); markInvalid(nameInput, false); });
-  phoneInput.addEventListener("input", function () { showErr("phone", ""); markInvalid(phoneInput, false); });
+  function fmtPhone8(s) {
+    var d = digitsOf(s).slice(0, 8);
+    if (d.length > 4) return d.slice(0, 4) + "-" + d.slice(4);
+    return d;
+  }
+  phoneInput.addEventListener("input", function () {
+    phoneInput.value = fmtPhone8(phoneInput.value);
+    showErr("phone", ""); markInvalid(phoneInput, false);
+  });
   memoInput.addEventListener("input", function () { showErr("memo", ""); markInvalid(memoInput, false); });
   consentBox.addEventListener("change", function () { showErr("consent", ""); });
 
   phoneInput.addEventListener("blur", function () {
-    if (phoneInput.value.replace(/[^0-9]/g, "").length > 0) phoneInput.value = formatPhone(phoneInput.value);
+    if (digitsOf(phoneInput.value).length > 0) phoneInput.value = fmtPhone8(phoneInput.value);
   });
 
   function digitsOf(s) { return String(s || "").replace(/[^0-9]/g, ""); }
 
   function phoneOk(s) {
     var d = digitsOf(s);
+    if (d.length === 8) return true; /* 010- 고정 접두사 + 뒤 8자리 */
     return /^(01[016789][0-9]{7,8}|0[2-9][0-9]{7,9})$/.test(d);
   }
 
   function formatPhone(s) {
     var d = digitsOf(s);
+    if (d.length === 8) return "010-" + d.slice(0, 4) + "-" + d.slice(4);
     if (/^01[016789][0-9]{8}$/.test(d)) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
     if (/^01[016789][0-9]{7}$/.test(d)) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
     if (d.length >= 9 && d.length <= 10 && d.charAt(0) === "0") return d.replace(/^([0-9]{2,3})([0-9]{3,4})([0-9]{4})$/, "$1-$2-$3");
@@ -1418,6 +1500,7 @@ var SHVoice = (function () {
     doneView.hidden = false;
     window.scrollTo(0, 0);
     try { if (window.SHVoiceGuideDone) window.SHVoiceGuideDone(); } catch (e) {}
+    try { if (window.SHVoicePopDone) window.SHVoicePopDone(); } catch (e) {}
   }
 
   form.addEventListener("submit", function (ev) {
@@ -1464,9 +1547,9 @@ var SHVoice = (function () {
     if (!voiceCard || !window.SHVoice) return;
 
     var SLOTS = [
-      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전, 세종', prompt: '지역만 한마디 더 말씀해 주세요 (예: 대전, 세종)' },
-      { id: 'work', ico: '🔧', name: '작업내용', ph: '예: 옥상 누수, 재도장', prompt: '어떤 공사인지 한마디 더 말씀해 주세요 (예: 옥상 누수, 재도장)' },
-      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류만 한마디 더 말씀해 주세요 (예: 아파트, 상가)' }
+      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전, 세종', prompt: '지역을 말하거나 화면에서 번호를 눌러 주세요.' },
+      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류를 말하거나 화면에서 번호를 눌러 주세요.' },
+      { id: 'work', ico: '🔧', name: '보수 고민', ph: '예: 옥상방수, 재도장', prompt: '보수 고민을 말하거나 화면에서 번호를 눌러 주세요.' }
     ];
 
     /* 마이크 아이콘(인라인 SVG) — 안드로이드에서 이모지가 네모로 깨지는 문제 방지 */
@@ -1517,8 +1600,6 @@ var SHVoice = (function () {
     var slotList = document.getElementById('slotList');
     var slotPrompt = document.getElementById('slotPrompt');
     var slotCount = document.getElementById('slotCount');
-    var voiceText = document.getElementById('voiceText');
-    var voiceTextBtn = document.getElementById('voiceTextBtn');
 
     var state = { region: null, work: null, building: null };
     var manual = {};
@@ -1560,107 +1641,71 @@ var SHVoice = (function () {
 
     var editing = null;
     var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
-    var recRunning = false, recSessionRaw = '', ttsBaseRaw = '', dictBaseRaw = '';
+    var recRunning = false, recSessionRaw = '', ttsBaseRaw = '', numSeen = [];
 
-    /* ════════ 대화형 음성 질문 (지역 → 작업내용 → 건물 종류 → 성함·연락처 → 최종 확인) + 한국어 TTS ════════ */
+    /* ════════ 한 화면 큰 팝업 흐름 (1/3 지역 → 2/3 건물 종류 → 3/3 보수 고민) — 번호(1번·2번…)·이름 둘 다 인식 ════════ */
+    var voicePop = document.getElementById('voicePop');
+    var voiceClose = document.getElementById('voiceClose');
     var voiceQ = document.getElementById('voiceQ');
     var voiceQText = document.getElementById('voiceQText');
     var voiceQBadge = document.getElementById('voiceQBadge');
     var voiceQState = document.getElementById('voiceQState');
     var voiceSound = document.getElementById('voiceSound');
     var voiceSoundTx = document.getElementById('voiceSoundTx');
-    var voiceChoice = document.getElementById('voiceChoice');
-    var voicePick = document.getElementById('voicePick');
-    var voiceConfirm = document.getElementById('voiceConfirm');
-    var vpName = document.getElementById('vpName');
-    var vpPhone = document.getElementById('vpPhone');
-    var vpNext = document.getElementById('vpNext');
-    var vpAgain = document.getElementById('vpAgain');
-    var vcVoice = document.getElementById('vcVoice');
-    var vcDirect = document.getElementById('vcDirect');
-    var voiceSum = document.getElementById('voiceSum');
-    var vcSubmit = document.getElementById('vcSubmit');
-    var vcFix = document.getElementById('vcFix');
+    var popMic = document.getElementById('popMic');
+    var popMicTx = document.getElementById('popMicTx');
+    var popName = document.getElementById('popName');
+    var popPhone = document.getElementById('popPhone');
+    var popConsent = document.getElementById('popConsent');
+    var popSubmit = document.getElementById('popSubmit');
+    var popErr = document.getElementById('popErr');
 
-    /* 화면 큰 카드에 보여 주는 질문 — 보기(예: 대전·세종, 옥상방수·재도장…)를 친절하게 그대로 크게 보여 준다 */
+    var DONE_SCREEN_MSG = '3칸 완료! 성함과 연락처만 직접 적어 주시면 접수됩니다.';
+    var DONE_TTS_MSG = '세 칸 다 채웠습니다. 아래에 성함과 연락처만 직접 적어 주세요.';
+
+    /* 화면 큰 카드 질문 — 실제 폼과 같은 개수·순서의 번호 보기(1번·2번…)를 그대로 보여 준다 */
     var QUESTIONS = {
-      region: '어느 지역인가요? 대전이나 세종으로 말씀해 주세요.',
-      work: '어떤 작업이 필요하신가요? 옥상방수, 재도장, 외벽균열, 에폭시 중에 말씀해 주세요.',
-      building: '건물 종류는 무엇인가요? 아파트, 상가, 공장, 관공서 중에 말씀해 주세요.',
-      choice: "성함과 연락처, 직접 쓰실래요? 말로 하실래요? '쓸게' 또는 '말로 할게'라고 말씀해 주세요.",
-      name: '성함을 말씀해 주세요.',
-      phone: '연락처를 말씀해 주세요.',
-      confirm: '내용 확인하시고, 맞으시면 아래 버튼 눌러 주세요.',
-      manual: '아래 연락 받으실 분 칸에 성함과 연락처를 직접 적어 주세요. 다 적으시면 맨 아래 접수 버튼을 눌러 주세요.'
+      region: '어느 지역인가요? 1번 대전 · 2번 세종 중에 번호나 이름으로 말씀해 주세요.',
+      building: '건물 종류는 무엇인가요? 1번 아파트·공동주택 · 2번 상가·빌딩 · 3번 공장·창고 · 4번 관공서·시설물 중에 번호나 이름으로 말씀해 주세요.',
+      work: '어떤 보수가 필요하신가요? 1번 누수·결로 · 2번 옥상방수 · 3번 외벽균열 · 4번 재도장 · 5번 에폭시 · 6번 기타 중에 번호나 이름으로 말씀해 주세요.',
+      done: DONE_SCREEN_MSG
     };
-    /* 이중 안전장치 ①: 스피커로 읽어 주는 TTS 문장 — 정답·보기 단어를 0개 넣은 짧은 1문장만 읽는다.
-       (안드로이드 스피커 목소리가 마이크로 그대로 들어가 보기 단어를 혼자 채우고 넘어가던 문제 차단) */
+    /* 이중 안전장치 ①: 스피커로 읽어 주는 TTS 문장 — 보기 단어와 숫자(1번·2번…)를 절대 읽지 않는다.
+       (안드로이드 스피커 목소리가 마이크로 그대로 들어가 보기를 혼자 채우던 문제 차단) */
     var TTS_QUESTIONS = {
-      region: '어느 지역인가요?',
-      work: '어떤 작업이 필요하신가요?',
-      building: '건물 종류는 무엇인가요?',
-      choice: '성함과 연락처, 직접 쓰실래요, 말로 하실래요?',
-      name: '성함을 말씀해 주세요.',
-      phone: '연락처를 말씀해 주세요.',
-      confirm: '내용 확인하시고, 맞으시면 아래 버튼 눌러 주세요.',
-      manual: '아래 연락 받으실 분 칸에 성함과 연락처를 직접 적어 주세요. 다 적으시면 맨 아래 접수 버튼을 눌러 주세요.'
+      region: '어느 지역인가요? 화면 번호나 지역 이름으로 말씀해 주세요.',
+      building: '건물 종류는 무엇인가요? 화면 번호나 건물 이름으로 말씀해 주세요.',
+      work: '어떤 보수가 필요하신가요? 화면 번호나 작업 이름으로 말씀해 주세요.',
+      done: DONE_TTS_MSG
     };
     /* 이중 안전장치 ②: 마이크가 스피커 목소리(질문·안내)를 그대로 받아쓴 '에코' 문장은 파싱 전에 전부 제거한다 */
     var ECHO_PATTERNS = [
-      /* 질문 카드에 적힌 보기 문장(예전 문구가 섞여 들어와도 차단) */
+      /* 새 TTS 질문 문장 (보기 단어·숫자 없음) */
       /어느\s*지역\s*(?:인가요|이에요|입니까|이세요|인가용|이냐|야)/g,
+      /어떤\s*(?:작업|공사|보수)(?:이|가|은|는)?\s*필요[가-힣]*/g,
+      /건물\s*종류(?:는|가|은)?\s*(?:무엇인가요|뭔가요|뭐예요|무엇입니까)/g,
+      /화면\s*번호나\s*(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
+      /번호나\s*(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
+      /(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
+      /* 질문 카드 문장(예전 문구·화면 문구가 섞여 들어와도 차단) */
       /대전이나\s*세종으로\s*말씀해\s*주세요/g,
       /대전\s*세종으로\s*말씀해\s*주세요/g,
       /대전이나\s*세종으로\s*말씀해/g,
-      /어떤\s*(?:작업|공사)이?\s*필요하신가요/g,
-      /옥상\s*방수\s*재도장\s*외벽\s*균열\s*에폭시\s*(?:중에|중)\s*말씀해\s*주세요/g,
-      /재도장\s*외벽\s*균열\s*에폭시\s*(?:중에|중)\s*말씀해\s*주세요/g,
-      /에폭시\s*(?:중에|중)\s*말씀해\s*주세요/g,
-      /건물\s*종류(?:는|가|은)?\s*(?:무엇인가요|뭔가요|뭐예요|무엇입니까)/g,
-      /아파트\s*상가\s*공장\s*관공서\s*(?:중에|중)\s*말씀해\s*주세요/g,
-      /상가\s*공장\s*관공서\s*(?:중에|중)\s*말씀해\s*주세요/g,
-      /공장\s*관공서\s*(?:중에|중)\s*말씀해\s*주세요/g,
-      /성함과\s*연락처/g,
-      /성함이랑\s*연락처/g,
-      /직접\s*쓰실래요/g,
-      /말로\s*하실래요/g,
-      /쓸게\s*(?:또는|혹은)\s*말로\s*할게\s*라고\s*말씀해\s*주세요/g,
-      /말로\s*할게\s*라고\s*말씀해\s*주세요/g,
-      /쓸게\s*(?:또는|혹은)\s*말로\s*할게/g,
-      /성함을\s*말씀해\s*주세요/g,
-      /연락처를\s*말씀해\s*주세요/g,
-      /연락처를\s*다시\s*말씀해\s*주세요/g,
-      /공일공\s*일이삼사\s*오육칠팔처럼\s*숫자로\s*말씀해\s*주시면\s*돼요/g,
-      /숫자로\s*말씀해\s*주시면\s*돼요/g,
-      /숫자로\s*한\s*자리씩\s*불러\s*주시면\s*돼요/g,
-      /내용\s*확인하시고/g,
-      /맞으시면\s*아래\s*버튼\s*눌러\s*주세요/g,
-      /아래\s*버튼\s*눌러\s*주세요/g,
-      /* 성함·연락처를 들었다는 안내 TTS */
-      /맞으시면\s*이름이\s*맞아(?:요)?\s*다음을?\s*눌러\s*주시거나/g,
-      /맞으시면\s*번호가\s*맞아(?:요)?\s*다음을?\s*눌러\s*주시거나/g,
-      /이름이\s*맞아(?:요)?\s*다음을?\s*눌러\s*주시거나/g,
-      /번호가\s*맞아(?:요)?\s*다음을?\s*눌러\s*주시거나/g,
-      /이름이\s*맞아요\s*다음(?:으로)?/g,
-      /번호가\s*맞아요\s*다음(?:으로)?/g,
-      /다음을?\s*눌러\s*주시거나/g,
-      /화면에서\s*글자로\s*고치셔도\s*돼요/g,
-      /글자로\s*고치셔도\s*돼요/g,
-      /님으로\s*들었어요/g,
-      /(?:으로|로)\s*들었어요/g,
-      /* 다시 말해 달라는 안내 */
-      /성함과\s*연락처를\s*화면에서\s*글자로\s*고치시거나/g,
-      /화면에서\s*글자로\s*고치시거나/g,
-      /성함부터\s*다시\s*말씀해\s*주세요/g,
-      /화면에서\s*글자로\s*고쳐\s*주세요/g,
-      /다\s*고치셨으면\s*노란\s*버튼을\s*눌러\s*주세요/g,
-      /아래\s*연락\s*받으실\s*분\s*칸에/g,
-      /성함과\s*연락처를\s*직접\s*적어\s*주세요/g,
-      /* 최종 확인 단계 안내 */
-      /맞으시면\s*아래\s*노란\s*버튼을\s*누르시거나/g,
-      /맞다고\s*말씀해\s*주세요/g,
-      /그대로\s*멈춰\s*있습니다/g,
-      /하시려면\s*아래\s*노란\s*버튼을\s*눌러\s*주세요/g,
+      /누수\s*결로\s*옥상\s*방수\s*외벽\s*균열\s*재도장\s*에폭시\s*기타\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
+      /옥상\s*방수\s*재도장\s*외벽\s*균열\s*에폭시\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
+      /아파트\s*공동주택\s*상가\s*빌딩\s*공장\s*창고\s*관공서\s*시설물\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
+      /아파트\s*상가\s*공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
+      /상가\s*공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
+      /공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
+      /중에\s*번호나\s*이름으로\s*말씀해\s*주세요/g,
+      /번호나\s*이름으로\s*말씀해\s*주세요/g,
+      /* 3칸 완료 안내 TTS */
+      /세\s*칸\s*다\s*채웠습니다/g,
+      /세\s*칸\s*다\s*채웠어요/g,
+      /아래에\s*성함과\s*연락처만\s*직접\s*적어\s*주세요/g,
+      /성함과\s*연락처만\s*직접\s*적어\s*주세요/g,
+      /성함과\s*연락처만\s*직접/g,
+      /직접\s*적어\s*주세요/g,
       /* 동의 체크 안내 */
       /개인정보\s*수집\s*동의에\s*체크해\s*주셔야\s*합니다/g,
       /동의에\s*체크해\s*주셔야/g,
@@ -1674,17 +1719,58 @@ var SHVoice = (function () {
       return t.replace(/\s+/g, ' ').trim();
     }
     var BADGE = {
-      region: '질문 1/3 · 지역', work: '질문 2/3 · 작업내용', building: '질문 3/3 · 건물 종류',
-      choice: '성함·연락처 어떻게', name: '성함 말하기', phone: '연락처 말하기',
-      confirm: '최종 확인', manual: '직접 입력'
+      region: '질문 1/3 · 지역', building: '질문 2/3 · 건물 종류', work: '질문 3/3 · 보수 고민',
+      done: '3칸 완료 · 직접 입력'
     };
     var synth = window.speechSynthesis || null;
     var TTS_OK = !!(synth && typeof window.SpeechSynthesisUtterance === 'function');
     var ttsOn = true;
     try { if (localStorage.getItem('applyVoiceTts') === '0') ttsOn = false; } catch (e) {}
     var ttsSpeaking = false, ttsSeq = 0, ttsWatchdog = null, announcedKey = null;
-    var stage = 'slots';   /* slots → choice → name → phone → confirm  /  manual */
-    var nameCandidate = '', phoneCandidate = '', focusGuard = false;
+    var stage = 'slots';   /* slots → done (3칸 완료 · 성함·연락처 직접 입력) */
+    var focusGuard = false, stepScrollTimer = null;
+
+    function clearPopErr() { if (popErr) { popErr.textContent = ''; popErr.classList.remove('show'); } }
+    function setPopErr(msg) { if (popErr) { popErr.textContent = msg; popErr.classList.add('show'); } }
+    /* 본문 폼 값 → 팝업 3칸·입력칸으로 당겨오기 (양방향 동기화) */
+    function syncPopFromForm() {
+      if (picked.city) { if (!state.region || state.region.city !== picked.city) state.region = { value: picked.city, city: picked.city }; }
+      else state.region = null;
+      if (picked.building) { if (!state.building || state.building.value !== picked.building) state.building = { chip: picked.building, value: picked.building }; }
+      else state.building = null;
+      if (picked.concern) { if (!state.work || state.work.value !== picked.concern) state.work = { chip: picked.concern, value: picked.concern }; }
+      else state.work = null;
+      if (popName) popName.value = nameInput.value;
+      if (popPhone) popPhone.value = fmtPhone8(phoneInput.value);
+      if (popConsent) popConsent.checked = consentBox.checked;
+    }
+    function revealVoicePop() {
+      if (!voicePop) return;
+      if (voicePop.hidden) {
+        syncPopFromForm();
+        voicePop.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    function openVoicePop(autoListen) {
+      revealVoicePop();
+      clearPopErr();
+      renderSlots(); syncForm();
+      if (allSlotsFilled()) { finishSlots(true); return; }
+      if (stage === 'done') { stage = 'slots'; announcedKey = null; }
+      announcedKey = null;
+      showCard();
+      if (autoListen) startVoice();
+      else { renderQuestion(currentKey()); updatePrompt(); }
+      fitPopupSpacer();
+    }
+    function closeVoicePop() {
+      stopVoice();
+      stopTts(false);
+      if (voicePop) voicePop.hidden = true;
+      document.body.style.overflow = '';
+    }
+    window.SHVoicePopDone = function () { closeVoicePop(); };
 
     function slotIndex(id) { for (var i = 0; i < SLOTS.length; i++) { if (SLOTS[i].id === id) return i; } return 0; }
     function allSlotsFilled() {
@@ -1694,32 +1780,119 @@ var SHVoice = (function () {
     function currentKey() {
       if (stage !== 'slots') return stage;
       for (var i = 0; i < SLOTS.length; i++) { if (!state[SLOTS[i].id]) return SLOTS[i].id; }
-      return 'choice';
+      return 'done';
     }
-    function confirmSentence() {
-      var r = state.region ? state.region.value : '';
-      var w = state.work ? state.work.value : '';
-      var b = state.building ? state.building.value : '';
-      var nm = nameInput.value.trim() || '성함';
-      var ph = formatPhone(phoneInput.value) || '연락처';
-      return r + ' · ' + w + ' · ' + b + ', ' + nm + '님 ' + ph + ' 맞으신가요? 접수할까요?';
+    function questionText(key) { return QUESTIONS[key] || ''; }
+    /* 스피커로 읽는 문장(보기 단어·숫자 없음) */
+    function ttsQuestionText(key) { return TTS_QUESTIONS[key] || QUESTIONS[key] || ''; }
+
+    /* 번호 보기 정의 — 실제 폼의 3칸과 100% 같은 개수·순서·값. 지금 질문 단계(slot)에 맞는 번호만 그 칸으로 매핑한다 */
+    var NUM_OPTIONS = {
+      region: [
+        { chip: '대전', value: '대전', city: '대전' },
+        { chip: '세종', value: '세종', city: '세종' }
+      ],
+      building: [
+        { chip: '아파트·공동주택', value: '아파트·공동주택' },
+        { chip: '상가·빌딩', value: '상가·빌딩' },
+        { chip: '공장·창고', value: '공장·창고' },
+        { chip: '관공서·시설물', value: '관공서·시설물' }
+      ],
+      work: [
+        { chip: '누수·결로', value: '누수·결로' },
+        { chip: '옥상방수', value: '옥상방수' },
+        { chip: '외벽균열', value: '외벽균열' },
+        { chip: '재도장', value: '재도장' },
+        { chip: '에폭시', value: '에폭시' },
+        { chip: '기타', value: '기타' }
+      ]
+    };
+    /* 음성 번호 인식: 1, 1번, 일번, 일, 하나, 첫째, 첫번째 / 2, 2번, 이번, 이, 둘, 두번째 … 6까지 */
+    var NUM_MAP = {
+      '1': 1, '일': 1, '일번': 1, '하나': 1, '한': 1, '한번': 1, '첫': 1, '첫째': 1, '첫번': 1, '첫번째': 1,
+      '2': 2, '이': 2, '이번': 2, '둘': 2, '두': 2, '두번': 2, '둘째': 2, '두번째': 2,
+      '3': 3, '삼': 3, '삼번': 3, '셋': 3, '세': 3, '세번': 3, '셋째': 3, '세번째': 3,
+      '4': 4, '사': 4, '사번': 4, '넷': 4, '네': 4, '네번': 4, '넷째': 4, '네번째': 4,
+      '5': 5, '오': 5, '오번': 5, '다섯': 5, '다섯번': 5, '다섯째': 5, '다섯번째': 5,
+      '6': 6, '육': 6, '륙': 6, '육번': 6, '여섯': 6, '여섯번': 6, '여섯째': 6, '여섯번째': 6
+    };
+    function tokenNumber(w) {
+      if (!w) return 0;
+      var m;
+      if ((m = w.match(/^0?([1-6])$/))) return parseInt(m[1], 10);
+      if ((m = w.match(/^0?([1-6])번(?:째|요|으로|로|이요)?$/))) return parseInt(m[1], 10);
+      if (NUM_MAP[w] != null) return NUM_MAP[w];
+      var b = w.replace(/(?:으로|로|은|는|가|요|이요)$/, '');
+      if (b !== w && NUM_MAP[b] != null) return NUM_MAP[b];
+      b = w.replace(/(?:번째|번|째)(?:은|는|가|요|로|으로)?$/, '');
+      if (b !== w) {
+        if ((m = b.match(/^0?([1-6])$/))) return parseInt(m[1], 10);
+        if (NUM_MAP[b] != null) return NUM_MAP[b];
+      }
+      return 0;
     }
-    function questionText(key) {
-      if (key === 'confirm') return confirmSentence();
-      return QUESTIONS[key] || '';
+    function parseNumberTokens(text) {
+      var t = String(text || '').toLowerCase();
+      t = t.replace(/[,.?!~…"'“”‘’()\[\]·]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!t) return [];
+      var raws = t.split(' '), toks = [], i, w, nx;
+      for (i = 0; i < raws.length; i++) {
+        w = raws[i]; nx = raws[i + 1];
+        if (nx && /^(?:번|번째|째)$/.test(nx) && tokenNumber(w)) { toks.push(w + nx); i++; continue; }
+        toks.push(w);
+      }
+      var nums = [];
+      for (i = 0; i < toks.length; i++) {
+        var n = tokenNumber(toks[i]);
+        if (n >= 1 && n <= 6) nums.push(n);
+      }
+      return nums;
     }
-    /* 스피커로 읽는 문장(정답·보기 단어 없음) */
-    function ttsQuestionText(key) {
-      return TTS_QUESTIONS[key] || QUESTIONS[key] || '';
+    function firstUnfilledId() {
+      for (var i = 0; i < SLOTS.length; i++) { if (!state[SLOTS[i].id]) return SLOTS[i].id; }
+      return null;
     }
-    function summaryLines() {
-      return [
-        '지역 · ' + (state.region ? state.region.value : '-'),
-        '작업내용 · ' + (state.work ? state.work.value : '-'),
-        '건물 종류 · ' + (state.building ? state.building.value : '-'),
-        '성함 · ' + (nameInput.value.trim() || '-'),
-        '연락처 · ' + (formatPhone(phoneInput.value) || '-')
-      ].join('\n');
+    function numberAnswerFor(slotId, text) {
+      if (!slotId) return 0;
+      var opts = NUM_OPTIONS[slotId];
+      if (!opts) return 0;
+      var nums = parseNumberTokens(text);
+      if (!nums.length) return 0;
+      var n = nums[0];
+      return (n >= 1 && n <= opts.length) ? n : 0;
+    }
+    function numberOptionState(slotId, n) {
+      var opt = NUM_OPTIONS[slotId][n - 1];
+      if (!opt) return null;
+      return slotId === 'region' ? { value: opt.value, city: opt.city } : { chip: opt.chip, value: opt.value };
+    }
+    /* 새로 들어온 말에서 번호를 읽어, 지금 비어 있는 칸부터 차례로 채운다 (예: 지역 단계 "1번" → 대전) */
+    function applyNumberAnswerText(text) {
+      var nums = parseNumberTokens(text);
+      if (!nums.length) return false;
+      var changed = false, lit = [];
+      for (var k = 0; k < nums.length; k++) {
+        var sid = firstUnfilledId();
+        if (!sid) break;
+        var opts = NUM_OPTIONS[sid];
+        if (!opts) break;
+        var n = nums[k];
+        if (n < 1 || n > opts.length) break;
+        var val = numberOptionState(sid, n);
+        var prev = slotVal(sid);
+        state[sid] = val;
+        manual[sid] = false;
+        renderSlot(sid);
+        if (!prev || prev.value !== val.value) { pulse(sid); lit.push([sid, val.value]); }
+        changed = true;
+      }
+      if (changed) {
+        syncForm(); updatePrompt();
+        for (var li = 0; li < lit.length; li++) lightPopupOption(stepKeyForSlot(lit[li][0]), lit[li][1]);
+        askCurrent(false);
+        if (stage === 'slots') scheduleNextStepReveal();
+      }
+      return changed;
     }
     function pickKoVoice() {
       if (!synth || !synth.getVoices) return null;
@@ -1737,26 +1910,14 @@ var SHVoice = (function () {
       if (!voiceQState) return;
       voiceQState.textContent = on ? '음성으로 읽어 드려요' : ((ttsOn && TTS_OK) ? '음성 안내 켜짐' : '화면으로만 안내해요');
     }
-    function updatePickUI() {
-      if (voiceChoice) voiceChoice.hidden = (stage !== 'choice');
-      if (voicePick) voicePick.hidden = !(stage === 'name' || stage === 'phone');
-      if (voiceConfirm) voiceConfirm.hidden = (stage !== 'confirm');
-      if (vpNext) vpNext.textContent = (stage === 'phone') ? '번호가 맞아요 · 다음' : '이름이 맞아요 · 다음';
-    }
     function renderQuestion(key) {
       if (!voiceQ) return;
-      var isConfirm = (key === 'confirm');
+      var isDone = (key === 'done');
       voiceQ.hidden = false;
-      if (voiceQ.classList) voiceQ.classList.toggle('is-done', isConfirm);
+      if (voiceQ.classList) voiceQ.classList.toggle('is-done', isDone);
       voiceQBadge.textContent = BADGE[key] || '질문';
       voiceQText.textContent = questionText(key);
-      if (key === 'confirm' && voiceSum) voiceSum.textContent = summaryLines();
-      updatePickUI();
       setTalkingUI(ttsSpeaking);
-      /* 선택·성함·연락처·확인 단계는 큰 질문 카드와 버튼이 한 화면에 들어오게 부드럽게 올려 준다 */
-      if (key === 'choice' || key === 'name' || key === 'phone' || key === 'confirm') {
-        try { if (voiceQ.scrollIntoView) voiceQ.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-      }
     }
     /* 질문 TTS가 나오는 동안에도 마이크 인식은 끊지 않는다(질문 도중에 바로 답해도 듣기 위해).
        대신 onresult 에서 에코를 걷어낸 뒤 진짜 대답이 남을 때만 읽기를 멈추고 채택한다(barge-in). */
@@ -1810,49 +1971,47 @@ var SHVoice = (function () {
         synth.speak(u);
       } catch (e) { endTts(mySeq); }
     }
-    function resetDictation() { finalLocked = ''; sessionFinal = ''; dictBaseRaw = recSessionRaw; }
-    /* 이 단계에 들어온 뒤 새로 붙은 말만 남긴다(한 인식 세션이 길게 이어져도 앞 질문의 답이 섞이지 않게) */
-    function deltaAfter(base, all) {
-      if (base && all.length >= base.length && all.indexOf(base) === 0) return all.slice(base.length);
-      return all;
-    }
-    var lastGuideText = '', lastGuideAt = 0;
-    function sayGuide(text) {
-      if (!ttsOn || !TTS_OK || !text) return;
-      /* 같은 안내를 1.2초 안에 또 읽지 않는다(에코로 같은 안내가 반복되는 것 방지) */
-      var nowMs = (new Date()).getTime();
-      if (text === lastGuideText && nowMs - lastGuideAt < 1200) return;
-      lastGuideText = text; lastGuideAt = nowMs;
-      speakText(text);
-    }
-    /* 부족한 칸 1개만 골라 질문 카드에 크게 보여주고, 듣는 중이면 새 질문일 때만 한국어로 읽어 준다 */
     function askCurrent(force) {
-      if (stage === 'slots' && allSlotsFilled()) { stage = 'choice'; resetDictation(); }
+      if (stage === 'slots' && allSlotsFilled()) { finishSlots(); return; }
+      if (stage === 'done') {
+        if (!allSlotsFilled()) { stage = 'slots'; announcedKey = null; }
+        else {
+          renderQuestion('done');
+          if (slotPrompt) { slotPrompt.className = 'slot-prompt ok'; slotPrompt.textContent = DONE_SCREEN_MSG; }
+          return;
+        }
+      }
       var key = currentKey();
       if (!force && key === announcedKey) return;
       announcedKey = key;
       renderQuestion(key);
       if (listening) speakText(ttsQuestionText(key));
     }
+    /* 3칸 완료 → 마이크 자동 종료 · TTS 정지 → 짧은 안내 TTS 1회 → 같은 팝업 안 성함 칸으로 즉시 포커스(스크롤 0) */
+    function finishSlots(force) {
+      if (stage !== 'slots' && !force) return;
+      stage = 'done';
+      announcedKey = 'done';
+      stopVoice();                        /* 마이크 인식 자동 종료 + 읽던 TTS 깨끗이 정지 */
+      revealVoicePop();
+      renderQuestion('done');
+      if (slotPrompt) { slotPrompt.className = 'slot-prompt ok'; slotPrompt.textContent = DONE_SCREEN_MSG; }
+      showLive('안내', '');
+      if (ttsOn && TTS_OK) speakText(DONE_TTS_MSG);   /* 마이크 꺼진 상태에서 안내 TTS 1회만 */
+      try { if (popName && popName.scrollIntoView) popName.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      focusQuiet(popName || nameInput);
+      scheduleStepReveal('contact');   /* ~220ms 뒤 연락 받으실 분 섹션을 팝업 맨 위로 */
+    }
     /* 질문 TTS 도중 새로 들어온 말(에코를 걷어낸 뒤)이 지금 질문의 진짜 대답인지 판단 — 맞을 때만 barge-in 채택 */
     function isBargeAnswer(resid) {
       var c = String(resid || '').replace(/[\s.,!?~'"“”‘’()]/g, '');
       if (!c) return false;
-      if (stage === 'slots') {
-        var p = SHVoice.parse7(resid);
-        return !!(p && (p.region || p.work || p.building));
-      }
-      if (stage === 'choice') {
-        return /말로|말할게|말할께|음성|부를게|부를께|이어서|쓸게|쓸께|쓰겠|쓸래|쓸거|쓰고|직접|글자|적어|적을게|적을께|입력|타자|키보드|손으로/.test(c) || isYesWord(c);
-      }
-      if (stage === 'name') return !!cleanName(resid);
-      if (stage === 'phone') return !!extractPhone(resid);
-      if (stage === 'confirm') {
-        if (/취소|그만|안할|안해|않을|하지마|하지마요|나중에/.test(c)) return true;
-        if (/(고치|수정|바꿔|바꿀|틀렸|아니)/.test(c)) return true;
-        return /접수|보내|등록|진행|네|예|응|어|맞아|맞아요|좋아|그래|오케이|ㅇㅋ/.test(c) || isYesWord(c);
-      }
-      return false;
+      if (stage !== 'slots') return false;
+      var sid = firstUnfilledId();
+      if (!sid) return false;
+      if (numberAnswerFor(sid, resid)) return true;
+      var p = SHVoice.parse7(resid);
+      return !!(p && (p.region || p.work || p.building));
     }
     function focusQuiet(elm, select) {
       if (!elm) return;
@@ -1875,253 +2034,6 @@ var SHVoice = (function () {
       });
     }
 
-    /* ---------- 성함·연락처 말 정리 ---------- */
-    function cleanName(raw) {
-      var s = String(raw || '').replace(/[.,!?~·'"“”‘’()]/g, ' ').replace(/\s+/g, ' ').trim();
-      s = s.replace(/^(제|저의|내)\s*이름(은|는|이|가)?\s*/, '').replace(/^(이름|성함|성명)(은|는|이|가)?\s*/, '').replace(/^저는\s*/, '');
-      s = s.replace(/\s*(이라고|라고)?\s*(합니다|해요|입니다|이에요|예요|이요|이야|이지요|이죠)$/g, '');
-      s = s.replace(/\s*(맞아요|맞아|맞습니다|맞지요|맞죠|다음|다음으로|좋아요|좋아|오케이)$/g, '');
-      s = s.replace(/\s+/g, '').replace(/[^가-힣a-zA-Z]/g, '');
-      if (/^(네|네네|예|응|어|맞아|맞아요|맞습니다|맞지요|맞죠|다음|다음으로|좋아|좋아요|오케이|ㅇㅋ|고칠래|고칠게|틀렸어|아니에요|아니요|아니|잘못했어)$/.test(s)) return '';
-      return s.slice(0, 20);
-    }
-    function isYesWord(c) {
-      return /^(네|네네|예|응|어|그래|그래요|좋아|좋아요|맞아|맞아요|맞습니다|맞지요|맞죠|다음|다음으로|오케이|ㅇㅋ|확인|확인했어|했어|됐어|됐어요|접수|접수해|접수해줘|접수할게|접수할께|접수할래|보내|보내줘|보낼게|진행|진행해|할게|할께|할래)$/.test(c);
-    }
-    var KO_DIGIT = { '공': '0', '영': '0', '일': '1', '이': '2', '삼': '3', '사': '4', '오': '5', '육': '6', '륙': '6', '칠': '7', '팔': '8', '구': '9' };
-    function extractPhone(raw) {
-      var s = String(raw || '');
-      s = s.replace(/(제|저|저의|내|제가)?\s*(전화번호|휴대폰번호|핸드폰번호|폰번호|연락처|번호|전화|폰)(는|은|가|이|요)?/g, ' ');
-      s = s.replace(/(이에요|이요|예요|입니다|이랍니다|이라고요|라고요|라고|해요|합니다|부탁해요|부탁합니다|좀)/g, ' ');
-      var out = '';
-      for (var i = 0; i < s.length; i++) {
-        var ch = s.charAt(i);
-        out += (KO_DIGIT[ch] != null ? KO_DIGIT[ch] : ' ');
-      }
-      var digits = (out.match(/\d+/g) || []).join('');
-      if (digits.length < 7) return '';
-      if (digits.length === 11 && digits.slice(0, 3) === '101') digits = '010' + digits.slice(3);
-      var f = formatPhone(digits);
-      return phoneOk(f) ? f : '';
-    }
-
-    function setNameCandidate(nm, silent) {
-      var sameNm = (nm === nameCandidate);
-      nameCandidate = nm;
-      if (vpName) vpName.value = nm;
-      nameInput.value = nm;
-      markInvalid(nameInput, false);
-      showErr('name', '');
-      if (!silent && !sameNm) sayGuide(nm + '님으로 들었어요. 맞으시면 이름이 맞아요 다음을 눌러 주시거나, 화면에서 글자로 고치셔도 돼요.');
-    }
-    function setPhoneCandidate(ph, silent) {
-      var samePh = (ph === phoneCandidate);
-      phoneCandidate = ph;
-      if (vpPhone) vpPhone.value = ph;
-      phoneInput.value = ph;
-      markInvalid(phoneInput, false);
-      showErr('phone', '');
-      if (!silent && !samePh) sayGuide(ph + '로 들었어요. 맞으시면 번호가 맞아요 다음을 눌러 주시거나, 화면에서 글자로 고치셔도 돼요.');
-    }
-
-    function chooseVoice() {
-      stage = 'name';
-      resetDictation();
-      updatePickUI();
-      if (!listening) { startVoice(); return; }
-      announcedKey = null;
-      askCurrent(true);
-    }
-    function chooseDirect() {
-      stage = 'manual';
-      resetDictation();
-      if (listening) stopVoice();
-      announcedKey = 'manual';
-      renderQuestion('manual');
-      var msg = '아래 연락 받으실 분 칸에 성함과 연락처를 직접 적어 주세요.';
-      showLive('안내', msg);
-      if (ttsOn && TTS_OK) speakText(msg);
-      try { nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-      focusQuiet(nameInput);
-    }
-    function proceedStage(next) {
-      stage = next;
-      resetDictation();
-      updatePickUI();
-      if (!listening) { startVoice(); return; }
-      announcedKey = null;
-      askCurrent(true);
-    }
-    function offerFix(which) {
-      if (listening) stopVoice();
-      var target = (which === 'phone') ? vpPhone : vpName;
-      var msg = '화면에서 글자로 고쳐 주세요. 다 고치셨으면 노란 버튼을 눌러 주세요.';
-      showLive('안내', msg);
-      focusQuiet(target, true);
-      if (ttsOn && TTS_OK) speakText(msg);
-    }
-    function revise() {
-      stage = 'name';
-      resetDictation();
-      if (listening) stopVoice();
-      announcedKey = 'name';
-      renderQuestion('name');
-      var msg = '성함과 연락처를 화면에서 글자로 고치시거나, 성함부터 다시 말씀해 주세요.';
-      showLive('안내', msg);
-      focusQuiet(vpName, true);
-      if (ttsOn && TTS_OK) speakText(msg);
-    }
-    function confirmSubmit() {
-      if (stage !== 'confirm') return;
-      var nm = nameInput.value.trim();
-      var ph = formatPhone(phoneInput.value);
-      if (!nm) {
-        stage = 'name'; resetDictation(); renderQuestion('name');
-        showLive('안내', '성함이 비어 있어요. 성함을 말씀하시거나 입력칸에 적어 주세요.');
-        focusQuiet(vpName);
-        return;
-      }
-      if (!phoneOk(ph)) {
-        stage = 'phone'; resetDictation(); renderQuestion('phone');
-        showLive('안내', '연락처를 다시 확인해 주세요.');
-        focusQuiet(vpPhone);
-        return;
-      }
-      phoneInput.value = ph;
-      if (vpPhone) vpPhone.value = ph;
-      if (!consentBox.checked) {
-        var cmsg = '개인정보 수집 동의에 체크해 주셔야 합니다. 아래 동의 칸을 눌러 주세요.';
-        showLive('안내', cmsg);
-        try { consentBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-        focusQuiet(consentBox);
-        if (ttsOn && TTS_OK) speakText(cmsg);
-        return;
-      }
-      stopVoice();
-      submitBtn.click();
-    }
-    function onNext() {
-      if (stage === 'name') {
-        var nm = String(vpName ? vpName.value : nameInput.value).trim();
-        if (!nm) {
-          showLive('안내', '성함을 먼저 말씀하시거나 입력칸에 적어 주세요.');
-          focusQuiet(vpName);
-          return;
-        }
-        nameInput.value = nm;
-        markInvalid(nameInput, false); showErr('name', '');
-        proceedStage('phone');
-        return;
-      }
-      if (stage === 'phone') {
-        var raw = String(vpPhone ? vpPhone.value : phoneInput.value);
-        var ph = formatPhone(raw);
-        if (!phoneOk(ph)) {
-          showLive('안내', '연락처를 다시 확인해 주세요. 숫자 10~11자리를 적어 주세요.');
-          focusQuiet(vpPhone);
-          return;
-        }
-        if (vpPhone) vpPhone.value = ph;
-        phoneInput.value = ph;
-        markInvalid(phoneInput, false); showErr('phone', '');
-        proceedStage('confirm');
-      }
-    }
-    function onAgain() {
-      if (stage === 'name') {
-        nameCandidate = '';
-        if (vpName) vpName.value = '';
-        nameInput.value = '';
-      } else if (stage === 'phone') {
-        phoneCandidate = '';
-        if (vpPhone) vpPhone.value = '';
-        phoneInput.value = '';
-      }
-      resetDictation();
-      announcedKey = null;
-      if (!listening) { startVoice(); return; }
-      askCurrent(true);
-    }
-
-    /* 말로 들어온 답으로 단계 이동 (선택 → 성함 → 연락처 → 최종 확인) */
-    function handleGuideSpeech(say) {
-      var c = String(say || '').replace(/[\s.,!?~'"“”‘’()]/g, '');
-      if (!c) return;
-      if (stage === 'choice') {
-        if (/말로|말할게|말할께|음성|부를게|부를께|이어서/.test(c)) { chooseVoice(); return; }
-        if (/쓸게|쓸께|쓰겠|쓸래|쓸거|쓰고|직접|글자|적어|적을게|적을께|입력|타자|키보드|손으로/.test(c)) { chooseDirect(); return; }
-        if (isYesWord(c)) { chooseVoice(); return; }
-        sayGuide("성함과 연락처, 직접 쓰실래요? 말로 하실래요? '쓸게' 또는 '말로 할게'라고 말씀해 주세요.");
-        return;
-      }
-      if (stage === 'name') {
-        if (/(고칠래|고칠게|고쳐|틀렸|아니야|아니에요|아니요|아니|잘못|다시할래|다시할게|다시들려|다시들어)/.test(c)) { offerFix('name'); return; }
-        var okN = /(맞아|맞아요|맞습니다|맞지요|맞죠|다음|좋아|좋아요|오케이|ㅇㅋ|확인)/.test(c) || isYesWord(c);
-        var nm = cleanName(say);
-        if (!nm) {
-          if (okN && nameCandidate) { proceedStage('phone'); return; }
-          sayGuide('성함을 말씀해 주세요.');
-          return;
-        }
-        setNameCandidate(nm, okN);
-        if (okN) proceedStage('phone');
-        return;
-      }
-      if (stage === 'phone') {
-        if (/(고칠래|고칠게|고쳐|틀렸|아니야|아니에요|아니요|아니|잘못|다시할래|다시할게|다시들려|다시들어)/.test(c)) { offerFix('phone'); return; }
-        var okP = /(맞아|맞아요|맞습니다|맞지요|맞죠|다음|좋아|좋아요|오케이|ㅇㅋ|확인)/.test(c) || isYesWord(c);
-        var ph = extractPhone(say);
-        if (ph) {
-          setPhoneCandidate(ph, okP);
-          if (okP) proceedStage('confirm');
-          return;
-        }
-        if (okP && phoneOk(phoneInput.value)) { phoneInput.value = formatPhone(phoneInput.value); proceedStage('confirm'); return; }
-        sayGuide('연락처를 다시 말씀해 주세요. 숫자로 한 자리씩 불러 주시면 돼요.');
-        return;
-      }
-      if (stage === 'confirm') {
-        if (/취소|그만|안할|안해|않을|하지마|하지마요|나중에/.test(c)) {
-          sayGuide('그대로 멈춰 있습니다. 하시려면 아래 노란 버튼을 눌러 주세요.');
-          return;
-        }
-        if (/(고치|수정|바꿔|바꿀|다시|틀렸|아니)/.test(c)) { revise(); return; }
-        if (/접수|보내|등록|진행|네|예|응|어|맞아|맞아요|좋아|그래|오케이|ㅇㅋ/.test(c) || isYesWord(c)) { confirmSubmit(); return; }
-        sayGuide('맞으시면 아래 노란 버튼을 누르시거나, 맞다고 말씀해 주세요.');
-        return;
-      }
-    }
-
-    /* ---------- 버튼·편집칸 연결 ---------- */
-    if (vcVoice) vcVoice.addEventListener('click', function () { chooseVoice(); });
-    if (vcDirect) vcDirect.addEventListener('click', function () { chooseDirect(); });
-    if (vpNext) vpNext.addEventListener('click', function () { onNext(); });
-    if (vpAgain) vpAgain.addEventListener('click', function () { onAgain(); });
-    if (vcSubmit) vcSubmit.addEventListener('click', function () { confirmSubmit(); });
-    if (vcFix) vcFix.addEventListener('click', function () { revise(); });
-    function pickEditingHint() {
-      if (listening) { stopVoice(); showLive('안내', '글자로 고치는 중이에요. 다 고치셨으면 노란 버튼을 눌러 주세요.'); }
-    }
-    if (vpName) {
-      vpName.addEventListener('input', function () {
-        nameInput.value = vpName.value;
-        showErr('name', ''); markInvalid(nameInput, false);
-      });
-      vpName.addEventListener('focus', function () { if (!focusGuard) pickEditingHint(); });
-    }
-    if (vpPhone) {
-      vpPhone.addEventListener('input', function () {
-        phoneInput.value = vpPhone.value;
-        showErr('phone', ''); markInvalid(phoneInput, false);
-      });
-      vpPhone.addEventListener('blur', function () {
-        var f = formatPhone(vpPhone.value);
-        if (f) { vpPhone.value = f; phoneInput.value = f; }
-      });
-      vpPhone.addEventListener('focus', function () { if (!focusGuard) pickEditingHint(); });
-    }
-    nameInput.addEventListener('input', function () { if (vpName && vpName.value !== nameInput.value) vpName.value = nameInput.value; });
-    phoneInput.addEventListener('input', function () { if (vpPhone && vpPhone.value !== phoneInput.value) vpPhone.value = phoneInput.value; });
     function slotVal(id) { return state[id] ? state[id].value : ''; }
     function el(tag, cls, txt) {
       var e = document.createElement(tag);
@@ -2226,17 +2138,100 @@ var SHVoice = (function () {
       for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'false');
     }
 
+    function syncPopupPicks() {
+      if (!voicePop) return;
+      var vals = {
+        city: (state.region && state.region.city) ? state.region.city : '',
+        building: (state.building && state.building.chip) ? state.building.chip : '',
+        concern: (state.work && state.work.chip) ? state.work.chip : ''
+      };
+      var btns = voicePop.querySelectorAll('.vpop-opt');
+      for (var i = 0; i < btns.length; i++) {
+        var g = btns[i].getAttribute('data-pick');
+        var v = btns[i].getAttribute('data-value');
+        btns[i].setAttribute('aria-pressed', vals[g] === v ? 'true' : 'false');
+      }
+    }
+    /* 선택 점등 + 다음 칸 자동 위로 스크롤 (형님 지시 #58772) */
+    function stepKeyForSlot(sid) { return sid === 'region' ? 'city' : (sid === 'building' ? 'building' : 'concern'); }
+    function popStepEl(step) {
+      if (!voicePop) return null;
+      if (step === 'contact') return document.getElementById('popContact');
+      return voicePop.querySelector('.vpop-group[data-step="' + step + '"]');
+    }
+    function lightPopupOption(step, value) {
+      if (!voicePop) return;
+      var btns = voicePop.querySelectorAll('.vpop-opt[data-pick="' + step + '"]');
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i].getAttribute('data-value') !== value) continue;
+        (function (btn) {
+          btn.classList.remove('is-lit');
+          void btn.offsetWidth;
+          btn.classList.add('is-lit');
+          setTimeout(function () { btn.classList.remove('is-lit'); }, 650);
+        })(btns[i]);
+      }
+    }
+    function scrollStepToTop(step) {
+      var el = popStepEl(step);
+      if (!el) return;
+      try { if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    }
+    /* 작은 화면에서도 다음 칸/연락 칸이 스크롤 맨 위까지 올라올 수 있게, 넘칠 때만 아래 여유 공간을 확보한다.
+       (390×844 처럼 한 화면에 다 들어오면 아무것도 바꾸지 않아 스크롤 0 유지) */
+    function fitPopupSpacer() {
+      if (!voicePop || voicePop.hidden) return;
+      var sheet = voicePop.querySelector('.vpop-sheet');
+      if (!sheet) return;
+      sheet.style.paddingBottom = '';
+      var natural = sheet.scrollHeight, client = sheet.clientHeight;
+      if (natural > client + 1) {
+        sheet.style.paddingBottom = (9 + Math.max(0, client - 140)) + 'px';
+      }
+    }
+    function scheduleStepReveal(step) {
+      clearTimeout(stepScrollTimer);
+      stepScrollTimer = setTimeout(function () {
+        if (!voicePop || voicePop.hidden) return;
+        fitPopupSpacer();
+        scrollStepToTop(step);
+      }, 220);
+    }
+    function scheduleNextStepReveal() {
+      if (stage !== 'slots') return;
+      var sid = firstUnfilledId();
+      if (sid) scheduleStepReveal(stepKeyForSlot(sid));
+    }
     function syncForm() {
       var r = state.region;
-      if (r) {
-        if (r.city) setPicked('city', r.city);
-        else clearPicked('city');
-      }
+      if (r && r.city) setPicked('city', r.city);
+      else if (!r) clearPicked('city');
       if (state.building && state.building.chip) setPicked('building', state.building.chip);
+      else if (!state.building) clearPicked('building');
       if (state.work && state.work.chip) setPicked('concern', state.work.chip);
+      else if (!state.work) clearPicked('concern');
       setVTag('city', !!state.region);
       setVTag('building', !!(state.building && state.building.chip));
       setVTag('concern', !!(state.work && state.work.chip));
+      syncPopupPicks();
+    }
+
+    /* 팝업 안 번호 버튼 터치 — 음성으로 말한 것과 100% 같은 칸·같은 값으로 채우고 본문 폼에도 즉시 반영 */
+    if (voicePop) {
+      voicePop.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('.vpop-opt') : null;
+        if (!b) return;
+        var g = b.getAttribute('data-pick'), v = b.getAttribute('data-value');
+        clearPopErr();
+        stopTts(false);
+        if (g === 'city') { state.region = { value: v, city: v }; manual.region = false; pulse('region'); }
+        else if (g === 'building') { state.building = { chip: v, value: v }; manual.building = false; pulse('building'); }
+        else if (g === 'concern') { state.work = { chip: v, value: v }; manual.work = false; pulse('work'); }
+        lightPopupOption(g, v);
+        syncForm(); updatePrompt();
+        askCurrent(false);
+        if (stage === 'slots') scheduleNextStepReveal();
+      });
     }
 
     function applySlot(id, val, pulseIt) {
@@ -2250,7 +2245,7 @@ var SHVoice = (function () {
     }
 
     function applyParsed(p) {
-      var changed = false;
+      var changed = false, lit = [];
       for (var i = 0; i < SLOTS.length; i++) {
         var id = SLOTS[i].id;
         if (manual[id]) continue;
@@ -2258,9 +2253,14 @@ var SHVoice = (function () {
         if (!v) continue;
         var prev = slotVal(id);
         state[id] = v;
-        if (v.value !== prev) { renderSlot(id); pulse(id); changed = true; }
+        if (v.value !== prev) { renderSlot(id); pulse(id); lit.push([id, v.value]); changed = true; }
       }
-      if (changed) { syncForm(); updatePrompt(); askCurrent(false); }
+      if (changed) {
+        syncForm(); updatePrompt();
+        for (var li = 0; li < lit.length; li++) lightPopupOption(stepKeyForSlot(lit[li][0]), lit[li][1]);
+        askCurrent(false);
+        if (stage === 'slots') scheduleNextStepReveal();
+      }
       return changed;
     }
 
@@ -2319,15 +2319,20 @@ var SHVoice = (function () {
       }
     });
 
-    /* ---- manual chip click clears that field's voice tag ---- */
+    /* ---- manual chip click: 본문 폼 선택을 팝업 3칸에도 그대로 동기화(양방향) ---- */
     form.addEventListener('click', function (ev) {
       var c = ev.target && ev.target.closest ? ev.target.closest('.chip') : null;
       if (!c) return;
       var g = c.getAttribute('data-group');
       stopTts(true);
-      if (g === 'building') setVTag('building', false);
-      else if (g === 'concern') setVTag('concern', false);
-      else if (g === 'city') setVTag('city', false);
+      if (g === 'city') { state.region = picked.city ? { value: picked.city, city: picked.city } : null; manual.region = false; }
+      else if (g === 'building') { state.building = picked.building ? { chip: picked.building, value: picked.building } : null; manual.building = false; }
+      else if (g === 'concern') { state.work = picked.concern ? { chip: picked.concern, value: picked.concern } : null; manual.work = false; }
+      setVTag('city', !!state.region);
+      setVTag('building', !!(state.building && state.building.chip));
+      setVTag('concern', !!(state.work && state.work.chip));
+      renderSlots(); syncPopupPicks(); updatePrompt();
+      if (stage === 'done' && !allSlotsFilled()) { stage = 'slots'; announcedKey = null; }
     });
 
     /* ---- speech recognition (streams interim + final) ---- */
@@ -2337,9 +2342,13 @@ var SHVoice = (function () {
 
     function setListening(on) {
       listening = on;
-      voiceBtn.classList.toggle('is-listening', on);
-      voiceBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      voiceBtnTx.textContent = on ? '듣고 있어요… 누르면 멈춰요' : '말로 편하게 견적 넣기';
+      if (voiceBtn) { voiceBtn.classList.toggle('is-listening', on); voiceBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      if (voiceBtnTx) voiceBtnTx.textContent = '말로 편하게 견적 넣기';
+      if (popMic) {
+        if (popMic.classList) { popMic.classList.toggle('is-listening', on); popMic.classList.toggle('is-off', !on); }
+        popMic.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (popMicTx) popMicTx.textContent = on ? '듣고 있어요… 누르면 멈춰요' : '눌러서 다시 듣기';
     }
     function showLive(lbl, text) {
       voiceLive.hidden = !text;
@@ -2348,6 +2357,7 @@ var SHVoice = (function () {
     }
 
     function startVoice() {
+      if (stage === 'done') { finishSlots(true); return; }
       if (micPermState === 'denied') {
         showCard();
         showLive('안내', '브라우저 주소창 자물쇠 → 권한 → 마이크 [허용] 으로 바꿔 주시면 마이크를 쓸 수 있어요.');
@@ -2356,13 +2366,12 @@ var SHVoice = (function () {
       }
       if (!SR) {
         showCard();
-        showLive('안내', '이 브라우저에서는 마이크를 못 써요. 아래 입력칸에 적어 주세요.');
-        try { voiceText.focus(); } catch (e) {}
+        showLive('안내', '이 브라우저에서는 마이크를 못 써요. 화면에서 번호를 눌러 골라 주세요.');
         return;
       }
       if (!rec) {
         try { rec = new SR(); } catch (e) { rec = null; }
-        if (!rec) { showLive('안내', '마이크를 열지 못했어요. 아래 입력칸에 적어 주세요.'); return; }
+        if (!rec) { showLive('안내', '마이크를 열지 못했어요. 화면에서 번호를 눌러 골라 주세요.'); return; }
         rec.lang = 'ko-KR';
         rec.continuous = true;
         rec.interimResults = true;
@@ -2371,6 +2380,7 @@ var SHVoice = (function () {
           recRunning = true;
           recSessionRaw = '';
           ttsBaseRaw = '';
+          numSeen = [];
           micPermState = 'granted';
           try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {}
           updateMicGuide();
@@ -2387,24 +2397,41 @@ var SHVoice = (function () {
           sessionFinal = finRaw;
           recSessionRaw = rawNow;
 
+          /* 이번 인식 세션에서 아직 처리하지 않은 새 말만 모은다(같은 번호를 두 번 채택하지 않게) */
+          var freshText = '', res = e.results || [];
+          for (var ni = 0; ni < res.length; ni++) {
+            var rr = res[ni];
+            var tx = (rr && rr[0] && rr[0].transcript) ? String(rr[0].transcript) : '';
+            if (!tx) continue;
+            if (numSeen[ni] == null) { numSeen[ni] = tx; freshText += tx + ' '; continue; }
+            if (tx === numSeen[ni]) continue;
+            if (tx.indexOf(numSeen[ni]) === 0) { freshText += tx.slice(numSeen[ni].length) + ' '; numSeen[ni] = tx; continue; }
+            /* 같은 결과 칸이 중간→확정으로 글자만 바뀐 경우: 같은 번호면 중복 채택하지 않는다 */
+            var pClean = stripPromptEcho(collapseRepeats(numSeen[ni])), tClean = stripPromptEcho(collapseRepeats(tx));
+            var pNums = parseNumberTokens(pClean), tNums = parseNumberTokens(tClean);
+            numSeen[ni] = tx;
+            if (pClean && pClean === tClean) continue;
+            if (pNums.length && tNums.length) continue;
+            freshText += tx + ' ';
+          }
+          var newClean = collapseRepeats(stripPromptEcho(freshText));
+
           if (ttsSpeaking) {
             /* 질문 음성이 나오는 동안에도 마이크는 계속 듣는다.
-               TTS 시작 뒤 새로 붙은 말에서 질문 에코를 걷어내고, 진짜 대답이 남을 때만 barge-in 으로 채택 */
-            var newRaw = rawNow;
-            if (ttsBaseRaw && rawNow.indexOf(ttsBaseRaw) === 0) newRaw = rawNow.slice(ttsBaseRaw.length);
-            var resid = collapseRepeats(stripPromptEcho(newRaw));
-            if (!resid) return;                /* 스피커 목소리(에코)만 들어왔으면 아무 칸도 바꾸지 않는다 */
-            if (!isBargeAnswer(resid)) return; /* 질문 문장 조각·잡음이면 무시하고 다음 칸으로도 넘어가지 않는다 */
-            stopTts(false);                    /* speechSynthesis.cancel() — 읽기만 즉시 멈추고 마이크는 그대로 */
+               TTS 시작 뒤 새로 들어온 말에서 질문 에코를 걷어내고, 진짜 대답이 남을 때만 barge-in 으로 채택 */
+            if (!newClean) return;                 /* 스피커 목소리(에코)만 들어왔으면 아무 칸도 바꾸지 않는다 */
+            if (!isBargeAnswer(newClean)) return;  /* 질문 문장 조각·잡음이면 무시하고 다음 칸으로도 넘어가지 않는다 */
+            stopTts(false);                        /* speechSynthesis.cancel() — 읽기만 즉시 멈추고 마이크는 그대로 */
           }
 
           var shown = collapseRepeats(stripPromptEcho(finalLocked + ' ' + finRaw + ' ' + interim));
-          if (!shown) return;                  /* 에코뿐이면 화면에도 적지 않는다 */
+          if (!shown) return;                      /* 에코뿐이면 화면에도 적지 않는다 */
           showLive('듣는 중', shown);
-          if (stage === 'slots') { applyParsed(SHVoice.parse7(shown)); return; }
-          /* 이름·번호·확인 단계는 이 단계에서 새로 확정된 말만 처리(중간 인식으로 잘못 저장하지 않게) */
-          var finClean = collapseRepeats(stripPromptEcho(deltaAfter(dictBaseRaw, finRaw)));
-          if (finClean) handleGuideSpeech(finClean);
+          if (stage !== 'slots') return;
+          if (newClean && applyNumberAnswerText(newClean)) {
+            if (stage !== 'slots') return;         /* 3칸이 다 차면 finishSlots 로 전환 완료 */
+          }
+          if (stage === 'slots') applyParsed(SHVoice.parse7(shown));
         };
         rec.onerror = function (e) {
           var err = e && e.error;
@@ -2422,7 +2449,7 @@ var SHVoice = (function () {
             listenWanted = false;
             clearTimeout(restartTimer);
             setListening(false);
-            showLive('안내', '마이크를 쓰기 어려워요. 아래 입력칸에 적어 주세요.');
+            showLive('안내', '마이크를 쓰기 어려워요. 화면에서 번호를 눌러 골라 주세요.');
           }
         };
         rec.onend = function () {
@@ -2443,14 +2470,12 @@ var SHVoice = (function () {
       listenWanted = true;
       sessionFinal = '';
       finalLocked = '';
-      dictBaseRaw = '';
-      if (stage === 'manual') { stage = 'choice'; updatePickUI(); }
       showCard();
       renderSlots();
       syncForm();
       if (!recRunning) { try { rec.start(); } catch (e) {} }
       setListening(true);
-      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 3칸을 확인해 주세요.');
+      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 번호나 이름으로 편하게 말씀해 주세요.');
       announcedKey = null;
       askCurrent(true);
     }
@@ -2464,54 +2489,93 @@ var SHVoice = (function () {
     }
 
     voiceBtn.addEventListener('click', function () {
+      if (voicePop && !voicePop.hidden) { if (!listening) startVoice(); return; }
+      openVoicePop(true);
+    });
+    if (popMic) popMic.addEventListener('click', function () {
       if (listening) {
         stopVoice();
         var now = collapseRepeats(finalLocked + ' ' + sessionFinal);
         if (now) showLive('들린 말', now);
         else showLive('안내', '멈췄어요. 다시 누르면 이어서 들을 수 있어요.');
       } else {
+        if (stage === 'done') { showLive('안내', DONE_SCREEN_MSG); return; }
         startVoice();
       }
     });
+    if (voiceClose) voiceClose.addEventListener('click', function () { closeVoicePop(); });
 
-    /* ---- text fallback + ?q= from homepage 말로 찾기 ---- */
+    /* 팝업 성함·연락처(010- 고정 + 뒤 8자리)·동의 ↔ 본문 폼 양방향 동기화 */
+    if (popName) popName.addEventListener('input', function () {
+      nameInput.value = popName.value; markInvalid(nameInput, false); showErr('name', ''); clearPopErr();
+    });
+    if (popPhone) {
+      popPhone.addEventListener('input', function () {
+        popPhone.value = fmtPhone8(popPhone.value);
+        phoneInput.value = popPhone.value; markInvalid(phoneInput, false); showErr('phone', ''); clearPopErr();
+      });
+      popPhone.addEventListener('blur', function () {
+        var f = fmtPhone8(popPhone.value);
+        if (f) { popPhone.value = f; phoneInput.value = f; }
+      });
+    }
+    if (popConsent) popConsent.addEventListener('change', function () {
+      consentBox.checked = popConsent.checked; showErr('consent', ''); clearPopErr();
+    });
+    nameInput.addEventListener('input', function () { if (popName && popName.value !== nameInput.value) popName.value = nameInput.value; });
+    phoneInput.addEventListener('input', function () { if (popPhone && popPhone.value !== phoneInput.value) popPhone.value = fmtPhone8(phoneInput.value); });
+    consentBox.addEventListener('change', function () { if (popConsent && popConsent.checked !== consentBox.checked) popConsent.checked = consentBox.checked; });
+    /* 팝업 접수 버튼 — 010- + 뒤 8자리를 합친 같은 값으로 본문 폼 검증·동일 POST 제출 */
+    if (popSubmit) popSubmit.addEventListener('click', function () {
+      clearPopErr();
+      if (popName) nameInput.value = popName.value.trim();
+      if (popPhone) { popPhone.value = fmtPhone8(popPhone.value); phoneInput.value = popPhone.value; }
+      else { phoneInput.value = fmtPhone8(phoneInput.value); }
+      if (popConsent) consentBox.checked = popConsent.checked;
+      var payload = collect();
+      var bad = validate(payload);
+      var order = ['city', 'building', 'concern', 'name', 'phone', 'consent'];
+      for (var i = 0; i < order.length; i++) {
+        if (bad[order[i]]) {
+          setPopErr(bad[order[i]]);
+          if (order[i] === 'name' && popName) focusQuiet(popName);
+          else if (order[i] === 'phone' && popPhone) focusQuiet(popPhone);
+          return;
+        }
+      }
+      submitBtn.click();
+    });
+
+    /* ---- ?q= from homepage 말로 찾기 (직접 입력칸은 없앰) ---- */
     function runText(t, lbl) {
       var raw = String(t || '').trim();
-      if (!raw) { try { voiceText.focus(); } catch (e) {} return; }
-      showCard();
+      if (!raw) return;
       renderSlots();
-      showLive(lbl || '정리한 말', raw);
       applyParsed(SHVoice.parse7(raw));
       syncForm();
       updatePrompt();
-      askCurrent(false);
     }
-    voiceTextBtn.addEventListener('click', function () { runText(voiceText.value); });
-    voiceText.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter') { ev.preventDefault(); runText(voiceText.value); }
-    });
 
     function clearVoice() {
       stopVoice();
       sessionFinal = '';
       finalLocked = '';
-      dictBaseRaw = '';
       editing = null;
       manual = {};
       state = { region: null, work: null, building: null };
       slotCard.hidden = true;
       voiceLive.hidden = true;
-      voiceText.value = '';
       slotPrompt.textContent = '';
       announcedKey = null;
       stage = 'slots';
-      nameCandidate = '';
-      phoneCandidate = '';
+      numSeen = [];
+      if (voicePop) voicePop.hidden = true;
+      document.body.style.overflow = '';
+      if (popName) popName.value = '';
+      if (popPhone) popPhone.value = '';
+      if (popConsent) popConsent.checked = false;
+      clearPopErr();
       if (voiceQ) { voiceQ.hidden = true; if (voiceQ.classList) voiceQ.classList.remove('is-done'); }
-      if (voiceSum) voiceSum.textContent = '';
-      if (vpName) vpName.value = '';
-      if (vpPhone) vpPhone.value = '';
-      updatePickUI();
       setVTag('city', false);
       setVTag('building', false);
       setVTag('concern', false);
@@ -2525,7 +2589,6 @@ var SHVoice = (function () {
         var q = new URLSearchParams(location.search).get('q');
         if (q && q.trim()) {
           var raw = q.trim();
-          voiceText.value = raw;
           runText(raw, '가져온 말');
         }
       } catch (e) {}
