@@ -132,5 +132,27 @@ img{display:block;max-width:100%}
   <p class="jm-co">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. <a href="tel:0424877704">대표전화 042-487-7704</a> · <a href="tel:01054382617">담당자 010-5438-2617</a>(천성진 이사)</p>
   <p class="jm-copy">© 2026 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
 </footer>
+<script>
+/* 2027-01-02 폰 뒤로가기(◀): 다른 사이트·주소로 바로 들어온 하위 페이지는 뒤로가기 한 번에 탭이 닫히지 않고 홈(/)으로 이동 */
+(function () {
+  try {
+    var s = history.state;
+    var ours = !!(s && typeof s === 'object' && s.__shb === 1);
+    if (ours && (s.guard === 1 || s.t)) return;          /* 이미 가드 자리(새로고침·복원 포함) */
+    var sameRef = false;
+    try { sameRef = !!document.referrer && (new URL(document.referrer)).origin === location.origin; } catch (e) { sameRef = false; }
+    var direct = !sameRef || history.length <= 1;
+    history.replaceState({ __shb: 1, root: 1 }, '', location.href);
+    if (!direct) return;
+    history.pushState({ __shb: 1, root: 1, guard: 1 }, '', location.href);
+    window.addEventListener('popstate', function () {
+      var cur = history.state;
+      if (cur && cur.__shb === 1 && cur.t) return;         /* 팝업/층 자리 */
+      if (cur && cur.__shb === 1 && cur.guard === 1) return;   /* 가드 자리로 돌아옴 */
+      try { location.replace('/'); } catch (e) { location.href = '/'; }
+    });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

@@ -878,5 +878,27 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   })();
 </script>
 <script src="/assets/sh-src.js" defer></script>
+<script>
+/* 2027-01-02 폰 뒤로가기(◀): 다른 사이트·주소로 바로 들어온 하위 페이지는 뒤로가기 한 번에 탭이 닫히지 않고 홈(/)으로 이동 */
+(function () {
+  try {
+    var s = history.state;
+    var ours = !!(s && typeof s === 'object' && s.__shb === 1);
+    if (ours && (s.guard === 1 || s.t)) return;          /* 이미 가드 자리(새로고침·복원 포함) */
+    var sameRef = false;
+    try { sameRef = !!document.referrer && (new URL(document.referrer)).origin === location.origin; } catch (e) { sameRef = false; }
+    var direct = !sameRef || history.length <= 1;
+    history.replaceState({ __shb: 1, root: 1 }, '', location.href);
+    if (!direct) return;
+    history.pushState({ __shb: 1, root: 1, guard: 1 }, '', location.href);
+    window.addEventListener('popstate', function () {
+      var cur = history.state;
+      if (cur && cur.__shb === 1 && cur.t) return;         /* 팝업/층 자리 */
+      if (cur && cur.__shb === 1 && cur.guard === 1) return;   /* 가드 자리로 돌아옴 */
+      try { location.replace('/'); } catch (e) { location.href = '/'; }
+    });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

@@ -1053,6 +1053,150 @@ body:has(#formView:not([hidden]):not(.manual-open)) #view-apply .foot{display:no
 </nav>
 
 <script>
+/* ══════════ 2027-01-02 폰 뒤로가기(◀) — 팝업 먼저 닫기 · 직접 진입한 하위 페이지는 홈(/)으로 ══════════
+   · 팝업·모달·펼침 화면을 열면 history.pushState 로 층을 하나 쌓고, 뒤로가기(popstate)가 오면 그 층만 닫는다.
+   · X(닫기) 버튼으로 직접 닫으면 쌓았던 층을 history.back() 으로 함께 소비해 '두 번 뒤로가기'를 막는다.
+   · 하위 페이지(/apply/ 등)에 바로 들어온 경우(같은 사이트 referrer 없음 또는 history.length<=1)는
+     가드 층을 하나 쌓아, 뒤로가기 한 번에 탭이 닫히지 않고 홈(/)으로 이동한다(홈은 가드 없음 · 1단계). */
+var SHBack = (function () {
+  'use strict';
+  var HOME = /^\/(index\.html)?$/.test(location.pathname) || location.pathname === '';
+  var stack = [];        /* [{ id, t, close }] 아래 → 위 */
+  var seq = 0;
+  var pending = 0;       /* 우리가 직접 부른 history.back()/go(-k) 소비 대기 */
+  var guarded = false;   /* 하위 페이지 직접 진입 가드 층 있음 */
+  var homeUrl = '/';
+
+  function st() { try { return history.state; } catch (e) { return null; } }
+  function ours(s) { return !!(s && typeof s === 'object' && s.__shb === 1); }
+  function rootState(g) { return g ? { __shb: 1, root: 1, guard: 1 } : { __shb: 1, root: 1 }; }
+  function layerState() {
+    var s = { __shb: 1, root: 1, t: ++seq };
+    if (guarded) s.guard = 1;
+    return s;
+  }
+  function topId() { return stack.length ? stack[stack.length - 1].id : ''; }
+  function indexOfId(id) { for (var i = stack.length - 1; i >= 0; i--) if (stack[i].id === id) return i; return -1; }
+
+  /* ── 시작: 현재 history 자리에 이 페이지의 '바닥(root)' 표시를 심는다 ── */
+  (function init() {
+    var s = st();
+    if (HOME) {
+      try { history.replaceState(rootState(false), '', location.href); } catch (e) {}
+      return;
+    }
+    if (ours(s)) {
+      if (s.guard === 1 && !s.t) { guarded = true; return; }            /* 가드 자리(새로고침 포함) */
+      if (s.t) {                                                        /* 팝업 열린 채 새로고침 → 이 자리를 루트/가드로 정리 */
+        guarded = (s.guard === 1);
+        try { history.replaceState(rootState(guarded), '', location.href); } catch (e) {}
+        return;
+      }
+      return;                                                           /* root 자리 새로고침 */
+    }
+    var sameRef = false;
+    try { sameRef = !!document.referrer && (new URL(document.referrer)).origin === location.origin; } catch (e) { sameRef = false; }
+    var direct = !sameRef || history.length <= 1;
+    try { history.replaceState(rootState(false), '', location.href); } catch (e) {}
+    if (direct) {
+      guarded = true;
+      try { history.pushState(rootState(true), '', location.href); } catch (e) {}
+    }
+  })();
+
+  /* ── 팝업/층 열기 ── */
+  function push(id, close, url) {
+    if (!id) return;
+    var top = stack[stack.length - 1];
+    if (top && top.id === id) { top.close = close; return; }
+    var s = layerState();
+    s.id = id;
+    try { history.pushState(s, '', (url == null ? location.href : url)); } catch (e) { return; }
+    stack.push({ id: id, t: s.t, close: close });
+  }
+
+  /* ── 열린 층을 다른 층으로 갈아끼우기(접수 완료 → 완료 화면, 말로 찾기 → 카테고리): history 층 수 그대로 ── */
+  function swap(oldId, newId, close, url) {
+    var top = stack[stack.length - 1];
+    if (!top || top.id !== oldId) return false;
+    var s = layerState();
+    s.id = newId;
+    try { history.replaceState(s, '', (url == null ? location.href : url)); } catch (e) { return false; }
+    top.id = newId; top.t = s.t; top.close = close;
+    return true;
+  }
+
+  /* ── 버튼(X 등)으로 직접 닫음: UI는 부른 쪽이 이미 닫았고, 여기서는 쌓았던 history 층만 소비 ── */
+  function close(id) {
+    var i = indexOfId(id);
+    if (i < 0) return;
+    if (i === stack.length - 1) {
+      stack.pop();
+      pending++;
+      try { history.back(); } catch (e) { pending--; }
+    } else {
+      stack.splice(i, 1);
+    }
+  }
+
+  /* ── 여러 층을 한 번에 닫음(예: 펼침 메뉴 '접기' = 카테고리+메뉴) ── */
+  function closeTo(id) {
+    var i = indexOfId(id);
+    if (i < 0) return 0;
+    var k = stack.length - i;
+    stack.length = i;
+    pending += k;
+    try { history.go(-k); } catch (e) { pending -= k; }
+    return k;
+  }
+
+  /* ── 뒤로가기/앞으로가기(popstate): 지금 history 자리에 맞춰 위 층들만 닫는다 ── */
+  function onPop() {
+    var s = st();
+    var token = (ours(s) && s.t) ? s.t : 0;
+    if (token) {
+      var idx = -1;
+      for (var i = stack.length - 1; i >= 0; i--) { if (stack[i].t === token) { idx = i; break; } }
+      pending = 0;
+      if (idx >= 0) {
+        while (stack.length - 1 > idx) {
+          var L = stack.pop();
+          try { if (L && typeof L.close === 'function') L.close(); } catch (e) {}
+        }
+      }
+      return;
+    }
+    /* root / guard 자리로 돌아옴 */
+    if (stack.length) {
+      pending = 0;
+      while (stack.length) {
+        var L2 = stack.pop();
+        try { if (L2 && typeof L2.close === 'function') L2.close(); } catch (e) {}
+      }
+      return;
+    }
+    if (pending > 0) { pending--; return; }        /* 우리가 직접 부른 back/go 가 도착 */
+    if (guarded) {                                  /* 직접 진입한 하위 페이지의 맨 앞 → 탭 닫힘 대신 홈으로 */
+      try { location.replace(homeUrl); } catch (e) { location.href = homeUrl; }
+    }
+  }
+  window.addEventListener('popstate', onPop);
+
+  /* ── bfcache 복원 등으로 history 와 메모리 층이 어긋났을 때: 현재 자리에 맞게 정리(콜백 없이) ── */
+  function sync() {
+    var s = st();
+    var token = (ours(s) && s.t) ? s.t : 0;
+    pending = 0;
+    if (!token) { stack.length = 0; return; }
+    for (var i = stack.length - 1; i >= 0; i--) { if (stack[i].t === token) { stack.length = i + 1; return; } }
+    stack.length = 0;
+  }
+
+  return { push: push, swap: swap, close: close, closeTo: closeTo, topId: topId, sync: sync, guarded: function () { return guarded; } };
+})();
+</script>
+
+<script>
 
 /* ==== SHVOICE-ENGINE-START ==== */
 var SHVoice = (function () {
@@ -1681,6 +1825,8 @@ var SHVoice = (function () {
     doneView.hidden = true;
     formView.hidden = false;
     window.scrollTo(0, 0);
+    try { if (window.SHBenefitPop) window.SHBenefitPop.close(); } catch (e) {}
+    try { if (window.SHBack) window.SHBack.close('done'); } catch (e) {}
   });
 
   /* ================= 말로 편하게 견적 넣기 (3칸 실시간) ================= */
@@ -2057,6 +2203,7 @@ var SHVoice = (function () {
     function openVoicePop(autoListen) {
       closedByX = false;
       revealVoicePop();
+      if (window.SHBack) window.SHBack.push('voicePop', function () { closeVoicePop(); });
       clearPopErr();
       renderSlots(); syncForm();
       if (allSlotsFilled()) { finishSlots(true); return; }
@@ -2146,15 +2293,23 @@ var SHVoice = (function () {
         stopTts(false);
         if (voicePop) voicePop.hidden = true;
         document.body.style.overflow = '';
+        if (window.SHBack) window.SHBack.close('voicePop');
         return;
       }
       resetApplyAll();
       closedByX = true;
       if (voicePop) voicePop.hidden = true;
       document.body.style.overflow = '';
+      if (window.SHBack) window.SHBack.close('voicePop');
     }
     window.SHVoicePopDone = function () {
       /* 2027-01-02(#59606·#59612): 제출 완료 → ✓ 반짝 후 스르륵 자동 닫힘 → 계약 고객 전용 혜택 완료 팝업(3.5초 자동 닫힘) */
+      /* 2027-01-02(폰 뒤로가기): 접수 완료 화면을 history 층('done')으로 — 뒤로가기 한 번이면 접수 완료만 닫고 폼으로 복귀 */
+      if (window.SHBack) {
+        var closeDoneLayer = function () { if (resetBtn) resetBtn.click(); };
+        if (voicePop && !voicePop.hidden) window.SHBack.swap('voicePop', 'done', closeDoneLayer);
+        else window.SHBack.push('done', closeDoneLayer);
+      }
       if (!voicePop || voicePop.hidden) { if (window.SHBenefitPop) window.SHBenefitPop.open(true); return; }
       try { stopTts(false); } catch (e) {}
       if (voicePop.classList) voicePop.classList.add('is-doneout');
@@ -3057,6 +3212,7 @@ var SHVoice = (function () {
       /* 2027-01-02: 이전 화면 갔다가 다시 /apply/ 로 돌아온 bfcache 복원이면 이전 입력을 그대로 보여 주지 않고 처음부터 시작.
          (다른 앱 잠깐 봤다 돌아오는 visibilitychange 는 여기서 초기화하지 않는다 — 작성 중 내용 보존) */
       if ((ev && ev.persisted) || closedByX) resetApplyAll();
+      if (ev && ev.persisted) { try { if (window.SHBack) window.SHBack.sync(); } catch (e) {} }
       onVoiceReturn();
     });
     window.addEventListener('focus', function () { onVoiceReturn(); });
@@ -3199,6 +3355,7 @@ var SHVoice = (function () {
     document.body.style.overflow = 'hidden';
     setSound(!auto);          // 첫 방문 자동 재생은 음소거로 시작(브라우저 정책) · 직접 열면 소리 켜고 시작
     playFromStart();
+    if (window.SHBack) window.SHBack.push('vgPop', function () { closeGuide(true); });
   }
   function closeGuide(remember) {
     if (remember) markDone();
@@ -3207,6 +3364,7 @@ var SHVoice = (function () {
     document.body.style.overflow = '';
     try { vid.currentTime = 0; } catch (e) {}
     setSound(false);
+    if (window.SHBack) window.SHBack.close('vgPop');
   }
 
   btnClose.addEventListener('click', function () { closeGuide(true); });
@@ -3224,7 +3382,7 @@ var SHVoice = (function () {
   });
 
   /* 견적 제출 성공(showDone) → 자동 숨김 */
-  window.SHVoiceGuideDone = function () { markDone(); closeGuide(false); };
+  window.SHVoiceGuideDone = function () { markDone(); if (pop.hidden) return; closeGuide(false); };
 
   var fv = document.getElementById('formView');
   if (!isDone() && !(fv && fv.hidden)) setTimeout(function () { openGuide(true); }, 450);
@@ -3239,13 +3397,18 @@ var SHVoice = (function () {
     if (timer) { clearTimeout(timer); timer = null; }
     pop.hidden = true;
     if (pop.classList) pop.classList.remove('is-auto');
+    if (window.SHBack) window.SHBack.close('benefitPop');
   }
   function openPop(auto) {
-    closePop();
+    if (timer) { clearTimeout(timer); timer = null; }
+    pop.hidden = true;
+    if (pop.classList) pop.classList.remove('is-auto');
     pop.hidden = false;
     if (auto) {
       if (pop.classList) { void pop.offsetWidth; pop.classList.add('is-auto'); }
       timer = setTimeout(closePop, 3500);
+    } else if (window.SHBack) {
+      window.SHBack.push('benefitPop', closePop);
     }
   }
   window.SHBenefitPop = { open: openPop, close: closePop };
