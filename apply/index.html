@@ -397,9 +397,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vq-text{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.38;color:#064e3b;word-break:keep-all}
 #view-apply .voice-q.is-done .vq-text{color:var(--ink)}
 @media (max-width:359px){#view-apply .vq-text{font-size:16px}}
-/* ══════════ 번호 배지 + 한 화면 큰 팝업(말로 편하게 견적 넣기) + 연락처 010- 고정 (2027-01-02) ══════════ */
-#view-apply .chip .chip-no{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;margin-right:4px;border-radius:999px;background:var(--soft);color:var(--ink-2);font-size:9.5px;font-weight:800;letter-spacing:0;vertical-align:1px;line-height:1}
-#view-apply .chip[aria-pressed="true"] .chip-no{background:var(--ink);color:var(--yl)}
+/* ══════════ 단어·터치 전용(번호 배지 없음) + 한 화면 큰 팝업(말로 편하게 견적 넣기) + 연락처 010- 고정 (2027-01-02) ══════════ */
 #view-apply .phone-fixed{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:#fff}
 #view-apply .phone-fixed:focus-within{border-color:var(--yl-2);box-shadow:0 0 0 2px rgba(250,204,21,.35)}
 #view-apply .phone-fixed .phone-pre{flex:0 0 auto;padding:0 0 0 11px;font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1}
@@ -435,11 +433,9 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .vpop-opts{display:grid;gap:5px}
 #view-apply .vpop-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #view-apply .vpop-opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-#view-apply .vpop-opt{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:38px;height:38px;padding:0 4px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink-2);white-space:nowrap;line-height:1.1}
-#view-apply .vpop-opts.c2 .vpop-opt{font-size:13px}
-#view-apply .vpop-opt .vnum{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--soft);color:var(--ink-2);font-size:10px;font-weight:800;letter-spacing:0}
+#view-apply .vpop-opt{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;height:40px;padding:0 4px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:800;letter-spacing:-.4px;color:var(--ink-2);white-space:nowrap;line-height:1.1}
+#view-apply .vpop-opts.c2 .vpop-opt{font-size:15px}
 #view-apply .vpop-opt[aria-pressed="true"]{background:var(--yl);border-color:#b45309;border-width:2px;color:var(--ink);box-shadow:0 0 0 3px rgba(250,204,21,.35),0 4px 12px rgba(250,204,21,.4)}
-#view-apply .vpop-opt[aria-pressed="true"] .vnum{background:var(--ink);color:var(--yl)}
 #view-apply .vpop-opt[aria-pressed="true"]::after{content:'✓';display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;margin-left:1px;border-radius:50%;background:var(--ink);color:var(--yl);font-size:10px;font-weight:800;line-height:1}
 @keyframes vpopLit{0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(250,204,21,.8)}45%{transform:scale(1.045);box-shadow:0 0 4px 7px rgba(250,204,21,.36)}100%{transform:scale(1);box-shadow:0 0 0 3px rgba(250,204,21,.35),0 4px 12px rgba(250,204,21,.4)}}
 #view-apply .vpop-opt.is-lit{animation:vpopLit .55s ease-out}
@@ -465,8 +461,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 @media (max-height:720px){
   #view-apply .vpop-sheet{gap:4px;padding:6px 9px 7px}
   #view-apply .vpop .vq-text{font-size:12.5px}
-  #view-apply .vpop-opt{height:34px;min-height:34px;font-size:11.5px}
-  #view-apply .vpop-opts.c2 .vpop-opt{font-size:12px}
+  #view-apply .vpop-opt{height:36px;min-height:36px;font-size:12.5px}
+  #view-apply .vpop-opts.c2 .vpop-opt{font-size:13px}
   #view-apply .vpop-field input,#view-apply .vpop-phone{height:34px}
   #view-apply .vpop-submit{height:38px}
   #view-apply .vpop-mic{height:32px}
@@ -499,13 +495,13 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .opt{font-size:10px;font-weight:800;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 6px;margin-left:4px}
 #view-apply .vtag{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:800;color:#6b5200;background:var(--yl-soft);border-radius:999px;padding:2px 6px;vertical-align:1px}
 #view-apply .chips{display:flex;flex-wrap:wrap;gap:6px}
-#view-apply .chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+#view-apply .chip{height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;color:var(--ink-2)}
 #view-apply .chip[aria-pressed="true"]{background:var(--yl);border-color:var(--yl);color:var(--ink);font-weight:800}
 #view-apply .chips.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#view-apply .chips.big2 .chip{display:flex;align-items:center;justify-content:center;height:60px;padding:0 6px;border-radius:14px;border:1.5px solid var(--line);font-size:19px;font-weight:800;letter-spacing:-.5px;line-height:1.2;white-space:nowrap;text-align:center}
+#view-apply .chips.big2 .chip{display:flex;align-items:center;justify-content:center;height:60px;padding:0 6px;border-radius:14px;border:1.5px solid var(--line);font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.2;white-space:nowrap;text-align:center}
 #view-apply .chips.big2 .chip[aria-pressed="true"]{background:var(--yl);border-color:var(--yl);color:var(--ink);box-shadow:0 4px 12px rgba(250,204,21,.28)}
-#view-apply .chips.big2.b4 .chip{height:52px;font-size:14.5px}
-@media (max-width:359px){#view-apply .chips.big2 .chip{height:56px;font-size:17px}#view-apply .chips.big2.b4 .chip{height:48px;font-size:13px}}
+#view-apply .chips.big2.b4 .chip{height:54px;font-size:15.5px}
+@media (max-width:359px){#view-apply .chips.big2 .chip{height:56px;font-size:18px}#view-apply .chips.big2.b4 .chip{height:48px;font-size:13.5px}}
 #view-apply .lbl{display:block;font-size:12px;font-weight:800;margin:10px 0 5px}
 #view-apply input[type=text],#view-apply input[type=tel],#view-apply textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:14px;background:#fff}
 #view-apply textarea{resize:vertical;min-height:72px}
@@ -693,7 +689,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <span class="voice-ico" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
         <div class="voice-top-tx">
           <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
-          <p class="voice-lead">1번·2번 번호나 이름으로 말씀해 주세요. 3칸이 채워지면 성함·연락처만 바로 적으시면 돼요.</p>
+          <p class="voice-lead">대전·상가·방수처럼 말로 하시거나 화면에서 눌러 주세요. 3칸이 채워지면 성함·연락처만 바로 적으시면 돼요.</p>
           <button type="button" id="vgOpen" aria-label="15초 따라 하기 안내 영상 보기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>15초 따라 하기</button>
         </div>
       </div>
@@ -707,8 +703,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <fieldset data-field="city">
           <legend>지역 <span class="req">필수</span></legend>
           <div class="chips big2">
-            <button type="button" class="chip big" data-group="city" data-value="대전" aria-pressed="false"><span class="chip-no">1</span>대전</button>
-            <button type="button" class="chip big" data-group="city" data-value="세종" aria-pressed="false"><span class="chip-no">2</span>세종</button>
+            <button type="button" class="chip big" data-group="city" data-value="대전" aria-pressed="false">대전</button>
+            <button type="button" class="chip big" data-group="city" data-value="세종" aria-pressed="false">세종</button>
           </div>
           <p class="err" data-err="city"></p>
         </fieldset>
@@ -716,10 +712,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <fieldset data-field="building">
           <legend>건물 종류 <span class="req">필수</span></legend>
           <div class="chips big2 b4">
-            <button type="button" class="chip big" data-group="building" data-value="아파트·공동주택" aria-pressed="false"><span class="chip-no">1</span>아파트·공동주택</button>
-            <button type="button" class="chip big" data-group="building" data-value="상가·빌딩" aria-pressed="false"><span class="chip-no">2</span>상가·빌딩</button>
-            <button type="button" class="chip big" data-group="building" data-value="공장·창고" aria-pressed="false"><span class="chip-no">3</span>공장·창고</button>
-            <button type="button" class="chip big" data-group="building" data-value="관공서·시설물" aria-pressed="false"><span class="chip-no">4</span>관공서·시설물</button>
+            <button type="button" class="chip big" data-group="building" data-value="아파트·공동주택" aria-pressed="false">아파트·공동주택</button>
+            <button type="button" class="chip big" data-group="building" data-value="상가·빌딩" aria-pressed="false">상가·빌딩</button>
+            <button type="button" class="chip big" data-group="building" data-value="공장·창고" aria-pressed="false">공장·창고</button>
+            <button type="button" class="chip big" data-group="building" data-value="관공서·시설물" aria-pressed="false">관공서·시설물</button>
           </div>
           <p class="err" data-err="building"></p>
         </fieldset>
@@ -727,12 +723,12 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
         <fieldset data-field="concern">
           <legend>보수 고민 <span class="req">필수</span></legend>
           <div class="chips">
-            <button type="button" class="chip" data-group="concern" data-value="누수·결로" aria-pressed="false"><span class="chip-no">1</span>누수·결로</button>
-            <button type="button" class="chip" data-group="concern" data-value="옥상방수" aria-pressed="false"><span class="chip-no">2</span>옥상방수</button>
-            <button type="button" class="chip" data-group="concern" data-value="외벽균열" aria-pressed="false"><span class="chip-no">3</span>외벽균열</button>
-            <button type="button" class="chip" data-group="concern" data-value="재도장" aria-pressed="false"><span class="chip-no">4</span>재도장</button>
-            <button type="button" class="chip" data-group="concern" data-value="에폭시" aria-pressed="false"><span class="chip-no">5</span>에폭시</button>
-            <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false"><span class="chip-no">6</span>기타</button>
+            <button type="button" class="chip" data-group="concern" data-value="누수·결로" aria-pressed="false">누수·결로</button>
+            <button type="button" class="chip" data-group="concern" data-value="옥상방수" aria-pressed="false">옥상방수</button>
+            <button type="button" class="chip" data-group="concern" data-value="외벽균열" aria-pressed="false">외벽균열</button>
+            <button type="button" class="chip" data-group="concern" data-value="재도장" aria-pressed="false">재도장</button>
+            <button type="button" class="chip" data-group="concern" data-value="에폭시" aria-pressed="false">에폭시</button>
+            <button type="button" class="chip" data-group="concern" data-value="기타" aria-pressed="false">기타</button>
           </div>
           <p class="err" data-err="concern"></p>
         </fieldset>
@@ -832,28 +828,28 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <div class="vpop-group" data-step="city">
         <div class="vpop-glbl"><span>지역</span><span class="req">필수</span></div>
         <div class="vpop-opts c2">
-          <button type="button" class="vpop-opt" data-pick="city" data-value="대전" aria-pressed="false"><span class="vnum">1</span>대전</button>
-          <button type="button" class="vpop-opt" data-pick="city" data-value="세종" aria-pressed="false"><span class="vnum">2</span>세종</button>
+          <button type="button" class="vpop-opt" data-pick="city" data-value="대전" aria-pressed="false">대전</button>
+          <button type="button" class="vpop-opt" data-pick="city" data-value="세종" aria-pressed="false">세종</button>
         </div>
       </div>
       <div class="vpop-group" data-step="building">
         <div class="vpop-glbl"><span>건물 종류</span><span class="req">필수</span></div>
         <div class="vpop-opts c2">
-          <button type="button" class="vpop-opt" data-pick="building" data-value="아파트·공동주택" aria-pressed="false"><span class="vnum">1</span>아파트·공동주택</button>
-          <button type="button" class="vpop-opt" data-pick="building" data-value="상가·빌딩" aria-pressed="false"><span class="vnum">2</span>상가·빌딩</button>
-          <button type="button" class="vpop-opt" data-pick="building" data-value="공장·창고" aria-pressed="false"><span class="vnum">3</span>공장·창고</button>
-          <button type="button" class="vpop-opt" data-pick="building" data-value="관공서·시설물" aria-pressed="false"><span class="vnum">4</span>관공서·시설물</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="아파트·공동주택" aria-pressed="false">아파트·공동주택</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="상가·빌딩" aria-pressed="false">상가·빌딩</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="공장·창고" aria-pressed="false">공장·창고</button>
+          <button type="button" class="vpop-opt" data-pick="building" data-value="관공서·시설물" aria-pressed="false">관공서·시설물</button>
         </div>
       </div>
       <div class="vpop-group" data-step="concern">
         <div class="vpop-glbl"><span>보수 고민</span><span class="req">필수</span></div>
         <div class="vpop-opts c3">
-          <button type="button" class="vpop-opt" data-pick="concern" data-value="누수·결로" aria-pressed="false"><span class="vnum">1</span>누수·결로</button>
-          <button type="button" class="vpop-opt" data-pick="concern" data-value="옥상방수" aria-pressed="false"><span class="vnum">2</span>옥상방수</button>
-          <button type="button" class="vpop-opt" data-pick="concern" data-value="외벽균열" aria-pressed="false"><span class="vnum">3</span>외벽균열</button>
-          <button type="button" class="vpop-opt" data-pick="concern" data-value="재도장" aria-pressed="false"><span class="vnum">4</span>재도장</button>
-          <button type="button" class="vpop-opt" data-pick="concern" data-value="에폭시" aria-pressed="false"><span class="vnum">5</span>에폭시</button>
-          <button type="button" class="vpop-opt" data-pick="concern" data-value="기타" aria-pressed="false"><span class="vnum">6</span>기타</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="누수·결로" aria-pressed="false">누수·결로</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="옥상방수" aria-pressed="false">옥상방수</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="외벽균열" aria-pressed="false">외벽균열</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="재도장" aria-pressed="false">재도장</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="에폭시" aria-pressed="false">에폭시</button>
+          <button type="button" class="vpop-opt" data-pick="concern" data-value="기타" aria-pressed="false">기타</button>
         </div>
       </div>
     </div>
@@ -1041,7 +1037,7 @@ var SHVoice = (function () {
     if (/(에폭시|주차장|논슬립|차선|미끄러|미끄럼|미끄럽|까짐|까졌|패임|패여|라이닝|바닥도장|바닥코팅|코팅)/.test(c)) return { chip: '에폭시', value: '에폭시' };
     if (/(재도장|외벽도장|도장|도색|페인트|색바램|색바래|바랬|바래|변색|가루|분진|백화|백태|아시바|사비|비계|곤도라|곤돌라|외벽칠|페인트칠|새로칠|다시칠|칠해야|칠좀|칠새로)/.test(c)) return { chip: '재도장', value: '재도장' };
     if (/(균열|크랙|금갔|금이가|금이갔|금가|금감|갈라|벌어|박리|들뜸|들떠|부풀|철근노출|철근|퍼티|시멘트떨어|콘크리트떨어|탈락|떨어져|떨어지|깨짐|깨져|파손|보강|단면복구|몰탈|모르타르)/.test(c)) return { chip: '외벽균열', value: '외벽균열' };
-    /* '기타'는 사용자가 분명히 말했을 때만: 기타 · 그 외/그 밖 · 잘 모르겠다/모르겠다 (6번·육번·여섯 같은 번호는 번호 파서가 처리).
+    /* '기타'는 사용자가 분명히 말했을 때만: 기타 · 그 외/그 밖 · 잘 모르겠다/모르겠다.
        '보수'·'공사'·'수리'·'시공'·'고쳐' 같은 일반 단어나 질문 에코(예: "어떤 보수가 필요하신가요" 조각)는 절대 '기타'로 보지 않는다 */
     if (/(기타|그외|그밖|잘모르겠|모르겠)/.test(c)) return { chip: '기타', value: '기타' };
     return null;
@@ -1549,9 +1545,9 @@ var SHVoice = (function () {
     if (!voiceCard || !window.SHVoice) return;
 
     var SLOTS = [
-      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전, 세종', prompt: '지역을 말하거나 화면에서 번호를 눌러 주세요.' },
-      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류를 말하거나 화면에서 번호를 눌러 주세요.' },
-      { id: 'work', ico: '🔧', name: '보수 고민', ph: '예: 옥상방수, 재도장', prompt: '보수 고민을 말하거나 화면에서 번호를 눌러 주세요.' }
+      { id: 'region', ico: '📍', name: '지역', ph: '예: 대전, 세종', prompt: '지역을 말하거나 화면에서 눌러 주세요.' },
+      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류를 말하거나 화면에서 눌러 주세요.' },
+      { id: 'work', ico: '🔧', name: '보수 고민', ph: '예: 옥상방수, 재도장', prompt: '보수 고민을 말하거나 화면에서 눌러 주세요.' }
     ];
 
     /* 마이크 아이콘(인라인 SVG) — 안드로이드에서 이모지가 네모로 깨지는 문제 방지 */
@@ -1644,7 +1640,7 @@ var SHVoice = (function () {
     var editing = null;
     var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
     var recRunning = false, recSessionRaw = '', dictBaseRaw = '', ttsBaseRaw = '', numSeen = [];
-    /* ── 2027-01-02 이전 단계 번호 이월·중복 자동넘김 원천 차단 3중 안전장치 ──
+    /* ── 2027-01-02 이전 단계 답 이월·중복 자동넘김 원천 차단 3중 안전장치 ──
        ① 칸 하나가 채택될 때마다 기준선(numSeen·dictBaseRaw·ttsBaseRaw) 즉시 갱신 + ~1,000ms 쿨다운(stageLockUntil)
        ② 이미 채택에 쓴 rec.results 슬롯(인덱스)은 acceptedResultIdx 로 잠가 interim→final·재방출에도 두 번 채택 금지
        ③ 칸 채택 직후 rec.abort() 로 세션을 끊고 쿨다운이 끝나면 새 세션 rec.start() — 이전 단계 문장 버퍼 물리적 0 */
@@ -1658,7 +1654,7 @@ var SHVoice = (function () {
     var lastEventResults = null;
     function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
-    /* ════════ 한 화면 큰 팝업 흐름 (1/3 지역 → 2/3 건물 종류 → 3/3 보수 고민) — 번호(1번·2번…)·이름 둘 다 인식 ════════ */
+    /* ════════ 한 화면 큰 팝업 흐름 (1/3 지역 → 2/3 건물 종류 → 3/3 보수 고민) — 단어 + 터치 전용(번호 인식 없음) ════════ */
     var voicePop = document.getElementById('voicePop');
     var voiceClose = document.getElementById('voiceClose');
     var voiceQ = document.getElementById('voiceQ');
@@ -1678,42 +1674,48 @@ var SHVoice = (function () {
     var DONE_SCREEN_MSG = '3칸 완료! 성함과 연락처만 직접 적어 주시면 접수됩니다.';
     var DONE_TTS_MSG = '세 칸 다 채웠습니다. 아래에 성함과 연락처만 직접 적어 주세요.';
 
-    /* 화면 큰 카드 질문 — 실제 폼과 같은 개수·순서의 번호 보기(1번·2번…)를 그대로 보여 준다 */
+    /* 화면 큰 카드 질문 — 보기 단어를 실제 폼과 같은 순서로 보여 준다 (번호 없음) */
     var QUESTIONS = {
-      region: '어느 지역인가요? 1번 대전 · 2번 세종 중에 번호나 이름으로 말씀해 주세요.',
-      building: '건물 종류는 무엇인가요? 1번 아파트·공동주택 · 2번 상가·빌딩 · 3번 공장·창고 · 4번 관공서·시설물 중에 번호나 이름으로 말씀해 주세요.',
-      work: '어떤 보수가 필요하신가요? 1번 누수·결로 · 2번 옥상방수 · 3번 외벽균열 · 4번 재도장 · 5번 에폭시 · 6번 기타 중에 번호나 이름으로 말씀해 주세요.',
+      region: '어느 지역인가요? 대전·세종 중에 말로 하시거나 화면에서 눌러 주세요.',
+      building: '건물 종류는 무엇인가요? 아파트·상가·공장·관공서 중에 말로 하시거나 눌러 주세요.',
+      work: '어떤 보수가 필요하신가요? 누수·옥상방수·외벽균열·재도장·에폭시·기타 중에 말로 하시거나 눌러 주세요.',
       done: DONE_SCREEN_MSG
     };
-    /* 이중 안전장치 ①: 스피커로 읽어 주는 TTS 문장 — 보기 단어와 숫자(1번·2번…)를 절대 읽지 않는다.
+    /* 이중 안전장치 ①: 스피커로 읽어 주는 TTS 문장 — 보기 단어와 숫자를 하나도 읽지 않는다.
        (안드로이드 스피커 목소리가 마이크로 그대로 들어가 보기를 혼자 채우던 문제 차단) */
     var TTS_QUESTIONS = {
-      region: '어느 지역인가요? 화면 번호나 지역 이름으로 말씀해 주세요.',
-      building: '건물 종류는 무엇인가요? 화면 번호나 건물 이름으로 말씀해 주세요.',
-      work: '어떤 보수가 필요하신가요? 화면 번호나 작업 이름으로 말씀해 주세요.',
+      region: '어느 지역인가요? 말로 하시거나 화면에서 눌러 주세요.',
+      building: '건물 종류는 무엇인가요? 말로 하시거나 화면에서 눌러 주세요.',
+      work: '어떤 보수가 필요하신가요? 말로 하시거나 화면에서 눌러 주세요.',
       done: DONE_TTS_MSG
     };
     /* 이중 안전장치 ②: 마이크가 스피커 목소리(질문·안내)를 그대로 받아쓴 '에코' 문장은 파싱 전에 전부 제거한다 */
     var ECHO_PATTERNS = [
-      /* 새 TTS 질문 문장 (보기 단어·숫자 없음) */
+      /* 화면 큰 카드 질문 문장 — 보기 단어가 들어 있어 통째로 지운다 (TTS 는 이 문장을 읽지 않지만 화면 낭독·에코 대비) */
+      /대전\s*[·,]?\s*세종\s*중에\s*(?:말로\s*하시거나\s*)?(?:화면에서\s*)?눌러\s*주세요/g,
+      /아파트\s*[·,]?\s*상가\s*[·,]?\s*공장\s*[·,]?\s*관공서\s*중에\s*(?:말로\s*하시거나\s*)?(?:화면에서\s*)?눌러\s*주세요/g,
+      /누수\s*[·,]?\s*(?:결로\s*[·,]?\s*)?옥상\s*방수\s*[·,]?\s*외벽\s*균열\s*[·,]?\s*재도장\s*[·,]?\s*에폭시\s*[·,]?\s*기타\s*중에\s*(?:말로\s*하시거나\s*)?(?:화면에서\s*)?눌러\s*주세요/g,
+      /대전\s*[·,]?\s*세종\s*중에/g,
+      /아파트\s*[·,]?\s*상가\s*[·,]?\s*공장\s*[·,]?\s*관공서\s*중에/g,
+      /누수\s*[·,]?\s*(?:결로\s*[·,]?\s*)?옥상\s*방수\s*[·,]?\s*외벽\s*균열\s*[·,]?\s*재도장\s*[·,]?\s*에폭시\s*[·,]?\s*기타\s*중에/g,
+      /누수\s*[·,]?\s*(?:결로\s*[·,]?\s*)?옥상\s*방수\s*[·,]?\s*외벽\s*균열\s*[·,]?\s*재도장/g,
+      /대전\s*[·,]?\s*상가\s*[·,]?\s*방수처럼/g,
+      /* 질문 문장 */
       /어느\s*지역\s*(?:인가요|이에요|입니까|이세요|이신가요|인가용|이냐|야|인지|인가)/g,
       /(?:어떤|무슨)\s*(?:작업|공사|보수)(?:이|가|은|는)?\s*필요[가-힣]*/g,
       /건물\s*종류(?:는|가|은)?\s*(?:무엇|뭔|뭐|뭡)[가-힣]*/g,
-      /화면\s*번호나\s*(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
-      /번호나\s*(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
-      /(?:지역|작업|건물)\s*이름으로\s*말씀해\s*주세요/g,
-      /* 질문 카드 문장(예전 문구·화면 문구가 섞여 들어와도 차단) */
+      /* 새 TTS·안내 문구 조각 (보기 단어·숫자 없음) */
+      /말로\s*하시거나\s*화면에서\s*눌러\s*주세요/g,
+      /말로\s*하시거나\s*화면에서/g,
+      /말로\s*하시거나\s*눌러\s*주세요/g,
+      /말로\s*하시거나/g,
+      /화면에서\s*눌러\s*주세요/g,
+      /말씀하시거나\s*화면\s*버튼을\s*바로\s*눌러\s*주세요/g,
+      /화면\s*버튼을\s*바로\s*눌러\s*주세요/g,
+      /바로\s*눌러\s*주세요/g,
+      /* 옛 문구가 섞여 들어와도 차단 */
       /대전이나\s*세종으로\s*말씀해\s*주세요/g,
       /대전\s*세종으로\s*말씀해\s*주세요/g,
-      /대전이나\s*세종으로\s*말씀해/g,
-      /누수\s*결로\s*옥상\s*방수\s*외벽\s*균열\s*재도장\s*에폭시\s*기타\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
-      /옥상\s*방수\s*재도장\s*외벽\s*균열\s*에폭시\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
-      /아파트\s*공동주택\s*상가\s*빌딩\s*공장\s*창고\s*관공서\s*시설물\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
-      /아파트\s*상가\s*공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
-      /상가\s*공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
-      /공장\s*관공서\s*(?:중에|중)\s*(?:번호나\s*이름으로\s*)?말씀해\s*주세요/g,
-      /중에\s*번호나\s*이름으로\s*말씀해\s*주세요/g,
-      /번호나\s*이름으로\s*말씀해\s*주세요/g,
       /말씀해\s*주(?:세요|시면|십시오|시고)/g,
       /* 3칸 완료 안내 TTS */
       /세\s*칸\s*다\s*채웠습니다/g,
@@ -1722,6 +1724,9 @@ var SHVoice = (function () {
       /성함과\s*연락처만\s*직접\s*적어\s*주세요/g,
       /성함과\s*연락처만\s*직접/g,
       /직접\s*적어\s*주세요/g,
+      /* 3칸 안내 문구(화면) */
+      /3칸이?\s*채워지면\s*성함\s*[·,]?\s*연락처만\s*바로\s*적으시면\s*돼요/g,
+      /성함\s*[·,]?\s*연락처만\s*바로\s*적으시면\s*돼요/g,
       /* 동의 체크 안내 */
       /개인정보\s*수집\s*동의에\s*체크해\s*주셔야\s*합니다/g,
       /동의에\s*체크해\s*주셔야/g,
@@ -1802,121 +1807,17 @@ var SHVoice = (function () {
     /* 스피커로 읽는 문장(보기 단어·숫자 없음) */
     function ttsQuestionText(key) { return TTS_QUESTIONS[key] || QUESTIONS[key] || ''; }
 
-    /* 번호 보기 정의 — 실제 폼의 3칸과 100% 같은 개수·순서·값. 지금 질문 단계(slot)에 맞는 번호만 그 칸으로 매핑한다 */
-    var NUM_OPTIONS = {
-      region: [
-        { chip: '대전', value: '대전', city: '대전' },
-        { chip: '세종', value: '세종', city: '세종' }
-      ],
-      building: [
-        { chip: '아파트·공동주택', value: '아파트·공동주택' },
-        { chip: '상가·빌딩', value: '상가·빌딩' },
-        { chip: '공장·창고', value: '공장·창고' },
-        { chip: '관공서·시설물', value: '관공서·시설물' }
-      ],
-      work: [
-        { chip: '누수·결로', value: '누수·결로' },
-        { chip: '옥상방수', value: '옥상방수' },
-        { chip: '외벽균열', value: '외벽균열' },
-        { chip: '재도장', value: '재도장' },
-        { chip: '에폭시', value: '에폭시' },
-        { chip: '기타', value: '기타' }
-      ]
-    };
-    /* 음성 번호 인식 — 안드로이드 한국어 STT가 '1번'을 '일본'으로 받아쓰는 것까지 포함해 1~6 변형 전수:
-       1 · 1번 · 1 번 · 1. · 1번요 · 1번이요 · 1번입니다 · 1번으로 · 일번 · 일 번 · 일본 · 일(단독) · 한번 · 한 번 · 하나 · 첫째 · 첫번째 · 원(단독)
-       2 · 2번 · 2 번 · 이번 · 이 번 · 이(단독) · 두번 · 두 번 · 둘 · 둘째 · 두번째 · 투(단독) / 3 · 삼번 · 삼 · 세번 · 셋 · 셋째 · 세번째 · 쓰리
-       4 · 사번 · 사 · 네번 · 넷 · 넷째 · 네번째 · 포 / 5 · 오번 · 오 · 다섯 · 다섯번 · 다섯째 · 다섯번째 / 6 · 육번 · 육 · 여섯 · 여섯번 · 여섯째 · 여섯번째 */
-    /* 두 글자 이상의 뚜렷한 번호 읽기 — 문장 속에서도 번호로 인정 */
-    var NUM_MAP = {
-      '일번': 1, '일본': 1, '하나': 1, '한번': 1, '첫째': 1, '첫번': 1, '첫번째': 1,
-      '이번': 2, '둘': 2, '두번': 2, '둘째': 2, '두번째': 2, '투번': 2,
-      '삼번': 3, '셋': 3, '세번': 3, '셋째': 3, '세번째': 3, '쓰리': 3,
-      '사번': 4, '넷': 4, '네번': 4, '넷째': 4, '네번째': 4,
-      '오번': 5, '다섯': 5, '다섯번': 5, '다섯째': 5, '다섯번째': 5, '파이브': 5,
-      '육번': 6, '륙번': 6, '여섯': 6, '여섯번': 6, '여섯째': 6, '여섯번째': 6, '식스': 6
-    };
-    /* 한 글자 번호 읽기 — '이 아파트'의 '이', '일이'의 '일', '공사'의 '사'처럼 다른 말에 섞이지 않도록
-       단독 발화일 때만 번호로 인정한다. ('번·번째·째'가 붙으면 아래에서 언제나 인정) */
-    var NUM_SOLO = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '륙': 6, '원': 1, '투': 2, '포': 4 };
-    /* '한 번·두 번·세 번·네 번·첫 번째'처럼 뒤에 '번/번째/째'가 붙을 때만 번호로 보는 앞말 ('네'=대답, '세'=수량 오인 방지) */
-    var NUM_JOIN = { '한': 1, '두': 2, '세': 3, '네': 4, '첫': 1 };
-    function numJoinable(w) {
-      return !!(/^0?[1-6]$/.test(w) || NUM_MAP[w] != null || NUM_SOLO[w] != null || NUM_JOIN[w] != null);
-    }
-    function tokenNumber(w, solo) {
-      if (!w) return 0;
-      if (w === '하나요') return 0;   /* "…해야 하나요" 같은 의문형 어미를 '하나'(1번)로 오인하지 않는다 */
-      var m;
-      /* ① 아라비아 숫자 토큰: 1, 1번, 1번째, 1번요, 1번이요, 1번입니다, 1번으로 … */
-      if ((m = w.match(/^0?([1-6])(?:번(?:째)?)?(?:입니다|이에요|예요|이요|요|이야|이다|이라고|라고|으로|로|은|는|가)?$/))) return parseInt(m[1], 10);
-      /* ② 어미(입니다·이에요·이요·요·으로·로 …)를 떼고 본다. ※ '일이'의 '이'는 일부러 떼지 않는다 */
-      var b = w.replace(/(?:입니다|이에요|예요|이요|요|이야|이다|이라고|라고|으로|로|은|는|가)$/, '');
-      if (b && b !== w) {
-        if ((m = b.match(/^0?([1-6])(?:번(?:째)?)?$/))) return parseInt(m[1], 10);
-        if (NUM_MAP[b] != null) return NUM_MAP[b];
-      }
-      /* ③ '번/번째/째'가 붙은 형태: 앞말이 번호 읽기면 언제나 인정 (일번·삼번·다섯번째·한번…) */
-      var core = b.replace(/(?:번째|번|째)$/, '');
-      if (core && core !== b) {
-        if ((m = core.match(/^0?([1-6])$/))) return parseInt(m[1], 10);
-        if (NUM_MAP[core] != null) return NUM_MAP[core];
-        if (NUM_SOLO[core] != null) return NUM_SOLO[core];
-        if (NUM_JOIN[core] != null) return NUM_JOIN[core];
-      }
-      /* ④ 뚜렷한 두 글자 이상 번호 읽기: 하나·첫째·이번·다섯·쓰리·일본 … */
-      if (NUM_MAP[b] != null) return NUM_MAP[b];
-      if (NUM_MAP[w] != null) return NUM_MAP[w];
-      /* ⑤ 한 글자 번호 읽기(일·이·삼·사·오·육·원·투·포)는 단독 발화일 때만 */
-      if (solo && NUM_SOLO[b] != null) return NUM_SOLO[b];
-      if (solo && NUM_SOLO[w] != null) return NUM_SOLO[w];
-      return 0;
-    }
-    function parseNumberTokens(text) {
-      var t = String(text || '').toLowerCase();
-      t = t.replace(/[,.?!~…"'“”‘’()\[\]·]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!t) return [];
-      var raws = t.split(' '), toks = [], i, w, nx;
-      for (i = 0; i < raws.length; i++) {
-        w = raws[i]; nx = raws[i + 1];
-        if (nx && /^(?:번|번째|째)$/.test(nx) && numJoinable(w)) { toks.push(w + nx); i++; continue; }
-        toks.push(w);
-      }
-      var solo = (toks.length === 1);
-      var nums = [];
-      for (i = 0; i < toks.length; i++) {
-        var n = tokenNumber(toks[i], solo);
-        if (n >= 1 && n <= 6) nums.push(n);
-      }
-      return nums;
-    }
     function firstUnfilledId() {
       for (var i = 0; i < SLOTS.length; i++) { if (!state[SLOTS[i].id]) return SLOTS[i].id; }
       return null;
     }
-    function numberAnswerFor(slotId, text) {
-      if (!slotId) return 0;
-      var opts = NUM_OPTIONS[slotId];
-      if (!opts) return 0;
-      var nums = parseNumberTokens(text);
-      if (!nums.length) return 0;
-      var n = nums[0];
-      return (n >= 1 && n <= opts.length) ? n : 0;
-    }
-    function numberOptionState(slotId, n) {
-      var opt = NUM_OPTIONS[slotId][n - 1];
-      if (!opt) return null;
-      return slotId === 'region' ? { value: opt.value, city: opt.city } : { chip: opt.chip, value: opt.value };
-    }
-    /* ── 음성 채택은 한 번에 '지금 비어 있는 딱 한 칸'만 (2027-01-02) ──
-       번호가 여러 개 들어와도(예: "일본 1번") 첫 번호 하나만 쓰고, 한 발화가 다음 칸으로 번지지 않는다. */
+    /* ── 음성 채택은 단어만 · 한 번에 '지금 비어 있는 딱 한 칸'만 (2027-01-02 단어·터치 전용) ──
+       번호(1번·일본·이번…) 해석 경로는 없다. 한 발화가 다음 칸으로 번지지 않는다. */
     function voiceAdoptOnce(text) {
-      if (nowMs() < stageLockUntil) return false;   /* 쿨다운 중엔 어떤 번호·단어도 채택 금지 */
+      if (nowMs() < stageLockUntil) return false;   /* 쿨다운 중엔 어떤 단어도 채택 금지 */
       if (stage !== 'slots') return false;
       var sid = firstUnfilledId();
       if (!sid) return false;
-      var n = numberAnswerFor(sid, text);
-      if (n) { voiceApplySlot(sid, numberOptionState(sid, n)); return true; }
       var p = SHVoice.parse7(text);
       if (p && p[sid]) { voiceApplySlot(sid, p[sid]); return true; }
       return false;
@@ -2089,9 +1990,8 @@ var SHVoice = (function () {
       if (stage !== 'slots') return false;
       var sid = firstUnfilledId();
       if (!sid) return false;
-      if (numberAnswerFor(sid, resid)) return true;
       var p = SHVoice.parse7(resid);
-      return !!(p && p[sid]);   /* 지금 비어 있는 그 칸의 답일 때만 barge-in */
+      return !!(p && p[sid]);   /* 지금 비어 있는 그 칸의 단어 답일 때만 barge-in (번호 인식 없음) */
     }
     function focusQuiet(elm, select) {
       if (!elm) return;
@@ -2296,7 +2196,7 @@ var SHVoice = (function () {
       syncPopupPicks();
     }
 
-    /* 팝업 안 번호 버튼 터치 — 음성으로 말한 것과 100% 같은 칸·같은 값으로 채우고 본문 폼에도 즉시 반영 */
+    /* 팝업 안 단어 버튼 터치 — 음성으로 말한 것과 100% 같은 칸·같은 값으로 채우고 본문 폼에도 즉시 반영 */
     if (voicePop) {
       voicePop.addEventListener('click', function (ev) {
         var b = ev.target && ev.target.closest ? ev.target.closest('.vpop-opt') : null;
@@ -2446,12 +2346,12 @@ var SHVoice = (function () {
       }
       if (!SR) {
         showCard();
-        showLive('안내', '이 브라우저에서는 마이크를 못 써요. 화면에서 번호를 눌러 골라 주세요.');
+        showLive('안내', '이 브라우저에서는 마이크를 못 써요. 화면에서 눌러 골라 주세요.');
         return;
       }
       if (!rec) {
         try { rec = new SR(); } catch (e) { rec = null; }
-        if (!rec) { showLive('안내', '마이크를 열지 못했어요. 화면에서 번호를 눌러 골라 주세요.'); return; }
+        if (!rec) { showLive('안내', '마이크를 열지 못했어요. 화면에서 눌러 골라 주세요.'); return; }
         rec.lang = 'ko-KR';
         rec.continuous = true;
         rec.interimResults = true;
@@ -2492,7 +2392,9 @@ var SHVoice = (function () {
 
           /* 이번 인식 세션에서 아직 처리하지 않은 새 말만 모은다.
              · e.resultIndex 부터만 본다(그 앞의 옛 결과는 건드리지 않는다)
-             · acceptedResultIdx[ni]: 이미 채택·소비한 결과 슬롯은 진화(interim→final)·재방출돼도 다시 보지 않는다 */
+             · acceptedResultIdx[ni]: 이미 채택·소비한 결과 칸은 진화(interim→final)·재방출돼도 다시 보지 않는다
+             · 같은 칸이 중간결과('대')에서 확정('대전')으로 자라면 잘린 글자가 아니라 그 칸 문장 전체를 새 조각으로 본다
+               (단어 인식은 '대'만 보면 못 알아듣고 '전'만 보면 잘리므로, 아직 채택 안 된 칸은 통째로 다시 본다) */
           var freshText = '';
           var startIdx = (typeof lastResultIndex === 'number' && lastResultIndex >= 0) ? lastResultIndex : 0;
           for (var ni = startIdx; ni < res.length; ni++) {
@@ -2500,39 +2402,13 @@ var SHVoice = (function () {
             var rr = res[ni];
             var tx = (rr && rr[0] && rr[0].transcript) ? String(rr[0].transcript) : '';
             if (!tx) continue;
-            if (numSeen[ni] == null) { numSeen[ni] = tx; freshText += tx + ' '; continue; }
-            if (tx === numSeen[ni]) continue;
-            if (tx.indexOf(numSeen[ni]) === 0) {
-              /* 같은 발화가 앞에서부터 길어지는 경우(중간결과 → 확정): 원래는 새로 붙은 글자만 보았는데,
-                 '일보' → '일본'이나 '1' → '1번'처럼 단어 중간에서 잘려 이어 붙으면 번호가 잘렸다.
-                 ① 앞 조각엔 번호가 없었는데 이번에 번호가 생기면 앞 조각까지 통째로 새 조각으로 보고,
-                 ② 이미 단어 중간에서 잘렸으면 잘린 단어 전체를 새 조각으로 본다.
-                 ③ 앞 조각과 번호가 똑같으면(이미 채택한 번호) 건너뛴다. */
-              var prevTx = numSeen[ni], addTx = tx.slice(prevTx.length);
-              numSeen[ni] = tx;
-              var prevNums = parseNumberTokens(collapseRepeats(stripPromptEcho(prevTx)));
-              var fullNums = parseNumberTokens(collapseRepeats(stripPromptEcho(tx)));
-              if (prevNums.length && fullNums.length && prevNums.join(',') === fullNums.join(',')) continue;
-              if (!prevNums.length && fullNums.length) { freshText += tx + ' '; continue; }
-              if (addTx && prevTx && !/\s$/.test(prevTx) && !/^\s/.test(addTx)) {
-                var cutAt = prevTx.length;
-                while (cutAt > 0 && !/\s/.test(tx.charAt(cutAt - 1))) cutAt--;
-                addTx = tx.slice(cutAt);
-              }
-              freshText += addTx + ' ';
-              continue;
-            }
-            /* 같은 결과 칸이 중간→확정으로 글자만 바뀐 경우: 같은 번호면 중복 채택하지 않는다 */
-            var pClean = stripPromptEcho(collapseRepeats(numSeen[ni])), tClean = stripPromptEcho(collapseRepeats(tx));
-            var pNums = parseNumberTokens(pClean), tNums = parseNumberTokens(tClean);
+            if (numSeen[ni] === tx) continue;      /* 같은 결과가 또 와도 한 번만 본다 */
             numSeen[ni] = tx;
-            if (pClean && pClean === tClean) continue;
-            if (pNums.length && tNums.length) continue;
             freshText += tx + ' ';
           }
           var newClean = collapseRepeats(stripPromptEcho(freshText));
 
-          /* ② 칸 채택 직후 ~1,000ms 쿨다운: 어떤 번호·단어도 채택 금지.
+          /* ② 칸 채택 직후 ~1,000ms 쿨다운: 어떤 단어도 채택 금지.
              이 사이에 들어온 조각은 전부 소비 처리해 나중에 되살아나 채택되지 않게 한다 */
           if (nowMs() < stageLockUntil) {
             consumeResultIndices(res.slice(startIdx));
@@ -2552,7 +2428,7 @@ var SHVoice = (function () {
           showLive('듣는 중', shown);
           if (stage !== 'slots') return;
           /* ③ 새로 들어온 말(newClean)에서만·지금 비어 있는 한 칸만 채택한다.
-             누적 문장(shown)을 다시 파싱하지 않으므로 앞 단계의 '일본'·'1번'이 다음 칸으로 절대 넘어가지 않는다 */
+             누적 문장(shown)을 다시 파싱하지 않으므로 앞 단계의 단어가 다음 칸으로 절대 넘어가지 않는다 */
           if (newClean) voiceAdoptOnce(newClean);
         };
         rec.onerror = function (e) {
@@ -2571,7 +2447,7 @@ var SHVoice = (function () {
             listenWanted = false;
             clearTimeout(restartTimer);
             setListening(false);
-            showLive('안내', '마이크를 쓰기 어려워요. 화면에서 번호를 눌러 골라 주세요.');
+            showLive('안내', '마이크를 쓰기 어려워요. 화면에서 눌러 골라 주세요.');
           }
         };
         rec.onend = function () {
@@ -2604,7 +2480,7 @@ var SHVoice = (function () {
         try { rec.start(); } catch (e) {}
       }
       setListening(true);
-      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 번호나 이름으로 편하게 말씀해 주세요.');
+      showLive('듣는 중', '말씀하시거나 화면 버튼을 바로 눌러 주세요.');
       announcedKey = null;
       askCurrent(true);
     }
