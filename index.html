@@ -882,7 +882,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 .vf-call b{font-size:13px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
 .vf-call span{font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
 .vf-call.mgr span{color:var(--yl)}
-/* 25초 안내 영상 팝업: 상시 전화 버튼 2개(담당자 왼쪽·회사 오른쪽) + 19.5초 터치-투-콜 오버레이 */
+/* 25초 안내 영상 팝업: 상시 전화 버튼 2개(담당자 왼쪽·회사 오른쪽) + 23.5초 터치-투-콜 오버레이 */
 .gp-calls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .gp-call{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:4px 2px;border-radius:12px;line-height:1.15;text-align:center;white-space:nowrap}
 .gp-call b{font-size:10.5px;font-weight:800;letter-spacing:-.3px}
@@ -1824,7 +1824,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <button type="button" class="gp-x" id="gpClose" aria-label="안내 영상 닫기">✕</button>
     </div>
     <div class="gp-media" id="gpMedia">
-      <video id="gpVideo" class="gp-video" src="/assets/shinhan-guide-25s.mp4?v=5" poster="/assets/shinhan-guide-25s-poster.jpg" muted loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
+      <video id="gpVideo" class="gp-video" src="/assets/shinhan-guide-25s.mp4?v=6" poster="/assets/shinhan-guide-25s-poster.jpg?v=6" muted loop playsinline preload="metadata" aria-label="신한건설산업 25초 안내 영상"></video>
       <div class="gp-touch" id="gpTouch" aria-hidden="true">
         <span class="gp-touch-lbl">📲 화면을 누르면 바로 연결돼요</span>
         <div class="gp-touch-row">
@@ -3137,7 +3137,7 @@ var SHVoice = (function () {
     var btnHide = document.getElementById('gpHideDay');
     var gpMedia = document.getElementById('gpMedia');
     var gpTouch = document.getElementById('gpTouch');
-    var TOUCH_AT = 19.8; /* 장면 5(20.3~26.97초 연락처·마무리) 직전부터 터치-투-콜 오버레이 (v5 2027-01-02) */
+    var TOUCH_AT = 23.5; /* 장면 6(24.0~30.67초 연락처·마무리) 직전부터 터치-투-콜 오버레이 (v6 2027-01-03) */
     function syncTouch() {
       if (!gpMedia || !gpTouch) return;
       var on = false;
