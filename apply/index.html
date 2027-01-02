@@ -676,11 +676,10 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #vgOpen svg{width:10px;height:10px;display:block;flex:0 0 auto}
 #vgOpen:active{transform:scale(.97);background:#ecfdf5}
 .vg-pop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:12px;
-  background:rgba(24,24,27,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  background:rgba(24,24,27,.55)}
 .vg-card{width:100%;max-width:300px;max-height:calc(100dvh - 24px);background:#fff;border-radius:22px;padding:11px;
   border:1px solid #ffe58a;box-shadow:0 18px 48px rgba(24,24,27,.34);display:flex;flex-direction:column;gap:8px;
-  animation:vgUp .22s ease-out}
-@keyframes vgUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  animation:vpopFade .15s ease-out}
 .vg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 3px 0}
 .vg-title{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap}
 .vg-title i{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;flex:0 0 auto}
