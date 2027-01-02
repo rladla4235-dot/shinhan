@@ -1643,7 +1643,20 @@ var SHVoice = (function () {
 
     var editing = null;
     var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
-    var recRunning = false, recSessionRaw = '', ttsBaseRaw = '', numSeen = [];
+    var recRunning = false, recSessionRaw = '', dictBaseRaw = '', ttsBaseRaw = '', numSeen = [];
+    /* ── 2027-01-02 이전 단계 번호 이월·중복 자동넘김 원천 차단 3중 안전장치 ──
+       ① 칸 하나가 채택될 때마다 기준선(numSeen·dictBaseRaw·ttsBaseRaw) 즉시 갱신 + ~1,000ms 쿨다운(stageLockUntil)
+       ② 이미 채택에 쓴 rec.results 슬롯(인덱스)은 acceptedResultIdx 로 잠가 interim→final·재방출에도 두 번 채택 금지
+       ③ 칸 채택 직후 rec.abort() 로 세션을 끊고 쿨다운이 끝나면 새 세션 rec.start() — 이전 단계 문장 버퍼 물리적 0 */
+    var STAGE_LOCK_MS = 1000;
+    var stageLockUntil = 0;
+    var acceptedResultIdx = {};
+    var ignoreUntilStart = true;
+    var recAbortPending = false;
+    var restartTries = 0;
+    var lastResultIndex = 0;
+    var lastEventResults = null;
+    function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
     /* ════════ 한 화면 큰 팝업 흐름 (1/3 지역 → 2/3 건물 종류 → 3/3 보수 고민) — 번호(1번·2번…)·이름 둘 다 인식 ════════ */
     var voicePop = document.getElementById('voicePop');
@@ -1895,33 +1908,73 @@ var SHVoice = (function () {
       if (!opt) return null;
       return slotId === 'region' ? { value: opt.value, city: opt.city } : { chip: opt.chip, value: opt.value };
     }
-    /* 새로 들어온 말에서 번호를 읽어, 지금 비어 있는 칸부터 차례로 채운다 (예: 지역 단계 "1번" → 대전) */
-    function applyNumberAnswerText(text) {
-      var nums = parseNumberTokens(text);
-      if (!nums.length) return false;
-      var changed = false, lit = [];
-      for (var k = 0; k < nums.length; k++) {
-        var sid = firstUnfilledId();
-        if (!sid) break;
-        var opts = NUM_OPTIONS[sid];
-        if (!opts) break;
-        var n = nums[k];
-        if (n < 1 || n > opts.length) break;
-        var val = numberOptionState(sid, n);
-        var prev = slotVal(sid);
-        state[sid] = val;
-        manual[sid] = false;
-        renderSlot(sid);
-        if (!prev || prev.value !== val.value) { pulse(sid); lit.push([sid, val.value]); }
-        changed = true;
+    /* ── 음성 채택은 한 번에 '지금 비어 있는 딱 한 칸'만 (2027-01-02) ──
+       번호가 여러 개 들어와도(예: "일본 1번") 첫 번호 하나만 쓰고, 한 발화가 다음 칸으로 번지지 않는다. */
+    function voiceAdoptOnce(text) {
+      if (nowMs() < stageLockUntil) return false;   /* 쿨다운 중엔 어떤 번호·단어도 채택 금지 */
+      if (stage !== 'slots') return false;
+      var sid = firstUnfilledId();
+      if (!sid) return false;
+      var n = numberAnswerFor(sid, text);
+      if (n) { voiceApplySlot(sid, numberOptionState(sid, n)); return true; }
+      var p = SHVoice.parse7(text);
+      if (p && p[sid]) { voiceApplySlot(sid, p[sid]); return true; }
+      return false;
+    }
+    function voiceApplySlot(sid, val) {
+      if (!sid || !val) return;
+      var prev = slotVal(sid);
+      state[sid] = val;
+      manual[sid] = false;
+      renderSlot(sid);
+      if (!prev || prev.value !== val.value) pulse(sid);
+      syncForm();
+      updatePrompt();
+      lightPopupOption(stepKeyForSlot(sid), val.value);
+      afterVoiceAdopt();
+    }
+    function consumeResultIndices(res) {
+      if (!res) return;
+      for (var i = 0; i < res.length; i++) acceptedResultIdx[i] = true;
+    }
+    /* 한 칸 채택 직후: 기준선 즉시 갱신 → ~1,000ms 쿨다운 → 세션 abort(이전 문장 버퍼 0)
+       → askCurrent 로 다음 질문 → 쿨다운이 끝나면 새 세션 rec.start() (3칸 완료면 재시작 없이 완전 OFF) */
+    function afterVoiceAdopt() {
+      dictBaseRaw = recSessionRaw;
+      ttsBaseRaw = recSessionRaw;
+      consumeResultIndices(lastEventResults);
+      stageLockUntil = nowMs() + STAGE_LOCK_MS;
+      killRecSession();
+      askCurrent(false);
+      if (stage === 'slots') {
+        scheduleNextStepReveal();
+        if (listening && listenWanted) scheduleRecRestart(0);
       }
-      if (changed) {
-        syncForm(); updatePrompt();
-        for (var li = 0; li < lit.length; li++) lightPopupOption(stepKeyForSlot(lit[li][0]), lit[li][1]);
-        askCurrent(false);
-        if (stage === 'slots') scheduleNextStepReveal();
+    }
+    function killRecSession() {
+      recSessionRaw = ''; sessionFinal = ''; finalLocked = '';
+      numSeen = []; dictBaseRaw = ''; ttsBaseRaw = '';
+      ignoreUntilStart = true;
+      recRunning = false;
+      clearTimeout(restartTimer); restartTimer = null;
+      if (rec) {
+        recAbortPending = true;
+        try { rec.abort(); } catch (e) { recAbortPending = false; try { rec.stop(); } catch (e2) {} }
       }
-      return changed;
+    }
+    function scheduleRecRestart(minDelay) {
+      if (!rec || !listenWanted || stage !== 'slots') return;
+      clearTimeout(restartTimer);
+      var wait = Math.max(minDelay || 0, stageLockUntil - nowMs() + 15);
+      restartTimer = setTimeout(function () {
+        restartTimer = null;
+        if (!rec || !listenWanted || !listening || recRunning || stage !== 'slots') return;
+        if (nowMs() < stageLockUntil) { scheduleRecRestart(0); return; }
+        recAbortPending = false;
+        try { rec.start(); } catch (e) {
+          if (restartTries++ < 10) scheduleRecRestart(150);
+        }
+      }, wait);
     }
     function pickKoVoice() {
       if (!synth || !synth.getVoices) return null;
@@ -1952,11 +2005,9 @@ var SHVoice = (function () {
        대신 onresult 에서 에코를 걷어낸 뒤 진짜 대답이 남을 때만 읽기를 멈추고 채택한다(barge-in). */
     function resumeMicAfterTts() {
       if (!rec || !listenWanted || ttsSpeaking || recRunning) return;
-      clearTimeout(restartTimer);
-      restartTimer = setTimeout(function () {
-        if (!listenWanted || ttsSpeaking || recRunning) return;
-        try { rec.start(); } catch (e) {}
-      }, 320);
+      if (stage !== 'slots') return;
+      /* 쿨다운(~1,000ms) 중이면 쿨다운이 끝난 뒤에 새 세션으로 다시 듣기 시작한다 */
+      scheduleRecRestart(320);
     }
     function endTts(seq) {
       if (seq !== ttsSeq) return;
@@ -2040,7 +2091,7 @@ var SHVoice = (function () {
       if (!sid) return false;
       if (numberAnswerFor(sid, resid)) return true;
       var p = SHVoice.parse7(resid);
-      return !!(p && (p.region || p.work || p.building));
+      return !!(p && p[sid]);   /* 지금 비어 있는 그 칸의 답일 때만 barge-in */
     }
     function focusQuiet(elm, select) {
       if (!elm) return;
@@ -2407,17 +2458,30 @@ var SHVoice = (function () {
         rec.maxAlternatives = 1;
         rec.onstart = function () {
           recRunning = true;
+          recAbortPending = false;
+          ignoreUntilStart = false;
+          restartTries = 0;
           recSessionRaw = '';
+          sessionFinal = '';
+          finalLocked = '';
+          dictBaseRaw = '';
           ttsBaseRaw = '';
           numSeen = [];
+          acceptedResultIdx = {};
+          lastEventResults = null;
           micPermState = 'granted';
           try { localStorage.setItem('micGrantedOnce', '1'); } catch (e) {}
           updateMicGuide();
         };
         rec.onresult = function (e) {
+          /* ① 우리가 abort 한 이전 세션의 늦게 도착한 결과·재방출은 새 세션 onstart 전까지 전부 무시 */
+          if (!listenWanted || ignoreUntilStart) return;
+          var res = (e && e.results) ? e.results : [];
+          lastEventResults = res;
+          lastResultIndex = (e && typeof e.resultIndex === 'number' && e.resultIndex >= 0) ? e.resultIndex : (res.length - 1);
           var fin = '', interim = '', r;
-          for (var i = 0; i < e.results.length; i++) {
-            r = e.results[i];
+          for (var i = 0; i < res.length; i++) {
+            r = res[i];
             if (r.isFinal) fin += r[0].transcript + ' ';
             else interim += r[0].transcript + ' ';
           }
@@ -2426,9 +2490,13 @@ var SHVoice = (function () {
           sessionFinal = finRaw;
           recSessionRaw = rawNow;
 
-          /* 이번 인식 세션에서 아직 처리하지 않은 새 말만 모은다(같은 번호를 두 번 채택하지 않게) */
-          var freshText = '', res = e.results || [];
-          for (var ni = 0; ni < res.length; ni++) {
+          /* 이번 인식 세션에서 아직 처리하지 않은 새 말만 모은다.
+             · e.resultIndex 부터만 본다(그 앞의 옛 결과는 건드리지 않는다)
+             · acceptedResultIdx[ni]: 이미 채택·소비한 결과 슬롯은 진화(interim→final)·재방출돼도 다시 보지 않는다 */
+          var freshText = '';
+          var startIdx = (typeof lastResultIndex === 'number' && lastResultIndex >= 0) ? lastResultIndex : 0;
+          for (var ni = startIdx; ni < res.length; ni++) {
+            if (acceptedResultIdx[ni]) continue;
             var rr = res[ni];
             var tx = (rr && rr[0] && rr[0].transcript) ? String(rr[0].transcript) : '';
             if (!tx) continue;
@@ -2464,6 +2532,13 @@ var SHVoice = (function () {
           }
           var newClean = collapseRepeats(stripPromptEcho(freshText));
 
+          /* ② 칸 채택 직후 ~1,000ms 쿨다운: 어떤 번호·단어도 채택 금지.
+             이 사이에 들어온 조각은 전부 소비 처리해 나중에 되살아나 채택되지 않게 한다 */
+          if (nowMs() < stageLockUntil) {
+            consumeResultIndices(res.slice(startIdx));
+            return;
+          }
+
           if (ttsSpeaking) {
             /* 질문 음성이 나오는 동안에도 마이크는 계속 듣는다.
                TTS 시작 뒤 새로 들어온 말에서 질문 에코를 걷어내고, 진짜 대답이 남을 때만 barge-in 으로 채택 */
@@ -2476,10 +2551,9 @@ var SHVoice = (function () {
           if (!shown) return;                      /* 에코뿐이면 화면에도 적지 않는다 */
           showLive('듣는 중', shown);
           if (stage !== 'slots') return;
-          if (newClean && applyNumberAnswerText(newClean)) {
-            if (stage !== 'slots') return;         /* 3칸이 다 차면 finishSlots 로 전환 완료 */
-          }
-          if (stage === 'slots') applyParsed(SHVoice.parse7(shown));
+          /* ③ 새로 들어온 말(newClean)에서만·지금 비어 있는 한 칸만 채택한다.
+             누적 문장(shown)을 다시 파싱하지 않으므로 앞 단계의 '일본'·'1번'이 다음 칸으로 절대 넘어가지 않는다 */
+          if (newClean) voiceAdoptOnce(newClean);
         };
         rec.onerror = function (e) {
           var err = e && e.error;
@@ -2502,13 +2576,10 @@ var SHVoice = (function () {
         };
         rec.onend = function () {
           recRunning = false;
+          if (recAbortPending) { recAbortPending = false; return; }   /* 우리가 abort 한 세션 — 재시작은 쿨다운 타이머가 맡는다 */
           if (sessionFinal) { finalLocked = (finalLocked + ' ' + sessionFinal).replace(/\s+/g, ' ').trim(); sessionFinal = ''; }
           if (listenWanted) {
-            clearTimeout(restartTimer);
-            restartTimer = setTimeout(function () {
-              if (!listenWanted || recRunning) return;
-              try { rec.start(); } catch (e) {}
-            }, 250);
+            if (stage === 'slots') scheduleRecRestart(250);
           } else {
             setListening(false);
           }
@@ -2518,10 +2589,20 @@ var SHVoice = (function () {
       listenWanted = true;
       sessionFinal = '';
       finalLocked = '';
+      numSeen = [];
+      acceptedResultIdx = {};
+      dictBaseRaw = '';
+      ttsBaseRaw = '';
+      stageLockUntil = 0;          /* 사용자가 새로 듣기를 시작하면 이전 쿨다운은 풀고 처음부터 */
+      restartTries = 0;
       showCard();
       renderSlots();
       syncForm();
-      if (!recRunning) { try { rec.start(); } catch (e) {} }
+      if (!recRunning) {
+        ignoreUntilStart = true;
+        recAbortPending = false;
+        try { rec.start(); } catch (e) {}
+      }
       setListening(true);
       showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 번호나 이름으로 편하게 말씀해 주세요.');
       announcedKey = null;
@@ -2617,6 +2698,14 @@ var SHVoice = (function () {
       announcedKey = null;
       stage = 'slots';
       numSeen = [];
+      acceptedResultIdx = {};
+      dictBaseRaw = '';
+      ttsBaseRaw = '';
+      stageLockUntil = 0;
+      ignoreUntilStart = true;
+      recAbortPending = false;
+      restartTries = 0;
+      lastEventResults = null;
       if (voicePop) voicePop.hidden = true;
       document.body.style.overflow = '';
       if (popName) popName.value = '';
