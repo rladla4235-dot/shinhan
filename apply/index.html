@@ -300,7 +300,7 @@ body.fhh-badge .guide-pop,body.fhh-badge .gp-reopen{bottom:calc(108px + env(safe
 .sep{color:#52525b}
 .footer-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #27272a;font-size:10px;color:#71717a}
 
-/* ══════════ 🎙️ 말로 찾기 시트 ══════════ */
+/* ══════════ 말로 찾기 시트 ══════════ */
 .vf-overlay{position:fixed;inset:0;z-index:70;background:rgba(24,24,27,.5);display:none;align-items:flex-end;justify-content:center}
 .vf-overlay.open{display:flex}
 .vf-sheet{width:100%;max-width:480px;max-height:88dvh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
@@ -371,7 +371,11 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #view-apply .points li{font-size:11px;font-weight:800;color:#6b5200;background:var(--yl-soft);border-radius:999px;padding:4px 9px}
 #view-apply .voice{margin-top:14px;border-radius:18px;border:1px solid #ffe58a;background:var(--yl-bg);padding:14px}
 #view-apply .voice-top{display:flex;gap:10px;align-items:flex-start}
-#view-apply .voice-ico{width:38px;height:38px;border-radius:12px;background:var(--yl);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+#view-apply .voice-ico{width:38px;height:38px;border-radius:12px;background:var(--yl);color:var(--ink);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+#view-apply .voice-ico svg{width:20px;height:20px;display:block}
+#view-apply .voice-btn-ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+#view-apply .voice-btn-ic svg{width:18px;height:18px;display:block}
+#view-apply .vtag svg{width:11px;height:11px;vertical-align:-1.5px;margin-right:1px}
 #view-apply .voice-top h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.4px}
 #view-apply .voice-lead{margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 #view-apply .voice-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:50px;margin-top:12px;border-radius:14px;background:var(--yl);font-size:14.5px;font-weight:800;letter-spacing:-.3px}
@@ -567,21 +571,21 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 
     <section class="voice" id="voiceCard" aria-labelledby="voiceTitle">
       <div class="voice-top">
-        <span class="voice-ico" aria-hidden="true">🎙️</span>
+        <span class="voice-ico" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
         <div>
           <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
-          <p class="voice-lead">성함·전화번호는 빼고, 아시는 대로 말씀만 해 주세요. 5칸에 자동으로 정리해 드려요.</p>
+          <p class="voice-lead">성함·전화번호는 빼고, 아시는 대로 말씀만 해 주세요. 지역·작업내용·건물 종류 3칸에 자동으로 정리해 드려요.</p>
         </div>
       </div>
       <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false">
-        <span class="voice-btn-ic" aria-hidden="true">🎙️</span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
+        <span class="voice-btn-ic" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
       </button>
       <p class="perm-guide" id="micPermGuide" hidden></p>
       <p class="voice-live" id="voiceLive" hidden><span class="voice-live-lbl" id="voiceLiveLbl">듣는 중</span><span class="voice-live-tx" id="voiceLiveTx"></span></p>
       <div class="slots" id="slotCard" hidden>
         <div class="slots-head">
           <strong>말로 정리한 내용</strong>
-          <span class="slots-count" id="slotCount">0/5 칸</span>
+          <span class="slots-count" id="slotCount">0/3 칸</span>
         </div>
         <div class="slot-list" id="slotList"></div>
         <p class="slot-prompt" id="slotPrompt" role="status" aria-live="polite"></p>
@@ -730,7 +734,7 @@ var SHVoice = (function () {
   var PDF_HREF = '/shinhan-jimyungwon-2026.pdf';
 
   var DEST = {
-    apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 5칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 5칸을 미리 채워 드려요.' },
+    apply:      { icon: '📋', title: '무료 현장진단 · 견적 접수', sub: '말씀하신 내용 그대로 3칸을 미리 채워 드려요', note: '견적 접수 페이지로 이동하며, 말씀하신 내용으로 3칸을 미리 채워 드려요.' },
     pdf:        { icon: '📄', title: '공사도급지명원 (PDF)', sub: '회사 소개·실적·면허 서류를 PDF로 바로', note: '새 창에서 공사도급지명원 PDF가 열립니다.', href: PDF_HREF, newTab: true },
     repaint:    { icon: '🎨', title: '재도장공사', sub: '외벽 도색·색 바램·가루·아시바(비계)', note: '재도장공사 페이지로 이동합니다.', href: '/repaint/' },
     waterproof: { icon: '💧', title: '옥상방수공사', sub: '누수·빗물·우레탄·코킹·메지', note: '옥상방수공사 페이지로 이동합니다.', href: '/waterproof/' },
@@ -1326,7 +1330,7 @@ var SHVoice = (function () {
     window.scrollTo(0, 0);
   });
 
-  /* ================= 🎙️ 말로 편하게 견적 넣기 (5칸 실시간) ================= */
+  /* ================= 말로 편하게 견적 넣기 (3칸 실시간) ================= */
   (function () {
     var voiceCard = document.getElementById('voiceCard');
     if (!voiceCard || !window.SHVoice) return;
@@ -1334,10 +1338,45 @@ var SHVoice = (function () {
     var SLOTS = [
       { id: 'region', ico: '📍', name: '지역', ph: '예: 대전, 세종', prompt: '지역만 한마디 더 말씀해 주세요 (예: 대전, 세종)' },
       { id: 'work', ico: '🔧', name: '작업내용', ph: '예: 옥상 누수, 재도장', prompt: '어떤 공사인지 한마디 더 말씀해 주세요 (예: 옥상 누수, 재도장)' },
-      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류만 한마디 더 말씀해 주세요 (예: 아파트, 상가)' },
-      { id: 'budget', ico: '💰', name: '희망 예산', ph: '예: 500만원', prompt: '희망 예산만 한마디 더 말씀해 주세요 (예: 500만원)' },
-      { id: 'when', ico: '📅', name: '희망 시기', ph: '예: 내년 봄, 다음 달', prompt: '희망 시기만 한마디 더 말씀해 주세요 (예: 내년 봄)' }
+      { id: 'building', ico: '🏠', name: '건물 종류', ph: '예: 아파트, 상가', prompt: '건물 종류만 한마디 더 말씀해 주세요 (예: 아파트, 상가)' }
     ];
+
+    /* 마이크 아이콘(인라인 SVG) — 안드로이드에서 이모지가 네모로 깨지는 문제 방지 */
+    var MIC_SVG = '<svg class="mic-svg" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>';
+
+    /* 안드로이드 SpeechRecognition이 같은 말을 연달아 반복해 쌓는 현상 정리
+       예) "대전 방수하고 방수하고 방수하고 스빌딩" → "대전 방수하고 스빌딩" */
+    function collapseRepeats(str) {
+      var s = String(str == null ? '' : str).replace(/\s+/g, ' ').trim();
+      if (!s) return s;
+      var words = s.split(' '), out = [], i, k, j, same;
+      /* 1) 한 단어 안의 붙은 반복: 방수하고방수하고 → 방수하고 */
+      for (i = 0; i < words.length; i++) {
+        words[i] = words[i].replace(/(.{2,}?)\1+/g, '$1');
+      }
+      /* 2) 바로 이어지는 같은 단어·구절 묶음: "우와 우와", "옥상 방수 옥상 방수" → 하나만 */
+      var changed = true;
+      while (changed) {
+        changed = false;
+        for (k = Math.floor(words.length / 2); k >= 1; k--) {
+          for (i = 0; i + 2 * k <= words.length; i++) {
+            if (k === 1 && words[i].length < 2) continue;
+            same = true;
+            for (j = 0; j < k; j++) {
+              if (words[i + j] !== words[i + k + j]) { same = false; break; }
+            }
+            if (same) {
+              words.splice(i + k, k);
+              changed = true;
+              break;
+            }
+          }
+          if (changed) break;
+        }
+      }
+      for (i = 0; i < words.length; i++) { if (words[i]) out.push(words[i]); }
+      return out.join(' ');
+    }
     var SLOT_MAP = {};
     for (var si = 0; si < SLOTS.length; si++) SLOT_MAP[SLOTS[si].id] = SLOTS[si];
 
@@ -1353,7 +1392,7 @@ var SHVoice = (function () {
     var voiceText = document.getElementById('voiceText');
     var voiceTextBtn = document.getElementById('voiceTextBtn');
 
-    var state = { region: null, work: null, building: null, budget: null, when: null };
+    var state = { region: null, work: null, building: null };
     var manual = {};
 
     var micPermGuide = document.getElementById('micPermGuide');
@@ -1392,9 +1431,6 @@ var SHVoice = (function () {
     refreshMicPerm();
 
     var editing = null;
-    var voiceLines = [];
-    var memoBase = '';
-    var memoWriting = false;
     var listening = false, rec = null, listenWanted = false, sessionFinal = '', finalLocked = '', restartTimer = null;
 
     function slotVal(id) { return state[id] ? state[id].value : ''; }
@@ -1491,7 +1527,7 @@ var SHVoice = (function () {
       var lg = fs.querySelector('legend');
       if (!lg) return;
       var t = lg.querySelector('.vtag');
-      if (on && !t) { t = el('span', 'vtag', '🎙 음성 적용'); lg.appendChild(t); }
+      if (on && !t) { t = el('span', 'vtag'); t.innerHTML = MIC_SVG + ' 음성 적용'; lg.appendChild(t); }
       if (!on && t && t.parentNode) t.parentNode.removeChild(t);
     }
 
@@ -1499,13 +1535,6 @@ var SHVoice = (function () {
       picked[group] = '';
       var chips = form.querySelectorAll('.chip[data-group="' + group + '"]');
       for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'false');
-    }
-
-    function syncMemo() {
-      var block = voiceLines.join('\n');
-      memoWriting = true;
-      memoInput.value = [memoBase, block].filter(Boolean).join('\n');
-      memoWriting = false;
     }
 
     function syncForm() {
@@ -1516,14 +1545,9 @@ var SHVoice = (function () {
       }
       if (state.building && state.building.chip) setPicked('building', state.building.chip);
       if (state.work && state.work.chip) setPicked('concern', state.work.chip);
-      voiceLines = [];
-      if (state.budget) voiceLines.push('희망 예산: ' + state.budget.value);
-      if (state.when) voiceLines.push('희망 시기: ' + state.when.value);
-      syncMemo();
       setVTag('city', !!state.region);
       setVTag('building', !!(state.building && state.building.chip));
       setVTag('concern', !!(state.work && state.work.chip));
-      setVTag('memo', !!(state.budget || state.when));
     }
 
     function applySlot(id, val, pulseIt) {
@@ -1605,18 +1629,6 @@ var SHVoice = (function () {
       }
     });
 
-    /* ---- memo: keep manual text separate from voice-filled lines ---- */
-    memoInput.addEventListener('input', function () {
-      if (memoWriting) return;
-      var block = voiceLines.join('\n');
-      var v = memoInput.value;
-      if (block && v.slice(-block.length) === block) {
-        memoBase = v.slice(0, v.length - block.length).replace(/\n+$/, '');
-      } else {
-        memoBase = v;
-      }
-    });
-
     /* ---- manual chip click clears that field's voice tag ---- */
     form.addEventListener('click', function (ev) {
       var c = ev.target && ev.target.closest ? ev.target.closest('.chip') : null;
@@ -1677,7 +1689,7 @@ var SHVoice = (function () {
             else interim += r[0].transcript;
           }
           sessionFinal = fin.replace(/\s+/g, ' ').trim();
-          var shown = (finalLocked + ' ' + sessionFinal + ' ' + interim).replace(/\s+/g, ' ').trim();
+          var shown = collapseRepeats(finalLocked + ' ' + sessionFinal + ' ' + interim);
           if (!shown) return;
           showLive('듣는 중', shown);
           applyParsed(SHVoice.parse7(shown));
@@ -1723,7 +1735,7 @@ var SHVoice = (function () {
       syncForm();
       try { rec.start(); } catch (e) {}
       setListening(true);
-      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 5칸을 확인해 주세요.');
+      showLive('듣는 중', '말씀하시면 여기에 그대로 적혀요. 다 말씀하신 뒤 아래 정리된 3칸을 확인해 주세요.');
     }
 
     function stopVoice() {
@@ -1736,7 +1748,7 @@ var SHVoice = (function () {
     voiceBtn.addEventListener('click', function () {
       if (listening) {
         stopVoice();
-        var now = (finalLocked + ' ' + sessionFinal).replace(/\s+/g, ' ').trim();
+        var now = collapseRepeats(finalLocked + ' ' + sessionFinal);
         if (now) showLive('들린 말', now);
         else showLive('안내', '멈췄어요. 다시 누르면 이어서 들을 수 있어요.');
       } else {
@@ -1766,9 +1778,7 @@ var SHVoice = (function () {
       finalLocked = '';
       editing = null;
       manual = {};
-      state = { region: null, work: null, building: null, budget: null, when: null };
-      voiceLines = [];
-      memoBase = '';
+      state = { region: null, work: null, building: null };
       slotCard.hidden = true;
       voiceLive.hidden = true;
       voiceText.value = '';
@@ -1776,7 +1786,6 @@ var SHVoice = (function () {
       setVTag('city', false);
       setVTag('building', false);
       setVTag('concern', false);
-      setVTag('memo', false);
       renderSlots();
     }
 
