@@ -529,6 +529,8 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 .trade-home-back{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--yl);font-size:12.5px;font-weight:800}
 .trade-co-line{margin:12px 0 0;font-size:10.5px;color:var(--muted);line-height:1.55}
 .trade-co-copy{margin:4px 0 0;font-size:10px;color:#a1a1aa}
+.trade-privacy{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;margin-top:8px;padding:0 14px;border-radius:999px;border:1.5px solid #f59e0b;background:#fffbeb;color:#18181b;font-size:12px;font-weight:800;letter-spacing:-.2px;text-decoration:underline;text-underline-offset:3px;transition:background .12s ease,border-color .12s ease,transform .1s ease}
+.trade-privacy:active,.trade-privacy:hover{background:#ffd400;border-color:#ffd400;transform:scale(.98)}
 
 /* ══════════ 반응형(낮은 화면) ══════════ */
 @media (max-height:700px){
@@ -694,6 +696,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
   </div>
   <div class="trade-bottom">
     <a class="trade-home-back" href="/" aria-label="신한건설산업 홈페이지 첫 화면으로 돌아가기">← 본사 홈페이지로 돌아가기</a>
+    <div><a class="trade-privacy" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기">🛡️ 개인정보 처리방침 ›</a></div>
     <p class="trade-co-line">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. <span style="white-space:nowrap">042-487-7704</span> · 담당 <span style="white-space:nowrap">010-5438-2617</span>(천성진 이사)</p>
     <p class="trade-co-copy">© 2026 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
   </div>

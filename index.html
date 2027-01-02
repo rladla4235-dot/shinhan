@@ -563,6 +563,12 @@ body.fhh-badge .guide-pop{bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .footer-row{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
 .sep{color:#52525b}
 .footer-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #27272a;font-size:10px;color:#71717a}
+/* 2027-01-03 개인정보 처리방침 링크 — 누를 수 있는 알약 버튼(터치 40px 이상) */
+.footer-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.footer-privacy{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid #71717a;background:#27272a;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.2px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffd400;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease,transform .1s ease}
+.footer-privacy span{color:#ffd400;font-size:15px;line-height:1;text-decoration:none}
+.footer-privacy:hover,.footer-privacy:active{background:#ffd400;border-color:#ffd400;color:#18181b;text-decoration-color:#18181b;transform:scale(.98)}
+.footer-privacy:hover span,.footer-privacy:active span{color:#18181b}
 
 /* ══════════ 🎙️ 말로 찾기 시트 ══════════ */
 .vf-overlay{position:fixed;inset:0;z-index:70;background:rgba(24,24,27,.5);display:none;align-items:flex-end;justify-content:center}
@@ -1693,6 +1699,9 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
           <span class="sep">|</span>
           <span>E. shinhan093@hanmail.net</span>
         </div>
+      </div>
+      <div class="footer-links">
+        <a class="footer-privacy" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기">🛡️ 개인정보 처리방침 <span aria-hidden="true">›</span></a>
       </div>
       <div class="footer-bottom">
         <span>SHINHAN CONSTRUCTION CO., LTD.</span>

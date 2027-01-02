@@ -58,6 +58,8 @@ img{display:block;max-width:100%}
 .jm-home{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--yl);font-size:12.5px;font-weight:800;letter-spacing:-.3px}
 .jm-co{margin:12px 0 0;font-size:10.5px;color:var(--muted);line-height:1.6}
 .jm-copy{margin:4px 0 0;font-size:10px;color:#a1a1aa}
+.jm-privacy{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;margin-top:8px;padding:0 14px;border-radius:999px;border:1.5px solid #f59e0b;background:#fffbeb;color:#18181b;font-size:12px;font-weight:800;letter-spacing:-.2px;text-decoration:underline;text-underline-offset:3px;transition:background .12s ease,border-color .12s ease,transform .1s ease}
+.jm-privacy:active,.jm-privacy:hover{background:#ffd400;border-color:#ffd400;transform:scale(.98)}
 
 /* ── 2027-01-01 전화 두 번호 병기(왼쪽 담당자 · 오른쪽 회사) ── */
 .jm-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -129,6 +131,7 @@ img{display:block;max-width:100%}
 
 <footer class="jm-foot">
   <a class="jm-home" href="/">← 본사 홈페이지로 돌아가기</a>
+  <div><a class="jm-privacy" href="/privacy/" aria-label="신한건설산업 개인정보 처리방침 보기">🛡️ 개인정보 처리방침 ›</a></div>
   <p class="jm-co">신한건설산업주식회사 · 대표이사 김동성 · 사업자등록번호 416-81-82093 · 대전광역시 중구 산서로 71번길 13(사정동) · T. <a href="tel:0424877704">대표전화 042-487-7704</a> · <a href="tel:01054382617">담당자 010-5438-2617</a>(천성진 이사)</p>
   <p class="jm-copy">© 2026 신한건설산업주식회사 · SHINHAN CONSTRUCTION CO., LTD.</p>
 </footer>
