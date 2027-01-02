@@ -731,6 +731,55 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
 #ptrHint.is-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 #ptrHint.is-ready{background:#facc15;color:#18181b}
 </style>
+<style id="applyLandingCss">
+/* ══════════ 2027-01-02 /apply/ 첫 화면 초심플 — 팝업 중심 · 기본 폼 접기 ══════════ */
+#view-apply .l-stage{min-height:calc(100dvh - 56px - env(safe-area-inset-bottom,0px) - 76px);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px 0 14px}
+/* 첫 화면(기본 폼 접힘)에서는 한 화면에 딱 맞춰 스크롤 0 — 접힌 동안 아래 푸터는 숨기고(전화번호는 첫 화면 .l-phones 에 병기), 폼을 펼치거나 접수 완료하면 그대로 보인다 */
+body:has(#formView:not([hidden]):not(.manual-open)) #view-apply .foot{display:none}
+#view-apply #formView.manual-open .l-stage{min-height:0;justify-content:flex-start;gap:10px;padding:6px 0 0}
+#view-apply .l-hero{padding:0}
+#view-apply .l-hero h1{margin:0;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-1.3px;color:var(--ink);white-space:nowrap}
+#view-apply .l-uline{display:block;width:54px;height:6px;border-radius:999px;background:var(--yl);margin-top:10px}
+#view-apply #voiceCard.l-card{margin-top:0;padding:20px 16px 16px;border-radius:24px;border:1.5px solid #ffe58a;background:var(--yl-bg);display:flex;flex-direction:column;gap:0}
+#view-apply #voiceCard .l-lead{margin:0 0 16px;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.45;color:var(--ink);text-align:center;word-break:keep-all}
+#view-apply #voiceCard .voice-btn{height:66px;margin-top:0;border-radius:18px;gap:8px;font-size:clamp(15px,4.9vw,19px);font-weight:800;letter-spacing:-.5px;white-space:nowrap;box-shadow:0 8px 20px rgba(250,204,21,.36);background:var(--yl);color:var(--ink)}
+#view-apply #voiceCard .voice-btn .voice-btn-ic svg{width:22px;height:22px}
+#view-apply #voiceCard .voice-btn:active{transform:scale(.985)}
+#view-apply #voiceCard #vgOpen{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;height:54px;padding:0 10px;border-radius:16px;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+#view-apply #voiceCard #vgOpen svg{width:14px;height:14px;flex:0 0 auto}
+#view-apply #voiceCard #vgOpen:active{transform:scale(.985);background:var(--soft)}
+#view-apply .l-toggle{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:46px;margin:0;border-radius:999px;color:var(--ink-2);font-size:14.5px;font-weight:800;letter-spacing:-.3px;background:transparent}
+#view-apply .l-toggle i{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:0;line-height:1;color:var(--ink-2);transition:transform .2s ease}
+#view-apply .l-toggle i svg{width:16px;height:16px;display:block}
+#view-apply .l-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+#view-apply .l-toggle:active{background:var(--soft)}
+#view-apply .l-phones{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:-.2px;white-space:nowrap}
+#view-apply .l-phones a{display:inline-flex;align-items:center;height:30px;padding:0 4px;font-weight:800;color:var(--ink-2)}
+#view-apply .l-phones span{color:var(--line);font-weight:400}
+#view-apply #manualWrap{animation:lManualIn .22s ease}
+@keyframes lManualIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (max-height:700px){
+  #view-apply .l-stage{gap:12px}
+  #view-apply .l-hero h1{font-size:27px}
+  #view-apply #voiceCard.l-card{padding:16px 14px 14px}
+  #view-apply #voiceCard .l-lead{font-size:16px;margin-bottom:12px}
+  #view-apply #voiceCard .voice-btn{height:60px}
+  #view-apply #voiceCard #vgOpen{height:50px}
+}
+@media (max-width:359px){
+  #view-apply .l-hero h1{font-size:25px}
+  #view-apply #voiceCard .l-lead{font-size:15px}
+  #view-apply .l-phones{font-size:11px}
+}
+#view-apply .l-benefit{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;margin:0;padding:13px 14px 14px;border-radius:18px;border:1.5px solid #f59e0b;border-left:6px solid var(--yl);background:#fef3c7;color:var(--ink);text-align:left;box-shadow:0 4px 12px rgba(250,204,21,.16)}
+#view-apply .l-benefit:active{background:var(--yl-soft);transform:scale(.99)}
+#view-apply .l-benefit-t{display:flex;align-items:center;gap:5px;width:100%;font-size:16px;font-weight:800;letter-spacing:-.4px;line-height:1.25;color:var(--ink);white-space:nowrap}
+#view-apply .l-benefit-arrow{margin-left:auto;font-size:19px;line-height:1;color:#7a5c00;font-weight:800}
+#view-apply .l-benefit-b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.3px;line-height:1.55;color:#2a2200;word-break:keep-all;text-align:left}
+@media (max-height:700px){#view-apply .l-benefit{padding:11px 13px 12px;border-radius:16px}#view-apply .l-benefit-t{font-size:15.5px}#view-apply .l-benefit-b{font-size:14.5px;line-height:1.5}}
+@media (max-width:359px){#view-apply .l-benefit-b{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){#view-apply #manualWrap{animation:none}}
+</style>
 </head>
 <body data-view="apply">
 
@@ -743,30 +792,30 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
     <a class="call" href="tel:042-487-7704" aria-label="대표전화 042-487-7704">📞 042-487-7704</a>
   </header>
 <div id="formView">
-    <div class="hero">
+  <div class="l-stage" id="landingStage">
+    <div class="hero l-hero">
       <h1>무료 현장진단 접수</h1>
-      <p class="lead">아파트·상가·빌딩·공장·관공서 큰 공사 현장의 누수, 옥상방수, 외벽균열, 재도장. 어디서부터 손봐야 할지 막막하실 때, 지금 건물 상태를 먼저 확인해 드립니다.</p>
-      <ul class="points">
-        <li>대전·세종 방문</li>
-        <li>무료 현장 확인</li>
-        <li>30초 간단 접수</li>
-      </ul>
+      <span class="l-uline" aria-hidden="true"></span>
     </div>
 
-    <section class="voice" id="voiceCard" aria-labelledby="voiceTitle">
-      <div class="voice-top">
-        <span class="voice-ico" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
-        <div class="voice-top-tx">
-          <h2 id="voiceTitle">말로 편하게 견적 넣기</h2>
-          <p class="voice-lead">대전·상가·방수처럼 말로 하시거나 화면에서 눌러 주세요. 3칸이 채워지면 성함·연락처만 바로 적으시면 돼요.</p>
-          <button type="button" id="vgOpen" aria-label="15초 따라 하기 안내 영상 보기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>15초 따라 하기</button>
-        </div>
-      </div>
+    <section class="voice l-card" id="voiceCard" aria-labelledby="voiceTitle">
+      <h2 class="l-lead" id="voiceTitle">말로 하셔도, 눌러서 고르셔도 30초면 끝나요</h2>
       <button type="button" class="voice-btn" id="voiceBtn" aria-pressed="false" aria-haspopup="dialog" aria-controls="voicePop">
-        <span class="voice-btn-ic" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span id="voiceBtnTx">말로 편하게 견적 넣기</span>
+        <span class="voice-btn-ic" aria-hidden="true"><svg class="mic-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span id="voiceBtnTx">말로·터치로 편하게 견적 넣기</span>
       </button>
+      <button type="button" id="vgOpen" aria-label="15초 따라 하기 안내 영상 보기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>15초 따라 하기</button>
     </section>
 
+    <button type="button" class="l-benefit" id="landingBenefit" aria-haspopup="dialog" aria-controls="benefitPop" aria-label="계약 고객 전용 혜택 · 맞춤 지원사업 무료 안내 자세히 보기">
+      <span class="l-benefit-t"><span aria-hidden="true">📋</span>계약 고객 전용 혜택<span class="l-benefit-arrow" aria-hidden="true">›</span></span>
+      <span class="l-benefit-b">계약 진행 시 맞는 지자체·공단 지원사업(공동주택 보수·클린사업장 등)을 함께 무료 안내해 드려요.</span>
+    </button>
+
+    <button type="button" class="l-toggle" id="manualToggle" aria-expanded="false" aria-controls="manualWrap"><span>직접 글로 적기</span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 9l6 6 6-6"/></svg></i></button>
+    <p class="l-phones" aria-label="전화 상담"><a href="tel:0424877704">📞 042-487-7704</a><span aria-hidden="true">|</span><a href="tel:01054382617">📱 담당자 010-5438-2617</a></p>
+  </div>
+
+  <div id="manualWrap" hidden>
     <form id="applyForm" novalidate>
       <div class="card">
         <fieldset data-field="city">
@@ -844,6 +893,7 @@ body:not([data-view="home"]) .guide-pop,body:not([data-view="home"]) .gp-reopen{
       <a class="btn kakao" href="https://pf.kakao.com/_GfxcDX" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담</a>
     </div>
   </div>
+  </div><!-- /manualWrap -->
 <div id="doneView" hidden>
     <div class="card done">
       <svg class="done-mark" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#18181b"></circle><path d="M16.5 29.5l7.5 7.5 15.5-16.5" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -2744,7 +2794,7 @@ var SHVoice = (function () {
     function setListening(on) {
       listening = on;
       if (voiceBtn) { voiceBtn.classList.toggle('is-listening', on); voiceBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-      if (voiceBtnTx) voiceBtnTx.textContent = '말로 편하게 견적 넣기';
+      if (voiceBtnTx) voiceBtnTx.textContent = '말로·터치로 편하게 견적 넣기';
       if (popMic) {
         if (popMic.classList) { popMic.classList.toggle('is-listening', on); popMic.classList.toggle('is-off', !on); }
         popMic.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -3105,6 +3155,9 @@ var SHVoice = (function () {
         if (q && q.trim()) {
           var raw = q.trim();
           runText(raw, '가져온 말');
+          /* 2027-01-02: 말로 찾기(?q=)로 넘어오면 채워진 기본 폼을 바로 볼 수 있게 펼쳐 둔다 */
+          var mw = document.getElementById('manualWrap'), mt = document.getElementById('manualToggle'), fvEl = document.getElementById('formView');
+          if (mw && mt) { mw.hidden = false; mt.setAttribute('aria-expanded', 'true'); if (fvEl) fvEl.classList.add('manual-open'); }
         }
       } catch (e) {}
     })();
@@ -3203,6 +3256,31 @@ var SHVoice = (function () {
   for (var i = 0; i < btns.length; i++) {
     btns[i].addEventListener('click', function (ev) { ev.preventDefault(); openPop(false); });
   }
+})();
+
+/* ══════════ 2027-01-02 /apply/ 첫 화면 초심플 — '직접 글로 적기' 펼침/접힘 (기본은 접힘) ══════════ */
+(function () {
+  var formView = document.getElementById('formView');
+  var btn = document.getElementById('manualToggle');
+  var wrap = document.getElementById('manualWrap');
+  if (!formView || !btn || !wrap) return;
+  function setManual(open) {
+    formView.classList.toggle('manual-open', !!open);
+    wrap.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () {
+    var open = wrap.hidden;
+    setManual(open);
+    /* 펼칠 때는 그 자리에서 바로 아래로 폼이 이어지고(자동 스크롤 없음), 접을 때는 맨 위 첫 화면으로 부드럽게 복귀 */
+    if (!open) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+  });
+  /* 첫 화면 '계약 고객 전용 혜택' 큰 카드 → 기존 SHBenefitPop 상세 팝업(직접 닫기 모드) */
+  var lben = document.getElementById('landingBenefit');
+  if (lben) lben.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    if (window.SHBenefitPop) window.SHBenefitPop.open(false);
+  });
 })();
 
 /* ══════════ 2027-01-02(#60496) 당겨서 새로고침(pull-to-refresh) — 브라우저 기본 기능을 살리고, 안 되는 환경용 가벼운 fallback ══════════
